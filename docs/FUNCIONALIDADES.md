@@ -62,7 +62,7 @@ Lo que ya funciona en el repositorio a 20/11/2026, con su evidencia en código.
 | 3 | **Portada con estado en vivo** ("Ahora en la calle", progreso, próximo hito) | `src/app/page.tsx`, `src/components/home/NowPanel.tsx` | Muestra hasta 3 cofradías en la calle o, si no hay ninguna, la cuenta atrás al próximo hito. |
 | 4 | **Cuenta atrás al próximo Domingo de Ramos** | `src/components/home/Countdown.tsx` | Calculada en cliente para no romper la hidratación. |
 | 5 | **Meteorología de Jerez** (actual, próximas horas y 3 días) | `src/lib/weather.ts`, `src/app/api/weather/route.ts`, `WeatherCard.tsx` | Open-Meteo, sin clave, `revalidate: 900`, fallback si falla. |
-| 6 | **Listado de hermandades por día** con cifras de la semana | `src/app/cofradias/page.tsx`, `src/lib/data/cofradias.ts` | 12 cofradías, resumen de nazarenos/hermanos por día. |
+| 6 | **Listado de hermandades por día** con cifras de la semana | `src/app/cofradias/page.tsx`, `src/lib/data/cofradias.ts` | 46 cofradías, resumen de nazarenos/hermanos por día. |
 | 7 | **Ficha de hermandad** (titulares, pasos, horarios, recorrido, historia, curiosidades, puntos recomendados) | `src/app/cofradias/[slug]/page.tsx`, `src/components/cofradias/` | Incluye timeline y estado en vivo. |
 | 8 | **Simulación de posiciones** (cabeza, cola, progreso, hito actual/siguiente, nazarenos y pasos) | `src/lib/simulator.ts` | Interpolación entre hitos; `getNazarenoPositions` limita a 240 para no reventar el render. |
 | 9 | **Estados de cofradía** (`antes` / `en-la-calle` / `en-carrera` / `volviendo` / `recogida`) con textos y tonos | `src/lib/status.ts`, `src/components/cofradias/StatusChip.tsx` | Incluye "Sale en 45 min", "Encierro en 20 min". |

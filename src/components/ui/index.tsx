@@ -148,10 +148,10 @@ export function DemoNotice({ className, compact }: { className?: string; compact
     >
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
       <p className="text-xs leading-relaxed text-cream/65">
-        <span className="font-semibold text-gold-200">Datos de demostración.</span>{" "}
+        <span className="font-semibold text-gold-200">Datos base de 2026.</span>{" "}
         {compact
-          ? "Horarios y recorridos no oficiales."
-          : "Horarios, recorridos, cifras y textos son de ejemplo y no proceden del Consejo Local de Hermandades. Verifica siempre la información oficial antes de usarla en la calle."}
+          ? "Programa oficial 2026 aplicado a 2027; tiempos intermedios interpolados."
+          : "Horarios, calles y controles horarios proceden del programa oficial de la Semana Santa de Jerez 2026 (Unión de Hermandades) y se aplican al calendario de 2027. Los tiempos intermedios están interpolados, la cartografía es de OpenStreetMap y la información artística está pendiente de validar: consulta el programa oficial de 2027 antes de usarla en la calle."}
       </p>
     </div>
   );

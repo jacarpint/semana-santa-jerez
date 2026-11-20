@@ -148,7 +148,7 @@ export function RouteResult({
         <p className="mt-4 flex items-center gap-1.5 text-[10px] leading-relaxed text-cream/30">
           <RouteIcon className="h-3 w-3 shrink-0" aria-hidden />
           Calculado a las {horaSalida} con los cortes previstos. Tiempos estimados a paso normal entre la
-          multitud; los horarios son datos de demostración.
+          multitud; los horarios base son del programa oficial 2026.
         </p>
       </div>
     </section>

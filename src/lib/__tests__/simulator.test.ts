@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COFRADIAS, getCofradia, getCofradiasByDay } from "../data/cofradias";
+import { COFRADIAS, COFRADIA_DAYS, getCofradia, getCofradiasByDay, getResumenSemana } from "../data/cofradias";
 import { getVentana, duracionCortejoMin } from "../horario";
 import {
   getEstadoEnVivo,
@@ -19,38 +19,54 @@ const fechaDe = (slug: string, hhmm: string): Date => {
   return fecha;
 };
 
-describe("datos de cofradías", () => {
-  it("hay 12 cofradías con recorridos coherentes", () => {
-    expect(COFRADIAS).toHaveLength(12);
+describe("datos oficiales 2026", () => {
+  it("carga las 46 cofradías del programa en 10 días", () => {
+    expect(COFRADIAS).toHaveLength(46);
+    expect(COFRADIA_DAYS).toHaveLength(10);
+    expect(getResumenSemana().reduce((acc, d) => acc + d.cofradias, 0)).toBe(46);
+    expect(getCofradiasByDay("domingo-ramos")).toHaveLength(6);
+    expect(getCofradiasByDay("martes-santo")).toHaveLength(7);
+  });
+
+  it("todas las cofradías tienen recorridos y horarios coherentes", () => {
     for (const cofradia of COFRADIAS) {
-      expect(cofradia.recorrido.hitos.length).toBeGreaterThan(4);
+      expect(cofradia.recorrido.hitos.length).toBeGreaterThan(10);
       expect(cofradia.recorrido.duracionTotalMin).toBeGreaterThan(60);
       expect(cofradia.pasos.length).toBeGreaterThan(0);
       expect(cofradia.hermanos).toBeGreaterThan(cofradia.nazarenos);
-      // El primer hito está en el minuto 0 y el último cierra el recorrido.
-      expect(cofradia.recorrido.hitos[0].minuto).toBe(0);
-      const ultimo = cofradia.recorrido.hitos[cofradia.recorrido.hitos.length - 1];
-      expect(ultimo.minuto).toBe(cofradia.recorrido.duracionTotalMin);
-      // Los minutos son monótonos crecientes.
+      expect(cofradia.tiempoPasoMin).toBeGreaterThan(0);
+
+      const primera = cofradia.recorrido.hitos[0];
+      expect(primera.minuto).toBe(0);
+      expect(Number.isFinite(primera.lat)).toBe(true);
+      expect(Number.isFinite(primera.lon)).toBe(true);
+
+      const ultima = cofradia.recorrido.hitos[cofradia.recorrido.hitos.length - 1];
+      expect(ultima.minuto).toBe(cofradia.recorrido.duracionTotalMin);
+
       for (let i = 1; i < cofradia.recorrido.hitos.length; i++) {
-        expect(cofradia.recorrido.hitos[i].minuto).toBeGreaterThanOrEqual(
-          cofradia.recorrido.hitos[i - 1].minuto,
-        );
+        const hito = cofradia.recorrido.hitos[i];
+        expect(hito.minuto).toBeGreaterThanOrEqual(cofradia.recorrido.hitos[i - 1].minuto);
+        expect(Number.isFinite(hito.lat)).toBe(true);
+        expect(Number.isFinite(hito.lon)).toBe(true);
       }
     }
   });
 
-  it("reparte el horario por fases exactamente", () => {
+  it("el horario de cada cofradía coincide con su ventana real", () => {
     for (const cofradia of COFRADIAS) {
       const ventana = getVentana(cofradia);
-      const total = (ventana.encierro.getTime() - ventana.salida.getTime()) / 60_000;
-      expect(Math.round(total)).toBe(cofradia.recorrido.duracionTotalMin);
+      const total = Math.round((ventana.encierro.getTime() - ventana.salida.getTime()) / 60_000);
+      expect(total).toBe(cofradia.recorrido.duracionTotalMin);
+      expect(ventana.carreraInicio.getTime()).toBeGreaterThanOrEqual(ventana.salida.getTime());
+      expect(ventana.encierro.getTime()).toBeGreaterThan(ventana.carreraFin.getTime());
     }
   });
 
-  it("los días con cofradías están ordenados", () => {
-    expect(getCofradiasByDay("domingo-ramos")).toHaveLength(2);
-    expect(getCofradiasByDay("sabado-santo")).toHaveLength(1);
+  it("usa el tiempo de paso oficial del programa", () => {
+    const borriquita = getCofradia("la-borriquita")!;
+    expect(borriquita.tiempoPasoMin).toBe(48);
+    expect(duracionCortejoMin(borriquita)).toBe(48);
   });
 });
 
@@ -63,33 +79,42 @@ describe("simulador de posiciones", () => {
   });
 
   it("justo al salir está en el primer hito", () => {
-    const borriquita = getCofradia("la-borriquita")!;
-    const vivo = getEstadoEnVivo(borriquita, fechaDe("la-borriquita", "16:30"));
+    const cofradia = getCofradia("la-borriquita")!;
+    const vivo = getEstadoEnVivo(cofradia, fechaDe("la-borriquita", "16:30"));
     expect(vivo.estado).toBe("en-la-calle");
-    expect(vivo.posicion?.lat).toBeCloseTo(borriquita.recorrido.hitos[0].lat, 6);
-    expect(vivo.posicion?.lon).toBeCloseTo(borriquita.recorrido.hitos[0].lon, 6);
+    expect(vivo.posicion?.lat).toBeCloseTo(cofradia.recorrido.hitos[0].lat, 6);
+    expect(vivo.posicion?.lon).toBeCloseTo(cofradia.recorrido.hitos[0].lon, 6);
   });
 
   it("marca el estado de carrera oficial en su ventana", () => {
-    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "18:20"));
+    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "20:00"));
     expect(vivo.estado).toBe("en-carrera");
     expect(vivo.hitoActual).toBeTruthy();
   });
 
   it("al encerrar deja de estar en la calle", () => {
-    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "21:30"));
+    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "23:30"));
     expect(vivo.estado).toBe("recogida");
     expect(vivo.posicion).toBeNull();
   });
 
   it("admite cofradías que terminan pasada la medianoche", () => {
-    const nazareno = getCofradia("el-nazareno")!;
-    const ventana = getVentana(nazareno);
-    expect(ventana.salida.getDate()).toBe(25); // jueves 25 de marzo
-    expect(ventana.encierro.getDate()).toBe(26); // ya viernes
-    // A las 02:00 del viernes sigue en la calle.
-    const enLaCalle = getEstadoEnVivo(nazareno, new Date(2027, 2, 26, 2, 0));
+    const paz = getCofradia("la-paz")!;
+    const ventana = getVentana(paz);
+    expect(ventana.salida.getDate()).toBe(22); // lunes 22 de marzo
+    expect(ventana.encierro.getDate()).toBe(23); // ya martes
+    const enLaCalle = getEstadoEnVivo(paz, new Date(2027, 2, 23, 0, 45));
     expect(["en-la-calle", "volviendo", "en-carrera"]).toContain(enLaCalle.estado);
+  });
+
+  it("sitúa las cofradías de la madrugada en su franja horaria", () => {
+    const nazareno = getCofradia("el-nazareno")!;
+    expect(nazareno.dia).toBe("madrugada");
+    const ventana = getVentana(nazareno);
+    expect(ventana.salida.getHours()).toBe(3);
+    const vivo = getEstadoEnVivo(nazareno, fechaDe("el-nazareno", "05:00"));
+    expect(["en-la-calle", "en-carrera", "volviendo"]).toContain(vivo.estado);
+    expect(vivo.posicion).not.toBeNull();
   });
 
   it("interpola la posición a mitad de un tramo", () => {
@@ -101,20 +126,17 @@ describe("simulador de posiciones", () => {
     expect(medio.lat).toBeLessThan(Math.max(a.lat, b.lat) + 1e-6);
   });
 
-  it("genera una cola de cortejo del tamaño previsto", () => {
-    const cofradia = getCofradia("el-nazareno")!;
-    const vivo = getEstadoEnVivo(cofradia, fechaDe("el-nazareno", "23:40"));
-    expect(vivo.cola).not.toBeNull();
-    expect(duracionCortejoMin(cofradia)).toBeGreaterThan(10);
-    const nazarenos = getNazarenoPositions(cofradia, fechaDe("el-nazareno", "23:40"), 120);
+  it("genera nazarenos y pasos en la calle", () => {
+    const cofradia = getCofradia("la-borriquita")!;
+    const nazarenos = getNazarenoPositions(cofradia, fechaDe("la-borriquita", "17:00"), 120);
     expect(nazarenos).toHaveLength(120);
-    const pasos = getPosicionesPasos(cofradia, fechaDe("el-nazareno", "23:40"));
+    const pasos = getPosicionesPasos(cofradia, fechaDe("la-borriquita", "17:00"));
     expect(pasos).toHaveLength(cofradia.pasos.length);
   });
 
   it("encuentra el próximo hito de la semana", () => {
-    const proximo = getProximoHito(COFRADIAS, new Date(2027, 2, 21, 10, 0));
+    const proximo = getProximoHito(COFRADIAS, new Date(2027, 2, 20, 10, 0));
     expect(proximo).not.toBeNull();
-    expect(proximo!.cofradia.dia).toBe("domingo-ramos");
+    expect(proximo!.cofradia.dia).toBe("sabado-pasion");
   });
 });

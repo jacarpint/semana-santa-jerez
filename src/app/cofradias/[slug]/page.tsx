@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const cofradia = getCofradia(slug);
   if (!cofradia) return { title: "Hermandad no encontrada" };
   const dia = getDay(cofradia.dia);
-  const descripcion = `${cofradia.nombre}. Sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y encierra a las ${cofradia.horario.encierro}. Horario, recorrido, titulares, historia y puntos recomendados para verla (datos de demostración).`;
+  const descripcion = `${cofradia.nombre}. Sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y encierra a las ${cofradia.horario.encierro}. Horario, recorrido oficial 2026, titulares y puntos recomendados para verla.`;
   return {
     title: `${cofradia.nombreCorto} · ${dia.nombre}`,
     description: descripcion,
@@ -121,7 +121,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                         {TIPO_PASO[paso.tipo].label}
                       </Badge>
                       <span className="text-[11px] text-cream/40">
-                        {paso.autor} · {paso.año}
+                        {paso.autor}{paso.año > 0 ? ` · ${paso.año}` : ""}
                       </span>
                     </div>
                     <h3 className="mt-2 font-display text-xl font-semibold leading-tight text-cream">

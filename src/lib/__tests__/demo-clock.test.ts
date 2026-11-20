@@ -33,7 +33,9 @@ describe("calendario litúrgico", () => {
     expect(isoDate(dayDate("domingo-ramos"))).toBe("2027-03-21");
     expect(isoDate(dayDate("sabado-santo"))).toBe("2027-03-27");
     expect(isoDate(dayDate("domingo-resurreccion"))).toBe("2027-03-28");
-    expect(DEMO_DAYS).toHaveLength(9);
+    // 10 días: Sábado de Pasión + los 9 días de la Semana Santa.
+    expect(DEMO_DAYS).toHaveLength(10);
+    expect(isoDate(dayDate("sabado-pasion"))).toBe("2027-03-20");
   });
 
   it("distingue la madrugada del Viernes Santo", () => {

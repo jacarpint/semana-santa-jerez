@@ -7,9 +7,9 @@ export function Footer() {
         <div>
           <p className="font-display text-2xl font-semibold text-cream">Carrera Oficial</p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-cream/55">
-            Proyecto ciudadano de demostración para seguir la Semana Santa de Jerez de la
-            Frontera. Horarios, recorridos e imágenes son datos de ejemplo: consulta siempre las
-            fuentes oficiales del Consejo Local de Hermandades.
+            Proyecto ciudadano para seguir la Semana Santa de Jerez de la Frontera, construido
+            sobre el programa oficial de 2026 (Unión de Hermandades) y el mapa de servicios del
+            Ayuntamiento. Aplicado al calendario de 2027: verifica siempre el programa oficial.
           </p>
         </div>
 
@@ -47,7 +47,7 @@ export function Footer() {
         <div>
           <p className="eyebrow">Proyecto</p>
           <ul className="mt-3 space-y-2 text-sm text-cream/60">
-            <li>Datos de demostración · 2027</li>
+            <li>Base oficial 2026 · calendario 2027</li>
             <li>Next.js · MapLibre · Cesium</li>
             <li>
               <Link className="transition hover:text-gold-300" href="/guia">

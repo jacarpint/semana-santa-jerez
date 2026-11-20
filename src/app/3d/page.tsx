@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ThreeDShell } from "@/components/three-d/ThreeDShell";
 import { Badge, Card, DemoNotice, SectionTitle } from "@/components/ui";
+import { TOTAL_COFRADIAS } from "@/lib/data/cofradias";
 
 export const metadata = {
   title: "Jerez en 3D",
@@ -55,7 +56,7 @@ const PASOS = [
   {
     icon: KeyRound,
     title: "Elige día y hermandad",
-    text: "Los datos son de demostración (Semana Santa 2027). Al elegir un día, el reloj salta a una hora con cofradías en la calle.",
+    text: "Datos del programa oficial 2026 aplicados a 2027. Al elegir un día, el reloj salta a una hora con cofradías en la calle.",
   },
   {
     icon: Camera,
@@ -175,7 +176,7 @@ export default function ThreeDPage() {
                 className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-cream/80 transition hover:border-gold-400/30 hover:text-cream"
               >
                 <Rocket className="h-4 w-4 text-gold-300" aria-hidden />
-                Horarios y recorridos de las 12 hermandades
+                Horarios y recorridos de las {TOTAL_COFRADIAS} hermandades
                 <ArrowRight className="ml-auto h-4 w-4 text-cream/40" aria-hidden />
               </Link>
             </div>

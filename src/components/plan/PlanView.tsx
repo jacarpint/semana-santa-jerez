@@ -70,7 +70,7 @@ function proximoHito(cofradia: Cofradia, when: Date): HitoFuturo | null {
 
 /** Plan en texto plano, listo para copiar o compartir. */
 function planComoTexto(favoritas: Cofradia[]): string {
-  const lineas = ["MI PLAN · SEMANA SANTA DE JEREZ (demostración)", ""];
+  const lineas = ["MI PLAN · SEMANA SANTA DE JEREZ (calendario 2027)", ""];
   for (const dayId of COFRADIA_DAYS) {
     const delDia = favoritas
       .filter((cofradia) => cofradia.dia === dayId)
@@ -84,7 +84,7 @@ function planComoTexto(favoritas: Cofradia[]): string {
     }
     lineas.push("");
   }
-  lineas.push("Horarios y recorridos de demostración: no son oficiales.");
+  lineas.push("Horarios base del programa oficial 2026 aplicados a 2027; verifica el programa de 2027.");
   return lineas.join("\n");
 }
 
@@ -94,7 +94,7 @@ function planComoJson(favoritas: Cofradia[]): string {
     {
       app: "carrera-oficial-jerez",
       demo: true,
-      nota: "Horarios y recorridos de demostración, no oficiales.",
+      nota: "Horarios base 2026 aplicados a 2027.",
       generado: new Date().toISOString(),
       cofradias: favoritas.map((cofradia) => ({
         slug: cofradia.slug,
@@ -113,7 +113,7 @@ function planComoJson(favoritas: Cofradia[]): string {
   );
 }
 
-const SUGERENCIAS = ["la-borriquita", "el-nazareno", "la-esperanza", "la-soledad"];
+const SUGERENCIAS = ["la-borriquita", "el-nazareno", "las-cinco-llagas", "la-soledad"];
 
 type Aviso = { tono: "ok" | "error"; texto: string } | null;
 

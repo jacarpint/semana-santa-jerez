@@ -19,7 +19,7 @@ export function CofradiaActions({ cofradia }: { cofradia: Cofradia }) {
 
   const compartir = async () => {
     const url = typeof window === "undefined" ? "" : window.location.href;
-    const texto = `${cofradia.nombreCorto} · ${cofradia.templo} · Semana Santa de Jerez (datos de demostración)`;
+    const texto = `${cofradia.nombreCorto} · ${cofradia.templo} · Semana Santa de Jerez (programa oficial 2026)`;
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {

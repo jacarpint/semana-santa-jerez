@@ -1,5 +1,19 @@
 import type { Punto, PuntoRecomendado, TipoPunto } from "../types";
 import { lugar } from "./lugares";
+import { PUNTOS_RECOMENDADOS } from "./recomendados";
+import { SERVICIOS_2026 } from "./servicios-2026";
+import { TEMPLOS_2026 } from "./templos-2026";
+
+/**
+ * Puntos de interés de la app.
+ *
+ * - Los 46 templos de salida se generan desde el programa oficial 2026
+ *   (`templos-2026.ts`).
+ * - Los servicios (sanitarios, desfibriladores, aseos, zonas PMR, puestos de
+ *   comida y pasos de peatones) proceden del mapa municipal de Semana Santa
+ *   (`servicios-2026.ts`, KML del Ayuntamiento de Jerez).
+ * - El resto son puntos editoriales del centro.
+ */
 
 type PuntoSpec = {
   id: string;
@@ -10,90 +24,12 @@ type PuntoSpec = {
 };
 
 const SPECS: PuntoSpec[] = [
-  // --- Templos donde salen las hermandades --------------------------------
-  {
-    id: "p-templo-san-miguel",
-    lugarId: "sanMiguel",
-    tipo: "templo",
-    descripcion: "Templo de salida de La Borriquita y La Soledad, en el barrio de San Miguel.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-dionisio",
-    lugarId: "sanDionisio",
-    tipo: "templo",
-    descripcion: "Sede de la Sagrada Cena, junto a la Plaza de la Asunción.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-mateo",
-    lugarId: "sanMateo",
-    tipo: "templo",
-    descripcion: "Templo de La Paz, en lo alto del barrio de San Mateo.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-santiago",
-    lugarId: "santiago",
-    tipo: "templo",
-    descripcion: "Templo de La Yedra, presidiendo la plaza del barrio de Santiago.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-juan",
-    lugarId: "sanJuan",
-    tipo: "templo",
-    descripcion: "Templo de La Coronación, en el barrio de San Juan de los Caballeros.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-victoria",
-    lugarId: "victoria",
-    tipo: "templo",
-    descripcion: "Templo del Prendimiento, en la calle Ponce.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-marcos",
-    lugarId: "sanMarcos",
-    tipo: "templo",
-    descripcion: "Templo del Nazareno, una de las salidas más multitudinarias de la semana.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-lucas",
-    lugarId: "sanLucas",
-    tipo: "templo",
-    descripcion: "Templo de la Amargura, en el barrio de San Lucas.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-santo-domingo",
-    lugarId: "santoDomingo",
-    tipo: "templo",
-    descripcion: "Templo del Despojado, junto a la Alameda Cristina.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-merced",
-    lugarId: "merced",
-    tipo: "templo",
-    descripcion: "Basílica de la Merced, salida de La Esperanza la noche del Sábado Santo.",
-    icono: "Church",
-  },
-  {
-    id: "p-templo-san-pedro",
-    lugarId: "sanPedro",
-    tipo: "templo",
-    descripcion: "Parroquia de San Pedro, salida del Resucitado el Domingo de Resurrección.",
-    icono: "Church",
-  },
   {
     id: "p-catedral",
     lugarId: "catedral",
     tipo: "templo",
     descripcion:
-      "Estación de penitencia de todas las cofradías en carrera oficial. La cuesta de acceso es el momento más solemne de la noche.",
+      "Estación de penitencia de las cofradías en carrera oficial. La cuesta de acceso es el momento más solemne.",
     icono: "Church",
   },
   {
@@ -163,9 +99,9 @@ const SPECS: PuntoSpec[] = [
   {
     id: "p-sanjuan",
     lugarId: "sanJuanPlaza",
-    tipo: "templo",
+    tipo: "plaza",
     descripcion:
-      "Junto a la iglesia de San Juan de los Caballeros. Salida del templo y primer tramo del cortejo.",
+      "Junto a la iglesia de San Juan de los Caballeros. Salida de cortejos y primer tramo del recorrido.",
     icono: "Church",
   },
   {
@@ -208,17 +144,9 @@ const SPECS: PuntoSpec[] = [
       "Parada de taxi de la Plaza del Arenal. Alternativa al coche durante los cortes de tráfico.",
     icono: "CarTaxiFront",
   },
-  {
-    id: "p-sanitaria",
-    lugarId: "jerezCentro",
-    tipo: "servicio",
-    descripcion:
-      "Punto de asistencia sanitaria del dispositivo municipal (ubicación orientativa de demostración).",
-    icono: "Cross",
-  },
 ];
 
-export const POINTS: Punto[] = SPECS.map((spec) => {
+const puntosEditoriales: Punto[] = SPECS.map((spec) => {
   const l = lugar(spec.lugarId);
   return {
     id: spec.id,
@@ -231,6 +159,8 @@ export const POINTS: Punto[] = SPECS.map((spec) => {
   };
 });
 
+export const POINTS: Punto[] = [...puntosEditoriales, ...TEMPLOS_2026, ...SERVICIOS_2026];
+
 const pointsById = new Map(POINTS.map((p) => [p.id, p]));
 
 export function getPoint(id: string): Punto {
@@ -239,119 +169,7 @@ export function getPoint(id: string): Punto {
   return found;
 }
 
-type RecomendadoSpec = {
-  id: string;
-  pointId: string;
-  cofradias: string[];
-  porque: string;
-  consejo: string;
-  aforo: PuntoRecomendado["aforo"];
-};
-
-const RECOMENDADOS: RecomendadoSpec[] = [
-  {
-    id: "r-catedral",
-    pointId: "p-catedral",
-    cofradias: ["la-borriquita", "sagrada-cena", "el-nazareno", "la-soledad", "el-resucitado"],
-    porque:
-      "La estación de penitencia frente a la Catedral es el momento culminante: el paso se detiene y suenan las marchas.",
-    consejo:
-      "Llega con una hora de antelación y colócate en la cuesta. Después de la estación el cortejo desciende hacia la Plaza de la Encarnación.",
-    aforo: "alto",
-  },
-  {
-    id: "r-arenal",
-    pointId: "p-arenal",
-    cofradias: ["sagrada-cena", "la-paz", "la-coronacion", "el-despojado"],
-    porque:
-      "El Arco del Arenal es la puerta de entrada a la carrera oficial: el cortejo se recoge antes de entrar y el público aprieta.",
-    consejo:
-      "Para ver los pasos de frente, sitúate en el lateral de Consistorio. Los niños ven mejor desde las jardineras.",
-    aforo: "alto",
-  },
-  {
-    id: "r-larga",
-    pointId: "p-larga",
-    cofradias: ["la-borriquita", "la-yedra", "el-nazareno", "la-esperanza"],
-    porque:
-      "Una recta larga permite ver el cortejo completo, con los pasos meciéndose al compás de la banda.",
-    consejo:
-      "Busca un hueco en la acera izquierda según se sube: hay menos aglomeración y las fotos salen a contraluz de las farolas.",
-    aforo: "alto",
-  },
-  {
-    id: "r-arroyo",
-    pointId: "p-arroyo",
-    cofradias: ["la-amargura", "la-soledad"],
-    porque:
-      "Plaza de barrio con el paso muy cerca y saetas improvisadas desde los balcones. El Jerez más auténtico.",
-    consejo:
-      "Es un buen punto para quien busque silencio y no masificación. Respeta el silencio durante las saetas.",
-    aforo: "bajo",
-  },
-  {
-    id: "r-santiago",
-    pointId: "p-santiago",
-    cofradias: ["la-yedra", "la-coronacion"],
-    porque:
-      "Desde la plaza de Santiago se ve bajar el cortejo por Calle Ancha entre naranjos, un plano muy fotogénico.",
-    consejo:
-      "Sube por la Cuesta de Santiago antes de las 20:00; después la calle se corta al paso del cortejo.",
-    aforo: "medio",
-  },
-  {
-    id: "r-belen",
-    pointId: "p-belen",
-    cofradias: ["la-amargura", "la-soledad"],
-    porque:
-      "Las recogidas de madrugada en San Lucas son de los momentos más íntimos de la semana.",
-    consejo:
-      "Si vas a la madrugada, lleva abrigo: la plaza se queda fría y húmeda. El encierro se ve desde la calle Santa María.",
-    aforo: "bajo",
-  },
-  {
-    id: "r-yerba",
-    pointId: "p-yerba",
-    cofradias: ["sagrada-cena", "la-paz", "el-prendimiento"],
-    porque:
-      "Combinación perfecta de tapeo y desfile: bares con terraza y el cortejo pasando a pocos metros.",
-    consejo:
-      "Reserva mesa con antelación o pide en barra temprano. A partir de las 21:00 es difícil moverse por la plaza.",
-    aforo: "medio",
-  },
-  {
-    id: "r-mamelon",
-    pointId: "p-mamelon",
-    cofradias: ["la-borriquita", "la-esperanza", "el-resucitado"],
-    porque:
-      "Plaza espaciosa del barrio alto, buen punto para ver cortejos de día y refugiarse si llueve.",
-    consejo:
-      "Ideal con niños: hay espacio, bancos y bares con aseos. El paso de la Esperanza por aquí es muy lucido.",
-    aforo: "medio",
-  },
-  {
-    id: "r-porvera",
-    pointId: "p-porvera",
-    cofradias: ["el-nazareno", "la-esperanza", "la-yedra"],
-    porque:
-      "La rampa de Porvera obliga a los costaleros a apretar: el paso se mece y la banda redobla.",
-    consejo:
-      "Sitúate en la parte baja de la rampa para ver el esfuerzo de los costaleros de frente.",
-    aforo: "bajo",
-  },
-  {
-    id: "r-alameda",
-    pointId: "p-alameda",
-    cofradias: ["el-despojado", "el-prendimiento"],
-    porque:
-      "Alameda arbolada con las cofradías del barrio de San Marcos y Santo Domingo. Ambiente tranquilo de tarde.",
-    consejo:
-      "Buen sitio para ver la salida de las cofradías y luego bajar andando a la carrera oficial en 10 minutos.",
-    aforo: "medio",
-  },
-];
-
-export const PUNTOS_RECOMENDADOS: PuntoRecomendado[] = RECOMENDADOS;
+export { PUNTOS_RECOMENDADOS };
 
 const recomendadosById = new Map(PUNTOS_RECOMENDADOS.map((r) => [r.id, r]));
 
@@ -361,7 +179,7 @@ export function getPuntoRecomendado(id: string): PuntoRecomendado {
   return found;
 }
 
-/** Recomendados para una cofradía concreta. */
+/** Recomendados por los que pasa una cofradía (calculado por proximidad). */
 export function getRecomendadosDeCofradia(cofradiaId: string): PuntoRecomendado[] {
   return PUNTOS_RECOMENDADOS.filter((r) => r.cofradias.includes(cofradiaId));
 }

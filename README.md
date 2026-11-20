@@ -2,22 +2,22 @@
 
 **Guía ciudadana, seguimiento en vivo y experiencia 3D de la Semana Santa de Jerez de la Frontera.**
 
-Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y cómo llegar sin cruzarte con un corte. Pensada para el móvil, para la calle y para una mano. Funciona **sin backend y sin claves**: incluye datos de demostración para poder recorrer la Semana Santa entera desde cualquier fecha.
+Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y cómo llegar sin cruzarte con un corte. Pensada para el móvil, para la calle y para una mano. Funciona **sin backend y sin claves** y se construye sobre el **programa oficial de la Semana Santa de Jerez 2026** (Unión de Hermandades) y el mapa de servicios del Ayuntamiento, aplicado al calendario de 2027.
 
-> **Aviso.** Los horarios, recorridos, cifras y textos incluidos son **datos de demostración**. No proceden del Consejo Local de Hermandades y Cofradías de Jerez, no son oficiales y no deben usarse para organizar la Semana Santa real. Ver [Limitaciones y aviso legal](#limitaciones-y-aviso-legal).
+> **Aviso.** Los horarios, calles y controles horarios parten del **programa oficial de 2026** publicado por la Unión de Hermandades de Jerez; se aplican al calendario de 2027. Los tiempos intermedios, los colores, la información artística y las cifras de nazarenos están interpolados o estimados. Antes de usar la información en la calle, consulta el programa oficial de 2027. Ver [Limitaciones y aviso legal](#limitaciones-y-aviso-legal).
 
 ---
 
 ## Índice
 
 - [Qué es](#qué-es)
-- [Captura conceptual](#captura-conceptual)
+- [Capturas](#capturas)
 - [Funcionalidades clave](#funcionalidades-clave)
 - [Stack](#stack)
 - [Arranque rápido](#arranque-rápido)
 - [Variables de entorno](#variables-de-entorno)
 - [Estructura de carpetas](#estructura-de-carpetas)
-- [Cómo cambiar los datos de demostración](#cómo-cambiar-los-datos-de-demostración)
+- [Datos oficiales 2026](#datos-oficiales-2026)
 - [Documentación](#documentación)
 - [Estado del proyecto](#estado-del-proyecto)
 - [Limitaciones y aviso legal](#limitaciones-y-aviso-legal)
@@ -58,7 +58,7 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 |---|
 | ![Mapa móvil](docs/capturas/07-mapa-movil.png) |
 
-> Capturas reales del prototipo (Chrome headless, 20/11/2026). El reloj arranca en modo simulación sobre la Semana Santa 2027.
+> Capturas reales del prototipo (Chrome headless, 20/11/2026). El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
 ## Funcionalidades clave
 
 | Funcionalidad | Estado |
@@ -66,7 +66,7 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Portada con "Ahora en la calle", progreso y próximo hito | ✅ |
 | Reloj de la Semana Santa con viaje en el tiempo (día + hora, ±15/30 min) | ✅ |
 | Calendario litúrgico calculado (Pascua → Domingo de Ramos → Resurrección) | ✅ |
-| Listado y ficha de las 12 hermandades (pasos, horarios, historia, curiosidades) | ✅ |
+| Listado y ficha de las **46 hermandades** del programa 2026 (pasos, horarios, recorridos, historia) | ✅ |
 | Simulación de posiciones: cabeza, cola, progreso, nazarenos y pasos | ✅ |
 | Cortes de calle fijos y dinámicos (radio de 130 m alrededor de cada cortejo) | ✅ |
 | Planificador de rutas peatonales con Dijkstra y modo silla de ruedas | ✅ |
@@ -208,21 +208,25 @@ carrera-oficial-jerez/
 
 ---
 
-## Cómo cambiar los datos de demostración
+## Datos oficiales 2026
 
-Todo el contenido de la app sale de módulos de datos aislados, sin tocar componentes:
+El dataset se genera de forma reproducible a partir de fuentes oficiales y públicas:
 
-| Qué quieres cambiar | Fichero |
+| Fuente | Para qué |
 |---|---|
-| Hermandades, horarios, pasos, recorridos, textos | `src/lib/data/cofradias.ts` |
-| Coordenadas de templos, plazas y calles | `src/lib/data/lugares.ts` |
-| Puntos de interés y recomendaciones | `src/lib/data/places.ts` |
-| Grafo peatonal y cortes fijos | `src/lib/data/streets.ts` |
-| Fechas de la Semana Santa | `src/lib/demo-clock.ts` (`DEMO_YEAR`) |
+| [Horarios e Itinerarios SS Jerez 2026](https://www.uniondehermandades.com/) (Unión de Hermandades) | 46 cofradías, templos, días, tiempos de paso, itinerarios de calles y controles horarios |
+| [Horarios Sincronizados 2026](https://www.uniondehermandades.com/) | Horas de paso de referencia por calles principales |
+| [Mapa de Servicios del Ayuntamiento](https://www.jerez.es/semanasanta) (KML) | 43 puntos reales: sanitarios, desfibriladores, aseos, zonas PMR, pasos de peatones y puestos de comida |
+| OpenStreetMap + Valhalla | Georreferenciación de calles y geometría peatonal de cada recorrido |
+| Open-Meteo | Meteorología (sin clave) |
 
-**Importante:** los recorridos se generan automáticamente al cargar el módulo (`construirRecorrido`), repartiendo el tiempo del horario entre los hitos en proporción a la distancia. Si cambias una hora de salida o de encierro, los tiempos de paso se recalculan solos.
+La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → generación de los ficheros TypeScript**. El resultado está en:
 
-El proceso completo para sustituir la demo por **datos oficiales** (con validación, versionado y licencias) está en [docs/DATOS.md](docs/DATOS.md).
+- `src/lib/data/cofradias.ts` (generado)
+- `src/lib/data/templos-2026.ts` y `servicios-2026.ts` (generados)
+- `scripts/data/` (JSON intermedio y KML de origen)
+
+Para actualizar a la temporada 2027 basta con sustituir los PDF de entrada y ejecutar el generador (ver [docs/DATOS-2026.md](docs/DATOS-2026.md)). El modelo de datos y las reglas están en [docs/DATOS.md](docs/DATOS.md).
 
 ---
 
@@ -232,7 +236,8 @@ El proceso completo para sustituir la demo por **datos oficiales** (con validaci
 |---|---|
 | [docs/PLAN-TECNICO.md](docs/PLAN-TECNICO.md) | Plan técnico completo: objetivos, personas, arquitectura, simulación, rutas, 3D, backend, riesgos y KPIs. **Empieza por aquí.** |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Diagramas de contexto, contenedores, flujos y decisiones técnicas. |
-| [docs/DATOS.md](docs/DATOS.md) | Modelo de datos, reglas de negocio, datos oficiales, validación y licencias. |
+| [docs/DATOS.md](docs/DATOS.md) | Modelo de datos, reglas de negocio, validación y licencias. |
+| [docs/DATOS-2026.md](docs/DATOS-2026.md) | Pipeline de datos oficiales 2026: fuentes, parseo, geocodificación y actualización a 2027. |
 | [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md) | Inventario de lo hecho y 24 propuestas priorizadas. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Fases, esfuerzo, equipo, calendario a la SS2027 y plan de lanzamiento. |
 | [docs/API-POSICIONES.md](docs/API-POSICIONES.md) | Contrato REST/WebSocket para conectar GPS real. |

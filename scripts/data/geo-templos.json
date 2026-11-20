@@ -1,0 +1,194 @@
+{
+  "Capilla del Colegio de San José": {
+    "lat": 36.6760869,
+    "lon": -6.1248825,
+    "osm": "Parroquia de San José",
+    "score": 0.67
+  },
+  "Capilla de los Desamparados": {
+    "lat": 36.6841442,
+    "lon": -6.1316984,
+    "osm": "Capilla del Refugio de Nuestra Señora de los Desamparados",
+    "score": 0.82
+  },
+  "Centro Pastoral de Santa Ángela de la Cruz": {
+    "lat": 36.6788734,
+    "lon": -6.1093002,
+    "osm": "Centro Pastoral Santa Ángela de la Cruz",
+    "score": 1
+  },
+  "Ermita de Guía": {
+    "lat": 36.6788009,
+    "lon": -6.1450235,
+    "osm": "Ermita de Guía",
+    "score": 1
+  },
+  "Capilla de Nuestra Señora de las Angustias": {
+    "lat": 36.6805686,
+    "lon": -6.1328202,
+    "osm": "Capilla de las Angustias",
+    "score": 1
+  },
+  "Parroquia de Nuestra Señora de Fátima": {
+    "lat": 36.6885786,
+    "lon": -6.1295206,
+    "osm": "Parroquia Nuestra Señora de Fátima",
+    "score": 1
+  },
+  "Parroquia de Madre de Dios": {
+    "lat": 36.6773054,
+    "lon": -6.1304793,
+    "osm": "Parroquia Madre de Dios",
+    "score": 1
+  },
+  "Parroquia de San Marcos": {
+    "lat": 36.6857798,
+    "lon": -6.1389425,
+    "osm": "Iglesia de San Marcos",
+    "score": 1
+  },
+  "Santa Iglesia Catedral": {
+    "lat": 36.6864996,
+    "lon": -6.1367259,
+    "osm": "Iglesia de Santo Domingo",
+    "score": 0.82
+  },
+  "Parroquia San Juan de Dios": {
+    "lat": 36.6940415,
+    "lon": -6.1493543,
+    "osm": "Parroquia de San Juan de Dios",
+    "score": 1
+  },
+  "Parroquia de San Benito": {
+    "lat": 36.7022963,
+    "lon": -6.137532,
+    "osm": "Parroquia San Benito",
+    "score": 1
+  },
+  "Parroquia de Nuestra Señora del Perpetuo Socorro": {
+    "lat": 36.6965344,
+    "lon": -6.1482065,
+    "osm": "Parroquia Nuestra Señora del Perpetuo Socorro",
+    "score": 1
+  },
+  "Parroquia San Mateo": {
+    "lat": 36.6845186,
+    "lon": -6.145702,
+    "osm": "Iglesia de San Mateo",
+    "score": 1
+  },
+  "Parroquia Santa María Madre de la Iglesia": {
+    "lat": 36.696881,
+    "lon": -6.1051537,
+    "osm": "Parroquia Santa María, Madre de la Iglesia",
+    "score": 1
+  },
+  "Parroquia de Nuestra Señora de las Viñas": {
+    "lat": 36.684779,
+    "lon": -6.1216723,
+    "osm": "Parroquia Nuestra Señora de las Viñas",
+    "score": 1
+  },
+  "Parroquia de San Miguel": {
+    "lat": 36.6198078,
+    "lon": -5.9697949,
+    "osm": "Iglesia de San Miguel",
+    "score": 1
+  },
+  "Parroquia San Juan Bautista (Los Descalzos)": {
+    "lat": 36.609476,
+    "lon": -5.9437202,
+    "osm": "Iglesia de San Juan Bautista",
+    "score": 1
+  },
+  "Parroquia de Santiago.": {
+    "lat": 36.6878342,
+    "lon": -6.1437088,
+    "osm": "Iglesia de Santiago",
+    "score": 1
+  },
+  "Parroquia de San Juan de los Caballeros": {
+    "lat": 36.6860361,
+    "lon": -6.1422868,
+    "osm": "Iglesia de San Juan de los Caballeros",
+    "score": 1
+  },
+  "Santuario de María Auxiliadora": {
+    "lat": 36.692282,
+    "lon": -6.1450895,
+    "osm": "Santuario de María Auxiliadora",
+    "score": 1
+  },
+  "Iglesia Conventual de Santo Domingo.": {
+    "lat": 36.6864996,
+    "lon": -6.1367259,
+    "osm": "Iglesia de Santo Domingo",
+    "score": 1
+  },
+  "Iglesia Conventual de la Santísima Trinidad": {
+    "lat": 36.6813052,
+    "lon": -6.1329264,
+    "osm": "Iglesia de la Santísima Trinidad",
+    "score": 1
+  },
+  "Parroquia de San Dionisio": {
+    "lat": 36.6834729,
+    "lon": -6.1383756,
+    "osm": "Iglesia de San Dionisio",
+    "score": 1
+  },
+  "Iglesia Conventual de San Francisco": {
+    "lat": 36.6815492,
+    "lon": -6.1362027,
+    "osm": "Iglesia de San Francisco",
+    "score": 1
+  },
+  "Capilla San Juan de Letrán": {
+    "lat": 36.6866575,
+    "lon": -6.1378524,
+    "osm": "Iglesia de San Juan de Letrán",
+    "score": 1
+  },
+  "Capilla de la Yedra": {
+    "lat": 36.6780484,
+    "lon": -6.131183,
+    "osm": "Ermita de La Yedra",
+    "score": 1
+  },
+  "Parroquia del Corpus Christi": {
+    "lat": 36.6820059,
+    "lon": -6.1499549,
+    "osm": "Iglesia del Corpus Christi",
+    "score": 1
+  },
+  "Parroquia de San Pedro": {
+    "lat": 36.6852735,
+    "lon": -6.134889,
+    "osm": "Iglesia de San Pedro",
+    "score": 1
+  },
+  "Ermita de San Telmo": {
+    "lat": 36.6766995,
+    "lon": -6.1334083,
+    "osm": "Ermita de San Telmo",
+    "score": 1
+  },
+  "Iglesia de la Victoria": {
+    "lat": 36.6885217,
+    "lon": -6.140691,
+    "osm": "Iglesia de la Victoria",
+    "score": 1
+  },
+  "Parroquia de Santiago": {
+    "lat": 36.6878342,
+    "lon": -6.1437088,
+    "osm": "Iglesia de Santiago",
+    "score": 1
+  },
+  "Capilla de Santa Marta": {
+    "lat": 36.684299,
+    "lon": -6.1453999,
+    "osm": "Capilla de Santa Marta",
+    "score": 1
+  }
+}

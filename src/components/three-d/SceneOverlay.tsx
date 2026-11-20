@@ -212,7 +212,7 @@ function Controls({
           ))}
         </div>
         <p className="mt-1.5 text-[11px] leading-relaxed text-cream/40">
-          Datos de demostración (Semana Santa 2027). Al elegir día, el reloj salta a una hora con
+          Datos del programa oficial 2026 aplicados a 2027. Al elegir día, el reloj salta a una hora con
           cofradías en la calle; fuera de la semana real, la escena arranca igualmente en una hora
           de cortejo.
         </p>

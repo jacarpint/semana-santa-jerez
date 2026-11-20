@@ -48,13 +48,13 @@ Snapshot del repositorio a 20/11/2026. Los números se obtienen de los módulos 
 
 | Métrica | Valor | Origen |
 |---|---:|---|
-| Días litúrgicos modelados (`DayId`) | 9 | `src/lib/types.ts` |
-| Hermandades | 12 | `COFRADIAS` en `src/lib/data/cofradias.ts` |
-| Pasos | 23 | `Cofradia.pasos` |
-| Hermanos declarados (suma) | 11.800 | `Cofradia.hermanos` |
-| Nazarenos declarados (suma) | 4.420 | `Cofradia.nazarenos` |
+| Días litúrgicos modelados (`DayId`) | 10 (incluye Sábado de Pasión) | `src/lib/types.ts` |
+| Hermandades | 46 | `COFRADIAS` en `src/lib/data/cofradias.ts` |
+| Pasos | 79 | `Cofradia.pasos` |
+| Hermanos estimados (suma) | 16.078 | `Cofradia.hermanos` |
+| Nazarenos estimados (suma) | 7.168 | `Cofradia.nazarenos` |
 | Lugares georreferenciados | 59 (25 aproximados) | `LUGARES` en `src/lib/data/lugares.ts` |
-| Puntos de interés | 16 | `POINTS` en `src/lib/data/places.ts` |
+| Puntos de interés | 104 (15 editoriales + 46 templos + 43 servicios) | `POINTS` en `src/lib/data/places.ts` |
 | Puntos recomendados | 10 | `PUNTOS_RECOMENDADOS` |
 | Nodos del grafo peatonal | 45 | `GRAPH_NODES` en `src/lib/data/streets.ts` |
 | Aristas del grafo peatonal | 58 (6 con escalones) | `GRAPH_EDGES` |
@@ -661,7 +661,9 @@ El frontend debe rechazar (o degradar a demo) un dataset cuyo `schemaVersion` no
 
 ## 11. Qué no se puede afirmar
 
-Lista de afirmaciones que **no** deben aparecer en la web, en notas de prensa ni en conversaciones con instituciones mientras el dataset sea de demostración:
+> **Actualización (20/11/2026).** El dataset ya incorpora el programa oficial de 2026 (46 hermandades y sus controles horarios) y el mapa de servicios del Ayuntamiento; ver [DATOS-2026.md](./DATOS-2026.md). Las afirmaciones de esta sección se mantienen como aviso: no deben presentarse como «horarios oficiales de 2027», y los tiempos intermedios, colores y aforos siguen siendo estimaciones.
+
+Lista de afirmaciones que **no** deben aparecer en la web, en notas de prensa ni en conversaciones con instituciones mientras no se valide el programa de 2027:
 
 1. ❌ "Horarios oficiales de la Semana Santa de Jerez". Los horarios actuales son verosímiles, no oficiales.
 2. ❌ "Itinerarios oficiales". Los recorridos son aproximaciones sobre coordenadas reales, no los itinerarios aprobados.

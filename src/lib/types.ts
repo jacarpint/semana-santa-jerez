@@ -1,13 +1,15 @@
 /**
  * Modelo de datos de la aplicación.
  *
- * IMPORTANTE: los horarios y recorridos incluidos en `src/lib/data` son datos
- * de DEMOSTRACIÓN, inspirados en la Semana Santa de Jerez pero no oficiales.
- * El modelo está pensado para sustituirlos por datos del Consejo Local de
- * Hermandades o por una API/backoffice sin tocar la UI.
+ * IMPORTANTE: el dataset de `src/lib/data` se genera a partir del programa
+ * oficial "Horarios e Itinerarios de la Semana Santa de Jerez 2026" (Unión de
+ * Hermandades) y del mapa de servicios del Ayuntamiento. Los horarios de 2026
+ * se aplican al calendario de 2027, los tiempos intermedios se interpolan
+ * entre controles oficiales y la cartografía procede de OpenStreetMap.
  */
 
 export type DayId =
+  | "sabado-pasion"
   | "domingo-ramos"
   | "lunes-santo"
   | "martes-santo"
@@ -91,8 +93,13 @@ export interface Cofradia {
   colores: ColoresCofradia;
   /** Número de hermanos de la corporación. */
   hermanos: number;
-  /** Nazarenos aproximados que forman el cortejo. */
+  /** Nazarenos aproximados que forman el cortejo (estimados si no hay dato oficial). */
   nazarenos: number;
+  /**
+   * Tiempo de paso oficial del cortejo en minutos ("TIEMPO DE PASO" del
+   * programa de la Unión de Hermandades). Si falta, se estima por nazarenos.
+   */
+  tiempoPasoMin?: number;
   pasos: Paso[];
   horario: Horario;
   recorrido: Recorrido;

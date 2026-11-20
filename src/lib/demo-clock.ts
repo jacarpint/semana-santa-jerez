@@ -58,6 +58,16 @@ const PALM_2027 = palmSunday(DEMO_YEAR);
 /** Fechas de la Semana Santa de demostración (2027). */
 export const DEMO_DAYS: DemoDay[] = [
   {
+    id: "sabado-pasion",
+    nombre: "Sábado de Pasión",
+    nombreCorto: "S. Pasión",
+    fecha: isoDate(addDays(PALM_2027, -1)),
+    descripcion:
+      "El sábado anterior a la Semana Santa procesiona la hermandad de Guadalcacín hasta el centro de Jerez.",
+    color: "#8c7a5b",
+    horaSugerida: "12:00",
+  },
+  {
     id: "domingo-ramos",
     nombre: "Domingo de Ramos",
     nombreCorto: "D. Ramos",

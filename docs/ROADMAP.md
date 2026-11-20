@@ -93,10 +93,10 @@ gantt
 - App Next.js 16 + React 19 + TypeScript con portada, hermandades, fichas, mapa en vivo, rutas, guía, "mi plan" y vista 3D.
 - Simulador determinista basado en horarios e hitos.
 - Cortes fijos y dinámicos, planificador de rutas con Dijkstra y modo silla de ruedas.
-- Datos demo de 12 hermandades, 45 nodos de grafo, 59 lugares, 10 puntos recomendados.
+- Programa oficial 2026 integrado: 46 hermandades, 79 pasos, recorridos con geometría real, 43 servicios municipales y 10 puntos recomendados.
 - PWA instalable, service worker, SEO técnico, API simulada.
 - Vista 3D con Cesium sobre Google Photorealistic 3D Tiles y fallback estilizado sin clave.
-- Tests unitarios de calendario, simulador y rutas (28 tests).
+- Tests unitarios de calendario, simulador y rutas (30 tests).
 - Documentación (este conjunto de documentos).
 
 **Definición de hecho:** `npm run typecheck` pasa, los tests pasan, la app se instala como PWA y recorre la semana entera con el reloj simulado sin errores.

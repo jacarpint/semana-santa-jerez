@@ -315,7 +315,7 @@ function MapaContenido() {
                   <p className="mt-1 font-display text-xl text-cream">{label}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Datos de demostración" : "En directo"}</Badge>
+                  <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
                   <span className="text-[10px] text-cream/35">{mode === "simulado" ? "Reloj simulado" : "Reloj real"}</span>
                 </div>
               </div>
@@ -380,7 +380,7 @@ function MapaContenido() {
                     {snapshot.vivos.length > 0 && (
                       <p className="px-1 text-[11px] leading-relaxed text-cream/35">
                         Toca una cofradía para seguir su cabeza en el mapa. El cortejo se dibuja con los
-                        nazarenos y los pasos según los horarios de demostración.
+                        nazarenos y los pasos según los horarios oficiales de 2026.
                       </p>
                     )}
                   </div>
@@ -422,7 +422,7 @@ function MapaContenido() {
               <div className="shrink-0 space-y-2 border-t border-white/[0.06] px-3 py-3">
                 <DemoNotice compact />
                 <p className="text-[10px] leading-relaxed text-cream/35">
-                  La posición de cada cortejo se calcula con sus horarios de demostración: no es GPS.
+                  La posición se calcula con los horarios oficiales de 2026 aplicados a 2027: no es GPS.
                   {snapshot.siguiente
                     ? ` Próximo hito: ${snapshot.siguiente.descripcion} en ${fmtMinutos(snapshot.siguiente.minutos)}.`
                     : ""}

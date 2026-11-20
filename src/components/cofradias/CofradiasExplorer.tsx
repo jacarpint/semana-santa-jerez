@@ -173,7 +173,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
               {filtradas.length === 1
                 ? "1 hermandad"
                 : `${filtradas.length} hermandades`}
-              {hayFiltros ? " con los filtros aplicados" : " en la Semana Santa de demostración"}
+              {hayFiltros ? " con los filtros aplicados" : " en la Semana Santa de 2027"}
             </p>
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline">

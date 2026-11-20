@@ -176,7 +176,7 @@ add_text(s, Inches(0.85), Inches(4.05), Inches(7.6), Inches(1.4),
          [{"text": "Guía ciudadana, seguimiento en vivo de cada cortejo, rutas que esquivan las calles cortadas "
                    "y una representación 3D de la semana sobre Google Photorealistic 3D Tiles.",
            "size": 15, "color": MUTED, "line_spacing": 1.25}])
-for i, label in enumerate(["12 hermandades", "9 días", "3D fotorrealista", "PWA sin instalar"]):
+for i, label in enumerate(["46 hermandades", "10 días", "3D fotorrealista", "PWA sin instalar"]):
     chip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.85 + i * 2.55), Inches(5.55), Inches(2.35), Inches(0.42))
     chip.fill.solid()
     chip.fill.fore_color.rgb = PANEL_2
@@ -196,9 +196,9 @@ s = add_slide()
 add_kicker(s, "El punto de partida")
 add_title(s, "Jerez vive la Semana Santa, pero la información está dispersa",
           "Miles de personas se mueven cada día sin una herramienta única para saber qué pasa, por dónde van los cortejos y cómo llegar.")
-add_stat(s, Inches(0.85), Inches(2.55), Inches(2.7), "12", "hermandades en carrera oficial")
-add_stat(s, Inches(3.75), Inches(2.55), Inches(2.7), "≈4.420", "nazarenos en los cortejos")
-add_stat(s, Inches(6.65), Inches(2.55), Inches(2.7), "59 h", "de cortejo acumuladas")
+add_stat(s, Inches(0.85), Inches(2.55), Inches(2.7), "46", "hermandades en carrera oficial")
+add_stat(s, Inches(3.75), Inches(2.55), Inches(2.7), "≈7.168", "nazarenos en los cortejos")
+add_stat(s, Inches(6.65), Inches(2.55), Inches(2.7), "345 h", "de cortejo acumuladas")
 add_stat(s, Inches(9.55), Inches(2.55), Inches(2.7), "0", "apps ciudadanas de referencia")
 
 pains = [
@@ -350,8 +350,8 @@ add_text(s, Inches(0.85), Inches(2.05), Inches(5.6), Inches(2.6), [
     {"text": "Stack del prototipo", "size": 15, "bold": True, "color": GOLD_SOFT, "space_after": 8},
     {"text": "Next.js 16 · React 19 · TypeScript · Tailwind CSS 4", "size": 12, "color": CREAM, "space_after": 4},
     {"text": "MapLibre GL · Cesium 1.147 · Google 3D Tiles (opcional)", "size": 12, "color": CREAM, "space_after": 4},
-    {"text": "Open-Meteo · Nominatim/OSM · PWA con service worker", "size": 12, "color": CREAM, "space_after": 4},
-    {"text": "Vitest: 28 pruebas del calendario, el simulador y las rutas", "size": 12, "color": CREAM},
+    {"text": "Programa oficial 2026 · OSM + Valhalla · Open-Meteo · PWA", "size": 12, "color": CREAM, "space_after": 4},
+    {"text": "Vitest: 30 pruebas del calendario, el simulador y las rutas", "size": 12, "color": CREAM},
 ])
 add_text(s, Inches(0.85), Inches(4.55), Inches(5.6), Inches(2.2), [
     {"text": "Backend propuesto (Fase 2)", "size": 15, "bold": True, "color": GOLD_SOFT, "space_after": 8},

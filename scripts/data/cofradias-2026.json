@@ -1,0 +1,5777 @@
+[
+  {
+    "pagina": 1,
+    "dia": "Sábado de Pasión",
+    "nombre": "Hermandad del Santísimo Sacramento y Cofradía de Nazarenos de Nuestro Señor Jesús Nazareno en su Entrega, María Santísima Reina de los Ángeles y San Francisco de Asís.",
+    "templo": "Parroquia de San Enrique y Santa Teresa (Guadalcacín)",
+    "orden": "Primera",
+    "tiempoPaso": 15,
+    "pasos": 1,
+    "itinerario": "Pl. Ntro. Padre Jesús de la Entrega, Divina Pastora, San Isidro, Santa María del Pino, Caulina, Av. Nueva Jarilla, Pistacho, Tomasa Pinilla, Cerón, Av. San José Obrero, Av. Descartes (lado izquierdo), Av. Espera, Glorieta a la Libertad de Expresión (lado derecho), Av. del Altillo, Av. del Ejército, Av. Álvaro Domecq, Pl. del Caballo, Santo Domingo, Nuño de Caña, Zaragoza, Compañía de María, Pl San Andrés, Antona de Dios, Bizcocheros, Larga, Rotonda de los Casinos, Larga, Pl. del Banco, Eguilaz, Pl. del Clavo, Tornería, Pl. Rafael Rivero, San Marcos, Pl. San Marcos, ESTACIÓN DE PENITENCIA, Pl. San Marcos, San Marcos, Pl. Rafael Rivero, Puerta Sevilla, Alameda Cristina, Mamelón, Eguiluz, Pl. Aladro, Santo Domingo, Fernando Viola, Av. de México, Córdoba, Paseo de la Rosaleda, Av. de la Feria, Rotonda de los Caballos de Colores (lado derecho), Av. da Europa, Av. de la Granja, Rotonda Monumento Michelin (lado izquierdo), Ctra. Jerez-Guadalcacín, Av. Nueva Jarilla, Caulina, Santa María del Pino, San Isidro, Divina Pastora, Pl. Ntro. Padre Jesús de la Entrega.",
+    "calles": [
+      "Pl. Ntro. Padre Jesús de la Entrega",
+      "Divina Pastora",
+      "San Isidro",
+      "Santa María del Pino",
+      "Caulina",
+      "Av. Nueva Jarilla",
+      "Pistacho",
+      "Tomasa Pinilla",
+      "Cerón",
+      "Av. San José Obrero",
+      "Av. Descartes",
+      "Av. Espera",
+      "Glorieta a la Libertad de Expresión",
+      "Av. del Altillo",
+      "Av. del Ejército",
+      "Av. Álvaro Domecq",
+      "Pl. del Caballo",
+      "Santo Domingo",
+      "Nuño de Caña",
+      "Zaragoza",
+      "Compañía de María",
+      "Pl San Andrés",
+      "Antona de Dios",
+      "Bizcocheros",
+      "Larga",
+      "Rotonda de los Casinos",
+      "Larga",
+      "Pl. del Banco",
+      "Eguilaz",
+      "Pl. del Clavo",
+      "Tornería",
+      "Pl. Rafael Rivero",
+      "San Marcos",
+      "Pl. San Marcos",
+      "ESTACIÓN DE PENITENCIA",
+      "Pl. San Marcos",
+      "San Marcos",
+      "Pl. Rafael Rivero",
+      "Puerta Sevilla",
+      "Alameda Cristina",
+      "Mamelón",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Santo Domingo",
+      "Fernando Viola",
+      "Av. de México",
+      "Córdoba",
+      "Paseo de la Rosaleda",
+      "Av. de la Feria",
+      "Rotonda de los Caballos de Colores",
+      "Av. da Europa",
+      "Av. de la Granja",
+      "Rotonda Monumento Michelin",
+      "Ctra. Jerez-Guadalcacín",
+      "Av. Nueva Jarilla",
+      "Caulina",
+      "Santa María del Pino",
+      "San Isidro",
+      "Divina Pastora",
+      "Pl. Ntro. Padre Jesús de la Entrega"
+    ],
+    "controlsHeader": "SALIDA SAN MARCOS FUERA SAN MARCOS ENTRADA",
+    "tokens": [
+      "12:15",
+      "19:05",
+      "19:25",
+      "19:40",
+      "19:55",
+      "3:30",
+      "3:45"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "12:15",
+        "fecha": "2026-03-28T11:15:00.000Z"
+      },
+      {
+        "grupo": "sanMarcos",
+        "rol": "cruz",
+        "hora": "19:05",
+        "fecha": "2026-03-28T18:05:00.000Z"
+      },
+      {
+        "grupo": "sanMarcos",
+        "rol": "ult",
+        "hora": "19:25",
+        "fecha": "2026-03-28T18:25:00.000Z"
+      },
+      {
+        "grupo": "fueraSanMarcos",
+        "rol": "cruz",
+        "hora": "19:40",
+        "fecha": "2026-03-28T18:40:00.000Z"
+      },
+      {
+        "grupo": "fueraSanMarcos",
+        "rol": "ult",
+        "hora": "19:55",
+        "fecha": "2026-03-28T18:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "3:30",
+        "fecha": "2026-03-29T01:30:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "3:45",
+        "fecha": "2026-03-29T01:45:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-27"
+  },
+  {
+    "pagina": 2,
+    "dia": "Domingo de Ramos",
+    "nombre": "Ilustre y Lasaliana Hermandad y Cofradía de Nazarenos de Cristo Rey en su Entrada Triunfal en Jerusalén, Nuestra Señora de la Estrella y San Juan Bautista de la Salle",
+    "templo": "Capilla del Colegio de San José",
+    "orden": "Primera",
+    "tiempoPaso": 48,
+    "pasos": 2,
+    "itinerario": "Pasaje Hermano Eleuterio José, Pl. Nuestro Padre Jesús de la Sagrada Cena, Pl. San Marcos, Pl. Rafael Rivero, Pta. de Sevilla, Alameda Cristina (lado izquierdo), Pl. Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo, Barranco, Curtidores, Pl. Peones, Carpintería Baja, Carmen, Sedería, Pl. Plateros, Sto. Ángel, Tornería, Pl. Rafael Rivero, Pl. San Marcos, Pl. Nuestro Padre Jesús de la Sagrada Cena, Pasaje Hermano Eleuterio José.",
+    "calles": [
+      "Pasaje Hermano Eleuterio José",
+      "Pl. Nuestro Padre Jesús de la Sagrada Cena",
+      "Pl. San Marcos",
+      "Pl. Rafael Rivero",
+      "Pta. de Sevilla",
+      "Alameda Cristina",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Pl. Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Pl. Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Pl. Rafael Rivero",
+      "Pl. San Marcos",
+      "Pl. Nuestro Padre Jesús de la Sagrada Cena",
+      "Pasaje Hermano Eleuterio José"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:30",
+      "17:40",
+      "18:28",
+      "19:00",
+      "19:48",
+      "19:35",
+      "20:23",
+      "19:45",
+      "20:33",
+      "22:20",
+      "23:15"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:30",
+        "fecha": "2026-03-29T14:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "17:40",
+        "fecha": "2026-03-29T15:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:28",
+        "fecha": "2026-03-29T16:28:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:00",
+        "fecha": "2026-03-29T17:00:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:48",
+        "fecha": "2026-03-29T17:48:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:35",
+        "fecha": "2026-03-29T17:35:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:23",
+        "fecha": "2026-03-29T18:23:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "19:45",
+        "fecha": "2026-03-29T17:45:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:33",
+        "fecha": "2026-03-29T18:33:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:20",
+        "fecha": "2026-03-29T20:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:15",
+        "fecha": "2026-03-29T21:15:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 3,
+    "dia": "Domingo de Ramos",
+    "nombre": "Muy Ilustre, Antigua y Venerable Hermandad del Santísimo Cristo de la Coronación de Espinas, María Santísima de la Paz en su Mayor Aflicción y San Juan Bautista",
+    "templo": "Capilla de los Desamparados",
+    "orden": "Segunda",
+    "tiempoPaso": 33,
+    "pasos": 2,
+    "itinerario": "Arcos, Gaspar Fernández, Bizcocheros, Antona de Dios, Pl. San Andrés, Compañía de María, Zaragoza, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Pl. Monti, Pl. Arenal (lado derecho), Corredera, Pl. Esteve, Sta. María, Cerrón, Arcos.",
+    "calles": [
+      "Arcos",
+      "Gaspar Fernández",
+      "Bizcocheros",
+      "Antona de Dios",
+      "Pl. San Andrés",
+      "Compañía de María",
+      "Zaragoza",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Pl. Monti",
+      "Pl. Arenal",
+      "Corredera",
+      "Pl. Esteve",
+      "Sta. María",
+      "Cerrón",
+      "Arcos"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:40",
+      "18:30",
+      "19:03",
+      "19:50",
+      "20:23",
+      "20:25",
+      "20:58",
+      "20:35",
+      "21:08",
+      "22:35",
+      "23:40"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:40",
+        "fecha": "2026-03-29T14:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:30",
+        "fecha": "2026-03-29T16:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:03",
+        "fecha": "2026-03-29T17:03:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:50",
+        "fecha": "2026-03-29T17:50:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:23",
+        "fecha": "2026-03-29T18:23:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:25",
+        "fecha": "2026-03-29T18:25:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:58",
+        "fecha": "2026-03-29T18:58:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:35",
+        "fecha": "2026-03-29T18:35:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:08",
+        "fecha": "2026-03-29T19:08:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:35",
+        "fecha": "2026-03-29T20:35:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:40",
+        "fecha": "2026-03-29T21:40:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 4,
+    "dia": "Domingo de Ramos",
+    "nombre": "Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús de la Pasión, Negaciones y Lágrimas de San Pedro, Angustia de María Madre de la Iglesia, y Santa Ángela de la Cruz",
+    "templo": "Centro Pastoral de Santa Ángela de la Cruz",
+    "orden": "Tercera",
+    "tiempoPaso": 18,
+    "pasos": 1,
+    "itinerario": "Playa del Rompidillo, Fresa, Frambuesa, Alborán, Dra. Josefa de los Reyes, Paseo de las Delicias, Ronda de los Viñedos, Magallanes, Ronda de los Alunados, Av. de la Universidad, Jorge Bocuze, Pintor Muñoz Cebrian, Clavel, Pl. San Andrés, Sta. Rosa, Zaragoza, Pl. Aladro, Palquillo, CARRERA OFICIAL, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Pl. Rafael Rivero, Pl. Aladro, Calle Zaragoza, Av. Virgen de Fátima, Ronda del Pelirón, Ronda de los Viñedos, Paseo de las Delicias, República Saharaui, Frambuesa, Fresa, Playa del Rompidillo.",
+    "calles": [
+      "Playa del Rompidillo",
+      "Fresa",
+      "Frambuesa",
+      "Alborán",
+      "Dra. Josefa de los Reyes",
+      "Paseo de las Delicias",
+      "Ronda de los Viñedos",
+      "Magallanes",
+      "Ronda de los Alunados",
+      "Av. de la Universidad",
+      "Jorge Bocuze",
+      "Pintor Muñoz Cebrian",
+      "Clavel",
+      "Pl. San Andrés",
+      "Sta. Rosa",
+      "Zaragoza",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Pl. Rafael Rivero",
+      "Pl. Aladro",
+      "Calle Zaragoza",
+      "Av. Virgen de Fátima",
+      "Ronda del Pelirón",
+      "Ronda de los Viñedos",
+      "Paseo de las Delicias",
+      "República Saharaui",
+      "Frambuesa",
+      "Fresa",
+      "Playa del Rompidillo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:05",
+      "19:05",
+      "19:23",
+      "20:25",
+      "20:43",
+      "21:00",
+      "21:18",
+      "21:10",
+      "21:28",
+      "1:55",
+      "2:10"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:05",
+        "fecha": "2026-03-29T14:05:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:05",
+        "fecha": "2026-03-29T17:05:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:23",
+        "fecha": "2026-03-29T17:23:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:25",
+        "fecha": "2026-03-29T18:25:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:43",
+        "fecha": "2026-03-29T18:43:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:00",
+        "fecha": "2026-03-29T19:00:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:18",
+        "fecha": "2026-03-29T19:18:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:10",
+        "fecha": "2026-03-29T19:10:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:28",
+        "fecha": "2026-03-29T19:28:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:55",
+        "fecha": "2026-03-29T23:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:10",
+        "fecha": "2026-03-30T01:10:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 5,
+    "dia": "Domingo de Ramos",
+    "nombre": "Real, Fervorosa, Piadosa y Mercedaria Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús del Consuelo en el Desprecio de Herodes, Madre de Dios de la Misericordia y San Cristóbal Mártir",
+    "templo": "Basílica de Nuestra Señora de la Merced Coronada",
+    "orden": "Cuarta",
+    "tiempoPaso": 28,
+    "pasos": 2,
+    "itinerario": "Merced, Pl. Santiago, Ancha, Porvera, Gaitán, San Juan Grande, Carruaje, Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Sto. Ángel, Tornería, Rafael Rivero, Porvera, Ancha, Pl. Santiago, Merced, Basílica Ntra. Sra. de la Merced Coronada.",
+    "calles": [
+      "Merced",
+      "Pl. Santiago",
+      "Ancha",
+      "Porvera",
+      "Gaitán",
+      "San Juan Grande",
+      "Carruaje",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Porvera",
+      "Ancha",
+      "Pl. Santiago",
+      "Merced",
+      "Basílica Ntra. Sra. de la Merced Coronada"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:20",
+      "19:25",
+      "19:53",
+      "20:45",
+      "21:13",
+      "21:20",
+      "21:48",
+      "21:30",
+      "21:58",
+      "1:00",
+      "2:00"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:20",
+        "fecha": "2026-03-29T15:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:25",
+        "fecha": "2026-03-29T17:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:53",
+        "fecha": "2026-03-29T17:53:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:45",
+        "fecha": "2026-03-29T18:45:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:13",
+        "fecha": "2026-03-29T19:13:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:20",
+        "fecha": "2026-03-29T19:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:48",
+        "fecha": "2026-03-29T19:48:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:30",
+        "fecha": "2026-03-29T19:30:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:58",
+        "fecha": "2026-03-29T19:58:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:00",
+        "fecha": "2026-03-29T23:00:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:00",
+        "fecha": "2026-03-30T01:00:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 6,
+    "dia": "Domingo de Ramos",
+    "nombre": "Piadosa Hermandad y Cofradía de Nazarenos del Santísimo Cristo del Perdón, María Santísima del Perpetuo Socorro y San José Obrero",
+    "templo": "Ermita de Guía",
+    "orden": "Quinta",
+    "tiempoPaso": 28,
+    "pasos": 2,
+    "itinerario": "Pasaje del Santísimo Cristo del Perdón, Ermita de Guía, Calzada del Arroyo, Arco del Arroyo, Pl. del Arroyo, José Luis Díez, Padre Luis Bellido, Pl. Plateros, Sto. Ángel, Tornería, Rafael Rivero, Porvera, San Juan de Dios, San Juan Grande, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo, Arco del Arroyo, Calzada del Arroyo, Ermita de Guía, Pasaje del Santísimo Cristo del Perdón.",
+    "calles": [
+      "Pasaje del Santísimo Cristo del Perdón",
+      "Ermita de Guía",
+      "Calzada del Arroyo",
+      "Arco del Arroyo",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Padre Luis Bellido",
+      "Pl. Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Porvera",
+      "San Juan de Dios",
+      "San Juan Grande",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Arco del Arroyo",
+      "Calzada del Arroyo",
+      "Ermita de Guía",
+      "Pasaje del Santísimo Cristo del Perdón"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:25",
+      "19:55",
+      "20:23",
+      "21:15",
+      "21:43",
+      "21:50",
+      "22:18",
+      "22:00",
+      "22:28",
+      "23:25",
+      "0:10"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:25",
+        "fecha": "2026-03-29T15:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:55",
+        "fecha": "2026-03-29T17:55:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:23",
+        "fecha": "2026-03-29T18:23:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:15",
+        "fecha": "2026-03-29T19:15:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:43",
+        "fecha": "2026-03-29T19:43:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:50",
+        "fecha": "2026-03-29T19:50:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:18",
+        "fecha": "2026-03-29T20:18:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:00",
+        "fecha": "2026-03-29T20:00:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:28",
+        "fecha": "2026-03-29T20:28:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:25",
+        "fecha": "2026-03-29T21:25:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:10",
+        "fecha": "2026-03-29T22:10:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 7,
+    "dia": "Domingo de Ramos",
+    "nombre": "Antigua y Venerable Hermandad de Nuestra Señora de las Angustias",
+    "templo": "Capilla de Nuestra Señora de las Angustias",
+    "orden": "Sexta",
+    "tiempoPaso": 12,
+    "pasos": 1,
+    "itinerario": "Plaza de las Angustias (lado derecho), Higueras, Medina, Honda, Bizcocheros, Caracuel, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Alameda Vieja, Conde de Bayona, San Agustín, Santa Cecilia, Plaza León XIII, Barja, Antón Daza, Ramón de Cala, Molineros, Plaza de las Angustias.",
+    "calles": [
+      "Plaza de las Angustias",
+      "Higueras",
+      "Medina",
+      "Honda",
+      "Bizcocheros",
+      "Caracuel",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Alameda Vieja",
+      "Conde de Bayona",
+      "San Agustín",
+      "Santa Cecilia",
+      "Plaza León XIII",
+      "Barja",
+      "Antón Daza",
+      "Ramón de Cala",
+      "Molineros",
+      "Plaza de las Angustias"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:50",
+      "20:25",
+      "20:37",
+      "21:45",
+      "21:57",
+      "22:20",
+      "22:32",
+      "22:30",
+      "22:42",
+      "0:20",
+      "0:35"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:50",
+        "fecha": "2026-03-29T16:50:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:25",
+        "fecha": "2026-03-29T18:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:37",
+        "fecha": "2026-03-29T18:37:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:45",
+        "fecha": "2026-03-29T19:45:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:57",
+        "fecha": "2026-03-29T19:57:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:20",
+        "fecha": "2026-03-29T20:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:32",
+        "fecha": "2026-03-29T20:32:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:30",
+        "fecha": "2026-03-29T20:30:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:42",
+        "fecha": "2026-03-29T20:42:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:20",
+        "fecha": "2026-03-29T22:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:35",
+        "fecha": "2026-03-29T22:35:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-28"
+  },
+  {
+    "pagina": 8,
+    "dia": "Lunes Santo",
+    "nombre": "Hermandad Sacramental de la Santísima Trinidad, Trono de Misericordia y Cofradía de Nazarenos del Santísimo Cristo de la Sed, Amparo de María Santísima y Santa Teresa de Calcuta",
+    "templo": "Parroquia del Santísimo Cristo de la Sed",
+    "orden": "Primera",
+    "tiempoPaso": 18,
+    "pasos": 1,
+    "itinerario": "Arquitecto Hernández Rubio, José de Soto y Molina, Miguel Hue, Arquitecto José Vargas, Avenida Blas Infante, Glorieta Cuatro Caminos, Alcubilla, Puerto, Armas, Plaza Monti, Pozuelo, Latorre, Consistorio, Plaza de la Yerba, Conde Cañete del Pinar, Plaza Plateros, Plaza Santo Ángel, Tornería, Plaza Rafael Rivero, Alameda Cristina (lado izquierdo), Sevilla, Eguiluz, Plaza Aladro, CARRERA OFICIAL, Plaza de la Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Plaza del Arroyo, Calzada del Arroyo, Ermita de Guía, Pasaje Cristo del Perdón, Avenida de Sanlúcar, Glorieta Cuatro Caminos, Avenida Blas Infante, Historiador Bartolomé Gutiérrez, Rendón Sarmiento, Marcelo Villalobos, Juana Aguilar Pazos, Arquitecto Hernández Rubio,",
+    "calles": [
+      "Arquitecto Hernández Rubio",
+      "José de Soto y Molina",
+      "Miguel Hue",
+      "Arquitecto José Vargas",
+      "Avenida Blas Infante",
+      "Glorieta Cuatro Caminos",
+      "Alcubilla",
+      "Puerto",
+      "Armas",
+      "Plaza Monti",
+      "Pozuelo",
+      "Latorre",
+      "Consistorio",
+      "Plaza de la Yerba",
+      "Conde Cañete del Pinar",
+      "Plaza Plateros",
+      "Plaza Santo Ángel",
+      "Tornería",
+      "Plaza Rafael Rivero",
+      "Alameda Cristina",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "CARRERA OFICIAL",
+      "Plaza de la Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Plaza del Arroyo",
+      "Calzada del Arroyo",
+      "Ermita de Guía",
+      "Pasaje Cristo del Perdón",
+      "Avenida de Sanlúcar",
+      "Glorieta Cuatro Caminos",
+      "Avenida Blas Infante",
+      "Historiador Bartolomé Gutiérrez",
+      "Rendón Sarmiento",
+      "Marcelo Villalobos",
+      "Juana Aguilar Pazos",
+      "Arquitecto Hernández Rubio"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "14:20",
+      "17:55",
+      "18:13",
+      "19:15",
+      "19:33",
+      "19:50",
+      "20:08",
+      "20:00",
+      "20:18",
+      "22:40",
+      "23:00"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "14:20",
+        "fecha": "2026-03-30T12:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "17:55",
+        "fecha": "2026-03-30T15:55:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:13",
+        "fecha": "2026-03-30T16:13:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:15",
+        "fecha": "2026-03-30T17:15:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:33",
+        "fecha": "2026-03-30T17:33:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:50",
+        "fecha": "2026-03-30T17:50:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:08",
+        "fecha": "2026-03-30T18:08:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:00",
+        "fecha": "2026-03-30T18:00:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:18",
+        "fecha": "2026-03-30T18:18:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:40",
+        "fecha": "2026-03-30T20:40:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:00",
+        "fecha": "2026-03-30T21:00:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 9,
+    "dia": "Lunes Santo",
+    "nombre": "Hermandad de la Santa Cruz y Cofradía de Nazarenos de Nuestro Señor Jesús de la Paz en el Desprecio del Pueblo, Santísimo Cristo de las Misericordias, María Santísima Refugio de Pecadores, Gloriosa Virgen de Fátima y Bendito Patriarca San José",
+    "templo": "Parroquia de Nuestra Señora de Fátima",
+    "orden": "Segunda",
+    "tiempoPaso": 25,
+    "pasos": 2,
+    "itinerario": "Antonio Mejías Bienvenida, Juan Antonio Romero, Zaragoza, S. Cayetano, Sto. Domingo, Pl. Aladro, CARRERA OFICIAL, Pl. Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo, José Luis Díez, Limones, Pl. del Carmen, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Alameda Cristina (lado derecho), Marqués Casa Domecq (lado derecho), Pl. Aladro, Zaragoza, Circo, Juan Antonio Romero, Manuel Rodríguez Manolete, José Gómez Gallito, Juan Belmonte, Martín Ferrador, Antonio Mejías Bienvenida.",
+    "calles": [
+      "Antonio Mejías Bienvenida",
+      "Juan Antonio Romero",
+      "Zaragoza",
+      "S. Cayetano",
+      "Sto. Domingo",
+      "Pl. Aladro",
+      "CARRERA OFICIAL",
+      "Pl. Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Limones",
+      "Pl. del Carmen",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Alameda Cristina",
+      "Marqués Casa Domecq",
+      "Pl. Aladro",
+      "Zaragoza",
+      "Circo",
+      "Juan Antonio Romero",
+      "Manuel Rodríguez Manolete",
+      "José Gómez Gallito",
+      "Juan Belmonte",
+      "Martín Ferrador",
+      "Antonio Mejías Bienvenida"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:50",
+      "18:15",
+      "18:40",
+      "19:35",
+      "20:00",
+      "20:10",
+      "20:35",
+      "20:20",
+      "20:45",
+      "0:50",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:50",
+        "fecha": "2026-03-30T14:50:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:15",
+        "fecha": "2026-03-30T16:15:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:40",
+        "fecha": "2026-03-30T16:40:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:35",
+        "fecha": "2026-03-30T17:35:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:00",
+        "fecha": "2026-03-30T18:00:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:10",
+        "fecha": "2026-03-30T18:10:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:35",
+        "fecha": "2026-03-30T18:35:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:20",
+        "fecha": "2026-03-30T18:20:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:45",
+        "fecha": "2026-03-30T18:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:50",
+        "fecha": "2026-03-30T22:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-03-30T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 10,
+    "dia": "Lunes Santo",
+    "nombre": "Hermandad Sacramental y Cofradía de Nazarenos de Nuestro Padre Jesús de las Misericordias, María Santísima de la Candelaria y Santa Mujer Verónica",
+    "templo": "Parroquia de Santa Ana",
+    "orden": "Tercera",
+    "tiempoPaso": 35,
+    "pasos": 2,
+    "itinerario": "Pl. de la Constitución, Fernando de la Cuadra, Pizarro, Pozo del Olivar, Guadalete, San Juan Grande, Carruaje, Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Pl. Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, Lealas, Pl. de la Constitución.",
+    "calles": [
+      "Pl. de la Constitución",
+      "Fernando de la Cuadra",
+      "Pizarro",
+      "Pozo del Olivar",
+      "Guadalete",
+      "San Juan Grande",
+      "Carruaje",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Pl. Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "Lealas",
+      "Pl. de la Constitución"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:35",
+      "18:42",
+      "19:17",
+      "20:02",
+      "20:37",
+      "20:37",
+      "21:12",
+      "20:47",
+      "21:22",
+      "0:20",
+      "0:55"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:35",
+        "fecha": "2026-03-30T14:35:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:42",
+        "fecha": "2026-03-30T16:42:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:17",
+        "fecha": "2026-03-30T17:17:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:02",
+        "fecha": "2026-03-30T18:02:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:37",
+        "fecha": "2026-03-30T18:37:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:37",
+        "fecha": "2026-03-30T18:37:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:12",
+        "fecha": "2026-03-30T19:12:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:47",
+        "fecha": "2026-03-30T18:47:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:22",
+        "fecha": "2026-03-30T19:22:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:20",
+        "fecha": "2026-03-30T22:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:55",
+        "fecha": "2026-03-30T22:55:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 11,
+    "dia": "Lunes Santo",
+    "nombre": "Piadosa Hermandad de Nuestra Señora del Amor y Sacrificio",
+    "templo": "Parroquia de Madre de Dios",
+    "orden": "Quinta",
+    "tiempoPaso": 30,
+    "pasos": 1,
+    "itinerario": "Puertas del Sol, Plaza Nuestro Padre Jesús de la Sentencia, Sol, Granados, Plaza de las Angustias (lado derecho), Stma. Trinidad, Medina, Honda, Bizcocheros, Caracuel, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, De la Rosa, Manuel María González, Alameda, Vieja, Conde de Bayona, San Agustín, Santa Cecilia, Plaza León XIII, Barja, Cruz Vieja, Pedro Alonso, Corredera, Plaza de las Angustias, Granados, Campana, Pañuelo de la Yedra, Plaza Nuestro Padre Jesús de la Sentencia, Puertas del Sol.",
+    "calles": [
+      "Puertas del Sol",
+      "Plaza Nuestro Padre Jesús de la Sentencia",
+      "Sol",
+      "Granados",
+      "Plaza de las Angustias",
+      "Stma. Trinidad",
+      "Medina",
+      "Honda",
+      "Bizcocheros",
+      "Caracuel",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "De la Rosa",
+      "Manuel María González",
+      "Alameda",
+      "Vieja",
+      "Conde de Bayona",
+      "San Agustín",
+      "Santa Cecilia",
+      "Plaza León XIII",
+      "Barja",
+      "Cruz Vieja",
+      "Pedro Alonso",
+      "Corredera",
+      "Plaza de las Angustias",
+      "Granados",
+      "Campana",
+      "Pañuelo de la Yedra",
+      "Plaza Nuestro Padre Jesús de la Sentencia",
+      "Puertas del Sol"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:30",
+      "19:19",
+      "19:49",
+      "20:39",
+      "21:09",
+      "21:14",
+      "21:44",
+      "21:24",
+      "21:54",
+      "23:45",
+      "0:25"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:30",
+        "fecha": "2026-03-30T15:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:19",
+        "fecha": "2026-03-30T17:19:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:49",
+        "fecha": "2026-03-30T17:49:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:39",
+        "fecha": "2026-03-30T18:39:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:09",
+        "fecha": "2026-03-30T19:09:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:14",
+        "fecha": "2026-03-30T19:14:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:44",
+        "fecha": "2026-03-30T19:44:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:24",
+        "fecha": "2026-03-30T19:24:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:54",
+        "fecha": "2026-03-30T19:54:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:45",
+        "fecha": "2026-03-30T21:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:25",
+        "fecha": "2026-03-30T22:25:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 12,
+    "dia": "Lunes Santo",
+    "nombre": "Real y Antigua Hermandad del Santísimo Sacramento, Sagrada Cena de Nuestro Señor Jesucristo y Santa María de la Paz y Concordia",
+    "templo": "Parroquia de San Marcos",
+    "orden": "Cuarta",
+    "tiempoPaso": 35,
+    "pasos": 2,
+    "itinerario": "Plaza Nuestro Padre Jesús de la Sagrada Cena, Plaza San Marcos, Plaza Rafael Rivero, Puerta de Sevilla, Porvera, Gaitán, San Juan Grande, Plaza Mamelón (Carruaje), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, De la Rosa, Manuel María González, Pozuelo, Pz. Vargas, Letrados, Asunción, Chapinería, Sedería, Plateros, Plaza Santo Ángel, Tornería, Plaza Rafael Rivero, Plaza San Marcos, Plaza Nuestro Padre Jesús de la Sagrada Cena.",
+    "calles": [
+      "Plaza Nuestro Padre Jesús de la Sagrada Cena",
+      "Plaza San Marcos",
+      "Plaza Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "Gaitán",
+      "San Juan Grande",
+      "Plaza Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "De la Rosa",
+      "Manuel María González",
+      "Pozuelo",
+      "Pz. Vargas",
+      "Letrados",
+      "Asunción",
+      "Chapinería",
+      "Sedería",
+      "Plateros",
+      "Plaza Santo Ángel",
+      "Tornería",
+      "Plaza Rafael Rivero",
+      "Plaza San Marcos",
+      "Plaza Nuestro Padre Jesús de la Sagrada Cena"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:45",
+      "19:51",
+      "20:26",
+      "21:11",
+      "21:46",
+      "21:46",
+      "22:21",
+      "21:56",
+      "22:31",
+      "0:05",
+      "0:45"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:45",
+        "fecha": "2026-03-30T15:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:51",
+        "fecha": "2026-03-30T17:51:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:26",
+        "fecha": "2026-03-30T18:26:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:11",
+        "fecha": "2026-03-30T19:11:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:46",
+        "fecha": "2026-03-30T19:46:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:46",
+        "fecha": "2026-03-30T19:46:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:21",
+        "fecha": "2026-03-30T20:21:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:56",
+        "fecha": "2026-03-30T19:56:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:31",
+        "fecha": "2026-03-30T20:31:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:05",
+        "fecha": "2026-03-30T22:05:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:45",
+        "fecha": "2026-03-30T22:45:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 13,
+    "dia": "Lunes Santo",
+    "nombre": "Antigua y Fervorosa Hermandad y Cofradía de Nazarenos del Santísimo Cristo de la Viga, Nuestro Señor San Salvador y Nuestra Señora del Socorro",
+    "templo": "Santa Iglesia Catedral",
+    "orden": "Sexta",
+    "tiempoPaso": 20,
+    "pasos": 2,
+    "itinerario": "Reducto alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plaza Plateros, Plaza Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, San Juan de Dios, Mamelón (Carruaje), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Calle Aire, Cruces, Pl. del Arroyo, Arroyo, Reducto Cardenal Bueno Monreal, Encarnación, Reducto Alto.",
+    "calles": [
+      "Reducto alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plaza Plateros",
+      "Plaza Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "San Juan de Dios",
+      "Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Calle Aire",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Arroyo",
+      "Reducto Cardenal Bueno Monreal",
+      "Encarnación",
+      "Reducto Alto"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:10",
+      "20:28",
+      "20:48",
+      "21:48",
+      "22:08",
+      "--",
+      "--",
+      "--",
+      "--",
+      "23:10",
+      "23:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:10",
+        "fecha": "2026-03-30T16:10:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:28",
+        "fecha": "2026-03-30T18:28:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:48",
+        "fecha": "2026-03-30T18:48:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:48",
+        "fecha": "2026-03-30T19:48:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:08",
+        "fecha": "2026-03-30T20:08:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "--",
+        "fecha": null
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "--",
+        "fecha": null
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "--",
+        "fecha": null
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "--",
+        "fecha": null
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:10",
+        "fecha": "2026-03-30T21:10:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:30",
+        "fecha": "2026-03-30T21:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-29"
+  },
+  {
+    "pagina": 14,
+    "dia": "Martes Santo",
+    "nombre": "Hospitalaria Hermandad y Cofradía de Nazarenos de Nuestro Señor de la Bondad y Misericordia en el Sagrado Lavatorio de pies a sus discípulos, María Santísima Salud de los Enfermos, Reina de todos los Santos, San Juan Grande y San Juan de Dios",
+    "templo": "Parroquia San Juan de Dios",
+    "orden": "Primera",
+    "tiempoPaso": 10,
+    "pasos": 1,
+    "itinerario": "Parque Salud Pérez Leytón, Granadina, Avda. Del Mosto, Guitarra, Hospital San Juan Grande, Glorieta Félix Rodríguez de la Fuente, Taxdirt, Plaza Santiago, Ancha, Porvera, Alameda Cristina (margen izquierdo), Carruaje, Sevilla, Eguiluz, CARRERA OFICIAL, Reducto Alto, Encarnación, Bueno Monreal, Aire, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Plaza Peones, Carpintería Baja, Carmen, Sedería, Plaza Plateros, Sto. Ángel, Tornería, Plaza Rafael Rivero, Porvera, Leales, Avda. Amontillado, Avda. San Juan Bosco, Tablao, Avda. Mosto, Toneleros, Granadina, Parque Salud Perez Leytón.",
+    "calles": [
+      "Parque Salud Pérez Leytón",
+      "Granadina",
+      "Avda. Del Mosto",
+      "Guitarra",
+      "Hospital San Juan Grande",
+      "Glorieta Félix Rodríguez de la Fuente",
+      "Taxdirt",
+      "Plaza Santiago",
+      "Ancha",
+      "Porvera",
+      "Alameda Cristina",
+      "Carruaje",
+      "Sevilla",
+      "Eguiluz",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Bueno Monreal",
+      "Aire",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Plaza Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plaza Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Plaza Rafael Rivero",
+      "Porvera",
+      "Leales",
+      "Avda. Amontillado",
+      "Avda. San Juan Bosco",
+      "Tablao",
+      "Avda. Mosto",
+      "Toneleros",
+      "Granadina",
+      "Parque Salud Perez Leytón"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "15:00",
+      "18:00",
+      "18:10",
+      "19:20",
+      "19:30",
+      "19:55",
+      "20:05",
+      "20:05",
+      "20:15",
+      "0:40",
+      "0:55"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "15:00",
+        "fecha": "2026-03-31T13:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:00",
+        "fecha": "2026-03-31T16:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:10",
+        "fecha": "2026-03-31T16:10:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:20",
+        "fecha": "2026-03-31T17:20:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:30",
+        "fecha": "2026-03-31T17:30:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:55",
+        "fecha": "2026-03-31T17:55:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:05",
+        "fecha": "2026-03-31T18:05:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:05",
+        "fecha": "2026-03-31T18:05:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:15",
+        "fecha": "2026-03-31T18:15:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:40",
+        "fecha": "2026-03-31T22:40:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:55",
+        "fecha": "2026-03-31T22:55:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 15,
+    "dia": "Martes Santo",
+    "nombre": "Hermandad del Santísimo Sacramento del Altar y Cofradía de Nazarenos del Santísimo Cristo de la Clemencia en la traición de Judas, María Santísima de la Salud y Esperanza, Madre de la Iglesia, San Benito Abad y San Juan Pablo II",
+    "templo": "Parroquia de San Benito",
+    "orden": "Segunda",
+    "tiempoPaso": 22,
+    "pasos": 2,
+    "itinerario": "Ingeniero Ángel Mayo, Dr. Marañón, Dr. Arruga, Dr. Fleming, Av. García Figueras, Ciriaco Alzola, Antonio Machado, Duque de Abrantes, Cádiz, Paul, Santo Domingo, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero,Porvera , Ponce , Pozo del Olivar , Pizarro , Avenida Marianistas , Plaza de las Marinas, Federico García Lorca, Dr. Marañón, Ingeniero Ángel Mayo.",
+    "calles": [
+      "Ingeniero Ángel Mayo",
+      "Dr. Marañón",
+      "Dr. Arruga",
+      "Dr. Fleming",
+      "Av. García Figueras",
+      "Ciriaco Alzola",
+      "Antonio Machado",
+      "Duque de Abrantes",
+      "Cádiz",
+      "Paul",
+      "Santo Domingo",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Porvera",
+      "Ponce",
+      "Pozo del Olivar",
+      "Pizarro",
+      "Avenida Marianistas",
+      "Plaza de las Marinas",
+      "Federico García Lorca",
+      "Dr. Marañón",
+      "Ingeniero Ángel Mayo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "15:10",
+      "18:12",
+      "18:34",
+      "19:32",
+      "19:54",
+      "20:07",
+      "20:29",
+      "20:17",
+      "20:39",
+      "1:30",
+      "1:50"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "15:10",
+        "fecha": "2026-03-31T13:10:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:12",
+        "fecha": "2026-03-31T16:12:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:34",
+        "fecha": "2026-03-31T16:34:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:32",
+        "fecha": "2026-03-31T17:32:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:54",
+        "fecha": "2026-03-31T17:54:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:07",
+        "fecha": "2026-03-31T18:07:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:29",
+        "fecha": "2026-03-31T18:29:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:17",
+        "fecha": "2026-03-31T18:17:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:39",
+        "fecha": "2026-03-31T18:39:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:30",
+        "fecha": "2026-03-31T23:30:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:50",
+        "fecha": "2026-03-31T23:50:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 16,
+    "dia": "Martes Santo",
+    "nombre": "Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús de la Salud, Nuestra Señora de las Aguas y Arcángeles San Rafael y San Gabriel",
+    "templo": "Parroquia de San Rafael y San Gabriel",
+    "orden": "Tercera",
+    "tiempoPaso": 15,
+    "pasos": 1,
+    "itinerario": "Plaza de San Rafael, Alcalde Eduardo Freyre, Garrochistas de Bailén, Alvar Fañez, Glorieta del Consejo de Europa, Blas Infante, Cuatro Caminos, Pasaje Santísimo Cristo del Perdón, Calzada del Arroyo, Arco del Arroyo, Plaza del Arroyo, José Luis Díez, Asunción, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Alameda Cristina, Porvera, SanJuan de Dios, Mamelón, Eguiluz, Plaza Aladro, CARRERA OFICIAL, Encarnación, de la Rosa, Manuel María González, Fortun de Torres, Alameda Vieja, Puerto, Conde de Bayona, Guarnidos, Santa Cecilia, Plaza León XIII, Barja, Pl. Cruz Vieja, Ramón de Cala, Cerrofuerte, San Justo, Pavía, Plaza Santísimo Cristo de la Expiración, Ronda Muleros, Jorge Manrique, Azorín, Andrés de Ribera, Alcalde Mateos Mancilla, Alcalde Eduardo Freyre, Plaza de. San Rafael.",
+    "calles": [
+      "Plaza de San Rafael",
+      "Alcalde Eduardo Freyre",
+      "Garrochistas de Bailén",
+      "Alvar Fañez",
+      "Glorieta del Consejo de Europa",
+      "Blas Infante",
+      "Cuatro Caminos",
+      "Pasaje Santísimo Cristo del Perdón",
+      "Calzada del Arroyo",
+      "Arco del Arroyo",
+      "Plaza del Arroyo",
+      "José Luis Díez",
+      "Asunción",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Alameda Cristina",
+      "Porvera",
+      "SanJuan de Dios",
+      "Mamelón",
+      "Eguiluz",
+      "Plaza Aladro",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Fortun de Torres",
+      "Alameda Vieja",
+      "Puerto",
+      "Conde de Bayona",
+      "Guarnidos",
+      "Santa Cecilia",
+      "Plaza León XIII",
+      "Barja",
+      "Pl. Cruz Vieja",
+      "Ramón de Cala",
+      "Cerrofuerte",
+      "San Justo",
+      "Pavía",
+      "Plaza Santísimo Cristo de la Expiración",
+      "Ronda Muleros",
+      "Jorge Manrique",
+      "Azorín",
+      "Andrés de Ribera",
+      "Alcalde Mateos Mancilla",
+      "Alcalde Eduardo Freyre",
+      "Plaza de. San Rafael"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "14:45",
+      "18:36",
+      "18:51",
+      "19:56",
+      "20:11",
+      "20:31",
+      "20:46",
+      "20:41",
+      "20:56",
+      "23:45",
+      "0:00"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "14:45",
+        "fecha": "2026-03-31T12:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:36",
+        "fecha": "2026-03-31T16:36:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:51",
+        "fecha": "2026-03-31T16:51:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:56",
+        "fecha": "2026-03-31T17:56:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:11",
+        "fecha": "2026-03-31T18:11:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:31",
+        "fecha": "2026-03-31T18:31:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:46",
+        "fecha": "2026-03-31T18:46:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:41",
+        "fecha": "2026-03-31T18:41:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:56",
+        "fecha": "2026-03-31T18:56:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:45",
+        "fecha": "2026-03-31T21:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:00",
+        "fecha": "2026-03-31T22:00:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 17,
+    "dia": "Martes Santo",
+    "nombre": "Real, Franciscana y Castrense Hermandad del Santísimo Cristo de la Defensión, la Santa Cruz, María Santísima de la O, San Bruno y Santa Juana de Lestonnac",
+    "templo": "Iglesia Conventual de PP. Capuchinos",
+    "orden": "Cuarta",
+    "tiempoPaso": 30,
+    "pasos": 2,
+    "itinerario": "Divina Pastora, Bulevar Padre Francisco de Jerez, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta Sevilla, Porvera, Gaitán, Plaza Mamelón (lado izquierdo), Sevilla (lado izquierdo), Divina Pastora.",
+    "calles": [
+      "Divina Pastora",
+      "Bulevar Padre Francisco de Jerez",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta Sevilla",
+      "Porvera",
+      "Gaitán",
+      "Plaza Mamelón",
+      "Sevilla",
+      "Divina Pastora"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:10",
+      "18:53",
+      "19:23",
+      "20:13",
+      "20:43",
+      "20:48",
+      "21:18",
+      "20:58",
+      "21:28",
+      "23:55",
+      "0:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:10",
+        "fecha": "2026-03-31T16:10:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:53",
+        "fecha": "2026-03-31T16:53:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:23",
+        "fecha": "2026-03-31T17:23:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:13",
+        "fecha": "2026-03-31T18:13:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:43",
+        "fecha": "2026-03-31T18:43:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:48",
+        "fecha": "2026-03-31T18:48:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:18",
+        "fecha": "2026-03-31T19:18:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:58",
+        "fecha": "2026-03-31T18:58:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:28",
+        "fecha": "2026-03-31T19:28:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:55",
+        "fecha": "2026-03-31T21:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:30",
+        "fecha": "2026-03-31T22:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 18,
+    "dia": "Martes Santo",
+    "nombre": "Hermandad y Cofradía del Santísimo Cristo de la Salvación y María Santísima de las Bienaventuranzas",
+    "templo": "Parroquia de Nuestra Señora del Perpetuo Socorro",
+    "orden": "Quinta",
+    "tiempoPaso": 10,
+    "pasos": 1,
+    "itinerario": "Avda. de la Soleá, Avda. De la Serrana, Lealas, Porvera, Gaitán, San Juan Grande, Sevilla, Eguiluz, CARRERA OFICIAL, Encarnación, Reducto Cardenal Bueno Monreal, Rafael Bellido Caro, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Plza. Peones, Carpintería Baja, Carmen, Sedería, Tornería, Plza. Rafael Rivero, Porvera, Lealas, Edgar Allan Poe, Asta, Av. del Amontillado, Av. San Juan Bosco, Bulería, Av. del Mosto, Av. de la Soleá, Parroquia Ntra. Sra. del Perpetuo Socorro.",
+    "calles": [
+      "Avda. de la Soleá",
+      "Avda. De la Serrana",
+      "Lealas",
+      "Porvera",
+      "Gaitán",
+      "San Juan Grande",
+      "Sevilla",
+      "Eguiluz",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Rafael Bellido Caro",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Plza. Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Tornería",
+      "Plza. Rafael Rivero",
+      "Porvera",
+      "Lealas",
+      "Edgar Allan Poe",
+      "Asta",
+      "Av. del Amontillado",
+      "Av. San Juan Bosco",
+      "Bulería",
+      "Av. del Mosto",
+      "Av. de la Soleá",
+      "Parroquia Ntra. Sra. del Perpetuo Socorro"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:30",
+      "19:25",
+      "19:35",
+      "20:45",
+      "20:55",
+      "21:20",
+      "21:30",
+      "21:30",
+      "21:40",
+      "1:20",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:30",
+        "fecha": "2026-03-31T14:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:25",
+        "fecha": "2026-03-31T17:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:35",
+        "fecha": "2026-03-31T17:35:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:45",
+        "fecha": "2026-03-31T18:45:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:55",
+        "fecha": "2026-03-31T18:55:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:20",
+        "fecha": "2026-03-31T19:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:30",
+        "fecha": "2026-03-31T19:30:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:30",
+        "fecha": "2026-03-31T19:30:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:40",
+        "fecha": "2026-03-31T19:40:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:20",
+        "fecha": "2026-03-31T23:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-03-31T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 19,
+    "dia": "Martes Santo",
+    "nombre": "Antigua, Venerable y Agustina Hermandad del Stmo. Cristo del Amor, Nuestro Padre Jesús Cautivo, Nuestra Señora de los Remedios y San Juan Evangelista",
+    "templo": "Capilla del Santísimo Cristo del Amor",
+    "orden": "Sexta",
+    "tiempoPaso": 19,
+    "pasos": 2,
+    "itinerario": "S. Juan, Palma, Justicia, Pl. S. Juan, Oliva, Pl. Santiago, Ancha, Porvera, Gaitán, S. Juan Grande, Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Encarnación, de la Rosa, Manuel Mª. González, Pozuelo, Latorre, Consistorio, Pl. de la Yerba, Conde Cañete del Pinar, Pl. Plateros, Sto. Ángel, Tornería, Rivero, Pl. San Marcos, Pl. Jesús de la Sagrada Cena, Padre Rego, Compañía, Francos, Pl. San Juan, San Juan.",
+    "calles": [
+      "S. Juan",
+      "Palma",
+      "Justicia",
+      "Pl. S. Juan",
+      "Oliva",
+      "Pl. Santiago",
+      "Ancha",
+      "Porvera",
+      "Gaitán",
+      "S. Juan Grande",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel Mª. González",
+      "Pozuelo",
+      "Latorre",
+      "Consistorio",
+      "Pl. de la Yerba",
+      "Conde Cañete del Pinar",
+      "Pl. Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rivero",
+      "Pl. San Marcos",
+      "Pl. Jesús de la Sagrada Cena",
+      "Padre Rego",
+      "Compañía",
+      "Francos",
+      "Pl. San Juan",
+      "San Juan"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:50",
+      "19:37",
+      "19:56",
+      "20:57",
+      "21:16",
+      "21:32",
+      "21:51",
+      "21:42",
+      "22:01",
+      "0:15",
+      "0:40"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:50",
+        "fecha": "2026-03-31T15:50:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:37",
+        "fecha": "2026-03-31T17:37:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:56",
+        "fecha": "2026-03-31T17:56:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:57",
+        "fecha": "2026-03-31T18:57:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:16",
+        "fecha": "2026-03-31T19:16:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:32",
+        "fecha": "2026-03-31T19:32:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:51",
+        "fecha": "2026-03-31T19:51:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:42",
+        "fecha": "2026-03-31T19:42:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:01",
+        "fecha": "2026-03-31T20:01:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:15",
+        "fecha": "2026-03-31T22:15:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:40",
+        "fecha": "2026-03-31T22:40:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 20,
+    "dia": "Martes Santo",
+    "nombre": "Venerable y Real Hermandad Sacramental y Archicofradía del Silencio de Nuestro Padre y Señor de las Penas, María Santísima del Desconsuelo, San Juan Evangelista y San Blas",
+    "templo": "Parroquia San Mateo",
+    "orden": "Séptima",
+    "tiempoPaso": 56,
+    "pasos": 2,
+    "itinerario": "Plaza San Mateo, Ntro. P. y Sr. De las Penas, Ronda del Caracol, Muro, Pza. de la Merced (Basílica), Merced, Plaza Santiago, Ancha, Porvera, San Juan de Dios, Plaza Mamelón (Carruaje), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Luis de Ysasi, Jesús de las Tres Caídas, San Honorio, Plaza San Lucas, Cabezas, Plaza del Mercado, Pza. San Mateo.",
+    "calles": [
+      "Plaza San Mateo",
+      "Ntro. P. y Sr. De las Penas",
+      "Ronda del Caracol",
+      "Muro",
+      "Pza. de la Merced",
+      "Merced",
+      "Plaza Santiago",
+      "Ancha",
+      "Porvera",
+      "San Juan de Dios",
+      "Plaza Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Luis de Ysasi",
+      "Jesús de las Tres Caídas",
+      "San Honorio",
+      "Plaza San Lucas",
+      "Cabezas",
+      "Plaza del Mercado",
+      "Pza. San Mateo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:30",
+      "19:58",
+      "20:54",
+      "21:18",
+      "22:14",
+      "21:53",
+      "22:49",
+      "22:03",
+      "22:59",
+      "0:25",
+      "1:15"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:30",
+        "fecha": "2026-03-31T15:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:58",
+        "fecha": "2026-03-31T17:58:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:54",
+        "fecha": "2026-03-31T18:54:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:18",
+        "fecha": "2026-03-31T19:18:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:14",
+        "fecha": "2026-03-31T20:14:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:53",
+        "fecha": "2026-03-31T19:53:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:49",
+        "fecha": "2026-03-31T20:49:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:03",
+        "fecha": "2026-03-31T20:03:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:59",
+        "fecha": "2026-03-31T20:59:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:25",
+        "fecha": "2026-03-31T22:25:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:15",
+        "fecha": "2026-03-31T23:15:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-30"
+  },
+  {
+    "pagina": 21,
+    "dia": "Miércoles Santo",
+    "nombre": "Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús del Soberano Poder ante Caifás, María Santísima de las Mercedes y San Juan Evangelista",
+    "templo": "Parroquia Santa María Madre de la Iglesia",
+    "orden": "Primera",
+    "tiempoPaso": 25,
+    "pasos": 1,
+    "itinerario": "Huelva, Av. De Europa, Caballería, Paseo de la Rosaleda, Comandante Paz Varela, Pl. del Caballo, Santo Domingo, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), José Luis Díez, Limones, Pl. Luis Braille, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta Sevilla, Alameda Cristina (lado izquierdo), Sevilla, Eguiluz, Pl. Aladro, Zaragoza, Av. De Fátima, Glorieta de la Venencia, Bruselas, Av. Rafael Verdú, Atlanta, Varsovia, Av. de Lola Flores, Camarón de la Isla, José Ignacio Pineda, Av. Fernando Portillo, Pl. de Ronda, Pasaje María Stma. de las Mercedes, Huelva.",
+    "calles": [
+      "Huelva",
+      "Av. De Europa",
+      "Caballería",
+      "Paseo de la Rosaleda",
+      "Comandante Paz Varela",
+      "Pl. del Caballo",
+      "Santo Domingo",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Limones",
+      "Pl. Luis Braille",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta Sevilla",
+      "Alameda Cristina",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Zaragoza",
+      "Av. De Fátima",
+      "Glorieta de la Venencia",
+      "Bruselas",
+      "Av. Rafael Verdú",
+      "Atlanta",
+      "Varsovia",
+      "Av. de Lola Flores",
+      "Camarón de la Isla",
+      "José Ignacio Pineda",
+      "Av. Fernando Portillo",
+      "Pl. de Ronda",
+      "Pasaje María Stma. de las Mercedes",
+      "Huelva"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "15:00",
+      "18:25",
+      "18:50",
+      "19:45",
+      "20:10",
+      "20:20",
+      "20:45",
+      "20:30",
+      "20:55",
+      "2:20",
+      "2:45"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "15:00",
+        "fecha": "2026-04-01T13:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:25",
+        "fecha": "2026-04-01T16:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:50",
+        "fecha": "2026-04-01T16:50:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:45",
+        "fecha": "2026-04-01T17:45:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:10",
+        "fecha": "2026-04-01T18:10:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:20",
+        "fecha": "2026-04-01T18:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:45",
+        "fecha": "2026-04-01T18:45:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:30",
+        "fecha": "2026-04-01T18:30:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:55",
+        "fecha": "2026-04-01T18:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "2:20",
+        "fecha": "2026-04-02T00:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:45",
+        "fecha": "2026-04-02T00:45:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-31"
+  },
+  {
+    "pagina": 22,
+    "dia": "Miércoles Santo",
+    "nombre": "Piadosa Hermandad y Cofradía de nazarenos de Nuestro Señor del Amparo, María Santísima del Consuelo, Santa Ángela de la Cruz y Santa María Purísima de la Cruz",
+    "templo": "Parroquia de Nuestra Señora de las Viñas",
+    "orden": "Segunda",
+    "tiempoPaso": 20,
+    "pasos": 2,
+    "itinerario": "Pl. Mª. Stma. de la Concepción, Pl. de la Vid, Ronda de los Alunados, Av. de Arcos, Jorge Bocuze, Batalla de Aína, Ronda del Pelirón, Rtda. de la Venencia, Av. Virgen de Fátima, Circo, Nuño de Cañas, Santo Domingo,, Pl. Aladro, Palquillo, CARRERA OFICIAL, Encarnación, Reducto Alto, Cruces, Pl. del Arroyo (lado derecho), Barranco, Pl. Belén, S. Honorio, Luis de Isasi, Peones, Carpintería Baja, Carmen, Sedería, Tornería, Pl. del Clavo, Eguilaz, Pl. del Banco, Larga, Rtda. de los Casinos, Bizcocheros, Valientes, Clavel, Pintor Muñoz Cebrián, Jorge Bocouze, Av. de Arcos, Ronda de los Alunados, Pl. de la Vid, Pl. Mª. Stma. de la Concepción.",
+    "calles": [
+      "Pl. Mª. Stma. de la Concepción",
+      "Pl. de la Vid",
+      "Ronda de los Alunados",
+      "Av. de Arcos",
+      "Jorge Bocuze",
+      "Batalla de Aína",
+      "Ronda del Pelirón",
+      "Rtda. de la Venencia",
+      "Av. Virgen de Fátima",
+      "Circo",
+      "Nuño de Cañas",
+      "Santo Domingo",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Encarnación",
+      "Reducto Alto",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Pl. Belén",
+      "S. Honorio",
+      "Luis de Isasi",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Tornería",
+      "Pl. del Clavo",
+      "Eguilaz",
+      "Pl. del Banco",
+      "Larga",
+      "Rtda. de los Casinos",
+      "Bizcocheros",
+      "Valientes",
+      "Clavel",
+      "Pintor Muñoz Cebrián",
+      "Jorge Bocouze",
+      "Av. de Arcos",
+      "Ronda de los Alunados",
+      "Pl. de la Vid",
+      "Pl. Mª. Stma. de la Concepción"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:20",
+      "18:52",
+      "19:12",
+      "20:12",
+      "20:32",
+      "20:47",
+      "21:07",
+      "20:57",
+      "21:17",
+      "1:10",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:20",
+        "fecha": "2026-04-01T14:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:52",
+        "fecha": "2026-04-01T16:52:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:12",
+        "fecha": "2026-04-01T17:12:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:12",
+        "fecha": "2026-04-01T18:12:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:32",
+        "fecha": "2026-04-01T18:32:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:47",
+        "fecha": "2026-04-01T18:47:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:07",
+        "fecha": "2026-04-01T19:07:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:57",
+        "fecha": "2026-04-01T18:57:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:17",
+        "fecha": "2026-04-01T19:17:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:10",
+        "fecha": "2026-04-01T23:10:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-04-01T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-31"
+  },
+  {
+    "pagina": 23,
+    "dia": "Miércoles Santo",
+    "nombre": "Real, Antigua y Fervorosa Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús de la Salud en sus Tres Caídas, Santísimo Cristo de la Salud, María Santísima de los Dolores, Nuestra Señora de Guadalupe y San Nicolás de Bari",
+    "templo": "Parroquia de San Miguel",
+    "orden": "Tercera",
+    "tiempoPaso": 45,
+    "pasos": 3,
+    "itinerario": "Pl. San Miguel, Sta. Cecilia, Guarnidos, Conde de Bayona, Armas, Pl. Monti, Pozuelo, Latorre, Consistorio, Pl. de la Yerba, Conde Cañete del Pinar, Pl. Plateros, Santo Angel, Tornería, Pl. Rafael Rivero, Puerta de Sevilla, Porvera, San juan de Dios, Pl. Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel Mª. González, Alameda Vieja, Puerto, Conde de Bayona, Guarnidos, Sta. Cecilia, Pl. San Miguel.",
+    "calles": [
+      "Pl. San Miguel",
+      "Sta. Cecilia",
+      "Guarnidos",
+      "Conde de Bayona",
+      "Armas",
+      "Pl. Monti",
+      "Pozuelo",
+      "Latorre",
+      "Consistorio",
+      "Pl. de la Yerba",
+      "Conde Cañete del Pinar",
+      "Pl. Plateros",
+      "Santo Angel",
+      "Tornería",
+      "Pl. Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "San juan de Dios",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel Mª. González",
+      "Alameda Vieja",
+      "Puerto",
+      "Conde de Bayona",
+      "Guarnidos",
+      "Sta. Cecilia",
+      "Pl. San Miguel"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:00",
+      "19:14",
+      "19:59",
+      "20:34",
+      "21:19",
+      "21:09",
+      "21:54",
+      "21:19",
+      "22:04",
+      "22:50",
+      "23:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:00",
+        "fecha": "2026-04-01T15:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:14",
+        "fecha": "2026-04-01T17:14:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:59",
+        "fecha": "2026-04-01T17:59:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:34",
+        "fecha": "2026-04-01T18:34:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:19",
+        "fecha": "2026-04-01T19:19:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:09",
+        "fecha": "2026-04-01T19:09:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:54",
+        "fecha": "2026-04-01T19:54:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:19",
+        "fecha": "2026-04-01T19:19:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:04",
+        "fecha": "2026-04-01T20:04:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:50",
+        "fecha": "2026-04-01T20:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:30",
+        "fecha": "2026-04-01T21:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-31"
+  },
+  {
+    "pagina": 24,
+    "dia": "Miércoles Santo",
+    "nombre": "Hermandad Sacramental de la Santísima Trinidad y Cofradía de Nazarenos de la Sagrada Flagelación de Nuestro Señor Jesucristo y María Santísima de la Amargura",
+    "templo": "Parroquia San Juan Bautista (Los Descalzos)",
+    "orden": "Cuarta",
+    "tiempoPaso": 40,
+    "pasos": 2,
+    "itinerario": "Medina, Honda, Naranjas, Patricio Garvey, Larga, Bizcocheros, Antona de Dios, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Plaza Monti, Plaza del Arenal (lado derecho), Corredera, Plaza de las Angustias, Stma. Trinidad, Medina.",
+    "calles": [
+      "Medina",
+      "Honda",
+      "Naranjas",
+      "Patricio Garvey",
+      "Larga",
+      "Bizcocheros",
+      "Antona de Dios",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Plaza Monti",
+      "Plaza del Arenal",
+      "Corredera",
+      "Plaza de las Angustias",
+      "Stma. Trinidad",
+      "Medina"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:20",
+      "20:01",
+      "20:41",
+      "21:21",
+      "22:01",
+      "21:56",
+      "22:36",
+      "22:06",
+      "22:46",
+      "0:50",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:20",
+        "fecha": "2026-04-01T15:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:01",
+        "fecha": "2026-04-01T18:01:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:41",
+        "fecha": "2026-04-01T18:41:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:21",
+        "fecha": "2026-04-01T19:21:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:01",
+        "fecha": "2026-04-01T20:01:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:56",
+        "fecha": "2026-04-01T19:56:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:36",
+        "fecha": "2026-04-01T20:36:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:06",
+        "fecha": "2026-04-01T20:06:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:46",
+        "fecha": "2026-04-01T20:46:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:50",
+        "fecha": "2026-04-01T22:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-04-01T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-31"
+  },
+  {
+    "pagina": 25,
+    "dia": "Miércoles Santo",
+    "nombre": "Pontificia y Real Hermandad de Nuestro Padre Jesús del Prendimiento, María Santísima del Desamparo y Apóstol Señor San Pedro",
+    "templo": "Parroquia de Santiago.",
+    "orden": "Quinta",
+    "tiempoPaso": 45,
+    "pasos": 2,
+    "itinerario": "Angostillo de Santiago, Merced, Ancha, Porvera, S. Juan de Dios, Pl. Mamelón (carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), José Luis Díez, Chapinería, Sedería, Plateros, Sto. Ángel, Tornería, Rafael Rivero, Pta. de Sevilla, Porvera, Ancha, Pl. de Santiago, Merced, Angostillo de Santiago.",
+    "calles": [
+      "Angostillo de Santiago",
+      "Merced",
+      "Ancha",
+      "Porvera",
+      "S. Juan de Dios",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Chapinería",
+      "Sedería",
+      "Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Pta. de Sevilla",
+      "Porvera",
+      "Ancha",
+      "Pl. de Santiago",
+      "Merced",
+      "Angostillo de Santiago"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:55",
+      "20:43",
+      "21:28",
+      "22:03",
+      "22:48",
+      "22:38",
+      "23:23",
+      "22:48",
+      "23:33",
+      "2:25",
+      "3:10"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:55",
+        "fecha": "2026-04-01T16:55:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:43",
+        "fecha": "2026-04-01T18:43:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:28",
+        "fecha": "2026-04-01T19:28:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "22:03",
+        "fecha": "2026-04-01T20:03:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:48",
+        "fecha": "2026-04-01T20:48:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:38",
+        "fecha": "2026-04-01T20:38:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "23:23",
+        "fecha": "2026-04-01T21:23:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:48",
+        "fecha": "2026-04-01T20:48:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "23:33",
+        "fecha": "2026-04-01T21:33:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "2:25",
+        "fecha": "2026-04-02T00:25:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "3:10",
+        "fecha": "2026-04-02T01:10:00.000Z"
+      }
+    ],
+    "fecha": "2026-03-31"
+  },
+  {
+    "pagina": 26,
+    "dia": "Jueves Santo",
+    "nombre": "Real, Ilustre, Antigua y Venerable Hermandad y Cofradía de Nazarenos de la Santa Vera-Cruz de Nuestro Señor Jesucristo, Santísimo Cristo de la Esperanza, Nuestra Señora de las Lágrimas y Beato Guillermo José Chaminade",
+    "templo": "Parroquia de San Juan de los Caballeros",
+    "orden": "Primera",
+    "tiempoPaso": 33,
+    "pasos": 3,
+    "itinerario": "Pl. Melgarejo, S. Juan, Pl. San Juan, Chancillería, Pta. Nueva, Porvera, Gaitán, S. Juan Grande, Pl. Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), San Fernando, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Sto. Ángel, Tornería, Rafael Rivero, Pl. San Marcos, Padre Rego, Pl. Compañía, Francos, Pl. San Juan, San Juan, Pasaje de la Sta. Cruz, Pl. Melgarejo.",
+    "calles": [
+      "Pl. Melgarejo",
+      "S. Juan",
+      "Pl. San Juan",
+      "Chancillería",
+      "Pta. Nueva",
+      "Porvera",
+      "Gaitán",
+      "S. Juan Grande",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "San Fernando",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Pl. San Marcos",
+      "Padre Rego",
+      "Pl. Compañía",
+      "Francos",
+      "Pl. San Juan",
+      "San Juan",
+      "Pasaje de la Sta. Cruz",
+      "Pl. Melgarejo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:00",
+      "19:40",
+      "20:13",
+      "21:00",
+      "21:33",
+      "21:35",
+      "22:08",
+      "21:45",
+      "22:18",
+      "23:55",
+      "0:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:00",
+        "fecha": "2026-04-02T16:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:40",
+        "fecha": "2026-04-02T17:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:13",
+        "fecha": "2026-04-02T18:13:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:00",
+        "fecha": "2026-04-02T19:00:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:33",
+        "fecha": "2026-04-02T19:33:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:35",
+        "fecha": "2026-04-02T19:35:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:08",
+        "fecha": "2026-04-02T20:08:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:45",
+        "fecha": "2026-04-02T19:45:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:18",
+        "fecha": "2026-04-02T20:18:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:55",
+        "fecha": "2026-04-02T21:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:30",
+        "fecha": "2026-04-02T22:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 27,
+    "dia": "Jueves Santo",
+    "nombre": "Ilustre y Salesiana Hermandad y Cofradía de Nuestro Padre Jesús de la Redención ante el Sumo Sacerdote Anás, María Santísima Madre de la Iglesia, Auxiliadora del Pueblo de Dios, San Juan Bosco, Santa María Mazzarello y Compañía de la Inmaculada Concepción",
+    "templo": "Santuario de María Auxiliadora",
+    "orden": "Segunda",
+    "tiempoPaso": 18,
+    "pasos": 1,
+    "itinerario": "Av. de S. Juan Bosco, Av. Amontillado, Vino Fino, Av. de la Serrana, Pl. Constitución (lado dcho.), Lealas, Porvera, Gaitán, S. Juan Grande, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Pl. Encarnación, Reducto Cardenal Bueno Monreal, Aire, Cruces, Pl del Arroyo (lado derecho), Barranco, Curtidores, Pl. Peones, Carpintería Baja, Carmen, Sedería, Pl. Plateros, Sto. Ángel, Tornería, Rafael Rivero, Porvera, Lealas, S. Francisco Javier, Asta, Av. del Amontillado, Av. San Juan Bosco.",
+    "calles": [
+      "Av. de S. Juan Bosco",
+      "Av. Amontillado",
+      "Vino Fino",
+      "Av. de la Serrana",
+      "Pl. Constitución",
+      "Lealas",
+      "Porvera",
+      "Gaitán",
+      "S. Juan Grande",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Pl. Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Aire",
+      "Cruces",
+      "Pl del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Pl. Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Pl. Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Porvera",
+      "Lealas",
+      "S. Francisco Javier",
+      "Asta",
+      "Av. del Amontillado",
+      "Av. San Juan Bosco"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "18:00",
+      "20:15",
+      "20:33",
+      "21:35",
+      "21:53",
+      "22:10",
+      "22:28",
+      "22:20",
+      "22:38",
+      "1:15",
+      "1:35"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "18:00",
+        "fecha": "2026-04-02T16:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:15",
+        "fecha": "2026-04-02T18:15:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:33",
+        "fecha": "2026-04-02T18:33:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:35",
+        "fecha": "2026-04-02T19:35:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:53",
+        "fecha": "2026-04-02T19:53:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:10",
+        "fecha": "2026-04-02T20:10:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:28",
+        "fecha": "2026-04-02T20:28:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:20",
+        "fecha": "2026-04-02T20:20:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:38",
+        "fecha": "2026-04-02T20:38:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:15",
+        "fecha": "2026-04-02T23:15:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:35",
+        "fecha": "2026-04-02T23:35:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 28,
+    "dia": "Jueves Santo",
+    "nombre": "Muy Ilustre Archicofradía del Dulce Nombre de Jesús, y Hermandad de nazarenos de Nuestro Padre Jesús Orando en el Huerto, María Satísima de la Confortación y San Vicente Ferrer",
+    "templo": "Iglesia Conventual de Santo Domingo.",
+    "orden": "Tercera",
+    "tiempoPaso": 25,
+    "pasos": 2,
+    "itinerario": "Alameda Cristina (reloj), Larga, Bizcocheros, Caracuel, Pl. San Andrés, Sta. Rosa, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, De la Rosa, Manuel María González, Monti, Pozuelo, Plaza Vargas, Letrados, Asunción, Chapinería, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta Sevilla, Alameda Cristina.",
+    "calles": [
+      "Alameda Cristina",
+      "Larga",
+      "Bizcocheros",
+      "Caracuel",
+      "Pl. San Andrés",
+      "Sta. Rosa",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "De la Rosa",
+      "Manuel María González",
+      "Monti",
+      "Pozuelo",
+      "Plaza Vargas",
+      "Letrados",
+      "Asunción",
+      "Chapinería",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta Sevilla",
+      "Alameda Cristina"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "19:20",
+      "20:35",
+      "21:00",
+      "21:55",
+      "22:20",
+      "22:30",
+      "22:55",
+      "22:40",
+      "23:05",
+      "1:05",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "19:20",
+        "fecha": "2026-04-02T17:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:35",
+        "fecha": "2026-04-02T18:35:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:00",
+        "fecha": "2026-04-02T19:00:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:55",
+        "fecha": "2026-04-02T19:55:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:20",
+        "fecha": "2026-04-02T20:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:30",
+        "fecha": "2026-04-02T20:30:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:55",
+        "fecha": "2026-04-02T20:55:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:40",
+        "fecha": "2026-04-02T20:40:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "23:05",
+        "fecha": "2026-04-02T21:05:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:05",
+        "fecha": "2026-04-02T23:05:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-04-02T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 29,
+    "dia": "Jueves Santo",
+    "nombre": "Fervorosa y Carmelitana Hermandad y Cofradía de Nazarenos de la Sagrada Lanzada de Nuestro Señor Jesucristo, María Santísima de Gracia y Esperanza y Nuestra Señora de las Aguas",
+    "templo": "Basílica de Nuestra Señora del Carmen Coronada",
+    "orden": "Cuarta",
+    "tiempoPaso": 15,
+    "pasos": 1,
+    "itinerario": "Pl. del Carmen, Carmen, Sedería, Chapinería, Pl. de la Asunción, Padre Luis Bellido, Pl. Plateros, Pl. Santo Ángel, Tornería, Rafael Rivero, Puerta Sevilla, Porvera, San Juan de Dios, San Juan Grande, Pl. Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Pl. del Carmen.",
+    "calles": [
+      "Pl. del Carmen",
+      "Carmen",
+      "Sedería",
+      "Chapinería",
+      "Pl. de la Asunción",
+      "Padre Luis Bellido",
+      "Pl. Plateros",
+      "Pl. Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta Sevilla",
+      "Porvera",
+      "San Juan de Dios",
+      "San Juan Grande",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Pl. del Carmen"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "19:20",
+      "21:02",
+      "21:17",
+      "22:22",
+      "22:37",
+      "22:57",
+      "23:12",
+      "23:07",
+      "23:22",
+      "0:10",
+      "0:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "19:20",
+        "fecha": "2026-04-02T17:20:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "21:02",
+        "fecha": "2026-04-02T19:02:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:17",
+        "fecha": "2026-04-02T19:17:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "22:22",
+        "fecha": "2026-04-02T20:22:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:37",
+        "fecha": "2026-04-02T20:37:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:57",
+        "fecha": "2026-04-02T20:57:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "23:12",
+        "fecha": "2026-04-02T21:12:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "23:07",
+        "fecha": "2026-04-02T21:07:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "23:22",
+        "fecha": "2026-04-02T21:22:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:10",
+        "fecha": "2026-04-02T22:10:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:30",
+        "fecha": "2026-04-02T22:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 30,
+    "dia": "Jueves Santo",
+    "nombre": "Trinitaria Hermandad de San Antonio Abad y Cofradía de Nazarenos del Santísimo Cristo de la Humildad y Paciencia, María Santísima de la Trinidad, San Juan Evangelista y Santa Rafaela María",
+    "templo": "Iglesia Conventual de la Santísima Trinidad",
+    "orden": "Quinta",
+    "tiempoPaso": 10,
+    "pasos": 1,
+    "itinerario": "Pl. de las Angustias (lado derecho), Santísima Trinidad, Medina, Prieta, Arcos, Gaspar Fernández, Bizcocheros, Antona de Dios, Pl. San Andrés, Santa Rosa, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Fortún de Torres, Alameda Vieja, Puerto, Conde de Bayona, San Agustín, Santa Cecilia, Pl. León XIII, Barja, Antón Daza, Ramón de Cala, Molineros, Pl. de las Angustias (Lado derecho).",
+    "calles": [
+      "Pl. de las Angustias",
+      "Santísima Trinidad",
+      "Medina",
+      "Prieta",
+      "Arcos",
+      "Gaspar Fernández",
+      "Bizcocheros",
+      "Antona de Dios",
+      "Pl. San Andrés",
+      "Santa Rosa",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Fortún de Torres",
+      "Alameda Vieja",
+      "Puerto",
+      "Conde de Bayona",
+      "San Agustín",
+      "Santa Cecilia",
+      "Pl. León XIII",
+      "Barja",
+      "Antón Daza",
+      "Ramón de Cala",
+      "Molineros",
+      "Pl. de las Angustias"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "19:40",
+      "21:19",
+      "21:29",
+      "22:39",
+      "22:49",
+      "23:14",
+      "23:24",
+      "23:24",
+      "23:34",
+      "1:00",
+      "1:10"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "19:40",
+        "fecha": "2026-04-02T17:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "21:19",
+        "fecha": "2026-04-02T19:19:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:29",
+        "fecha": "2026-04-02T19:29:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "22:39",
+        "fecha": "2026-04-02T20:39:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:49",
+        "fecha": "2026-04-02T20:49:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "23:14",
+        "fecha": "2026-04-02T21:14:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "23:24",
+        "fecha": "2026-04-02T21:24:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "23:24",
+        "fecha": "2026-04-02T21:24:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "23:34",
+        "fecha": "2026-04-02T21:34:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:00",
+        "fecha": "2026-04-02T23:00:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:10",
+        "fecha": "2026-04-02T23:10:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 31,
+    "dia": "Jueves Santo",
+    "nombre": "Primitiva y Hospitalaria Hermandad del Apóstol Señor San Bartolomé y Cofradía de Nazarenos de Nuestra Señora del Mayor Dolor en el Paso del Ecce Homo",
+    "templo": "Parroquia de San Dionisio",
+    "orden": "Sexta",
+    "tiempoPaso": 28,
+    "pasos": 2,
+    "itinerario": "Doctor Revuelta y Montel, Pl. de la Asunción, Padre Luis Bellido, Pl. Plateros, Sto. Ángel, Tornería, Rafael Rivero, Pta. de Sevilla, Porvera, S. Juan de Dios, S. Juan Grande, Pl. Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Monti, Pozuelo, Pl. Vargas, Letrados, Pl. de la Asunción, Doctor Revuelta y Montel.",
+    "calles": [
+      "Doctor Revuelta y Montel",
+      "Pl. de la Asunción",
+      "Padre Luis Bellido",
+      "Pl. Plateros",
+      "Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Pta. de Sevilla",
+      "Porvera",
+      "S. Juan de Dios",
+      "S. Juan Grande",
+      "Pl. Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Monti",
+      "Pozuelo",
+      "Pl. Vargas",
+      "Letrados",
+      "Pl. de la Asunción",
+      "Doctor Revuelta y Montel"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "20:00",
+      "21:31",
+      "21:59",
+      "22:51",
+      "23:19",
+      "23:26",
+      "23:54",
+      "23:36",
+      "0:04",
+      "0:50",
+      "1:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "20:00",
+        "fecha": "2026-04-02T18:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "21:31",
+        "fecha": "2026-04-02T19:31:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:59",
+        "fecha": "2026-04-02T19:59:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "22:51",
+        "fecha": "2026-04-02T20:51:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "23:19",
+        "fecha": "2026-04-02T21:19:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "23:26",
+        "fecha": "2026-04-02T21:26:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "23:54",
+        "fecha": "2026-04-02T21:54:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "23:36",
+        "fecha": "2026-04-02T21:36:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "0:04",
+        "fecha": "2026-04-02T22:04:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "0:50",
+        "fecha": "2026-04-02T22:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "1:30",
+        "fecha": "2026-04-02T23:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-01"
+  },
+  {
+    "pagina": 32,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Pontificia, Antigua y Venerable Hermandad del Santísimo Sacramento y Cofradía de Nazarenos del Santo Crucifijo de la Salud y María Santísima de la Encarnación",
+    "templo": "Parroquia de San Miguel",
+    "orden": "Primera",
+    "tiempoPaso": 23,
+    "pasos": 2,
+    "itinerario": "Pl. León XIII, S. Miguel, S. Pablo, Caballeros, Pl del Arenal, Corredera, Pl. Esteve, Sta. María, Honda, Rtda. de los Casinos, Bizcocheros, Caracuel, Pl. S. Andrés, Sta. Rosa, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Alameda Vieja, Puerto, Conde de Bayona, San Agustín, Sta. Cecilia, Pl. León XIII.",
+    "calles": [
+      "Pl. León XIII",
+      "S. Miguel",
+      "S. Pablo",
+      "Caballeros",
+      "Pl del Arenal",
+      "Corredera",
+      "Pl. Esteve",
+      "Sta. María",
+      "Honda",
+      "Rtda. de los Casinos",
+      "Bizcocheros",
+      "Caracuel",
+      "Pl. S. Andrés",
+      "Sta. Rosa",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Alameda Vieja",
+      "Puerto",
+      "Conde de Bayona",
+      "San Agustín",
+      "Sta. Cecilia",
+      "Pl. León XIII"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "1:45",
+      "3:45",
+      "4:08",
+      "4:55",
+      "5:18",
+      "5:25",
+      "5:48",
+      "5:35",
+      "5:58",
+      "6:45",
+      "7:10"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "1:45",
+        "fecha": "2026-04-02T23:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "3:45",
+        "fecha": "2026-04-03T01:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "4:08",
+        "fecha": "2026-04-03T02:08:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "4:55",
+        "fecha": "2026-04-03T02:55:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "5:18",
+        "fecha": "2026-04-03T03:18:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "5:25",
+        "fecha": "2026-04-03T03:25:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "5:48",
+        "fecha": "2026-04-03T03:48:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "5:35",
+        "fecha": "2026-04-03T03:35:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "5:58",
+        "fecha": "2026-04-03T03:58:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "6:45",
+        "fecha": "2026-04-03T04:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "7:10",
+        "fecha": "2026-04-03T05:10:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 33,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Seráfica y Franciscana Hermandad y Cofradía de Nazarenos de las Sagradas Cinco Llagas de Cristo, Nuestro Padre Jesús de la Vía-Crucis y María Santísima de la Esperanza",
+    "templo": "Iglesia Conventual de San Francisco",
+    "orden": "Segunda",
+    "tiempoPaso": 19,
+    "pasos": 2,
+    "itinerario": "Plaza Esteve, Santa María, Honda, Bizcocheros, Caracuel, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Plaza Monti, Plaza del Arenal (lado derecho), Corredera, Plaza Esteve.",
+    "calles": [
+      "Plaza Esteve",
+      "Santa María",
+      "Honda",
+      "Bizcocheros",
+      "Caracuel",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Plaza Monti",
+      "Plaza del Arenal",
+      "Corredera",
+      "Plaza Esteve"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "2:45",
+      "4:10",
+      "4:29",
+      "5:20",
+      "5:39",
+      "5:50",
+      "6:09",
+      "6:00",
+      "6:19",
+      "6:55",
+      "7:15"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "2:45",
+        "fecha": "2026-04-03T00:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "4:10",
+        "fecha": "2026-04-03T02:10:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "4:29",
+        "fecha": "2026-04-03T02:29:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "5:20",
+        "fecha": "2026-04-03T03:20:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "5:39",
+        "fecha": "2026-04-03T03:39:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "5:50",
+        "fecha": "2026-04-03T03:50:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "6:09",
+        "fecha": "2026-04-03T04:09:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "6:00",
+        "fecha": "2026-04-03T04:00:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "6:19",
+        "fecha": "2026-04-03T04:19:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "6:55",
+        "fecha": "2026-04-03T04:55:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "7:15",
+        "fecha": "2026-04-03T05:15:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 34,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Pontificia, Real, Antigua, Venerable y Piadosa Hermandad y Archicofradía de Nuestro Padre Jesús Nazareno, Santo Crucifijo, Nuestra Madre y Señora del Traspaso y Apóstoles San Juan, San Andrés y San Juan Grande",
+    "templo": "Capilla San Juan de Letrán",
+    "orden": "Tercera",
+    "tiempoPaso": 33,
+    "pasos": 3,
+    "itinerario": "Patio de la Capilla de San Juan de Letrán, Alameda Cristina, Mamelón (paso peatones), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen Sedería, Plateros, Conde Cañete del Pinar, Plaza de la Yerba, Consistorio, Plaza del Arenal, Lancería, Larga, Alameda Cristina, Patio de la Capilla de San Juan de Letrán.",
+    "calles": [
+      "Patio de la Capilla de San Juan de Letrán",
+      "Alameda Cristina",
+      "Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen Sedería",
+      "Plateros",
+      "Conde Cañete del Pinar",
+      "Plaza de la Yerba",
+      "Consistorio",
+      "Plaza del Arenal",
+      "Lancería",
+      "Larga",
+      "Alameda Cristina",
+      "Patio de la Capilla de San Juan de Letrán"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "3:30",
+      "4:31",
+      "5:04",
+      "5:41",
+      "6:14",
+      "6:11",
+      "6:44",
+      "6:21",
+      "6:54",
+      "8:45",
+      "9:25"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "3:30",
+        "fecha": "2026-04-03T01:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "4:31",
+        "fecha": "2026-04-03T02:31:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "5:04",
+        "fecha": "2026-04-03T03:04:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "5:41",
+        "fecha": "2026-04-03T03:41:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "6:14",
+        "fecha": "2026-04-03T04:14:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "6:11",
+        "fecha": "2026-04-03T04:11:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "6:44",
+        "fecha": "2026-04-03T04:44:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "6:21",
+        "fecha": "2026-04-03T04:21:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "6:54",
+        "fecha": "2026-04-03T04:54:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "8:45",
+        "fecha": "2026-04-03T06:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "9:25",
+        "fecha": "2026-04-03T07:25:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 35,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Cofradía del Niño Jesús y Hermandad de Nazarenos del Santísimo Cristo de la Buena Muerte, María Santísima del Dulce Nombre y Apóstol Señor San Juan",
+    "templo": "Templo Parroquial de Santiago",
+    "orden": "Cuarta",
+    "tiempoPaso": 18,
+    "pasos": 2,
+    "itinerario": "Angostillo de Santiago, Merced, Plaza Santiago, Ancha, Ponce, Guadalete, Plaza Mamelón (lado izquierdo), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, Ancha, Plaza de Santiago, Merced, Angostillo de Santiago.",
+    "calles": [
+      "Angostillo de Santiago",
+      "Merced",
+      "Plaza Santiago",
+      "Ancha",
+      "Ponce",
+      "Guadalete",
+      "Plaza Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "Ancha",
+      "Plaza de Santiago",
+      "Merced",
+      "Angostillo de Santiago"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "3:30",
+      "5:06",
+      "5:24",
+      "6:16",
+      "6:34",
+      "6:46",
+      "7:04",
+      "6:56",
+      "7:14",
+      "9:20",
+      "10:00"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "3:30",
+        "fecha": "2026-04-03T01:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "5:06",
+        "fecha": "2026-04-03T03:06:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "5:24",
+        "fecha": "2026-04-03T03:24:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "6:16",
+        "fecha": "2026-04-03T04:16:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "6:34",
+        "fecha": "2026-04-03T04:34:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "6:46",
+        "fecha": "2026-04-03T04:46:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "7:04",
+        "fecha": "2026-04-03T05:04:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "6:56",
+        "fecha": "2026-04-03T04:56:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "7:14",
+        "fecha": "2026-04-03T05:14:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "9:20",
+        "fecha": "2026-04-03T07:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "10:00",
+        "fecha": "2026-04-03T08:00:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 36,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Real Hermandad y Cofradía de Nazarenos de Nuestro Padre Jesús de la Sentencia y Humildad, Santísimo Cristo de la Yedra, Nuestra Señora del Rosario y Nuestra Señora de la Esperanza Coronada",
+    "templo": "Capilla de la Yedra",
+    "orden": "Quinta",
+    "tiempoPaso": 50,
+    "pasos": 2,
+    "itinerario": "Empedrada, Cazón, Sol, Granados, Plaza de las Angustias, Higueras, Medina, Prieta, Arcos, Gaspar Fernández, Bizcocheros, Antona de Dios, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, de la Rosa, Manuel María González, Plaza Monti, Plaza del Arenal (lado derecho), Corredera, Pedro Alonso, Sol, Plaza Nuestro Padre Jesús de la Sentencia, Empedrada.",
+    "calles": [
+      "Empedrada",
+      "Cazón",
+      "Sol",
+      "Granados",
+      "Plaza de las Angustias",
+      "Higueras",
+      "Medina",
+      "Prieta",
+      "Arcos",
+      "Gaspar Fernández",
+      "Bizcocheros",
+      "Antona de Dios",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "de la Rosa",
+      "Manuel María González",
+      "Plaza Monti",
+      "Plaza del Arenal",
+      "Corredera",
+      "Pedro Alonso",
+      "Sol",
+      "Plaza Nuestro Padre Jesús de la Sentencia",
+      "Empedrada"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "1:40",
+      "5:26",
+      "6:16",
+      "6:36",
+      "7:26",
+      "7:06",
+      "7:56",
+      "7:16",
+      "8:06",
+      "10:40",
+      "11:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "1:40",
+        "fecha": "2026-04-02T23:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "5:26",
+        "fecha": "2026-04-03T03:26:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "6:16",
+        "fecha": "2026-04-03T04:16:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "6:36",
+        "fecha": "2026-04-03T04:36:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "7:26",
+        "fecha": "2026-04-03T05:26:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "7:06",
+        "fecha": "2026-04-03T05:06:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "7:56",
+        "fecha": "2026-04-03T05:56:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "7:16",
+        "fecha": "2026-04-03T05:16:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "8:06",
+        "fecha": "2026-04-03T06:06:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "10:40",
+        "fecha": "2026-04-03T08:40:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "11:30",
+        "fecha": "2026-04-03T09:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 37,
+    "dia": "Viernes Santo Madrugada",
+    "nombre": "Hermandad Sacramental y Cofradía de Nazarenos de Nuestro Padre Jesús de la Misión Redentora, Nuestra Madre y Señora del Encuentro, María Santísima del Silencio, Santa Gema de Galgani y San Ramón Nonato",
+    "templo": "Parroquia del Corpus Christi",
+    "orden": "Sexta",
+    "tiempoPaso": 11,
+    "pasos": 1,
+    "itinerario": "Fray Jesús Fernández de Puebla, Picadueña Baja, Puerta de Rota (lado izquierdo), Del Pino, Padre Manuel Fernández, Muro, Pl. de la Merced, Merced, Pl. de Santiago, Ancha, Porvera, San Juan Grande, Gaitán, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, CARRERA OFICIAL, Pl. de la Encarnación, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Pl. Peones, Luis de Isasi, San Honorio, Pl. San Lucas, Cabezas, Pl. del Mercado (lado izquierdo), Pl. de San Mateo, Jesús de las Penas, Ronda del Caracol, Puerta de Rota, Ntra. Sra. del Pilar, Cortijillo, Fray Jesús Fernández de Puebla, Parroquia del Corpus Christi.",
+    "calles": [
+      "Fray Jesús Fernández de Puebla",
+      "Picadueña Baja",
+      "Puerta de Rota",
+      "Del Pino",
+      "Padre Manuel Fernández",
+      "Muro",
+      "Pl. de la Merced",
+      "Merced",
+      "Pl. de Santiago",
+      "Ancha",
+      "Porvera",
+      "San Juan Grande",
+      "Gaitán",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "CARRERA OFICIAL",
+      "Pl. de la Encarnación",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Pl. Peones",
+      "Luis de Isasi",
+      "San Honorio",
+      "Pl. San Lucas",
+      "Cabezas",
+      "Pl. del Mercado",
+      "Pl. de San Mateo",
+      "Jesús de las Penas",
+      "Ronda del Caracol",
+      "Puerta de Rota",
+      "Ntra. Sra. del Pilar",
+      "Cortijillo",
+      "Fray Jesús Fernández de Puebla",
+      "Parroquia del Corpus Christi"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "3:30",
+      "6:18",
+      "6:29",
+      "7:28",
+      "7:39",
+      "7:58",
+      "8:09",
+      "8:08",
+      "8:19",
+      "11:00",
+      "11:15"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "3:30",
+        "fecha": "2026-04-03T01:30:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "6:18",
+        "fecha": "2026-04-03T04:18:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "6:29",
+        "fecha": "2026-04-03T04:29:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "7:28",
+        "fecha": "2026-04-03T05:28:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "7:39",
+        "fecha": "2026-04-03T05:39:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "7:58",
+        "fecha": "2026-04-03T05:58:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "8:09",
+        "fecha": "2026-04-03T06:09:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "8:08",
+        "fecha": "2026-04-03T06:08:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "8:19",
+        "fecha": "2026-04-03T06:19:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "11:00",
+        "fecha": "2026-04-03T09:00:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "11:15",
+        "fecha": "2026-04-03T09:15:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 38,
+    "dia": "Viernes Santo",
+    "nombre": "Venerable Hermandad y Cofradía de Nazarenos de la Santa Cruz en el Monte Calvario y Nuestra Señora de Loreto en su Soledad",
+    "templo": "Parroquia de San Pedro",
+    "orden": "Primera",
+    "tiempoPaso": 15,
+    "pasos": 1,
+    "itinerario": "Bizcocheros, Antona de Dios, Plaza San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Alameda Cristina, Pl. Aladro, Rosario, Caracuel, Bizcocheros.",
+    "calles": [
+      "Bizcocheros",
+      "Antona de Dios",
+      "Plaza San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Alameda Cristina",
+      "Pl. Aladro",
+      "Rosario",
+      "Caracuel",
+      "Bizcocheros"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:50",
+      "18:45",
+      "19:00",
+      "20:05",
+      "20:20",
+      "20:40",
+      "20:55",
+      "20:50",
+      "21:05",
+      "22:50",
+      "23:05"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:50",
+        "fecha": "2026-04-03T15:50:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:45",
+        "fecha": "2026-04-03T16:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:00",
+        "fecha": "2026-04-03T17:00:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:05",
+        "fecha": "2026-04-03T18:05:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:20",
+        "fecha": "2026-04-03T18:20:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:40",
+        "fecha": "2026-04-03T18:40:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:55",
+        "fecha": "2026-04-03T18:55:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:50",
+        "fecha": "2026-04-03T18:50:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:05",
+        "fecha": "2026-04-03T19:05:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:50",
+        "fecha": "2026-04-03T20:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "23:05",
+        "fecha": "2026-04-03T21:05:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 39,
+    "dia": "Viernes Santo",
+    "nombre": "Seráfica y Franciscana Hermandad Sacramental y Cofradía de Nazarenos del Santísimo Cristo de la Exaltación, Maria Santísima de la Concepción Coronada y Nuestra Señora de las Viñas",
+    "templo": "Parroquia de Nuestra Señora de las Viñas",
+    "orden": "Segunda",
+    "tiempoPaso": 45,
+    "pasos": 2,
+    "itinerario": "Plaza María Stma. De la Concepción Coronada, Ronda de los Viñedos, Magallanes, Ronda de los Alunados, Avda. de Arcos, Jorge Bocuze, Avda. de Ntra. Sra. de La Paz, Pintor Muñoz Cebrián, Clavel, Pza. San Andrés, Santa Rosa, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), José Luis Díez, Limones, Plaza Luis Braille, Plaza del Carmen, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Larga, Rotonda de los Casinos, Honda, Arcos, Av. De Arcos, Glorieta de la Fábrica de Botellas, Ronda de los Viñedos, Plaza María Stma. De la Concepción Coronada.",
+    "calles": [
+      "Plaza María Stma. De la Concepción Coronada",
+      "Ronda de los Viñedos",
+      "Magallanes",
+      "Ronda de los Alunados",
+      "Avda. de Arcos",
+      "Jorge Bocuze",
+      "Avda. de Ntra. Sra. de La Paz",
+      "Pintor Muñoz Cebrián",
+      "Clavel",
+      "Pza. San Andrés",
+      "Santa Rosa",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Limones",
+      "Plaza Luis Braille",
+      "Plaza del Carmen",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Larga",
+      "Rotonda de los Casinos",
+      "Honda",
+      "Arcos",
+      "Av. De Arcos",
+      "Glorieta de la Fábrica de Botellas",
+      "Ronda de los Viñedos",
+      "Plaza María Stma. De la Concepción Coronada"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:25",
+      "19:02",
+      "19:47",
+      "20:22",
+      "21:07",
+      "20:57",
+      "21:42",
+      "21:07",
+      "21:52",
+      "2:05",
+      "2:50"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:25",
+        "fecha": "2026-04-03T14:25:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:02",
+        "fecha": "2026-04-03T17:02:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:47",
+        "fecha": "2026-04-03T17:47:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "20:22",
+        "fecha": "2026-04-03T18:22:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:07",
+        "fecha": "2026-04-03T19:07:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:57",
+        "fecha": "2026-04-03T18:57:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "21:42",
+        "fecha": "2026-04-03T19:42:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:07",
+        "fecha": "2026-04-03T19:07:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "21:52",
+        "fecha": "2026-04-03T19:52:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "2:05",
+        "fecha": "2026-04-04T00:05:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:50",
+        "fecha": "2026-04-04T00:50:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 40,
+    "dia": "Viernes Santo",
+    "nombre": "Pontificia y Real Archicofradía del Santísimo Cristo de la Expiración, María Santísima del Valle Coronada, San Juan Evangelista y San Perdo González Telmo",
+    "templo": "Ermita de San Telmo",
+    "orden": "Tercera",
+    "tiempoPaso": 50,
+    "pasos": 3,
+    "itinerario": "Plaza Stmo. Cristo de la Expiración, Sancho Vizcaíno, Martín Fernández, Cerrofuerte, Ramón de Cala, Pl. Cruz Vieja, Barja, Pl. San Miguel, San Miguel, San Pablo, Caballeros, Pl. del Arenal, Consistorio, Pl. De la Yerba, Conde Cañete del Pinar, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, San Juan de Dios, San Juan Grande, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, De la Rosa, Manuel María González, Monti, Pl. del Arenal (lado derecho), Corredera, Pl. de las Angustias, Granados, Sol, Pl. Ntro. Padre Jesús de la Sentencia, Empedrada, Baro, Cerrofuerte, Martín Fernández, Sancho Vizcaíno, Pl. Stmo. Cristo de la Expiración.",
+    "calles": [
+      "Plaza Stmo. Cristo de la Expiración",
+      "Sancho Vizcaíno",
+      "Martín Fernández",
+      "Cerrofuerte",
+      "Ramón de Cala",
+      "Pl. Cruz Vieja",
+      "Barja",
+      "Pl. San Miguel",
+      "San Miguel",
+      "San Pablo",
+      "Caballeros",
+      "Pl. del Arenal",
+      "Consistorio",
+      "Pl. De la Yerba",
+      "Conde Cañete del Pinar",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "San Juan de Dios",
+      "San Juan Grande",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "De la Rosa",
+      "Manuel María González",
+      "Monti",
+      "Pl. del Arenal",
+      "Corredera",
+      "Pl. de las Angustias",
+      "Granados",
+      "Sol",
+      "Pl. Ntro. Padre Jesús de la Sentencia",
+      "Empedrada",
+      "Baro",
+      "Cerrofuerte",
+      "Martín Fernández",
+      "Sancho Vizcaíno",
+      "Pl. Stmo. Cristo de la Expiración"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:00",
+      "19:49",
+      "20:39",
+      "21:09",
+      "21:59",
+      "21:44",
+      "22:34",
+      "21:54",
+      "22:44",
+      "1:35",
+      "2:25"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:00",
+        "fecha": "2026-04-03T15:00:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "19:49",
+        "fecha": "2026-04-03T17:49:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "20:39",
+        "fecha": "2026-04-03T18:39:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "21:09",
+        "fecha": "2026-04-03T19:09:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "21:59",
+        "fecha": "2026-04-03T19:59:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "21:44",
+        "fecha": "2026-04-03T19:44:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "22:34",
+        "fecha": "2026-04-03T20:34:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "21:54",
+        "fecha": "2026-04-03T19:54:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "22:44",
+        "fecha": "2026-04-03T20:44:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:35",
+        "fecha": "2026-04-03T23:35:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:25",
+        "fecha": "2026-04-04T00:25:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 41,
+    "dia": "Viernes Santo",
+    "nombre": "Pontificia, Venerable e Ilustre Hermandad de Nuestra Madre y Señora de la Soledad y Sagrado Descendimiento de Nuestro Señor Jesucristo",
+    "templo": "Iglesia de la Victoria",
+    "orden": "Cuarta",
+    "tiempoPaso": 35,
+    "pasos": 2,
+    "itinerario": "Ponce, Porvera, Gaitán, San Juan Grande, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), José Luis Díez, Chapinería, Sedería, Pl. Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, Ponce.",
+    "calles": [
+      "Ponce",
+      "Porvera",
+      "Gaitán",
+      "San Juan Grande",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Chapinería",
+      "Sedería",
+      "Pl. Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "Ponce"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "19:35",
+      "20:41",
+      "21:16",
+      "22:01",
+      "22:36",
+      "22:36",
+      "23:11",
+      "22:46",
+      "23:21",
+      "1:40",
+      "2:15"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "19:35",
+        "fecha": "2026-04-03T17:35:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "20:41",
+        "fecha": "2026-04-03T18:41:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "21:16",
+        "fecha": "2026-04-03T19:16:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "22:01",
+        "fecha": "2026-04-03T20:01:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "22:36",
+        "fecha": "2026-04-03T20:36:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "22:36",
+        "fecha": "2026-04-03T20:36:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "23:11",
+        "fecha": "2026-04-03T21:11:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "22:46",
+        "fecha": "2026-04-03T20:46:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "23:21",
+        "fecha": "2026-04-03T21:21:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "1:40",
+        "fecha": "2026-04-03T23:40:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "2:15",
+        "fecha": "2026-04-04T00:15:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-02"
+  },
+  {
+    "pagina": 42,
+    "dia": "Sábado Santo",
+    "nombre": "Ilustrísima, Venerable y Antigua Hermandad y Cofradía del Santísimo Sacramento, Santísimo Cristo de las Almas, Nuestra Señora de la Paz y Ánimas Benditas",
+    "templo": "Parroquia de Santiago",
+    "orden": "Primera",
+    "tiempoPaso": 5,
+    "pasos": 1,
+    "itinerario": "Angostillo de Santiago, Merced, Pl. de Santiago, Pl. de los Ángeles, Pl. San Juan, Chancillería, Porvera, Gaitán, San Juan Grande, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, CARRERA OFICIAL, Pl. de la Encarnación, Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Curtidores, Peones, Carpintería Baja, Carmen Sedería, Pl. Sto. Ángel, Tornería, Rafael Rivero, Pl. San Marcos, Padre Rego, Francos, Pl. de San Juan, Oliva, Pl. Santiago, Merced, Angostillo.",
+    "calles": [
+      "Angostillo de Santiago",
+      "Merced",
+      "Pl. de Santiago",
+      "Pl. de los Ángeles",
+      "Pl. San Juan",
+      "Chancillería",
+      "Porvera",
+      "Gaitán",
+      "San Juan Grande",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "CARRERA OFICIAL",
+      "Pl. de la Encarnación",
+      "Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Curtidores",
+      "Peones",
+      "Carpintería Baja",
+      "Carmen Sedería",
+      "Pl. Sto. Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Pl. San Marcos",
+      "Padre Rego",
+      "Francos",
+      "Pl. de San Juan",
+      "Oliva",
+      "Pl. Santiago",
+      "Merced",
+      "Angostillo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:45",
+      "17:50",
+      "17:55",
+      "19:00",
+      "19:05",
+      "19:30",
+      "19:35",
+      "19:40",
+      "19:45",
+      "22:20",
+      "22:25"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:45",
+        "fecha": "2026-04-04T14:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "17:50",
+        "fecha": "2026-04-04T15:50:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "17:55",
+        "fecha": "2026-04-04T15:55:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:00",
+        "fecha": "2026-04-04T17:00:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:05",
+        "fecha": "2026-04-04T17:05:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:30",
+        "fecha": "2026-04-04T17:30:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "19:35",
+        "fecha": "2026-04-04T17:35:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "19:40",
+        "fecha": "2026-04-04T17:40:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "19:45",
+        "fecha": "2026-04-04T17:45:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "22:20",
+        "fecha": "2026-04-04T20:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "22:25",
+        "fecha": "2026-04-04T20:25:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-03"
+  },
+  {
+    "pagina": 43,
+    "dia": "Sábado Santo",
+    "nombre": "Seráfica Hermandad y Cofradía de Nazarenos de la Sagrada Mortaja de Nuestro Señor Jesucristo, María Santísima de la Caridad y Nuestra Señora Reina de los Ángeles",
+    "templo": "Iglesia Conventual de P.P. Capuchinos.",
+    "orden": "Segunda",
+    "tiempoPaso": 10,
+    "pasos": 1,
+    "itinerario": "Divina Pastora, Sevilla, Paul, Santo Domingo, Plaza Aladro, CARRERA OFICIAL, Reducto, Cruces, Pl. del Arroyo (lado derecho), José Luis Díez, Limones, Carmen, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Al. Cristina, Mamelón, Sevilla (lado derecho), Divina Pastora.",
+    "calles": [
+      "Divina Pastora",
+      "Sevilla",
+      "Paul",
+      "Santo Domingo",
+      "Plaza Aladro",
+      "CARRERA OFICIAL",
+      "Reducto",
+      "Cruces",
+      "Pl. del Arroyo",
+      "José Luis Díez",
+      "Limones",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Al. Cristina",
+      "Mamelón",
+      "Sevilla",
+      "Divina Pastora"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "17:05",
+      "17:57",
+      "18:07",
+      "19:07",
+      "19:17",
+      "19:37",
+      "19:47",
+      "19:47",
+      "19:57",
+      "21:50",
+      "22:00"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "17:05",
+        "fecha": "2026-04-04T15:05:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "17:57",
+        "fecha": "2026-04-04T15:57:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:07",
+        "fecha": "2026-04-04T16:07:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:07",
+        "fecha": "2026-04-04T17:07:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:17",
+        "fecha": "2026-04-04T17:17:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:37",
+        "fecha": "2026-04-04T17:37:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "19:47",
+        "fecha": "2026-04-04T17:47:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "19:47",
+        "fecha": "2026-04-04T17:47:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "19:57",
+        "fecha": "2026-04-04T17:57:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "21:50",
+        "fecha": "2026-04-04T19:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "22:00",
+        "fecha": "2026-04-04T20:00:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-03"
+  },
+  {
+    "pagina": 44,
+    "dia": "Sábado Santo",
+    "nombre": "Hermandad del Santísimo Cristo de la Caridad en su Traslado al Sepulcro, Penas y Lágrimas de María Santísima, Madre de Dios del Patrocinio y Santa Marta",
+    "templo": "Capilla de Santa Marta",
+    "orden": "Tercera",
+    "tiempoPaso": 23,
+    "pasos": 2,
+    "itinerario": "Pl. San Mateo, Pl. del Mercado, Cabezas, Pl. de S. Lucas, Pl. Belén, Pl. Peones, Carpintería Baja, Carmen, Sedería, Plateros, Tornería, Pl. Rafael Rivero, Porvera, San Juan de Dios, Pl. del Mamelón (Carruaje), Sevilla, Eguiluz, Pl. Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Barranco, Plza. Belén, Plza San Lucas, Cabezas, Plaza del Mercado, Pza. San Mateo (Capilla de Sta. Marta).",
+    "calles": [
+      "Pl. San Mateo",
+      "Pl. del Mercado",
+      "Cabezas",
+      "Pl. de S. Lucas",
+      "Pl. Belén",
+      "Pl. Peones",
+      "Carpintería Baja",
+      "Carmen",
+      "Sedería",
+      "Plateros",
+      "Tornería",
+      "Pl. Rafael Rivero",
+      "Porvera",
+      "San Juan de Dios",
+      "Pl. del Mamelón",
+      "Sevilla",
+      "Eguiluz",
+      "Pl. Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Barranco",
+      "Plza. Belén",
+      "Plza San Lucas",
+      "Cabezas",
+      "Plaza del Mercado",
+      "Pza. San Mateo"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "15:45",
+      "18:09",
+      "18:32",
+      "19:19",
+      "19:42",
+      "19:49",
+      "20:12",
+      "19:59",
+      "20:22",
+      "21:10",
+      "21:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "15:45",
+        "fecha": "2026-04-04T13:45:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:09",
+        "fecha": "2026-04-04T16:09:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "18:32",
+        "fecha": "2026-04-04T16:32:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:19",
+        "fecha": "2026-04-04T17:19:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "19:42",
+        "fecha": "2026-04-04T17:42:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "19:49",
+        "fecha": "2026-04-04T17:49:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:12",
+        "fecha": "2026-04-04T18:12:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "19:59",
+        "fecha": "2026-04-04T17:59:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:22",
+        "fecha": "2026-04-04T18:22:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "21:10",
+        "fecha": "2026-04-04T19:10:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "21:30",
+        "fecha": "2026-04-04T19:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-03"
+  },
+  {
+    "pagina": 45,
+    "dia": "Sábado Santo",
+    "nombre": "Pontificia, Real, Venerable y Antigua Hermandad de Nuestra Señora de la Piedad, Santísimo Cristo del Calvario, Santo Entierro de Nuestro Señor Jesucristo y Archicofradía de Nuestra Señora de Lourdes",
+    "templo": "Real Capilla del Calvario",
+    "orden": "Cuarta",
+    "tiempoPaso": 35,
+    "pasos": 3,
+    "itinerario": "Taxdirt, Plaza Santiago (lado derecho), Ancha, Porvera, Al. Cristina, San Juan Grande, Sevilla, Eguiluz, Plaza Aladro, Palquillo, CARRERA OFICIAL, Reducto Alto, Encarnación, Reducto Cardenal Bueno Monreal, Cruces, Pl. del Arroyo (lado derecho), Jose Luis Diez, Chapinería, Sedería, Plateros, Santo Ángel, Tornería, Rafael Rivero, Puerta de Sevilla, Porvera, Lealas, Juan de Torres, Plaza Santiago (lado derecho), Taxdirt.",
+    "calles": [
+      "Taxdirt",
+      "Plaza Santiago",
+      "Ancha",
+      "Porvera",
+      "Al. Cristina",
+      "San Juan Grande",
+      "Sevilla",
+      "Eguiluz",
+      "Plaza Aladro",
+      "Palquillo",
+      "CARRERA OFICIAL",
+      "Reducto Alto",
+      "Encarnación",
+      "Reducto Cardenal Bueno Monreal",
+      "Cruces",
+      "Pl. del Arroyo",
+      "Jose Luis Diez",
+      "Chapinería",
+      "Sedería",
+      "Plateros",
+      "Santo Ángel",
+      "Tornería",
+      "Rafael Rivero",
+      "Puerta de Sevilla",
+      "Porvera",
+      "Lealas",
+      "Juan de Torres",
+      "Plaza Santiago",
+      "Taxdirt"
+    ],
+    "controlsHeader": "SALIDA ALADRO ASUNCIÓN CATEDRAL FUERA CATEDRAL ENTRADA",
+    "tokens": [
+      "16:40",
+      "18:34",
+      "19:09",
+      "19:44",
+      "20:19",
+      "20:14",
+      "20:49",
+      "20:34",
+      "20:59",
+      "23:50",
+      "0:20"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "16:40",
+        "fecha": "2026-04-04T14:40:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "cruz",
+        "hora": "18:34",
+        "fecha": "2026-04-04T16:34:00.000Z"
+      },
+      {
+        "grupo": "aladro",
+        "rol": "ult",
+        "hora": "19:09",
+        "fecha": "2026-04-04T17:09:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "cruz",
+        "hora": "19:44",
+        "fecha": "2026-04-04T17:44:00.000Z"
+      },
+      {
+        "grupo": "asuncion",
+        "rol": "ult",
+        "hora": "20:19",
+        "fecha": "2026-04-04T18:19:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "cruz",
+        "hora": "20:14",
+        "fecha": "2026-04-04T18:14:00.000Z"
+      },
+      {
+        "grupo": "catedral",
+        "rol": "ult",
+        "hora": "20:49",
+        "fecha": "2026-04-04T18:49:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "cruz",
+        "hora": "20:34",
+        "fecha": "2026-04-04T18:34:00.000Z"
+      },
+      {
+        "grupo": "fueraCatedral",
+        "rol": "ult",
+        "hora": "20:59",
+        "fecha": "2026-04-04T18:59:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "23:50",
+        "fecha": "2026-04-04T21:50:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "0:20",
+        "fecha": "2026-04-04T22:20:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-03"
+  },
+  {
+    "pagina": 46,
+    "dia": "Domingo de Resurrección",
+    "nombre": "Hermandad y Cofradía de Nazarenos de la Sagrada Resurrección de Nuestro Señor Jesucristo, María Santísima de la Luz y San Carlos Acutis.",
+    "templo": "Parroquia de San Miguel",
+    "orden": "Primera",
+    "tiempoPaso": 10,
+    "pasos": 1,
+    "itinerario": "Pl. de San Miguel, Sta. Cecilia, San Agustín, Conde de Bayona, Armas, Pl. Monti, Pozuelo, Latorre, Consistorio, Angostillo de San Dionisio, Pl. Asunción, José Luis Díez, Chapinería, Sedería, Pl. Plateros, Pl. Santo Ángel, Tornería, Eguilaz, Pl. del Banco, Larga, Lancería, Pl. del Arenal, Caballeros, San Pablo, San Miguel, Pl. San Miguel.",
+    "calles": [
+      "Pl. de San Miguel",
+      "Sta. Cecilia",
+      "San Agustín",
+      "Conde de Bayona",
+      "Armas",
+      "Pl. Monti",
+      "Pozuelo",
+      "Latorre",
+      "Consistorio",
+      "Angostillo de San Dionisio",
+      "Pl. Asunción",
+      "José Luis Díez",
+      "Chapinería",
+      "Sedería",
+      "Pl. Plateros",
+      "Pl. Santo Ángel",
+      "Tornería",
+      "Eguilaz",
+      "Pl. del Banco",
+      "Larga",
+      "Lancería",
+      "Pl. del Arenal",
+      "Caballeros",
+      "San Pablo",
+      "San Miguel",
+      "Pl. San Miguel"
+    ],
+    "controlsHeader": "SALIDA ENTRADA",
+    "tokens": [
+      "10:30",
+      "14:20",
+      "14:30"
+    ],
+    "controles": [
+      {
+        "grupo": "salida",
+        "rol": "salida",
+        "hora": "10:30",
+        "fecha": "2026-04-05T08:30:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "cruz",
+        "hora": "14:20",
+        "fecha": "2026-04-05T12:20:00.000Z"
+      },
+      {
+        "grupo": "entrada",
+        "rol": "ult",
+        "hora": "14:30",
+        "fecha": "2026-04-05T12:30:00.000Z"
+      }
+    ],
+    "fecha": "2026-04-04"
+  }
+]

@@ -211,7 +211,14 @@ export function getHitosCofradia(cofradia: Cofradia) {
 /** Hora de paso de la cabeza del cortejo por cada hito, en formato HH:MM. */
 export function getHorasDePaso(cofradia: Cofradia) {
   const { hitos } = getHitosCofradia(cofradia);
-  return hitos.map((h) => ({ nombre: h.nombre, hora: toHHMM(h.hora), minuto: h.minuto }));
+  const salida: { nombre: string; hora: string; minuto: number }[] = [];
+  for (const hito of hitos) {
+    // La geometría repite el nombre de la calle en cada punto: se conserva la
+    // primera hora de paso de cada tramo consecutivo.
+    if (salida.length > 0 && salida[salida.length - 1].nombre === hito.nombre) continue;
+    salida.push({ nombre: hito.nombre, hora: toHHMM(hito.hora), minuto: hito.minuto });
+  }
+  return salida;
 }
 
 /**

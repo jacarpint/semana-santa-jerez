@@ -159,7 +159,7 @@ export default async function HomePage() {
         <div>
           <SectionTitle
             eyebrow="Calendario"
-            title="Nueve días, doce cofradías"
+            title={`${resumen.length} días · ${TOTAL_COFRADIAS} cofradías`}
             description="Cada jornada tiene su carácter. Consulta cuántas hermandades salen y a qué hora."
             action={
               <Link href="/cofradias" className="btn-outline">
@@ -263,7 +263,7 @@ export default async function HomePage() {
       <DemoNotice />
 
       <p className="text-center text-xs text-cream/30">
-        Hecho para Jerez · Datos de demostración · Semana Santa 2027
+        Hecho para Jerez · Programa oficial 2026 aplicado a 2027
       </p>
     </div>
   );

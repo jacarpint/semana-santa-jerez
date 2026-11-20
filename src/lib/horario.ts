@@ -3,6 +3,8 @@ import { dayDate, isoDate, minutesOfDay } from "./demo-clock";
 
 /** Minutos que tarda en pasar el cortejo por un punto (cabeza → cola). */
 export function duracionCortejoMin(cofradia: Cofradia): number {
+  // Dato oficial del programa de la Unión de Hermandades (TIEMPO DE PASO).
+  if (cofradia.tiempoPasoMin && cofradia.tiempoPasoMin > 0) return cofradia.tiempoPasoMin;
   // Aproximación: 1 minuto por cada ~40 nazarenos, con un mínimo de 6.
   return Math.max(6, Math.round(cofradia.nazarenos / 40) + 4);
 }

@@ -142,8 +142,8 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
         <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[11px] text-cream/40">
           <Sparkles className="h-3.5 w-3.5 text-gold-300/70" aria-hidden />
-          Ficha de demostración inspirada en la Semana Santa de Jerez: horarios, textos y
-          recorridos no son oficiales.
+          Datos base del programa oficial 2026, aplicados al calendario de 2027. Los
+          tiempos intermedios y la información artística están pendientes de validar.
         </div>
       </div>
     </header>

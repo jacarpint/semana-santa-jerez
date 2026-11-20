@@ -60,7 +60,7 @@ describe("grafo peatonal", () => {
   it("añade cortes dinámicos cuando una cofradía está en la calle", () => {
     const cortes = getCortesActivos(cuando(21, "18:00"));
     expect(cortes.some((c) => c.fijo === false)).toBe(true);
-    expect(cortes.some((c) => c.cofradiaIds.includes("la-borriquita"))).toBe(true);
+    expect(cortes.some((c) => c.fijo === false && c.cofradiaIds.length > 0)).toBe(true);
   });
 });
 

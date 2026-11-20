@@ -18,7 +18,7 @@ import { fechaCorta } from "@/components/cofradias/utils";
 export const metadata: Metadata = {
   title: "Hermandades y cofradías",
   description:
-    "Listado completo de las cofradías de la Semana Santa de Jerez: día, templo, horarios de salida y encierro, nazarenos, pasos e historial. Datos de demostración.",
+    "Listado completo de las cofradías de la Semana Santa de Jerez: día, templo, horarios de salida y encierro, nazarenos, pasos e historial, a partir del programa oficial de 2026.",
 };
 
 const MESES = [
@@ -47,7 +47,7 @@ export default function CofradiasPage() {
       <PageHeader
         eyebrow="Guía de hermandades · Semana Santa 2027"
         title="Las cofradías de la Semana Santa de Jerez"
-        description="Doce hermandades, nueve días de carrera oficial y un centro que se convierte en un río de cirios. Consulta cada ficha con sus titulares, horarios, recorrido, historia y curiosidades, y añade a tu plan las que no te quieras perder."
+        description={`${TOTAL_COFRADIAS} hermandades, ${COFRADIA_DAYS.length} días de carrera oficial y un centro que se convierte en un río de cirios. Consulta cada ficha con sus titulares, horarios, recorrido, historia y curiosidades, y añade a tu plan las que no te quieras perder.`}
         actions={
           <>
             <Link href="/guia" className="btn-outline">
@@ -90,7 +90,7 @@ export default function CofradiasPage() {
             </h2>
           </div>
           <p className="text-xs text-cream/45">
-            Semana Santa de demostración · del {fechaCorta(primerDia.fecha)} al{" "}
+            Calendario de 2027 · del {fechaCorta(primerDia.fecha)} al{" "}
             {fechaCorta(getDay(COFRADIA_DAYS[COFRADIA_DAYS.length - 1]).fecha)}
           </p>
         </div>

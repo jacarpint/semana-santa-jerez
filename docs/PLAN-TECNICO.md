@@ -32,9 +32,9 @@
 
 **Carrera Oficial** es una PWA para vivir la Semana Santa de Jerez desde el móvil: fichas de hermandades, horarios, seguimiento en vivo de los cortejos, rutas que esquivan las calles cortadas y una experiencia 3D del centro. Sirve a la ciudadanía, a los visitantes, a la hostelería y a los medios, y ofrece al Consejo una herramienta de información pública.
 
-**Qué hay hoy.** Un prototipo completo con datos de demostración: 12 hermandades, 23 pasos, 59 lugares georreferenciados, un grafo peatonal de 45 nodos, un simulador determinista basado en horarios, planificador de rutas con Dijkstra, PWA instalable, SEO técnico, API pública simulada y 28 tests unitarios. Funciona **sin backend y sin claves**: se puede recorrer la Semana Santa entera con el reloj simulado y enseñarla a una institución sin pedirle nada.
+**Qué hay hoy.** Un prototipo completo construido sobre el **programa oficial de la Semana Santa de Jerez 2026** (Unión de Hermandades): 46 hermandades, 79 pasos, 46 templos y 43 servicios municipales georreferenciados, itinerarios completos de calles con geometría peatonal real (OpenStreetMap + Valhalla), un grafo peatonal de 45 nodos para rutas, un simulador determinista basado en los controles horarios oficiales, planificador de rutas con Dijkstra, PWA instalable, SEO técnico, API pública simulada y 30 tests unitarios. Funciona **sin backend y sin claves**: se puede recorrer la Semana Santa entera con el reloj simulado y enseñarla a una institución sin pedirle nada.
 
-**Qué no hay.** Datos oficiales, GPS real, backend de producción, panel de hermandades, 3D con modelos reales y multi-idioma. Está diseñado en este documento y en los documentos enlazados, pero **no implementado**.
+**Qué no hay.** Programa oficial de 2027, GPS real, backend de producción, panel de hermandades, 3D con modelos escaneados y multi-idioma. Está diseñado en este documento y en los documentos enlazados, pero **no implementado**.
 
 **Tesis técnica:** la parte difícil no es el mapa, es la **coherencia temporal** entre horarios, recorridos, cortes y estado de los cortejos. Por eso el núcleo es un simulador determinista que interpola hitos con minutos, y la arquitectura está preparada para sustituirlo por GPS real sin tocar la interfaz.
 

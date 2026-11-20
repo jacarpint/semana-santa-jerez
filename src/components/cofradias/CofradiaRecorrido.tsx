@@ -59,7 +59,7 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/40">
             Hora de paso de la cabeza del cortejo
           </p>
-          <p className="text-[11px] text-cream/35">Hora local · datos de demostración</p>
+          <p className="text-[11px] text-cream/35">Hora local · programa oficial 2026</p>
         </div>
 
         <ol className="mt-2 max-h-[26rem] divide-y divide-white/[0.05] overflow-y-auto rounded-2xl border border-white/[0.07] bg-white/[0.02]">
@@ -116,7 +116,7 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
       <div className="flex flex-col gap-3 rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-start gap-2 text-xs leading-relaxed text-cream/55">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-300/70" aria-hidden />
-          Recorrido de demostración: trazado aproximado por las calles principales de Jerez, no es
+          Recorrido georreferenciado con OpenStreetMap a partir del itinerario oficial 2026; los tiempos intermedios están interpolados y no es
           el itinerario oficial de la hermandad.
         </p>
         <Link

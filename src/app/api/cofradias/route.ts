@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   return NextResponse.json(
     {
       source: "simulated",
-      aviso: "Datos de demostración: no son horarios oficiales.",
+      aviso: "Horarios base del programa oficial 2026, aplicados al calendario de 2027.",
       total: COFRADIAS.length,
       cofradias: COFRADIAS.map((c) => ({
         id: c.id,
