@@ -54,11 +54,11 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier d铆a y
 |---|---|
 | ![Ficha](docs/capturas/05-ficha-cofradia.png) | ![Hermandades](docs/capturas/06-hermandades.png) |
 
-| Mapa en m髒il |
+| Mapa en m贸vil |
 |---|
-| ![Mapa m髒il](docs/capturas/07-mapa-movil.png) |
+| ![Mapa m贸vil](docs/capturas/07-mapa-movil.png) |
 
-> Capturas reales del prototipo (Chrome headless, 20/11/2026). El reloj arranca en modo simulaci髇 sobre la Semana Santa 2027.
+> Capturas reales del prototipo (Chrome headless, 20/11/2026). El reloj arranca en modo simulaci贸n sobre la Semana Santa 2027.
 ## Funcionalidades clave
 
 | Funcionalidad | Estado |
@@ -238,8 +238,9 @@ El proceso completo para sustituir la demo por **datos oficiales** (con validaci
 | [docs/API-POSICIONES.md](docs/API-POSICIONES.md) | Contrato REST/WebSocket para conectar GPS real. |
 | [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | C贸mo activar las 3D Tiles de Google, costes y licencias. |
 | [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Contrato interno para desarrollo paralelo (aperos, reglas y verificaci贸n). |
+| [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentaci贸n ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
 
-Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` (route handler `src/app/docs/[file]/route.ts`, que solo sirve ficheros `.md` del directorio `docs/`).
+Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` (route handler `src/app/docs/[file]/route.ts`, que solo sirve ficheros `.md` del directorio `docs/`). Las capturas reales del prototipo est谩n en `docs/capturas/` y la presentaci贸n se regenera con `python presentacion/build_deck.py`.
 
 ---
 
@@ -272,6 +273,16 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **Licencias y atribuciones:** la geometr铆a de calles se basa en 漏 colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles est谩n sujetas a los t茅rminos de Google Maps Platform. Los emojis de las hermandades sustituyen provisionalmente a escudos e im谩genes con derechos. Detalle en [docs/DATOS.md 搂10](docs/DATOS.md).
 
 ---
+
+## Soluci贸n de problemas
+
+| S铆ntoma | Causa probable | Soluci贸n |
+|---|---|---|
+| `spawn EPERM` al ejecutar `next dev` o `next build` | El proceso se lanza dentro de un sandbox que bloquea procesos hijos (p. ej. un agente o CI restringido). | Ejecuta el comando en una terminal normal. Como alternativa, `npm run build && npm run start` funciona sin el paso de tipos. |
+| El mapa aparece en negro | No se pudieron descargar el estilo o las teselas de CARTO/OpenFreeMap (red corporativa o sin conexi贸n). | La app prueba tres estilos en cascada y termina con un fondo nocturno propio; comprueba la consola y la red. |
+| La vista 3D dice 芦Modo estilizado禄 | No hay `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` o la clave no es v谩lida. | Es el comportamiento esperado. Sigue `docs/GOOGLE-3D-TILES.md`; la app funciona igual en modo demostraci贸n. |
+| `public/cesium` o `public/maplibre` vac铆os | El `postinstall` no se ejecut贸 (p. ej. instalaci贸n con `--ignore-scripts`). | `node scripts/copy-cesium.mjs`. |
+| Los tipos no se comprueban en `next build` | El build tiene `typescript.ignoreBuildErrors` por compatibilidad con sandboxes. | `npm run typecheck` (o elimina esa opci贸n en un CI normal). |
 
 ## C贸mo contribuir
 
