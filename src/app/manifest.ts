@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Carrera Oficial · Semana Santa de Jerez",
+    short_name: "Carrera Oficial",
+    description:
+      "Guía de la Semana Santa de Jerez: cofradías, horarios, seguimiento en vivo, rutas sin cortes y 3D.",
+    start_url: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#06040c",
+    theme_color: "#06040c",
+    lang: "es-ES",
+    categories: ["travel", "navigation", "lifestyle"],
+    icons: [
+      {
+        src: "/icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
+    ],
+  };
+}

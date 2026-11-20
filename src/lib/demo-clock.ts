@@ -1,0 +1,314 @@
+/**
+ * Utilidades de fecha/hora y Semana Santa.
+ *
+ * La app trabaja siempre sobre la Semana Santa de demostración (`DEMO_YEAR`),
+ * de modo que el simulador y la UI son deterministas en cualquier fecha real.
+ * Durante la Semana Santa real se usa la fecha del dispositivo, que ese año
+ * coincidirá con el calendario litúrgico calculado con `easterDate`.
+ */
+
+import type { DayId, DayInfo } from "./types";
+
+export const DEMO_YEAR = 2027;
+
+export type DemoDay = DayInfo & {
+  /** Hora sugerida al activar el modo simulado en ese día. */
+  horaSugerida: string;
+};
+
+/** Algoritmo de Meeus/Jones/Butcher para el Domingo de Resurrección. */
+export function easterDate(year: number): Date {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+/** Domingo de Ramos del año indicado (7 días antes de Pascua). */
+export function palmSunday(year: number): Date {
+  const easter = easterDate(year);
+  const palm = new Date(easter);
+  palm.setDate(easter.getDate() - 7);
+  return palm;
+}
+
+function atMidnight(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+const PALM_2027 = palmSunday(DEMO_YEAR);
+
+/** Fechas de la Semana Santa de demostración (2027). */
+export const DEMO_DAYS: DemoDay[] = [
+  {
+    id: "domingo-ramos",
+    nombre: "Domingo de Ramos",
+    nombreCorto: "D. Ramos",
+    fecha: isoDate(addDays(PALM_2027, 0)),
+    descripcion:
+      "La entrada triunfal en Jerusalén abre la semana. Las cofradías de la borriquita llenan de niños y palmas el centro.",
+    color: "#8fbf6a",
+    horaSugerida: "17:00",
+  },
+  {
+    id: "lunes-santo",
+    nombre: "Lunes Santo",
+    nombreCorto: "Lunes",
+    fecha: isoDate(addDays(PALM_2027, 1)),
+    descripcion:
+      "Primer día grande de la carrera oficial, con cofradías de barrio que bajan al centro.",
+    color: "#c9a227",
+    horaSugerida: "20:30",
+  },
+  {
+    id: "martes-santo",
+    nombre: "Martes Santo",
+    nombreCorto: "Martes",
+    fecha: isoDate(addDays(PALM_2027, 2)),
+    descripcion:
+      "Noche de contrastes entre el silencio de los barrios altos y el bullicio de la Alameda.",
+    color: "#d08b4a",
+    horaSugerida: "20:30",
+  },
+  {
+    id: "miercoles-santo",
+    nombre: "Miércoles Santo",
+    nombreCorto: "Miércoles",
+    fecha: isoDate(addDays(PALM_2027, 3)),
+    descripcion:
+      "El centro se llena de palmas y cirios; es el día de las hermandades de la zona norte.",
+    color: "#b6783f",
+    horaSugerida: "20:00",
+  },
+  {
+    id: "jueves-santo",
+    nombre: "Jueves Santo",
+    nombreCorto: "Jueves",
+    fecha: isoDate(addDays(PALM_2027, 4)),
+    descripcion:
+      "La noche de la Esperanza y el Nazareno. Carrera oficial hasta la madrugada.",
+    color: "#8a4bb8",
+    horaSugerida: "21:00",
+  },
+  {
+    id: "madrugada",
+    nombre: "Madrugada",
+    nombreCorto: "Madrugada",
+    fecha: isoDate(addDays(PALM_2027, 5)),
+    descripcion:
+      "Las cofradías que salen tras el Jueves Santo. Silencio, saetas y un centro que no duerme.",
+    color: "#4a3f8f",
+    horaSugerida: "02:00",
+  },
+  {
+    id: "viernes-santo",
+    nombre: "Viernes Santo",
+    nombreCorto: "Viernes",
+    fecha: isoDate(addDays(PALM_2027, 5)),
+    descripcion:
+      "El día de la solemnidad: Soledad, Despojado y el traslado del Santo Entierro.",
+    color: "#7a2a2a",
+    horaSugerida: "19:30",
+  },
+  {
+    id: "sabado-santo",
+    nombre: "Sábado Santo",
+    nombreCorto: "Sábado",
+    fecha: isoDate(addDays(PALM_2027, 6)),
+    descripcion:
+      "La noche grande de Jerez: la carrera oficial más larga y las calles a rebosar.",
+    color: "#c9a227",
+    horaSugerida: "21:10",
+  },
+  {
+    id: "domingo-resurreccion",
+    nombre: "Domingo de Resurrección",
+    nombreCorto: "Resurrección",
+    fecha: isoDate(addDays(PALM_2027, 7)),
+    descripcion:
+      "La alegría cierra la semana con el Resucitado y la Virgen de la Alegría.",
+    color: "#e0c060",
+    horaSugerida: "10:30",
+  },
+];
+
+export const DAY_ORDER: DayId[] = DEMO_DAYS.map((d) => d.id);
+
+const DAY_BY_ID = new Map<DayId, DemoDay>(DEMO_DAYS.map((d) => [d.id, d]));
+
+export function getDay(day: DayId): DemoDay {
+  const found = DAY_BY_ID.get(day);
+  if (!found) throw new Error(`Día desconocido: ${day}`);
+  return found;
+}
+
+/** Fecha (a medianoche local) del día indicado en la semana demo. */
+export function dayDate(day: DayId): Date {
+  return parseISODate(getDay(day).fecha);
+}
+
+/** Día (DayId) al que pertenece una fecha/hora de la semana demo. */
+export function dayIdOfDate(date: Date): DayId {
+  const iso = isoDate(date);
+  const candidates = DEMO_DAYS.filter((d) => d.fecha === iso);
+  if (candidates.length === 0) return "sabado-santo";
+  // La madrugada y el Viernes Santo comparten fecha: antes de las 07:00 es madrugada.
+  if (candidates.length > 1) {
+    return date.getHours() < 7 ? "madrugada" : "viernes-santo";
+  }
+  return candidates[0].id;
+}
+
+/** Fecha ISO local (YYYY-MM-DD), sin conversión a UTC. */
+export function isoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function parseISODate(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Hora local HH:MM. */
+export function toHHMM(date: Date): string {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+/** Minutos desde medianoche. */
+export function minutesOfDay(date: Date | string): number {
+  if (typeof date === "string") {
+    const [h, m] = date.split(":").map(Number);
+    return h * 60 + m;
+  }
+  return date.getHours() * 60 + date.getMinutes();
+}
+
+/** Construye una hora a partir de minutos desde medianoche (admite >1440). */
+export function timeFromMinutes(total: number): string {
+  const wrapped = ((total % 1440) + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+export function addMinutes(date: Date, minutes: number): Date {
+  return new Date(date.getTime() + minutes * 60_000);
+}
+
+const DIAS_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** "sáb 27 mar · 21:14" */
+export function clockLabel(date: Date): string {
+  const dia = DIAS_CORTOS[date.getDay()];
+  const mes = MESES_CORTOS[date.getMonth()];
+  return `${dia} ${date.getDate()} ${mes} · ${toHHMM(date)}`;
+}
+
+/** "sábado 27 de marzo" */
+export function longDateLabel(date: Date): string {
+  const MESES = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+  ];
+  const DIAS = [
+    "domingo",
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+  ];
+  return `${DIAS[date.getDay()]} ${date.getDate()} de ${MESES[date.getMonth()]}`;
+}
+
+/** Próximo Domingo de Ramos a partir de `from`. */
+export function nextSemanaSanta(from: Date): { palmSunday: Date; palmSundayYear: number } {
+  let year = from.getFullYear();
+  let palm = palmSunday(year);
+  // La semana termina el Domingo de Resurrección; se incluye el día completo.
+  const end = addDays(palm, 8);
+  if (from >= end) {
+    year += 1;
+    palm = palmSunday(year);
+  }
+  return { palmSunday: atMidnight(palm), palmSundayYear: year };
+}
+
+/** Días que faltan para el próximo Domingo de Ramos (0 si ya estamos en la semana). */
+export function daysUntilNextSemanaSanta(from: Date): number {
+  const { palmSunday: palm } = nextSemanaSanta(from);
+  const ms = atMidnight(palm).getTime() - atMidnight(from).getTime();
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}
+
+/** ¿La fecha cae dentro de la Semana Santa jerezana (Domingo de Ramos a Resurrección)? */
+export function isSemanaSantaWeek(date: Date): boolean {
+  const { palmSunday: palm } = nextSemanaSanta(date);
+  const end = addDays(palm, 8);
+  return date >= palm && date < end;
+}
+
+/** Hash FNV-1a de 32 bits: semillas deterministas para datos "orgánicos". */
+export function hashString(str: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/** PRNG rápido y determinista (mulberry32). */
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
+/** Número pseudoaleatorio determinista a partir de una etiqueta. */
+export function seededRandom(label: string): () => number {
+  return mulberry32(hashString(label));
+}
+
+export const SEMANA_SANTA_2027 = {
+  year: DEMO_YEAR,
+  domingoRamos: dayDate("domingo-ramos"),
+  domingoResurreccion: dayDate("domingo-resurreccion"),
+};

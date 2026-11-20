@@ -1,0 +1,279 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CalendarDays, Footprints, Radio, RotateCcw, Search, X } from "lucide-react";
+import { useSimClock } from "@/lib/sim-clock";
+import { getCofradiaStatus } from "@/lib/status";
+import { getEstadoEnVivo } from "@/lib/simulator";
+import { COFRADIA_DAYS } from "@/lib/data/cofradias";
+import { getDay } from "@/lib/demo-clock";
+import { cn } from "@/lib/cn";
+import { Badge, EmptyState } from "@/components/ui";
+import type { Cofradia, DayId } from "@/lib/types";
+import { CofradiaCard } from "./CofradiaCard";
+import { fechaCorta, normalizar } from "./utils";
+
+type FiltroDia = DayId | "todos";
+
+/**
+ * Listado de hermandades con filtros de cliente: búsqueda libre, día y
+ * "solo en la calle ahora" (según el reloj de la aplicación).
+ */
+export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
+  const { now, label, isDemo } = useSimClock();
+  const [query, setQuery] = useState("");
+  const [dia, setDia] = useState<FiltroDia>("todos");
+  const [soloCalle, setSoloCalle] = useState(false);
+
+  const enLaCalle = useMemo(() => {
+    const activos = new Set<string>();
+    for (const cofradia of cofradias) {
+      const estado = getEstadoEnVivo(cofradia, now).estado;
+      if (estado === "en-la-calle" || estado === "en-carrera" || estado === "volviendo") {
+        activos.add(cofradia.id);
+      }
+    }
+    return activos;
+  }, [cofradias, now]);
+
+  const filtradas = useMemo(() => {
+    const q = normalizar(query.trim());
+    return cofradias.filter((cofradia) => {
+      if (dia !== "todos" && cofradia.dia !== dia) return false;
+      if (soloCalle && !enLaCalle.has(cofradia.id)) return false;
+      if (!q) return true;
+      const buscable = normalizar(
+        [
+          cofradia.nombre,
+          cofradia.nombreCorto,
+          cofradia.templo,
+          ...cofradia.pasos.map((paso) => paso.nombre),
+        ].join(" "),
+      );
+      return buscable.includes(q);
+    });
+  }, [cofradias, dia, enLaCalle, query, soloCalle]);
+
+  const grupos = useMemo(
+    () =>
+      COFRADIA_DAYS.map((dayId) => ({
+        dayId,
+        info: getDay(dayId),
+        cofradias: filtradas.filter((cofradia) => cofradia.dia === dayId),
+      })).filter((grupo) => grupo.cofradias.length > 0),
+    [filtradas],
+  );
+
+  const hayFiltros = query.trim() !== "" || dia !== "todos" || soloCalle;
+
+  const limpiarFiltros = () => {
+    setQuery("");
+    setDia("todos");
+    setSoloCalle(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Filtros */}
+      <div className="sticky top-16 z-20 -mx-4 border-y border-white/[0.07] bg-night-950/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <label htmlFor="buscar-cofradia" className="sr-only">
+                Buscar hermandad por nombre, templo o paso
+              </label>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/35"
+                aria-hidden
+              />
+              <input
+                id="buscar-cofradia"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Buscar por nombre, templo o paso…"
+                className="field pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                autoComplete="off"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/40 transition hover:text-cream"
+                  aria-label="Borrar la búsqueda"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSoloCalle((valor) => !valor)}
+              aria-pressed={soloCalle}
+              className={cn(
+                "focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition",
+                soloCalle
+                  ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                  : "border-white/10 bg-white/[0.04] text-cream/65 hover:border-gold-400/30 hover:text-cream",
+              )}
+            >
+              <Radio className={cn("h-3.5 w-3.5", soloCalle && "animate-pulse")} aria-hidden />
+              Solo en la calle ahora
+              <Badge tone={soloCalle ? "gold" : "outline"} className="px-2 py-0 text-[10px]">
+                {enLaCalle.size}
+              </Badge>
+            </button>
+          </div>
+
+          <div className="scroll-x items-center">
+            <button
+              type="button"
+              onClick={() => setDia("todos")}
+              aria-pressed={dia === "todos"}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs transition",
+                dia === "todos"
+                  ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                  : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+              )}
+            >
+              Todos los días
+            </button>
+            {COFRADIA_DAYS.map((dayId) => {
+              const info = getDay(dayId);
+              const total = cofradias.filter((cofradia) => cofradia.dia === dayId).length;
+              return (
+                <button
+                  key={dayId}
+                  type="button"
+                  onClick={() => setDia(dayId)}
+                  aria-pressed={dia === dayId}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition",
+                    dia === dayId
+                      ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                      : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+                  )}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: info.color }}
+                    aria-hidden
+                  />
+                  {info.nombreCorto}
+                  <span className="text-[10px] opacity-60">{total}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-cream/45">
+            <p aria-live="polite">
+              {filtradas.length === 1
+                ? "1 hermandad"
+                : `${filtradas.length} hermandades`}
+              {hayFiltros ? " con los filtros aplicados" : " en la Semana Santa de demostración"}
+            </p>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:inline">
+                {isDemo ? "Reloj de demostración" : "Reloj real"} · {label}
+              </span>
+              {hayFiltros && (
+                <button
+                  type="button"
+                  onClick={limpiarFiltros}
+                  className="focus-ring inline-flex items-center gap-1 rounded-full px-2 py-1 text-gold-300/80 transition hover:text-gold-200"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden />
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Resultados agrupados por día */}
+      {grupos.length > 0 ? (
+        <div className="space-y-10">
+          {grupos.map((grupo) => (
+            <section
+              key={grupo.dayId}
+              id={grupo.dayId}
+              className="scroll-mt-44"
+              aria-labelledby={`${grupo.dayId}-titulo`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span
+                    className="mt-1 h-10 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: grupo.info.color }}
+                    aria-hidden
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2
+                        id={`${grupo.dayId}-titulo`}
+                        className="display text-2xl text-cream sm:text-3xl"
+                      >
+                        {grupo.info.nombre}
+                      </h2>
+                      <Badge tone="outline">
+                        {grupo.cofradias.length}{" "}
+                        {grupo.cofradias.length === 1 ? "hermandad" : "hermandades"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/45">
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                        {fechaCorta(grupo.info.fecha)}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Footprints className="h-3.5 w-3.5" aria-hidden />
+                        {grupo.cofradias.reduce(
+                          (total, cofradia) => total + cofradia.nazarenos,
+                          0,
+                        )}{" "}
+                        nazarenos
+                      </span>
+                    </p>
+                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-cream/40">
+                      {grupo.info.descripcion}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {grupo.cofradias.map((cofradia) => (
+                  <CofradiaCard
+                    key={cofradia.id}
+                    cofradia={cofradia}
+                    status={getCofradiaStatus(cofradia, now)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={<Search className="h-5 w-5" aria-hidden />}
+          title="Ninguna hermandad coincide"
+          description={
+            soloCalle
+              ? "Según el reloj de la aplicación, ahora mismo no hay ninguna cofradía en la calle con estos filtros. Mueve el reloj desde la barra inferior o quita el filtro."
+              : "Prueba con otro nombre, templo, paso o día. También puedes limpiar los filtros para volver a ver todas las hermandades."
+          }
+          action={
+            <button type="button" onClick={limpiarFiltros} className="btn-outline mt-2">
+              <RotateCcw className="h-4 w-4" aria-hidden />
+              Ver todas las hermandades
+            </button>
+          }
+        />
+      )}
+    </div>
+  );
+}

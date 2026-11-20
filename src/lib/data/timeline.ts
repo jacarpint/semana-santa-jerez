@@ -1,0 +1,110 @@
+import type { Cofradia, DayId } from "../types";
+import { COFRADIAS, getCofradiasByDay } from "./cofradias";
+import { getEstadoEnVivo, getProximoHito, type ProximoHito } from "../simulator";
+import { getVentana } from "../horario";
+import { toHHMM } from "../demo-clock";
+
+export interface HitoTimeline {
+  id: string;
+  hora: string;
+  fecha: Date;
+  cofradia: Cofradia;
+  tipo: "salida" | "carrera-inicio" | "carrera-fin" | "encierro";
+  titulo: string;
+  descripcion: string;
+  /** Minutos desde `when` (negativo si ya pasó). */
+  minutos: number;
+  pasado: boolean;
+}
+
+export interface TimelineDia {
+  day: DayId;
+  hitos: HitoTimeline[];
+  enLaCalle: Cofradia[];
+  siguiente: HitoTimeline | null;
+}
+
+/** Línea temporal del día: salidas, carrera oficial y encierros ordenados. */
+export function getTimelineDelDia(day: DayId, when: Date): TimelineDia {
+  const cofradias = getCofradiasByDay(day);
+  const hitos: HitoTimeline[] = [];
+
+  const push = (
+    cofradia: Cofradia,
+    tipo: HitoTimeline["tipo"],
+    fecha: Date,
+    titulo: string,
+    descripcion: string,
+  ) => {
+    hitos.push({
+      id: `${cofradia.id}-${tipo}`,
+      hora: toHHMM(fecha),
+      fecha,
+      cofradia,
+      tipo,
+      titulo,
+      descripcion,
+      minutos: Math.round((fecha.getTime() - when.getTime()) / 60_000),
+      pasado: fecha.getTime() < when.getTime(),
+    });
+  };
+
+  for (const cofradia of cofradias) {
+    const v = getVentana(cofradia);
+    push(cofradia, "salida", v.salida, `Salida de ${cofradia.nombreCorto}`, `Desde ${cofradia.templo}`);
+    push(
+      cofradia,
+      "carrera-inicio",
+      v.carreraInicio,
+      `${cofradia.nombreCorto} en carrera oficial`,
+      "Entrada por el Arco del Arenal",
+    );
+    push(
+      cofradia,
+      "carrera-fin",
+      v.carreraFin,
+      `${cofradia.nombreCorto} sale de la Catedral`,
+      "Fin de la estación de penitencia",
+    );
+    push(cofradia, "encierro", v.encierro, `Encierro de ${cofradia.nombreCorto}`, `En ${cofradia.templo}`);
+  }
+
+  hitos.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+
+  const enLaCalle = cofradias.filter((c) => {
+    const estado = getEstadoEnVivo(c, when).estado;
+    return estado === "en-la-calle" || estado === "en-carrera" || estado === "volviendo";
+  });
+
+  return {
+    day,
+    hitos,
+    enLaCalle,
+    siguiente: hitos.find((h) => !h.pasado && h.minutos > 0) ?? null,
+  };
+}
+
+/** Próximo hito de toda la semana (para la portada). */
+export function getSiguienteHitoGlobal(when: Date): ProximoHito | null {
+  return getProximoHito(COFRADIAS, when);
+}
+
+export interface ResumenMomentaneo {
+  enLaCalle: number;
+  enCarrera: number;
+  proximo: ProximoHito | null;
+  cofradias: Cofradia[];
+}
+
+/** Cuántas cofradías hay ahora mismo en la calle y cuál es el próximo hito. */
+export function getResumenMomentaneo(when: Date): ResumenMomentaneo {
+  const vivas = COFRADIAS.map((c) => getEstadoEnVivo(c, when)).filter(
+    (v) => v.estado === "en-la-calle" || v.estado === "en-carrera" || v.estado === "volviendo",
+  );
+  return {
+    enLaCalle: vivas.length,
+    enCarrera: vivas.filter((v) => v.estado === "en-carrera").length,
+    proximo: getProximoHito(COFRADIAS, when),
+    cofradias: vivas.map((v) => v.cofradia),
+  };
+}

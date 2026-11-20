@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEMO_DAYS,
+  DEMO_YEAR,
+  dayDate,
+  dayIdOfDate,
+  daysUntilNextSemanaSanta,
+  easterDate,
+  isoDate,
+  isSemanaSantaWeek,
+  minutesOfDay,
+  nextSemanaSanta,
+  palmSunday,
+  timeFromMinutes,
+  toHHMM,
+} from "../demo-clock";
+
+describe("calendario litúrgico", () => {
+  it("calcula correctamente el Domingo de Resurrección", () => {
+    expect(isoDate(easterDate(2027))).toBe("2027-03-28");
+    expect(isoDate(easterDate(2026))).toBe("2026-04-05");
+    expect(isoDate(easterDate(2025))).toBe("2025-04-20");
+    expect(isoDate(easterDate(2024))).toBe("2024-03-31");
+    expect(isoDate(easterDate(2028))).toBe("2028-04-16");
+  });
+
+  it("el Domingo de Ramos es siete días antes", () => {
+    expect(isoDate(palmSunday(2027))).toBe("2027-03-21");
+  });
+
+  it("la semana demo empieza el 21 de marzo de 2027", () => {
+    expect(DEMO_YEAR).toBe(2027);
+    expect(isoDate(dayDate("domingo-ramos"))).toBe("2027-03-21");
+    expect(isoDate(dayDate("sabado-santo"))).toBe("2027-03-27");
+    expect(isoDate(dayDate("domingo-resurreccion"))).toBe("2027-03-28");
+    expect(DEMO_DAYS).toHaveLength(9);
+  });
+
+  it("distingue la madrugada del Viernes Santo", () => {
+    expect(dayIdOfDate(new Date(2027, 2, 26, 2, 0))).toBe("madrugada");
+    expect(dayIdOfDate(new Date(2027, 2, 26, 20, 0))).toBe("viernes-santo");
+    expect(dayIdOfDate(new Date(2027, 2, 27, 21, 0))).toBe("sabado-santo");
+  });
+
+  it("calcula la cuenta atrás hasta el próximo Domingo de Ramos", () => {
+    const desdeNoviembre = new Date(2026, 10, 20, 12, 0);
+    expect(isoDate(nextSemanaSanta(desdeNoviembre).palmSunday)).toBe("2027-03-21");
+    // Del 20-nov-2026 al 21-mar-2027 hay 121 días.
+    expect(daysUntilNextSemanaSanta(desdeNoviembre)).toBe(121);
+    // En plena Semana Santa la cuenta atrás es cero y apunta a la semana en curso.
+    const enSemana = new Date(2027, 2, 25, 12, 0);
+    expect(isoDate(nextSemanaSanta(enSemana).palmSunday)).toBe("2027-03-21");
+    expect(daysUntilNextSemanaSanta(enSemana)).toBe(0);
+    expect(isSemanaSantaWeek(enSemana)).toBe(true);
+    // Pasada la semana, apunta a 2028 (Domingo de Ramos: 9 de abril).
+    const despues = new Date(2027, 3, 5, 12, 0);
+    expect(isoDate(nextSemanaSanta(despues).palmSunday)).toBe("2028-04-09");
+    expect(isSemanaSantaWeek(despues)).toBe(false);
+  });
+
+  it("convierte horas y minutos sin perder el formato", () => {
+    expect(minutesOfDay("23:30")).toBe(1410);
+    expect(timeFromMinutes(1410)).toBe("23:30");
+    expect(timeFromMinutes(1500)).toBe("01:00");
+    expect(toHHMM(new Date(2027, 2, 27, 9, 5))).toBe("09:05");
+  });
+});

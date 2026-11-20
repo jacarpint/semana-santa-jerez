@@ -1,0 +1,167 @@
+{
+  "Catedral de Jerez de la Frontera": {
+    "lat": 36.682322,
+    "lon": -6.141115,
+    "label": "Catedral de Jerez de la Frontera, Plaza Encarnación, San Lucas, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Iglesia de San Miguel, Jerez de la Frontera": {
+    "lat": 36.679855,
+    "lon": -6.1372,
+    "label": "Iglesia de San Miguel, Calle Santa Clara, San Miguel, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Iglesia de San Mateo, Jerez de la Frontera": {
+    "lat": 36.684523,
+    "lon": -6.145663,
+    "label": "Iglesia de San Mateo, Calle Almendrillo, San Mateo, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11408, España"
+  },
+  "Iglesia de Santiago, Jerez de la Frontera": {
+    "lat": 36.68783,
+    "lon": -6.143718,
+    "label": "Iglesia de Santiago, Plaza Santiago, Santiago, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Iglesia de San Juan de los Caballeros, Jerez de la Frontera": {
+    "lat": 36.686037,
+    "lon": -6.142283,
+    "label": "Iglesia de San Juan de los Caballeros, Calle San Juan, San Juan, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Iglesia de Santo Domingo, Jerez de la Frontera": {
+    "lat": 36.686491,
+    "lon": -6.136714,
+    "label": "Iglesia de Santo Domingo, Alameda Marqués de Casa Domecq, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11402, España"
+  },
+  "Iglesia de San Marcos, Jerez de la Frontera": {
+    "lat": 36.685779,
+    "lon": -6.138945,
+    "label": "Iglesia de San Marcos, Plaza San Marcos, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Iglesia de San Lucas, Jerez de la Frontera": {
+    "lat": 36.685027,
+    "lon": -6.142802,
+    "label": "Iglesia de San Lucas, Plaza San Lucas, San Lucas, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Iglesia de la Victoria, Jerez de la Frontera": {
+    "lat": 36.688521,
+    "lon": -6.140733,
+    "label": "Iglesia de la Victoria, Calle Ponce, San Juan, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Iglesia de San Dionisio, Jerez de la Frontera": {
+    "lat": 36.683477,
+    "lon": -6.138379,
+    "label": "Iglesia de San Dionisio, Calle Conde Cañete del Pinar, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza del Arenal, Jerez de la Frontera": {
+    "lat": 36.681525,
+    "lon": -6.13829,
+    "label": "Plaza del Arenal, San Miguel, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Alameda Cristina, Jerez de la Frontera": {
+    "lat": 36.686945,
+    "lon": -6.137292,
+    "label": "Alameda Cristina, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, España"
+  },
+  "Plaza del Mamelón, Jerez de la Frontera": {
+    "lat": 36.688225,
+    "lon": -6.137464,
+    "label": "Plaza del Mamelón, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, España"
+  },
+  "Plaza del Arroyo, Jerez de la Frontera": {
+    "lat": 36.683041,
+    "lon": -6.140395,
+    "label": "Plaza del Arroyo, San Lucas, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Larga, Jerez de la Frontera": {
+    "lat": 36.686124,
+    "lon": -6.137214,
+    "label": "Calle Larga, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11402, España"
+  },
+  "Calle Porvera, Jerez de la Frontera": {
+    "lat": 36.687224,
+    "lon": -6.139407,
+    "label": "Calle Porvera, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza de San Juan, Jerez de la Frontera": {
+    "lat": 36.683335,
+    "lon": -6.138764,
+    "label": "Plaza de la Asunción, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza de Santiago, Jerez de la Frontera": {
+    "lat": 36.687427,
+    "lon": -6.142844,
+    "label": "Plaza de los Ángeles, San Juan, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Plaza de la Asunción, Jerez de la Frontera": {
+    "lat": 36.683335,
+    "lon": -6.138764,
+    "label": "Plaza de la Asunción, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza de Belén, Jerez de la Frontera": {
+    "lat": 36.684334,
+    "lon": -6.141984,
+    "label": "Plaza de Belén, San Lucas, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza de la Yerba, Jerez de la Frontera": {
+    "lat": 36.683044,
+    "lon": -6.138247,
+    "label": "Plaza de la Yerba, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Ancha, Jerez de la Frontera": {
+    "lat": 36.68815,
+    "lon": -6.142101,
+    "label": "Calle Ancha, Santiago, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11404, España"
+  },
+  "Calle Honda, Jerez de la Frontera": {
+    "lat": 36.684078,
+    "lon": -6.135897,
+    "label": "Calle Honda, San Pedro, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11402, España"
+  },
+  "Calle Consistorio, Jerez de la Frontera": {
+    "lat": 36.682179,
+    "lon": -6.137785,
+    "label": "Calle Consistorio, San Miguel, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Eguilaz, Jerez de la Frontera": {
+    "lat": 36.684767,
+    "lon": -6.137725,
+    "label": "Calle Eguilaz, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Plaza de la Encarnación, Jerez de la Frontera": {
+    "lat": 36.682322,
+    "lon": -6.141115,
+    "label": "Catedral de Jerez de la Frontera, Plaza Encarnación, San Lucas, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Arcos, Jerez de la Frontera": {
+    "lat": 36.683994,
+    "lon": -6.131339,
+    "label": "Calle Arcos, Pío XII, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11401, España"
+  },
+  "Calle Sevilla, Jerez de la Frontera": {
+    "lat": 36.689584,
+    "lon": -6.136722,
+    "label": "Calle Sevilla, Divina Pastora, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11402, España"
+  },
+  "Avenida Álvaro Domecq, Jerez de la Frontera": {
+    "lat": 36.691783,
+    "lon": -6.133559,
+    "label": "Avenida Alcalde Álvaro Domecq, La Yeguada, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11407, España"
+  },
+  "Rotonda de los Casinos, Jerez de la Frontera": {
+    "lat": 36.684911,
+    "lon": -6.136362,
+    "label": "Rotonda de los Casinos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, España"
+  },
+  "Plaza del Progreso, Jerez de la Frontera": {
+    "lat": 36.683395,
+    "lon": -6.137583,
+    "label": "Plaza del Progreso, San Marcos, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Latorre, Jerez de la Frontera": {
+    "lat": 36.682328,
+    "lon": -6.138262,
+    "label": "Calle Latorre, San Miguel, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11403, España"
+  },
+  "Calle Caballeros, Jerez de la Frontera": {
+    "lat": 36.680157,
+    "lon": -6.136266,
+    "label": "Calle Caballeros, San Miguel, Jerez de la Frontera, Campiña de Jerez, Cádiz, Andalucía, 11402, España"
+  }
+}
