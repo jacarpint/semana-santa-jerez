@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChurchIcon, CompassIcon, HouseIcon, RadioIcon, RouteIcon, SparklesIcon } from "./nav-icons";
+import { ChurchIcon, HouseIcon, RadioIcon, StarIcon } from "./nav-icons";
+import { BottomMoreMenu } from "./MoreMenu";
 import { cn } from "@/lib/cn";
 
 const ITEMS = [
   { href: "/", label: "Inicio", icon: HouseIcon },
   { href: "/mapa", label: "En vivo", icon: RadioIcon },
-  { href: "/cofradias", label: "Cofradías", icon: ChurchIcon },
-  { href: "/rutas", label: "Rutas", icon: RouteIcon },
-  { href: "/3d", label: "3D", icon: SparklesIcon },
-  { href: "/guia", label: "Guía", icon: CompassIcon },
+  { href: "/cofradias", label: "Hermandades", icon: ChurchIcon },
+  { href: "/plan", label: "Mi plan", icon: StarIcon },
 ];
 
 export function BottomNav() {
@@ -19,10 +18,10 @@ export function BottomNav() {
 
   return (
     <nav
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] glass lg:hidden"
+      className="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] glass lg:hidden"
       aria-label="Navegación inferior"
     >
-      <div className="mx-auto grid max-w-md grid-cols-6">
+      <div className="mx-auto grid max-w-md grid-cols-5">
         {ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const Icon = item.icon;
@@ -32,7 +31,7 @@ export function BottomNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-1 px-1 py-2.5 text-[10px] font-medium transition",
+                "flex flex-col items-center gap-1 px-1 py-2.5 text-[0.625rem] font-medium transition",
                 active ? "text-gold-300" : "text-cream/50 active:text-cream",
               )}
             >
@@ -41,6 +40,7 @@ export function BottomNav() {
             </Link>
           );
         })}
+        <BottomMoreMenu />
       </div>
     </nav>
   );

@@ -102,7 +102,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-cream/45" aria-live="polite">
+        <p className="text-[0.6875rem] text-cream/45" aria-live="polite">
           {filtrados.length} {filtrados.length === 1 ? "punto" : "puntos"} para ver el paso
         </p>
       </div>
@@ -124,7 +124,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                   <h3 className="font-display text-xl leading-tight text-cream">
                     {punto.nombre}
                   </h3>
-                  <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-cream/35">
+                  <p className="mt-0.5 text-[0.6875rem] uppercase tracking-[0.14em] text-cream/35">
                     {TIPO_LABEL[punto.tipo]}
                   </p>
                 </div>
@@ -136,7 +136,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               <p className="text-sm leading-relaxed text-cream/55">{punto.descripcion}</p>
 
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-300/80">
+                <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-gold-300/80">
                   <Sparkles className="h-3 w-3" aria-hidden />
                   Por qué merece la pena
                 </p>
@@ -144,7 +144,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               </div>
 
               <div className="rounded-xl border border-gold-400/15 bg-gold-400/[0.05] p-3">
-                <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-200/90">
+                <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-gold-200/90">
                   <Lightbulb className="h-3 w-3" aria-hidden />
                   Consejo de calle
                 </p>
@@ -152,7 +152,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 text-[11px] text-cream/35">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] text-cream/35">
                   <Footprints className="h-3 w-3" aria-hidden />
                   Pasan:
                 </span>
@@ -160,18 +160,18 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                   <Link
                     key={cofradia.slug}
                     href={`/cofradias/${cofradia.slug}`}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[11px] text-cream/60 transition hover:border-gold-400/30 hover:text-gold-200"
+                    className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[0.6875rem] text-cream/60 transition hover:border-gold-400/30 hover:text-gold-200"
                   >
                     {cofradia.nombreCorto}
                   </Link>
                 ))}
                 {cofradias.length === 0 && (
-                  <span className="text-[11px] text-cream/35">varias hermandades</span>
+                  <span className="text-[0.6875rem] text-cream/35">varias hermandades</span>
                 )}
               </div>
 
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-                <p className="flex items-center gap-1 text-[11px] text-cream/40">
+                <p className="flex items-center gap-1 text-[0.6875rem] text-cream/40">
                   <MapPin className="h-3 w-3" aria-hidden />
                   {aforoInfo.description}
                 </p>

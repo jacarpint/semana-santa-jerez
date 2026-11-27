@@ -72,7 +72,9 @@ Los 23 pasos se reparten en 8 de tipo `cristo`, 4 `misterio` y 11 `palio`; el ti
 | `src/lib/types.ts` | todos los tipos | Contrato de datos del dominio. Sin datos. |
 | `src/lib/demo-clock.ts` | `DEMO_YEAR`, `DEMO_DAYS`, `SEMANA_SANTA_2027`, `DAY_ORDER`, `easterDate`, `palmSunday`, `nextSemanaSanta`, `daysUntilNextSemanaSanta`, `isoDate`, `minutesOfDay`, `timeFromMinutes`, `toHHMM`, `hashString`, `mulberry32`, `seededRandom` | Calendario litúrgico calculado (algoritmo de Meeus/Jones/Butcher) y utilidades de tiempo deterministas. |
 | `src/lib/data/lugares.ts` | `LUGARES`, `lugar(id)`, `coord(id)` | 59 vértices geográficos de Jerez (templos, plazas, calles, esquinas) con coordenadas reales de OpenStreetMap y marca `aprox` cuando son estimadas. |
-| `src/lib/data/cofradias.ts` | `COFRADIAS`, `getCofradia`, `getCofradiasByDay`, `COFRADIA_DAYS`, `getResumenSemana`, `TOTAL_COFRADIAS`, `TOTAL_NAZARENOS` | Fichas completas de las 12 hermandades. Los recorridos se generan al cargar el módulo con `construirRecorrido`. |
+| `src/lib/data/cofradias.ts` | `COFRADIAS`, `getCofradia`, `getCofradiasByDay`, `COFRADIA_DAYS`, `getResumenSemana`, `TOTAL_COFRADIAS`, `TOTAL_NAZARENOS` | Fichas completas de las **46 hermandades** (fichero generado) y helpers síncronos. Es la semilla y el respaldo del panel. |
+| `src/lib/data/runtime.ts` | `getCofradiasRuntime`, `getCofradiaRuntime`, `getCofradiasByDayRuntime`, `getResumenSemanaRuntime`, `getRuntimeInfo`, `invalidarDatosRuntime` | Lee `latest.json` publicado por el panel (caché de 5 s) con validación zod y respaldo al dataset generado. Es la vía que usan páginas y APIs. |
+| `src/lib/data/paths.ts` | `dataDir`, `latestFile`, `versionFile` | Rutas del snapshot de temporada, configurables con `CARRERA_DATA_DIR` / `CARRERA_DATA_FILE`. |
 | `src/lib/data/route-builder.ts` | `construirRecorrido`, `minutosEntre`, `RutaSpec` | Convierte una lista de lugares (`ida` + `carrera` + `vuelta`) y un `Horario` en un `Recorrido` con hitos y minutos de paso coherentes. |
 | `src/lib/data/places.ts` | `POINTS`, `PUNTOS_RECOMENDADOS`, `getPoint`, `getPuntoRecomendado`, `getRecomendadosDeCofradia` | Puntos de interés (catedral, plazas, miradores, aparcamientos, gastronomía) y recomendaciones editoriales con aforo estimado. |
 | `src/lib/data/streets.ts` | `GRAPH_NODES`, `GRAPH_EDGES`, `ADJACENCY`, `CORTES`, `getCortesActivos`, `getCortesFijos`, `getEdgesBloqueados`, `nearestNode`, `edgeMidpoint`, `horaEnVentana` | Grafo peatonal del centro y cortes de calle (fijos y dinámicos). |
@@ -126,10 +128,15 @@ export interface ColoresCofradia {
 }
 
 export interface Horario {
-  salida: string;        // HH:MM, hora local del día de la cofradía
-  carreraInicio: string; // entrada en la carrera oficial (Arco del Arenal)
-  carreraFin: string;    // salida de la carrera oficial (Catedral)
-  encierro: string;      // encierro en el templo
+  salida: string;           // salida de la cruz de guía
+  salidaUltimoPaso: string; // salida del último paso
+  carreraInicio: string;    // entrada en la carrera oficial (Plaza Aladro)
+  carreraAsuncion?: string; // paso por la Plaza de la Asunción
+  estacion: string;         // estación de penitencia (Catedral o San Marcos)
+  carreraFin: string;       // salida de la cabeza de la carrera oficial
+  recogidaCruz: string;     // recogida de la cruz de guía
+  encierro: string;         // entrada del último paso
+  estimado?: boolean;       // true si la carrera no venía en los controles
 }
 
 export interface HitoRecorrido extends LatLng {
@@ -140,7 +147,8 @@ export interface HitoRecorrido extends LatLng {
 
 export interface Recorrido {
   hitos: HitoRecorrido[];
-  nombresCalles: string[];
+  nombresCalles: string[];    // etiquetas del trazado georreferenciado
+  callesOficiales: string[];  // itinerario publicado, completo
   duracionTotalMin: number;
 }
 
@@ -356,7 +364,7 @@ Observaciones sobre este ejemplo:
   ],
   "corte_fijo": {
     "id": "corte-carrera-oficial",
-    "calle": "Carrera oficial (Consistorio y Encarnación)",
+    "calle": "Carrera oficial (Plaza Aladro–Catedral)",
     "edgeIds": ["e-arenal-consistorio", "e-consistorio-encarnacion"],
     "inicio": "17:00",
     "fin": "02:30",
@@ -367,7 +375,7 @@ Observaciones sobre este ejemplo:
 }
 ```
 
-Los **cortes dinámicos** no están declarados en `CORTES`: se generan en tiempo de cálculo con `getCortesActivos(when)`, que marca como cortadas todas las aristas cuyo punto medio esté a menos de `RADIO_CORTE_M = 130` m de la cabeza o de la cola del cortejo (ver §6, R7).
+Los **cortes dinámicos** no están declarados en `CORTES`: se generan en tiempo de cálculo con `getCortesActivos(when)`. Cada cofradía en la calle corta el tramo de recorrido que ocupa, desde `MARGEN_CORTE_MIN` minutos antes de que llegue su cabeza hasta `MARGEN_CORTE_MIN` minutos después de que pase su cola, sobre los hitos KML reales (ver §6, R7). La carrera oficial es un corte fijo de toda la jornada y se bufferiza con huecos en los pasos de peatones.
 
 ### 5.4 Payload de `GET /api/positions` (implementado)
 
@@ -413,14 +421,14 @@ Las reglas marcadas como **aplicada** están garantizadas por el código actual.
 
 | # | Regla | Dónde se aplica | Estado |
 |---|---|---|---|
-| R1 | `salida < carreraInicio < carreraFin < encierro`, admitiendo que el encierro cruce medianoche | `getVentana()` (`horario.ts`) suma 1440 min si la hora es menor que la salida | Aplicada (tolerante) |
+| R1 | `salida < salidaUltimoPaso`, `carreraInicio < estacion <= carreraFin < recogidaCruz < encierro`, admitiendo que el encierro cruce medianoche | `getVentana()` (`horario.ts`) y `scripts/datos/validate.mjs` | Aplicada y validada |
 | R2 | Una cofradía no puede estar más de una jornada en la calle: la duración total nunca supera las 24 h | `getVentana()` | Pendiente de validación |
 | R3 | `duracionTotalMin === encierro − salida` | `construirRecorrido()` toma la duración del horario | Aplicada |
 | R4 | Los hitos tienen `minuto` monótono creciente, el primero vale 0 y el último `duracionTotalMin` | `construirRecorrido()` + test | Aplicada |
 | R5 | El reparto de tiempo entre hitos es proporcional a la distancia, mínimo 1 min por tramo | `repartirMinutos()` | Aplicada |
-| R6 | La carrera oficial va del Arco del Arenal a la Catedral y pasa por `arenal → consistorio → encarnacion` | Convención de `RutaSpec.carrera` en todas las fichas | Aplicada por convención; no validada |
-| R7 | Un cortejo corta la calle a menos de 130 m de su cabeza o su cola, desde 20 min antes de salir hasta el encierro | `getCortesActivos()` (`streets.ts`, `RADIO_CORTE_M = 130`) | Aplicada |
-| R8 | La cola del cortejo tarda `max(6, round(nazarenos / 40) + 4)` minutos en pasar un punto | `duracionCortejoMin()` (`horario.ts`) | Aplicada (aproximación) |
+| R6 | La carrera oficial va de **Plaza Aladro** a la **Catedral**, con paso por la **Plaza de la Asunción** | `scripts/datos/generate.mjs` (`aladro-cruz`, `asuncion-cruz`, `catedral-cruz`, `fueraCatedral-cruz`) y `CARRERA_OFICIAL` en `streets.ts` | Aplicada y validada |
+| R7 | Un cortejo corta el tramo de calle que ocupa, con `MARGEN_CORTE_MIN` minutos de margen antes de la cabeza y después de la cola (10 por defecto; editable en `/admin/ajustes`, con `NEXT_PUBLIC_CORTE_MARGEN_MIN` como respaldo), desde ese mismo margen antes de salir hasta el encierro | `getCortesActivos()` (`streets.ts`), `src/lib/config/cortes.ts`, `src/lib/db/ajustes.ts` | Aplicada |
+| R8 | La cola del cortejo tarda el `TIEMPO DE PASO` oficial (cruz → último paso); si falta, `max(6, round(nazarenos / 40) + 4)` | `duracionCortejoMin()` (`horario.ts`) | Aplicada |
 | R9 | `nazarenos < hermanos` | Datos actuales; ningún validador lo impone | Pendiente |
 | R10 | `temploId` debe ser un `POINTS.id` que represente el templo | Datos actuales; ninguna validación | Resuelto en la integración: un `Punto` por templo (`p-templo-*`), §12 |
 | R11 | `puntosRecomendados` debe referenciar ids existentes de `PUNTOS_RECOMENDADOS` | Sin validación | Pendiente |
@@ -434,7 +442,7 @@ El reparto proporcional a la distancia es una **aproximación deliberada**: no s
 
 ### Por qué R8 importa
 
-`duracionCortejoMin` no mide el cortejo real: es una regla de tres sobre el número de nazarenos. Sirve para que la cola no vaya pegada a la cabeza y para que el radio de corte (R7) tenga un tamaño plausible. En producción debe venir del **tiempo real de paso** estimado por el Consejo (habitualmente 25–45 min para un cortejo grande).
+`duracionCortejoMin` no mide el cortejo real: es una regla de tres sobre el número de nazarenos. Sirve para que la cola no vaya pegada a la cabeza y para que el tramo de corte (R7) tenga un tamaño plausible. En producción debe venir del **tiempo real de paso** estimado por el Consejo (habitualmente 25–45 min para un cortejo grande).
 
 ---
 
@@ -493,9 +501,11 @@ La vía B es la que permite **versionar y auditar** los datos (§9). El contrato
 
 ---
 
-## 8. Validación con zod (propuesta)
+## 8. Validación con zod (implementada)
 
-`zod` **no está instalado**. Se propone añadirlo como dependencia de desarrollo y crear `src/lib/data/schema.ts` con el esquema canónico. Con zod 4:
+`zod` está instalado y `src/lib/data/schema.ts` contiene el esquema canónico. Se usa en `saveCofradiaAction` antes de guardar y en `src/lib/__tests__/schema-datos.test.ts`, que valida las 46 fichas. Las reglas de negocio (coherencia de horas, controles oficiales, velocidad del cortejo) siguen en `scripts/datos/validate.mjs`.
+
+El esquema real es más completo que este resumen:
 
 ```ts
 // src/lib/data/schema.ts (propuesta, no existe todavía)
@@ -602,7 +612,7 @@ Script de validación propuesto:
 
 `scripts/validate-data.mjs` leería `data/season-<año>/*.json`, ejecutaría `seasonSchema.safeParse`, imprimiría un informe legible y **saldría con código 1** si hay errores. Se integraría en CI antes del build.
 
-**Alternativa sin dependencias:** un validador artesanal en `scripts/validate-data.mjs` (el proyecto ya tiene utilidades de tiempo y geodesia en `src/lib`). Es menos expresivo, pero no añade paquetes. Para un proyecto con datos que van a auditar terceros, zod merece la pena.
+**Alternativa sin dependencias:** el validador artesanal `scripts/datos/validate.mjs` sigue siendo la última palabra para reglas de negocio (horarios, controles, velocidades). zod cubre la forma del contrato; ambos se ejecutan en `npm test` / `npm run datos:validate`.
 
 ---
 
@@ -669,7 +679,7 @@ Lista de afirmaciones que **no** deben aparecer en la web, en notas de prensa ni
 2. ❌ "Itinerarios oficiales". Los recorridos son aproximaciones sobre coordenadas reales, no los itinerarios aprobados.
 3. ❌ "Número de nazarenos/hermanos real". Las cifras son de ejemplo (4.420 nazarenos en total).
 4. ❌ "Colaboración con el Consejo Local de Hermandades". No existe convenio.
-5. ❌ "Datos del Ayuntamiento de Jerez". Los cortes de tráfico son ficticios (incluida la obra de Calle Honda).
+5. ❌ "Datos del Ayuntamiento de Jerez". Los cortes de tráfico son ficticios: solo se modela la carrera oficial.
 6. ❌ "Los recorridos evitan todos los cortes reales". El grafo es parcial (45 nodos) y los cortes dinámicos se estiman con un radio de 130 m.
 7. ❌ "3D oficial de Jerez". La escena usa Google Photorealistic 3D Tiles (teselas de Google) y modelos propios; no es un levantamiento municipal.
 8. ❌ "Precisión GPS". En modo demo no hay GPS: las posiciones se interpolan entre hitos.
@@ -710,8 +720,8 @@ Queda deuda menor (D4–D8, D10) que no rompe la demo, pero conviene cerrar con 
 | **Estación de penitencia** | Detención del paso ante la Catedral durante la carrera oficial. |
 | **Encierro** | Entrada del cortejo en su templo al final del recorrido. |
 | **Madrugada** | Franja de la noche del Jueves al Viernes Santo. En el modelo es un `DayId` propio que comparte fecha con `viernes-santo` (se distingue por la hora: antes de las 07:00 es madrugada). |
-| **Corte fijo** | Corte de calle declarado a mano con ventana horaria (carrera oficial, obras). |
-| **Corte dinámico** | Corte generado por la posición del cortejo (radio de 130 m alrededor de cabeza y cola). |
+| **Corte fijo** | Corte de calle declarado a mano con ventana horaria (la carrera oficial). |
+| **Corte dinámico** | Tramo de recorrido ocupado por el cortejo, con un margen configurable antes de la cabeza y después de la cola. |
 | **Season / temporada** | Año litúrgico del dataset (`2027`). Unidad de versionado de datos. |
 | **Snapshot demo** | Copia congelada del dataset de demostración, usada para tests y para la demo pública. |
 

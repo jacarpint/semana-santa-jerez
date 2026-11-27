@@ -1,5 +1,5 @@
-import type { Cofradia, CofradiaEnVivo, EstadoCofradia } from "./types";
-import { getEstadoEnVivo } from "./simulator";
+import type { CofradiaEnVivo, CofradiaResumen, EstadoCofradia } from "./types";
+import { getEstadoResumen } from "./simulator";
 import { getVentana } from "./horario";
 import { toHHMM } from "./demo-clock";
 
@@ -29,8 +29,10 @@ const CORTO_POR_ESTADO: Record<EstadoCofradia, string> = {
   recogida: "Ya encerrada",
 };
 
-export function getCofradiaStatus(cofradia: Cofradia, when: Date): StatusCofradia {
-  const vivo = getEstadoEnVivo(cofradia, when);
+type CofradiaParaEstado = Pick<CofradiaResumen, "dia" | "horario" | "controles" | "templo">;
+
+export function getCofradiaStatus(cofradia: CofradiaParaEstado, when: Date): StatusCofradia {
+  const vivo = getEstadoResumen(cofradia, when);
   const tono = TONO_POR_ESTADO[vivo.estado];
   const corto = CORTO_POR_ESTADO[vivo.estado];
 

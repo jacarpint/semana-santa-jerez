@@ -1,13 +1,14 @@
-import type { LatLng, ModoRuta, RutaPlan } from "./types";
+import type { Cofradia, LatLng, ModoRuta, RutaPlan } from "./types";
 import { distanceM, pathLengthM } from "./geo";
 import {
   ADJACENCY,
   GRAPH_EDGES,
   GRAPH_NODES,
   edgeMidpoint,
-  getEdgesBloqueados,
   nearestNode,
 } from "./data/streets";
+import { COFRADIAS } from "./data/cofradias";
+import { getEdgesBloqueados } from "./cortes";
 
 const VELOCIDAD_M_MIN = 75; // ~4,5 km/h andando entre la multitud
 
@@ -20,6 +21,10 @@ interface Opciones {
   to: LatLng;
   when: Date;
   modo?: ModoRuta;
+  /** Margen de los cortes dinámicos; si falta, el valor de entorno. */
+  margenCorteMin?: number;
+  /** Cofradías que pueden estar en la calle; por defecto, todas. */
+  cofradias?: readonly Cofradia[];
 }
 
 interface DijkstraResult {
@@ -119,11 +124,18 @@ function puntosDeNodos(path: string[]): LatLng[] {
  * Planifica una ruta peatonal evitando las calles cortadas en `when`.
  * Devuelve null solo si el origen y el destino están desconectados.
  */
-export function planificarRuta({ from, to, when, modo = "peatonal" }: Opciones): RutaPlan | null {
+export function planificarRuta({
+  from,
+  to,
+  when,
+  modo = "peatonal",
+  margenCorteMin,
+  cofradias = COFRADIAS,
+}: Opciones): RutaPlan | null {
   const origen = nearestNode(from);
   const destino = nearestNode(to);
 
-  const bloqueadas = getEdgesBloqueados(when);
+  const bloqueadas = getEdgesBloqueados(when, cofradias, margenCorteMin);
 
   let resultado = dijkstra(origen.id, destino.id, bloqueadas, modo);
   let cruzaCortes = false;

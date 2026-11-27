@@ -3,7 +3,7 @@ import { ArrowRight, Church, Clock3, Footprints, Users } from "lucide-react";
 import { getDay } from "@/lib/demo-clock";
 import { fmtNumero } from "@/lib/format";
 import type { StatusCofradia } from "@/lib/status";
-import type { Cofradia } from "@/lib/types";
+import type { CofradiaResumen } from "@/lib/types";
 import { CofradiaEmblema, FranjaColores } from "./CofradiaEmblema";
 import { StatusChip } from "./StatusChip";
 
@@ -12,17 +12,16 @@ export function CofradiaCard({
   cofradia,
   status,
 }: {
-  cofradia: Cofradia;
+  cofradia: CofradiaResumen;
   status: StatusCofradia;
 }) {
   const dia = getDay(cofradia.dia);
 
   return (
-    <Link
-      href={`/cofradias/${cofradia.slug}`}
-      className="card card-hover group relative flex flex-col overflow-hidden p-5"
-      aria-label={`Ver la ficha de ${cofradia.nombreCorto}, ${dia.nombre}`}
-    >
+    // El enlace se limita al nombre y se estira con `::after` sobre la tarjeta:
+    // así el nombre accesible es solo el de la hermandad (no la ficha entera)
+    // y el encabezado sigue siendo navegable por encabezados.
+    <article className="card card-hover group relative flex flex-col overflow-hidden p-5">
       <FranjaColores cofradia={cofradia} className="absolute inset-x-0 top-0" />
 
       <div className="flex items-start gap-3">
@@ -30,9 +29,14 @@ export function CofradiaCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="font-display text-lg font-semibold leading-tight text-cream transition group-hover:text-gold-200">
-              {cofradia.nombreCorto}
+              <Link
+                href={`/cofradias/${cofradia.slug}`}
+                className="focus-ring after:absolute after:inset-0 after:rounded-3xl after:content-['']"
+              >
+                {cofradia.nombreCorto}
+              </Link>
             </h3>
-            <StatusChip status={status} className="py-0.5 text-[10px]" />
+            <StatusChip status={status} className="py-0.5 text-[0.625rem]" />
           </div>
           <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-cream/45">
             <Church className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -45,9 +49,9 @@ export function CofradiaCard({
         {cofradia.nombre}
       </p>
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px]">
+      <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 text-[0.6875rem]">
         <div>
-          <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cream/35">
+          <dt className="text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/35">
             Día
           </dt>
           <dd className="mt-0.5 flex items-center gap-1 text-cream/75">
@@ -60,8 +64,8 @@ export function CofradiaCard({
           </dd>
         </div>
         <div>
-          <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cream/35">
-            Horario
+          <dt className="text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/35">
+            Cruz → último paso
           </dt>
           <dd className="mt-0.5 flex items-center gap-1 tabular-nums text-cream/75">
             <Clock3 className="h-3 w-3 shrink-0 text-cream/40" aria-hidden />
@@ -69,7 +73,7 @@ export function CofradiaCard({
           </dd>
         </div>
         <div>
-          <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cream/35">
+          <dt className="text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/35">
             Nazarenos
           </dt>
           <dd className="mt-0.5 flex items-center gap-1 tabular-nums text-cream/75">
@@ -78,25 +82,28 @@ export function CofradiaCard({
           </dd>
         </div>
         <div>
-          <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cream/35">
+          <dt className="text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/35">
             Pasos
           </dt>
           <dd className="mt-0.5 flex items-center gap-1 tabular-nums text-cream/75">
             <Users className="h-3 w-3 shrink-0 text-cream/40" aria-hidden />
-            {cofradia.pasos.length} {cofradia.pasos.length === 1 ? "paso" : "pasos"}
+            {cofradia.numeroPasos} {cofradia.numeroPasos === 1 ? "paso" : "pasos"}
           </dd>
         </div>
       </dl>
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-cream/30">
+        <span className="text-[0.625rem] uppercase tracking-[0.14em] text-cream/30">
           {fmtNumero(cofradia.hermanos)} hermanos
         </span>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-gold-300/85 transition group-hover:text-gold-200">
+        <span
+          aria-hidden
+          className="inline-flex items-center gap-1 text-xs font-medium text-gold-300/85 transition group-hover:text-gold-200"
+        >
           Ver ficha
           <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
         </span>
       </div>
-    </Link>
+    </article>
   );
 }

@@ -61,7 +61,7 @@ export function PointSelect({
   return (
     <div className="relative" ref={contenedorRef}>
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <label htmlFor={`${idLista}-buscador`} className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-cream/45">
+        <label htmlFor={`${idLista}-buscador`} className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
           {icono}
           {etiqueta}
         </label>
@@ -70,7 +70,7 @@ export function PointSelect({
           onClick={onElegirEnMapa}
           aria-pressed={eligiendoEnMapa}
           className={cn(
-            "focus-ring inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition",
+            "focus-ring inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.625rem] font-medium transition",
             eligiendoEnMapa
               ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
               : "border-white/10 bg-white/[0.03] text-cream/50 hover:text-cream",
@@ -88,7 +88,7 @@ export function PointSelect({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-cream">{valor.nombre}</p>
-            <p className="text-[10px] text-cream/40">
+            <p className="text-[0.625rem] text-cream/40">
               {valor.tipo === "catalogo" ? "Punto del catálogo" : valor.referencia ? `Junto a ${valor.referencia}` : "Punto elegido en el mapa"}
             </p>
           </div>
@@ -157,11 +157,11 @@ export function PointSelect({
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm text-cream/90">{punto.nombre}</span>
-                      <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-cream/40">
+                      <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.5625rem] uppercase tracking-wide text-cream/40">
                         {TIPO_ETIQUETA[punto.tipo]}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] text-cream/40">{punto.descripcion}</span>
+                    <span className="mt-0.5 block truncate text-[0.6875rem] text-cream/40">{punto.descripcion}</span>
                   </button>
                 </li>
               ))

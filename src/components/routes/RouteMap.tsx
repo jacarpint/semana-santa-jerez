@@ -19,17 +19,17 @@ import {
   type MapMouseEvent,
   Popup,
 } from "maplibre-gl";
-import type { CorteActivo } from "@/lib/data/streets";
+import type { CorteActivo } from "@/lib/types";
 import type { LatLng, ModoRuta, Punto, RutaPlan } from "@/lib/types";
 import type { ExtremoRuta } from "@/lib/live/endpoints";
 import {
-  cortesGeoJSON,
+  cortesRutaGeoJSON,
   extremosRutaGeoJSON,
   lugaresGeoJSON,
   rutaGeoJSON,
   type FeatureCollectionLineas,
   type FeatureCollectionPuntos,
-} from "@/lib/live/geojson";
+} from "@/lib/live/geojson-ruta";
 import { ESTILOS_MAPA } from "@/components/map/estilos";
 import BaseMap from "@/components/map/BaseMap";
 import { cn } from "@/lib/cn";
@@ -101,7 +101,7 @@ export default function RouteMap({
   const callbacksRef = useRef({ onElegirPunto, onElegirCoordenada, modoSeleccion, lugares });
   callbacksRef.current = { onElegirPunto, onElegirCoordenada, modoSeleccion, lugares };
 
-  const cortesGeo = useMemo(() => cortesGeoJSON(cortes), [cortes]);
+  const cortesGeo = useMemo(() => cortesRutaGeoJSON(cortes), [cortes]);
   const lugaresGeo = useMemo(() => lugaresGeoJSON(lugares), [lugares]);
   const rutaGeo = useMemo(() => rutaGeoJSON(ruta), [ruta]);
   const extremosGeo = useMemo(() => extremosRutaGeoJSON(desde, hasta), [desde, hasta]);
@@ -131,7 +131,7 @@ export default function RouteMap({
       source: IDS.cortes,
       filter: ["==", ["get", "fijo"], true],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ef4444", "line-width": 4, "line-opacity": 0.7, "line-dasharray": [1.2, 0.9] },
+      paint: { "line-color": "#ff3b30", "line-width": 4, "line-opacity": 0.9 },
     });
     linea({
       id: "rutas-cortes-dinamicos",
@@ -319,7 +319,7 @@ export default function RouteMap({
       {/* Aviso de modo selección */}
       {modoSeleccion && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center">
-          <p className="rounded-full border border-gold-400/40 bg-night-900/95 px-3 py-1.5 text-[11px] font-medium text-gold-200 shadow-lg shadow-black/40">
+          <p className="rounded-full border border-gold-400/40 bg-night-900/95 px-3 py-1.5 text-[0.6875rem] font-medium text-gold-200 shadow-lg shadow-black/40">
             Toca el mapa para fijar el {modoSeleccion === "origen" ? "origen" : "destino"}
           </p>
         </div>
@@ -328,17 +328,17 @@ export default function RouteMap({
       {/* Cargando ruta */}
       {cargando && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center">
-          <p className="flex items-center gap-2 rounded-full border border-white/10 bg-night-900/95 px-3 py-1.5 text-[11px] text-cream/70 shadow-lg shadow-black/40">
+          <p className="flex items-center gap-2 rounded-full border border-white/10 bg-night-900/95 px-3 py-1.5 text-[0.6875rem] text-cream/70 shadow-lg shadow-black/40">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
-            Calculando ruta sin cortes…
+            Calculando ruta real…
           </p>
         </div>
       )}
 
       {/* Leyenda del modelo */}
       <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-col items-start gap-1.5">
-        <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900/92 px-2.5 py-2 text-[10px] text-cream/65 shadow-lg shadow-black/40 backdrop-blur">
-          <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-cream/40">Leyenda</p>
+        <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900 px-2.5 py-2 text-[0.625rem] text-cream/75 shadow-lg shadow-black/40">
+          <p className="mb-1 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-cream/65">Leyenda</p>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
             <li className="flex items-center gap-1.5">
               <span className="h-0.5 w-4 rounded-full bg-gold-300" aria-hidden />{" "}
@@ -351,7 +351,7 @@ export default function RouteMap({
               <span className="h-2 w-2 rounded-full border border-night-950 bg-gold-300" aria-hidden /> Destino
             </li>
             <li className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 border-t-2 border-dashed border-red-400" aria-hidden /> Corte fijo
+              <span className="h-0.5 w-4 rounded-full bg-red-500" aria-hidden /> Corte fijo
             </li>
             <li className="flex items-center gap-1.5">
               <span className="h-0.5 w-4 border-t-2 border-dashed border-orange-400" aria-hidden /> Paso cofradía
@@ -365,8 +365,7 @@ export default function RouteMap({
         <button
           type="button"
           onClick={() => setEstiloIndex((indice) => (indice + 1) % ESTILOS_MAPA.length)}
-          className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[10px] text-cream/60 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
-          aria-label={`Cambiar el mapa base. Ahora: ${estilo.label}`}
+          className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.625rem] text-cream/60 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
         >
           Mapa base: {estilo.label}
         </button>

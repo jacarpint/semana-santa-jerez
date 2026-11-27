@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Santa Cruz · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Lunes Santo
+Horario, itinerario y detalles de la Hermandad de la Viga de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-viga-2026_0_2006274602.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Santa Cruz · Ida (70 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1413931,36.6823669,0 -6.1413989,36.68235,0 -6.1413931,36.6823669,0 -6.1413989,36.68235,0 -6.1413931,36.6823669,0 -6.14138,36.682378,0 -6.141262,36.6824296,0 -6.1410314,36.682449,0 -6.1407309,36.6825888,0 -6.1409053,36.6828835,0 -6.1405968,36.6830125,0 -6.1405486,36.6830771,0 -6.1406612,36.683318,0 -6.1407631,36.6834406,0 -6.1410823,36.6835954,0 -6.1411413,36.6836492,0 -6.1409428,36.6837718,0 -6.1409026,36.6838191,0 -6.1409053,36.6839697,0 -6.1408758,36.6840966,0 -6.1408704,36.6843913,0 -6.1408624,36.6845505,0 -6.1408221,36.6845741,0 -6.1407417,36.6845827,0 -6.1406478,36.6845784,0 -6.1402213,36.6844945,0 -6.1399021,36.6844386,0 -6.1396903,36.6843913,0 -6.1395615,36.6843461,0 -6.1393094,36.6842644,0 -6.1391431,36.6841698,0 -6.1390331,36.6840773,0 -6.1389875,36.6839977,0 -6.1388132,36.6840428,0 -6.1387059,36.6840514,0 -6.138722,36.6842085,0 -6.1387193,36.6842472,0 -6.1385289,36.6845677,0 -6.1384511,36.6846645,0 -6.1381882,36.6848989,0 -6.1380353,36.6850323,0 -6.1378181,36.6852796,0 -6.1376866,36.6855378,0 -6.137582,36.6857744,0 -6.1374613,36.6860475,0 -6.1374747,36.6860755,0 -6.1383411,36.6866111,0 -6.1383304,36.6866433,0 -6.1381399,36.6868391,0 -6.1379683,36.6870972,0 -6.1378771,36.6873531,0 -6.1378315,36.687536,0 -6.1377376,36.6876607,0 -6.1375954,36.6877833,0 -6.1375713,36.6878027,0 -6.137456,36.6876112,0 -6.1374305,36.6876134,0 -6.1373916,36.687622,0 -6.1373634,36.6876274,0 -6.1373339,36.6876381,0 -6.1373071,36.6876403,0 -6.1372629,36.6876478,0 -6.1371529,36.6876672,0 -6.1371556,36.6882371,0 -6.1367801,36.6880909,0 -6.1361658,36.6877704,0 -6.1362946,36.6875768,0 -6.136308,36.6875295,0 -6.1363375,36.6874843,0 -6.136357,36.687438,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Santa Cruz · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Santa Cruz · Vuelta (12 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1407479,36.6821725,0 -6.140749,36.682159,0 -6.1409743,36.6824859,0 -6.1407517,36.6825935,0 -6.1409367,36.6828796,0 -6.141272,36.6827312,0 -6.1416019,36.6825569,0 -6.1415108,36.6824429,0 -6.1414007,36.6825376,0 -6.1413525,36.6824946,0 -6.1414759,36.6824,0 -6.141283,36.6823413,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 18:10 h.
+Último paso: 18:10 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1413931,36.6823669,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 20:28 h.
+Último paso: 20:48 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363357,36.6874273,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 21:48 h.
+Último paso: 22:08 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 23:10 h.
+Último paso: 23:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.141283,36.6823413,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

@@ -9,7 +9,7 @@ export interface HitoTimeline {
   hora: string;
   fecha: Date;
   cofradia: Cofradia;
-  tipo: "salida" | "carrera-inicio" | "carrera-fin" | "encierro";
+  tipo: "salida" | "carrera-inicio" | "estacion" | "carrera-fin" | "recogida" | "encierro";
   titulo: string;
   descripcion: string;
   /** Minutos desde `when` (negativo si ya pasó). */
@@ -51,22 +51,48 @@ export function getTimelineDelDia(day: DayId, when: Date): TimelineDia {
 
   for (const cofradia of cofradias) {
     const v = getVentana(cofradia);
-    push(cofradia, "salida", v.salida, `Salida de ${cofradia.nombreCorto}`, `Desde ${cofradia.templo}`);
+    push(
+      cofradia,
+      "salida",
+      v.salida,
+      `Sale la cruz de guía de ${cofradia.nombreCorto}`,
+      `Desde ${cofradia.templo}. El último paso sale a las ${cofradia.horario.salidaUltimoPaso}.`,
+    );
     push(
       cofradia,
       "carrera-inicio",
       v.carreraInicio,
-      `${cofradia.nombreCorto} en carrera oficial`,
-      "Entrada por el Arco del Arenal",
+      `${cofradia.nombreCorto} entra en carrera oficial`,
+      "Plaza Aladro",
+    );
+    push(
+      cofradia,
+      "estacion",
+      v.estacion,
+      `${cofradia.nombreCorto} en estación de penitencia`,
+      "La cruz llega al templo de la carrera oficial",
     );
     push(
       cofradia,
       "carrera-fin",
       v.carreraFin,
-      `${cofradia.nombreCorto} sale de la Catedral`,
-      "Fin de la estación de penitencia",
+      `${cofradia.nombreCorto} sale de la carrera oficial`,
+      "La cabeza deja la Catedral; el último paso lo hará más tarde",
     );
-    push(cofradia, "encierro", v.encierro, `Encierro de ${cofradia.nombreCorto}`, `En ${cofradia.templo}`);
+    push(
+      cofradia,
+      "recogida",
+      v.recogidaCruz,
+      `Recogida de la cruz de ${cofradia.nombreCorto}`,
+      `La cruz entra en ${cofradia.templo}`,
+    );
+    push(
+      cofradia,
+      "encierro",
+      v.encierro,
+      `Encierro del último paso de ${cofradia.nombreCorto}`,
+      `El cortejo completo termina en ${cofradia.templo}`,
+    );
   }
 
   hitos.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());

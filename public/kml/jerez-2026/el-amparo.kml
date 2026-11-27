@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>El Amparo · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Miércoles Santo
+Horario, itinerario y detalles de la Hermandad del Consuelo de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-consuelo-2026_0_2006278283.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[El Amparo · Ida (47 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1215824,36.6846233,0 -6.1218108,36.6846633,0 -6.1220308,36.6846138,0 -6.1222695,36.6846676,0 -6.1223231,36.684687,0 -6.1223166,36.6848306,0 -6.1224615,36.6849769,0 -6.1225741,36.6850113,0 -6.1236899,36.6849382,0 -6.1237275,36.6852651,0 -6.1238455,36.6854028,0 -6.1241459,36.6854415,0 -6.126238,36.6856222,0 -6.1259752,36.6863664,0 -6.1258035,36.6869622,0 -6.1255031,36.6873364,0 -6.126871,36.6880935,0 -6.1274075,36.6884162,0 -6.1276677,36.6883818,0 -6.1277964,36.6884506,0 -6.1280217,36.6884979,0 -6.129218,36.6884119,0 -6.1295559,36.688399,0 -6.1297705,36.6884076,0 -6.1298993,36.6884248,0 -6.129969,36.6885151,0 -6.1300065,36.6885968,0 -6.1309848,36.688609,0 -6.131355,36.6886649,0 -6.1316071,36.6887553,0 -6.1319558,36.68888,0 -6.1320845,36.6888671,0 -6.1333291,36.6886606,0 -6.1332379,36.688609,0 -6.1332432,36.688566,0 -6.1334739,36.6885918,0 -6.1337099,36.6885316,0 -6.1343912,36.6881745,0 -6.1349438,36.6879767,0 -6.1355821,36.6877745,0 -6.1359362,36.6875551,0 -6.1361776,36.6877099,0 -6.1363224,36.6875035,0 -6.1363332,36.6874798,0 -6.1363465,36.6874626,0 -6.1363546,36.6874411,0 -6.1363678,36.6874251,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[El Amparo · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363678,36.6874251,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[El Amparo · Vuelta (97 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413134,36.6818199,0 -6.1415011,36.6820092,0 -6.1415467,36.682121,0 -6.1414797,36.6822221,0 -6.1415119,36.6822888,0 -6.1413456,36.6823942,0 -6.1412383,36.6824394,0 -6.1410452,36.6824458,0 -6.1407313,36.6825835,0 -6.140895,36.682876,0 -6.1406267,36.6829943,0 -6.1405409,36.6830739,0 -6.1405677,36.6831299,0 -6.1406884,36.6833751,0 -6.1408038,36.6834504,0 -6.1410425,36.6835794,0 -6.1411927,36.683659,0 -6.1412946,36.6836676,0 -6.1414555,36.6836052,0 -6.1416165,36.6836439,0 -6.1417747,36.6837881,0 -6.1418793,36.6838913,0 -6.1425579,36.6843323,0 -6.1426652,36.6844269,0 -6.142507,36.6845172,0 -6.142397,36.6846248,0 -6.1422548,36.684842,0 -6.141823,36.6847259,0 -6.1415655,36.6846377,0 -6.1413241,36.6845538,0 -6.1410773,36.684457,0 -6.1408654,36.6843731,0 -6.1408675,36.6845156,0 -6.1408567,36.6845543,0 -6.1407991,36.6845769,0 -6.1406368,36.684578,0 -6.1401366,36.6844855,0 -6.139863,36.6844317,0 -6.1396538,36.6843694,0 -6.1393668,36.6842887,0 -6.1391897,36.6842027,0 -6.1390798,36.6841145,0 -6.13901,36.6840542,0 -6.1389805,36.6840005,0 -6.1388035,36.6840456,0 -6.1387069,36.684065,0 -6.1387311,36.6842306,0 -6.138711,36.6842618,0 -6.1386077,36.6844059,0 -6.138491,36.6846275,0 -6.1384468,36.6846673,0 -6.1380645,36.6849953,0 -6.1379975,36.6849673,0 -6.1378902,36.6849093,0 -6.1377587,36.6848362,0 -6.1376663,36.6847705,0 -6.1375737,36.6847382,0 -6.1374608,36.6846782,0 -6.1366401,36.6844287,0 -6.136447,36.6843943,0 -6.1363772,36.6847943,0 -6.1362378,36.6848675,0 -6.1362378,36.6849449,0 -6.1362914,36.6850094,0 -6.1363558,36.6852159,0 -6.1362431,36.685246,0 -6.135079,36.6851385,0 -6.1344085,36.6850654,0 -6.1341027,36.6850267,0 -6.1340008,36.6854525,0 -6.133754,36.6860204,0 -6.1335394,36.6865022,0 -6.1333946,36.6864032,0 -6.1332015,36.6863774,0 -6.1328421,36.6864764,0 -6.1326007,36.6864893,0 -6.1322305,36.6862613,0 -6.1318014,36.6860204,0 -6.1314527,36.685986,0 -6.1298541,36.6858741,0 -6.128722,36.6858119,0 -6.1277456,36.6857689,0 -6.1263831,36.6856484,0 -6.1247684,36.6855323,0 -6.1241676,36.6854764,0 -6.1237974,36.685429,0 -6.1237009,36.6853086,0 -6.1236311,36.6849773,0 -6.1228426,36.685029,0 -6.1222793,36.685072,0 -6.1220379,36.6851021,0 -6.1217268,36.6850204,0 -6.1215122,36.6851107,0 -6.1214371,36.6851322,0 -6.121244,36.6846289,0 -6.1214806,36.6846406,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA (Las Viñas)</name>
+        <description><![CDATA[Cruz de Guía: 16:20 h.
+Último paso: 16:40 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1215824,36.6846233,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:52 h.
+Último paso: 19:12 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363678,36.6874251,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 20:12 h.
+Último paso: 20:32 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:47 h.
+Último paso: 21:07 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1407881,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:57 h.
+Último paso: 21:17 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 01:10 h.
+Último paso: 01:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1214806,36.6846406,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

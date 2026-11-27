@@ -31,7 +31,7 @@
 
 La aplicación es una **PWA de una sola página por ruta** (Next.js App Router) que combina tres tipos de contenido:
 
-1. **Contenido estático enriquecido** (fichas de hermandades, guía, horarios): se renderiza en servidor y se cachea.
+1. **Contenido enriquecido** (fichas de hermandades, guía, horarios): se renderiza en servidor a partir del dataset publicado (`latest.json`) y se sirve con caché corta; al publicar desde el panel cambia sin reconstruir.
 2. **Estado en vivo** (posición de cortejos, cortes, próximos hitos): se calcula en cliente a partir de un reloj compartido y, mañana, de un backend GPS.
 3. **Mapas y 3D** (MapLibre para el 2D, Cesium para las 3D Tiles): solo en cliente, con carga diferida y degradación elegante si no hay red o clave.
 
@@ -44,7 +44,18 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | Dominio y simulación | ✅ Implementado | `src/lib/simulator.ts`, `horario.ts`, `sim-clock.tsx` |
 | Datos demo | ✅ Implementado | `src/lib/data/` |
 | Rutas sin cortes (Dijkstra) | ✅ Implementado | `src/lib/routing.ts`, `src/lib/data/streets.ts` |
-| API pública simulada | ✅ Implementado | `src/app/api/{positions,closures,cofradias,weather}` |
+| API pública simulada y documentada | ✅ Implementado | `src/app/api/{positions,closures,cofradias,mapa,weather,estado,openapi}`, `src/app/api/page.tsx`, `src/proxy.ts` |
+| Panel de administración y publicación en vivo | ✅ MVP | `src/app/admin/`, `src/lib/db/`, `src/lib/data/runtime.ts` |
+| Historial de publicaciones con comparación y restauración | ✅ MVP | `src/app/admin/(protected)/publicaciones/`, `src/lib/db/publicaciones.ts`, `src/lib/temporada-diff.ts` |
+| Registro de auditoría visible y filtrable | ✅ MVP | `src/app/admin/(protected)/auditoria/`, `src/lib/db/auditoria.ts`, `src/lib/auditoria.ts` |
+| Enlaces para compartir Mi plan | ✅ | `src/lib/plan-link.ts`, `src/components/plan/PlanView.tsx` |
+| Radar de calle por distancia | ✅ | `src/lib/cerca.ts`, `src/components/cerca/CercaView.tsx`, `src/app/cerca/page.tsx` |
+| Tokens de API con límites y revocación | ✅ | `src/lib/api/token-format.ts`, `src/lib/api/acceso.ts`, `src/lib/db/tokens.ts`, `src/app/admin/(protected)/tokens/` |
+| Ajustes de lectura (texto grande y contraste) | ✅ | `src/lib/display-prefs.ts`, `src/components/shell/AjustesLectura.tsx`, `src/app/globals.css` |
+| Guía en lectura fácil con voz | ✅ | `src/app/facil/page.tsx`, `src/components/accesibilidad/EscucharPagina.tsx` |
+| Pasos glTF demo y cámara de vuelo | ✅ | `public/models/paso-demo.gltf`, `src/lib/three-d/models.ts`, `src/components/three-d/scene-models.ts`, `src/lib/three-d/camera.ts` |
+| Prototipo de AR WebXR con three.js | ✅ | `src/app/3d/ar/`, `src/components/ar/`, `src/lib/ar/` |
+| Búsqueda global tolerante a tildes | ✅ | `src/app/buscar/page.tsx`, `src/lib/search.ts`, `src/components/shell/AtajoBusqueda.tsx` |
 | PWA (manifest + service worker) | ✅ Implementado | `src/app/manifest.ts`, `public/sw.js`, `PwaRegister.tsx` |
 | SEO técnico (robots, sitemap, metadata) | ✅ Implementado | `src/app/robots.ts`, `sitemap.ts`, `layout.tsx` |
 | Listado y ficha de hermandades | ✅ Implementado | `src/app/cofradias/` |
@@ -52,7 +63,7 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | Mapa 2D en vivo | ✅ Implementado | `src/app/mapa/page.tsx`, `src/components/map/LiveMap.tsx` |
 | Rutas (página) | ✅ Implementado | `src/app/rutas/page.tsx`, `src/components/routes/` |
 | 3D con Cesium + 3D Tiles | ✅ Implementado | `src/app/3d/page.tsx`, `src/components/three-d/`, `src/lib/three-d/plan.ts` |
-| Backend GPS, WebSocket, panel | ⛔ Propuesta | [API-POSICIONES.md](./API-POSICIONES.md), [ROADMAP.md](./ROADMAP.md) |
+| Backend GPS y WebSocket | ⛔ Propuesta | [API-POSICIONES.md](./API-POSICIONES.md), [ROADMAP.md](./ROADMAP.md) |
 
 ---
 
@@ -329,7 +340,13 @@ flowchart TD
 
 ### Complejidad y por qué no hay motor de rutas externo
 
-El grafo tiene **45 nodos y 58 aristas**. El "Dijkstra" implementado usa una cola por barrido lineal (busca el mínimo recorriendo el `Set` de pendientes): complejidad `O(V²)` en el peor caso, es decir ~2.000 operaciones. Se ejecuta en el cliente en microsegundos. Añadir OSRM o GraphHopper (que exigen un servidor y datos OSM completos) sería desproporcionado y rompería la regla "sin backend obligatorio".
+El grafo local tiene **45 nodos y 58 aristas** y se usa como **fallback**. El camino principal es `POST /api/rutas`, con dos motores reales:
+
+- **ORS** si hay `ORS_API_KEY`: `foot-walking` y `wheelchair`, `avoid_polygons`, elevación y restricciones de pendiente/bordillo/firme.
+- **Valhalla** sin clave (servidor público o `VALHALLA_URL`): perfil `pedestrian`, con `type: "wheelchair"` para silla de ruedas y `exclude_polygons` para los cortes.
+- Si ambos fallan, se usa el Dijkstra local y se etiqueta como “ruta simplificada”.
+
+La demo sigue funcionando **sin backend obligatorio**: ORS es una mejora opcional y la clave se configura en el servidor.
 
 **Consecuencia honesta:** no es un motor de rutas real. Aspectos que hoy no hace y debería hacer cuando haya OSM real:
 
@@ -402,7 +419,9 @@ flowchart LR
 
 | Escenario | Presupuesto |
 |---|---|
-| Carga inicial de Cesium | ~3–6 MB de JS + assets; primera escena 2–5 s en 4G |
+| Carga inicial de Cesium | ~3-6 MB de JS + assets; primera escena 2-5 s en 4G |
+| Portada, hermandades, plan y rutas | ~510-565 KB de JS: reciben `CofradiaResumen` (sin hitos). |
+| Mapa en vivo | ~554 KB de JS (antes 1,1 MB): pide por `/api/mapa?day=` solo la geometría de la jornada; posiciones y cortes se calculan en cliente. |
 | Teselas de Google en el centro de Jerez | 30–80 MB de descarga la primera vez (depende del encuadre); caché del navegador después |
 | Frame rate objetivo | 30 fps en móvil de gama media, 60 fps en escritorio |
 | Número de nazarenos animados | ≤ 300 instancias (el simulador limita a 240 posiciones por defecto con `getNazarenoPositions`) |
@@ -461,9 +480,9 @@ flowchart TB
 flowchart LR
     PR[Pull request] --> LINT["typecheck<br/>(tsc --noEmit)"]
     LINT --> TEST["vitest run"]
-    TEST --> SCHEMA["validate:data<br/>(propuesto)"]
-    SCHEMA --> BUILD["next build"]
-    BUILD --> PREV["Preview deploy"]
+    TEST --> SCHEMA["validate:data"]
+    SCHEMA --> E2E["next build + Playwright"]
+    E2E --> PREV["Preview deploy"]
     PREV --> REVIEW[Revisión manual]
     REVIEW --> PROD[Promote a producción]
 ```
@@ -503,7 +522,7 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 | D4 | **Datos en TypeScript** en `src/lib/data`, no CMS al principio | Velocidad de iteración, tipado, revisión en PR, cero infraestructura | Sustituir por datos oficiales exige un proceso (ver [DATOS.md](./DATOS.md) §7); el CMS llega con el panel del Consejo |
 | D5 | **PWA web**, no app nativa | Instalación sin tiendas, actualización instantánea, un solo código, compartir por WhatsApp (canal real de la Semana Santa) | Sin notificaciones push en iOS antiguos (hoy iOS 16.4+ las soporta para PWA), sin acceso a hardware avanzado; la batería en 3D es peor |
 | D6 | **Sin backend obligatorio** (modo demo) | Publicable ya, evaluable por el Consejo, cero coste de infraestructura | El GPS real es una mejora, no un requisito; hay que mantener dos caminos y probarlos |
-| D7 | **Dijkstra propio** sobre grafo pequeño | Sin servidor, sin dependencias, suficiente para 45 nodos | No es un motor de rutas real; hay que migrar a OSM cuando el alcance crezca |
+| D7 | **ORS/Valhalla como motores reales + Dijkstra local como fallback** | ORS aporta perfiles peatonal/silla y `avoid_polygons`; Valhalla cubre el caso sin clave con el callejero de OSM; el fallback mantiene la app operativa si ambos fallan | ORS hosted tiene cuotas y requiere clave; Valhalla público limita `exclude_polygons` a 100 vértices; el fallback de 45 nodos es orientativo |
 | D8 | **Tailwind v4 + tokens CSS** con tema "noche cofrade" | Diseño rápido y coherente, sin CSS-in-JS, con utilidades propias (`.card`, `.glass`, `.btn-*`) | Dependencia de Tailwind; los estilos viven en `globals.css` |
 | D9 | **`useSyncExternalStore`** para "Mi plan" en lugar de Zustand | Evita un provider y funciona con SSR; es el patrón idiomático de React 19 | Zustand queda instalado sin usar (deuda) |
 | D10 | **Service worker propio mínimo** en `public/sw.js` | Offline básico sin dependencias ni plugin de PWA; control total de la estrategia | Hay que mantenerlo a mano; sin *workbox* ni precache automático del build |
@@ -516,15 +535,15 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 
 | Alternativa | Por qué se descartó |
 |---|---|
-| **CMS headless (Contentful, Sanity)** para los datos de cofradías | Coste y latencia para 12 fichas; el Consejo no va a editar en un CMS externo sin formación. El panel propio (fase 2) es más adecuado. |
+| **CMS headless (Contentful, Sanity)** para los datos de cofradías | Coste y latencia para 46 fichas; el Consejo no va a editar en un CMS externo sin formación. El panel propio (fase 2) es más adecuado. |
 | **Firebase / Supabase** como backend completo | El modelo es geoespacial + temporal con auditoría; Postgres con PostGIS encaja mejor. Supabase sigue siendo una opción válida para la Fase 2 si se quiere acelerar. |
 | **App nativa (React Native / Flutter)** | Duplica el equipo y la publicación; la PWA cubre el caso de uso (consultar, mapa, plan). Se puede valorar en 2028 si las push y el offline son críticos. |
 | **Three.js en lugar de Cesium** | No renderiza 3D Tiles de Google; habría que construir el terreno y la ciudad. Cesium es la vía directa a las teselas fotogramétricas. |
 | **Google Maps JS API para el 2D** | Coste por carga de mapa, menos control de estilos, y las teselas no son compatibles con la filosofía abierta del proyecto. MapLibre + OSM es gratis y personalizable. |
-| **OSRM / GraphHopper / Valhalla** para rutas | Exigen servidor y datos OSM procesados; para un centro de 45 nodos es sobredimensionado. Se reconsiderará al migrar a OSM. |
+| **OSRM / GraphHopper autoalojados** para rutas | Exigen servidor y datos OSM procesados. Se prefirió **ORS** (open source y también autoalojable) por su perfil `wheelchair` y `avoid_polygons`; el fallback local cubre la demo sin clave. |
 | **Server Actions** para posiciones en vivo | Son peticiones request/response; no sirven para un flujo de actualización continua. WebSocket o polling. |
 | **WebSocket en Vercel Functions** | No soportado de forma persistente. Backend separado en Cloud Run. |
-| **SQLite WASM en el cliente** para todas las cofradías | Los datos caben en el bundle (12 fichas); añadir una base de datos al cliente complica sin beneficio. |
+| **SQLite WASM en el cliente** para todas las cofradías | Los datos caben en el bundle (46 fichas); añadir una base de datos al cliente complica sin beneficio. |
 | **Zustand para todo el estado** | Solo hay dos estados globales (reloj y plan); Context + store externo bastan. |
 | **`next-pwa` / Workbox** | El service worker propio es pequeño y suficiente; menos dependencias y control explícito de qué se cachea (no cachear `/api`). |
 | **GraphQL** para la API | El consumo es acotado y conocido; REST versionado es más simple de cachear y de explicar a terceros. |

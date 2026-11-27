@@ -1,30 +1,27 @@
 import Link from "next/link";
 import { ArrowRight, MapPinned, MapPin, Sparkles, Waypoints } from "lucide-react";
-import { getHitosCofradia, getHorasDePaso } from "@/lib/simulator";
+import { duracionCortejoMin } from "@/lib/horario";
 import { fmtDistancia, fmtMinutos } from "@/lib/format";
 import { pathLengthM } from "@/lib/geo";
 import type { Cofradia } from "@/lib/types";
 import { Badge } from "@/components/ui";
-import { cn } from "@/lib/cn";
 
 /**
- * Itinerario de la cofradía: calles principales y hora de paso de la cabeza del
- * cortejo por cada hito, con la carrera oficial destacada.
+ * Itinerario oficial de la cofradía: lista de calles publicada y controles
+ * horarios de cruz de guía / último paso. El detalle georreferenciado vive en
+ * el mapa y en el editor; aquí priman los datos oficiales, que son los que el
+ * usuario necesita para colocarse.
  */
 export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
-  const { hitos, carrera } = getHitosCofradia(cofradia);
-  const horas = getHorasDePaso(cofradia);
   const distancia = pathLengthM(cofradia.recorrido.hitos);
+  const duracionCortejo = duracionCortejoMin(cofradia);
 
-  const filas = hitos.map((hito, indice) => ({
-    nombre: hito.nombre,
-    hora: horas[indice]?.hora ?? "",
-    enCarrera: hito.hora >= carrera.inicio && hito.hora <= carrera.fin,
-    esSalida: indice === 0,
-    esLlegada: indice === hitos.length - 1,
-  }));
+  const calles =
+    cofradia.recorrido.callesOficiales.length > 0
+      ? cofradia.recorrido.callesOficiales
+      : cofradia.recorrido.nombresCalles;
 
-  const calles = cofradia.recorrido.nombresCalles;
+  const controles = cofradia.controles;
 
   return (
     <div className="space-y-5">
@@ -33,19 +30,24 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
           <Waypoints className="h-3.5 w-3.5" aria-hidden />
           {fmtDistancia(distancia)} a pie
         </Badge>
-        <Badge tone="outline">{fmtMinutos(cofradia.recorrido.duracionTotalMin)} de cortejo</Badge>
+        <Badge tone="outline">{fmtMinutos(duracionCortejo)} de cortejo</Badge>
         <Badge tone="plum">{calles.length} calles y plazas</Badge>
+        {cofradia.horario.estimado && (
+          <Badge tone="wine" className="text-[0.625rem]">
+            Carrera oficial estimada
+          </Badge>
+        )}
       </div>
 
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/40">
-          Calles principales
+        <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-cream/40">
+          Itinerario oficial
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {calles.map((calle, indice) => (
             <li
               key={`${calle}-${indice}`}
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-cream/60"
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.6875rem] text-cream/60"
             >
               <MapPin className="h-3 w-3 text-gold-300/60" aria-hidden />
               {calle}
@@ -54,70 +56,34 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
         </ul>
       </div>
 
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/40">
-            Hora de paso de la cabeza del cortejo
+      {controles.length > 0 && (
+        <div className="rounded-2xl border border-gold-400/15 bg-gold-400/[0.04] p-3">
+          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-gold-200/80">
+            Controles oficiales · cruz de guía / último paso
           </p>
-          <p className="text-[11px] text-cream/35">Hora local · programa oficial 2026</p>
+          <ul className="mt-2 divide-y divide-white/[0.05]">
+            {controles.map((control) => (
+              <li key={control.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5 text-xs">
+                <span className="min-w-0 flex-1 text-cream/70">{control.nombre}</span>
+                <span className="font-semibold tabular-nums text-gold-200">
+                  {control.horaCabeza}
+                </span>
+                {control.horaCola && (
+                  <span className="tabular-nums text-cream/40">
+                    · último paso {control.horaCola}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <ol className="mt-2 max-h-[26rem] divide-y divide-white/[0.05] overflow-y-auto rounded-2xl border border-white/[0.07] bg-white/[0.02]">
-          {filas.map((fila, indice) => (
-            <li
-              key={`${fila.nombre}-${indice}`}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2",
-                fila.enCarrera && "bg-wine/[0.12]",
-              )}
-            >
-              <span
-                className={cn(
-                  "w-12 shrink-0 text-right text-xs font-semibold tabular-nums",
-                  fila.enCarrera ? "text-gold-200" : "text-cream/60",
-                )}
-              >
-                {fila.hora}
-              </span>
-              <span
-                className={cn(
-                  "h-2 w-2 shrink-0 rounded-full border",
-                  fila.enCarrera
-                    ? "border-gold-400/60 bg-gold-400"
-                    : fila.esLlegada
-                      ? "border-cream/40 bg-cream/40"
-                      : "border-white/25 bg-white/[0.06]",
-                )}
-                aria-hidden
-              />
-              <span className="min-w-0 flex-1 truncate text-xs text-cream/75">
-                {fila.nombre}
-              </span>
-              {fila.esSalida && (
-                <Badge tone="gold" className="shrink-0 py-0 text-[9px]">
-                  Salida
-                </Badge>
-              )}
-              {fila.esLlegada && (
-                <Badge tone="outline" className="shrink-0 py-0 text-[9px]">
-                  Encierro
-                </Badge>
-              )}
-              {fila.enCarrera && !fila.esSalida && !fila.esLlegada && (
-                <Badge tone="wine" className="shrink-0 py-0 text-[9px]">
-                  Carrera oficial
-                </Badge>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+      )}
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-start gap-2 text-xs leading-relaxed text-cream/55">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-300/70" aria-hidden />
-          Recorrido georreferenciado con OpenStreetMap a partir del itinerario oficial 2026; los tiempos intermedios están interpolados y no es
-          el itinerario oficial de la hermandad.
+          Itinerario oficial de 2026 y geometría KML publicada por el Diario de Jerez. El cortejo
+          se cierra con el último paso: la recogida de la cruz no es el final del cortejo.
         </p>
         <Link
           href={`/mapa?cofradia=${cofradia.slug}`}

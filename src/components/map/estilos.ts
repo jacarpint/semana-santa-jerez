@@ -4,9 +4,14 @@
  * Módulo independiente (sin importar MapLibre en tiempo de ejecución) para que
  * los componentes de leyenda puedan leer los nombres de los estilos sin
  * arrastrar el visor al bundle inicial.
+ *
+ * Todos los estilos con edificios proceden de OpenFreeMap (OpenStreetMap), de
+ * modo que la vista 3D muestra las huellas reales del centro de Jerez, no
+ * caserío generado. El primero es el estilo propio «Noche cofrade».
  */
 
 import type { StyleSpecification } from "maplibre-gl";
+import { ESTILO_NOCHE_COFRADE } from "./estilo-noche";
 
 export interface EstiloMapa {
   id: string;
@@ -19,13 +24,13 @@ export interface EstiloMapa {
 }
 
 /**
- * Fondo nocturno propio: reproduce los tokens de la app y no necesita red.
+ * Fondo liso propio: reproduce los tokens de la app y no necesita red.
  * Es el último eslabón de la cascada para que el mapa siga siendo utilizable
  * aunque los estilos públicos no estén accesibles.
  */
-const ESTILO_NOCTURNO: StyleSpecification = {
+const ESTILO_FONDO: StyleSpecification = {
   version: 8,
-  name: "Noche cofrade",
+  name: "Fondo liso",
   sources: {},
   layers: [
     {
@@ -38,19 +43,14 @@ const ESTILO_NOCTURNO: StyleSpecification = {
 
 export const ESTILOS_MAPA: EstiloMapa[] = [
   {
-    id: "carto",
-    label: "Carto Dark",
-    url: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+    id: "noche-cofrade",
+    label: "Noche cofrade",
+    url: null,
+    style: ESTILO_NOCHE_COFRADE,
   },
   {
     id: "liberty",
     label: "OpenFreeMap",
     url: "https://tiles.openfreemap.org/styles/liberty",
-  },
-  {
-    id: "noche",
-    label: "Noche cofrade",
-    url: null,
-    style: ESTILO_NOCTURNO,
   },
 ];

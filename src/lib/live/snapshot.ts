@@ -7,8 +7,9 @@
  * los componentes de UI y es fácil sustituir el simulador por datos reales.
  */
 
-import { COFRADIAS, getCofradiasByDay } from "@/lib/data/cofradias";
-import { getCortesActivos, type CorteActivo } from "@/lib/data/streets";
+import { getCortesActivos } from "@/lib/cortes";
+import type { CorteActivo } from "@/lib/data/streets";
+import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { getPoint, getPuntoRecomendado } from "@/lib/data/places";
 import {
   getCofradiasEnLaCalle,
@@ -49,10 +50,13 @@ export interface DiaSnapshot {
  * Se evita deduplicar por id de recomendado porque dos cofradías pueden
  * recomendar el mismo punto; el mapa agrupa por `pointId`.
  */
-export function getRecomendadosDelDia(day: DayId): PuntoMapa[] {
+export function getRecomendadosDelDia(
+  day: DayId,
+  cofradias: readonly Cofradia[],
+): PuntoMapa[] {
   const visto = new Set<string>();
   const salida: PuntoMapa[] = [];
-  for (const cofradia of getCofradiasByDay(day)) {
+  for (const cofradia of cofradias.filter((item) => item.dia === day)) {
     for (const recomendadoId of cofradia.puntosRecomendados) {
       if (visto.has(recomendadoId)) continue;
       visto.add(recomendadoId);
@@ -68,15 +72,21 @@ export function getRecomendadosDelDia(day: DayId): PuntoMapa[] {
 }
 
 /** Estado completo del día para las páginas de seguimiento y rutas. */
-export function getDiaSnapshot(day: DayId, when: Date): DiaSnapshot {
-  const vivos = getCofradiasEnLaCalle(COFRADIAS, when);
+export function getDiaSnapshot(
+  day: DayId,
+  when: Date,
+  dataset: readonly Cofradia[],
+  margenCorteMin: number = MARGEN_CORTE_MIN,
+): DiaSnapshot {
+  const cofradias = dataset.filter((item) => item.dia === day);
+  const vivos = getCofradiasEnLaCalle(cofradias, when);
   return {
     day,
-    cofradias: getCofradiasByDay(day),
+    cofradias,
     vivos,
-    cortes: getCortesActivos(when),
-    puntos: getRecomendadosDelDia(day),
-    siguiente: getProximoHito(COFRADIAS, when),
+    cortes: getCortesActivos(when, cofradias, margenCorteMin),
+    puntos: getRecomendadosDelDia(day, dataset),
+    siguiente: getProximoHito(dataset, when),
     enCarrera: vivos.filter((vivo) => vivo.estado === "en-carrera").length,
   };
 }

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>El Santo Crucifijo · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Madrugada del Viernes Santo
+Horario, itinerario y detalles de la Hermandad del Santo Crucifijo de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-santo-crucifijo-2026_0_2006286337.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[El Santo Crucifijo · Ida (54 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1375147,36.6799212,0 -6.1376427,36.6799046,0 -6.137632,36.6799433,0 -6.137522,36.6800132,0 -6.1374522,36.6800778,0 -6.1374335,36.6801466,0 -6.137463,36.6805359,0 -6.137471,36.6807726,0 -6.1374635,36.6808652,0 -6.1373079,36.6809039,0 -6.1370397,36.6809254,0 -6.1371255,36.6810308,0 -6.1373294,36.6812889,0 -6.1374447,36.6814331,0 -6.1375091,36.6814761,0 -6.1375386,36.6815083,0 -6.1374447,36.6815847,0 -6.137387,36.6816266,0 -6.1373414,36.6816352,0 -6.1373106,36.6816568,0 -6.1371296,36.6815944,0 -6.1368452,36.6814911,0 -6.1367326,36.6814341,0 -6.1366964,36.6815933,0 -6.1366588,36.6817568,0 -6.1366535,36.6822945,0 -6.136632,36.6824924,0 -6.1363584,36.6827893,0 -6.1361224,36.6830861,0 -6.1358381,36.6834733,0 -6.1357308,36.6836841,0 -6.1358971,36.6841014,0 -6.1361546,36.684751,0 -6.136235,36.6848714,0 -6.1362994,36.6850908,0 -6.1363316,36.6851898,0 -6.136278,36.6852543,0 -6.1356932,36.685164,0 -6.1355645,36.6851554,0 -6.1352694,36.6858092,0 -6.135071,36.6863556,0 -6.1349583,36.6867642,0 -6.1349583,36.6869062,0 -6.1350388,36.6869148,0 -6.1352104,36.6870912,0 -6.1356986,36.6874998,0 -6.1358381,36.6876246,0 -6.1359293,36.6875429,0 -6.1361814,36.6877364,0 -6.1362833,36.6875579,0 -6.1362967,36.6875364,0 -6.1363128,36.6875128,0 -6.136329,36.6874912,0 -6.1363383,36.6874596,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[El Santo Crucifijo · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[El Santo Crucifijo · Vuelta (37 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413007,36.6818209,0 -6.1411264,36.6816187,0 -6.140893,36.681309,0 -6.1408528,36.6812445,0 -6.1404746,36.6814961,0 -6.1401045,36.6816597,0 -6.1398684,36.6815908,0 -6.141239,36.680655,0 -6.1409011,36.6803647,0 -6.1406959,36.6801625,0 -6.1405068,36.679999,0 -6.1400428,36.6799925,0 -6.1397558,36.6799151,0 -6.1396807,36.6799,0 -6.139627,36.6799667,0 -6.1395278,36.6799925,0 -6.1393722,36.6801022,0 -6.1392783,36.680199,0 -6.139163,36.6803389,0 -6.1387996,36.6801818,0 -6.1387003,36.68017,0 -6.1386789,36.6801453,0 -6.1386493,36.6801335,0 -6.1386051,36.6801011,0 -6.1385474,36.680084,0 -6.1385005,36.680085,0 -6.1384401,36.6801022,0 -6.1384495,36.6800495,0 -6.1384294,36.6799119,0 -6.1383181,36.679914,0 -6.1380284,36.6799248,0 -6.1377535,36.6799172,0 -6.1376717,36.6799194,0 -6.1376221,36.6798731,0 -6.1375912,36.6798237,0 -6.1375202,36.6798395,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 01:45 h.
+Último paso: 01:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1375147,36.6799212,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 03:45 h.
+Último paso: 04:08 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 04:55 h.
+Último paso: 05:18 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 05:25 h.
+Último paso: 05:48 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 05:35 h.
+Último paso: 05:58 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 06:45 h.
+Último paso: 07:10 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1375202,36.6798395,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

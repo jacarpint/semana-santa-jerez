@@ -7,20 +7,24 @@
  * recrear el mapa.
  */
 
-import type { Feature, FeatureCollection, LineString, Point } from "geojson";
+import type { Feature, FeatureCollection, LineString, Point, Polygon } from "geojson";
 import type { Cofradia, CofradiaEnVivo, LatLng, RutaPlan } from "@/lib/types";
 import type { CorteActivo } from "@/lib/data/streets";
 import { getEdge, getNode } from "@/lib/data/streets";
-import { getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
+import { getNazarenoPositions, getPosicionesPasos, posicionEnMinuto } from "@/lib/simulator";
+import { consolidarIdaVuelta, distanceM, suavizarPolilinea, unirSaltosCortos } from "@/lib/geo";
+import { colorRutaMapa } from "@/lib/map/palette";
 import type { PuntoMapa } from "./snapshot";
 
 export type Propiedades = Record<string, string | number | boolean | null>;
 
 export type FeatureCollectionLineas = FeatureCollection<LineString, Propiedades>;
 export type FeatureCollectionPuntos = FeatureCollection<Point, Propiedades>;
+export type FeatureCollectionPoligonos = FeatureCollection<Polygon, Propiedades>;
 
 const VACIA_LINEAS: FeatureCollectionLineas = { type: "FeatureCollection", features: [] };
 const VACIA_PUNTOS: FeatureCollectionPuntos = { type: "FeatureCollection", features: [] };
+const VACIA_POLIGONOS: FeatureCollectionPoligonos = { type: "FeatureCollection", features: [] };
 
 export function lineasVacias(): FeatureCollectionLineas {
   return VACIA_LINEAS;
@@ -42,6 +46,20 @@ export function aCoordenada(p: LatLng): [number, number] {
   return [p.lon, p.lat];
 }
 
+/** Coordenadas de dibujo: redondea las esquinas sin tocar los datos fuente. */
+function coordenadasSuaves(puntos: LatLng[], radioM: number): [number, number][] {
+  return suavizarPolilinea(puntos, { radioM }).map(aCoordenada);
+}
+
+/**
+ * Prepara el trazado SOLO para dibujar: reutiliza la geometría de la ida
+ * cuando la vuelta pasa por el mismo sitio y cierra los saltos cortos entre
+ * tramos (carrera oficial / vuelta). No altera hitos, minutos ni simulación.
+ */
+function trazadoParaDibujar(puntos: LatLng[]): [number, number][] {
+  return coordenadasSuaves(unirSaltosCortos(consolidarIdaVuelta(puntos)), 28);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Recorridos completos de las cofradías del día                              */
 /* -------------------------------------------------------------------------- */
@@ -49,18 +67,31 @@ export function aCoordenada(p: LatLng): [number, number] {
 export function recorridosGeoJSON(
   cofradias: Cofradia[],
   seleccionadaId: string | null,
+  /** Si se pasan los cortejos en vivo, se dibuja solo la ruta pendiente. */
+  vivos?: CofradiaEnVivo[],
 ): FeatureCollectionLineas {
   const features: Feature<LineString, Propiedades>[] = [];
   for (const cofradia of cofradias) {
     const hitos = cofradia.recorrido.hitos;
     if (hitos.length < 2) continue;
+
+    let puntos: LatLng[] = hitos;
+    if (vivos) {
+      const vivo = vivos.find((entrada) => entrada.cofradia.id === cofradia.id);
+      if (!vivo || !vivo.posicion) continue;
+      const actual = posicionEnMinuto(cofradia, Math.max(0, vivo.minuto));
+      puntos = [actual, ...hitos.slice(actual.segmento + 1)];
+      if (puntos.length < 2) continue;
+    }
+
     features.push(
-      featureLinea(hitos.map(aCoordenada), {
+      featureLinea(trazadoParaDibujar(puntos), {
         id: cofradia.id,
         nombre: cofradia.nombreCorto,
-        color: cofradia.colores.tunica,
+        color: colorRutaMapa(cofradia),
         acento: cofradia.colores.acento,
         sel: cofradia.id === seleccionadaId,
+        pendiente: Boolean(vivos),
       }),
     );
   }
@@ -91,23 +122,45 @@ export function cortejoGeoJSON(
   const extremos: Feature<Point, Propiedades>[] = [];
   const pasos: Feature<Point, Propiedades>[] = [];
 
+  // Cabezas de los cortejos que van por delante: si la cola de uno se pisa con
+  // la cabeza del siguiente, recortamos solo el dibujo del que va delante.
+  const cabezas = vivos
+    .filter((entrada) => entrada.posicion)
+    .map((entrada) => ({
+      id: entrada.cofradia.id,
+      posicion: entrada.posicion!,
+      progreso: entrada.progreso,
+    }));
+
   for (const vivo of vivos) {
     const cofradia = vivo.cofradia;
     const color = cofradia.colores.tunica;
     const acento = cofradia.colores.acento;
 
-    const posiciones = getNazarenoPositions(cofradia, when, MAX_NAZARENOS_DIBUJADOS);
+    const posiciones = getNazarenoPositions(cofradia, when, MAX_NAZARENOS_DIBUJADOS).filter(
+      (posicion) =>
+        !cabezas.some(
+          (cabeza) =>
+            cabeza.id !== cofradia.id &&
+            cabeza.progreso < vivo.progreso &&
+            distanceM(posicion, cabeza.posicion) < 20,
+        ),
+    );
     if (posiciones.length > 1) {
       // De la cola a la cabeza: la línea gruesa que forma el cuerpo del cortejo.
-      const coordenadas = posiciones
-        .slice()
-        .reverse()
-        .map((p) => [p.lon, p.lat] as [number, number]);
+      const coordenadas = coordenadasSuaves(
+        posiciones.slice().reverse(),
+        10,
+      );
       espina.push(
         featureLinea(coordenadas, {
           id: cofradia.id,
           color,
           acento,
+          // La capa `cortejo-espina` usa `["get","sel"]` como condición booleana:
+          // sin esta propiedad MapLibre cae al grosor/opacidad de respaldo y el
+          // cuerpo del cortejo se dibuja como una línea de 1 px.
+          sel: cofradia.id === seleccionadaId,
         }),
       );
     }
@@ -165,6 +218,146 @@ export function cortejoGeoJSON(
 }
 
 /* -------------------------------------------------------------------------- */
+/* Cortejo en 3D: huellas extruidas                                           */
+/* -------------------------------------------------------------------------- */
+
+const M_POR_GRADO_LAT = 111_320;
+
+/** Rectángulo en metros, orientado según el rumbo del cortejo. */
+function huella(
+  punto: LatLng,
+  angulo: number,
+  anchoM: number,
+  largoM: number,
+): [number, number][] {
+  const rad = (angulo * Math.PI) / 180;
+  const mPorGradoLon = M_POR_GRADO_LAT * Math.cos((punto.lat * Math.PI) / 180);
+  const esquinas: [number, number][] = [
+    [-largoM / 2, -anchoM / 2],
+    [-largoM / 2, anchoM / 2],
+    [largoM / 2, anchoM / 2],
+    [largoM / 2, -anchoM / 2],
+  ];
+  const coords = esquinas.map(([adelante, lateral]) => {
+    const este = lateral * Math.cos(rad) + adelante * Math.sin(rad);
+    const norte = -lateral * Math.sin(rad) + adelante * Math.cos(rad);
+    return aCoordenada({
+      lat: punto.lat + norte / M_POR_GRADO_LAT,
+      lon: punto.lon + este / mPorGradoLon,
+    });
+  });
+  return [...coords, coords[0]];
+}
+
+function featurePoligono(coordenadas: [number, number][], properties: Propiedades): Feature<Polygon, Propiedades> {
+  return { type: "Feature", properties, geometry: { type: "Polygon", coordinates: [coordenadas] } };
+}
+
+/**
+ * Huellas para la vista 3D del mapa. MapLibre las extruye con `fill-extrusion`,
+ * así que son geometría nativa: se ven siempre, respetan la profundidad de los
+ * edificios y no dependen de una capa WebGL externa.
+ */
+export function cortejo3DGeoJSON(vivos: CofradiaEnVivo[], when: Date): FeatureCollectionPoligonos {
+  const features: Feature<Polygon, Propiedades>[] = [];
+  for (const vivo of vivos) {
+    const cofradia = vivo.cofradia;
+    const posiciones = getNazarenoPositions(cofradia, when, 120);
+    for (const posicion of posiciones) {
+      // Tres tramos apilados y decrecientes dibujan la silueta cónica del
+      // hábito (falda ancha, torso y capirote), en lugar de un simple prisma.
+      features.push(
+        featurePoligono(huella(posicion, posicion.angulo, 1.3, 1.3), {
+          id: cofradia.id,
+          color: cofradia.colores.tunica,
+          base: 0,
+          altura: 0.95,
+          tipo: "nazareno",
+        }),
+      );
+      features.push(
+        featurePoligono(huella(posicion, posicion.angulo, 1.05, 1.05), {
+          id: cofradia.id,
+          color: cofradia.colores.tunica,
+          base: 0.95,
+          altura: 0.9,
+          tipo: "nazareno",
+        }),
+      );
+      features.push(
+        featurePoligono(huella(posicion, posicion.angulo, 0.62, 0.62), {
+          id: cofradia.id,
+          color: cofradia.colores.capirote,
+          base: 1.85,
+          altura: 1,
+          tipo: "capirote",
+        }),
+      );
+      // Cirio y llama: el punto cálido hace legible el cortejo incluso con
+      // hábitos negros sobre el asfalto oscuro.
+      features.push(
+        featurePoligono(huella(posicion, posicion.angulo, 0.22, 0.22), {
+          id: cofradia.id,
+          color: "#efe3c8",
+          base: 1.1,
+          altura: 0.9,
+          tipo: "cirio",
+        }),
+      );
+      features.push(
+        featurePoligono(huella(posicion, posicion.angulo, 0.4, 0.4), {
+          id: cofradia.id,
+          color: "#ffd489",
+          base: 2,
+          altura: 0.42,
+          tipo: "llama",
+        }),
+      );
+    }
+    for (const paso of getPosicionesPasos(cofradia, when)) {
+      features.push(
+        featurePoligono(huella(paso, paso.angulo, 3.2, 5.2), {
+          id: cofradia.id,
+          color: cofradia.colores.acento,
+          base: 0,
+          altura: 1.15,
+          tipo: "anda",
+          nombre: paso.nombre,
+        }),
+      );
+      features.push(
+        featurePoligono(huella(paso, paso.angulo, 2.9, 4.9), {
+          id: cofradia.id,
+          color: cofradia.colores.capirote,
+          base: 1.15,
+          altura: 0.55,
+          tipo: "falden",
+        }),
+      );
+      features.push(
+        featurePoligono(huella(paso, paso.angulo, 1.2, 1.5), {
+          id: cofradia.id,
+          color: "#e9d6bd",
+          base: 1.7,
+          altura: 1.5,
+          tipo: "imagen",
+        }),
+      );
+      features.push(
+        featurePoligono(huella(paso, paso.angulo, 3.5, 5.5), {
+          id: cofradia.id,
+          color: cofradia.colores.acento,
+          base: 3.2,
+          altura: 0.32,
+          tipo: "palio",
+        }),
+      );
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Cortes de calle activos                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -174,9 +367,25 @@ export function cortejoGeoJSON(
  * los cortes de carrera oficial van primero y conservan la etiqueta fija.
  */
 export function cortesGeoJSON(cortes: CorteActivo[]): FeatureCollectionLineas {
+  const features: Feature<LineString, Propiedades>[] = [];
   const porArista = new Map<string, Feature<LineString, Propiedades>>();
 
+  const propiedades = (corte: CorteActivo): Propiedades => ({
+    id: corte.id,
+    calle: corte.calle,
+    motivo: corte.motivo,
+    hasta: corte.hasta ?? "sin hora estimada",
+    fijo: corte.fijo === true,
+    cofradia: corte.cofradiaNombre ?? "",
+  });
+
   for (const corte of cortes) {
+    // Los cortes con trazado propio (carrera oficial) se pintan tal cual.
+    if (corte.geometria && corte.geometria.length >= 2) {
+      features.push(featureLinea(coordenadasSuaves(corte.geometria, 12), propiedades(corte)));
+      continue;
+    }
+
     for (const edgeId of corte.edgeIds) {
       if (porArista.has(edgeId)) continue;
       let geometry: LineString;
@@ -190,20 +399,13 @@ export function cortesGeoJSON(cortes: CorteActivo[]): FeatureCollectionLineas {
       }
       porArista.set(edgeId, {
         type: "Feature",
-        properties: {
-          id: corte.id,
-          calle: corte.calle,
-          motivo: corte.motivo,
-          hasta: corte.hasta ?? "sin hora estimada",
-          fijo: corte.fijo === true,
-          cofradia: corte.cofradiaNombre ?? "",
-        },
+        properties: propiedades(corte),
         geometry,
       });
     }
   }
 
-  return { type: "FeatureCollection", features: Array.from(porArista.values()) };
+  return { type: "FeatureCollection", features: [...features, ...porArista.values()] };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -258,7 +460,7 @@ export function rutaGeoJSON(ruta: RutaPlan | null): FeatureCollectionLineas {
   return {
     type: "FeatureCollection",
     features: [
-      featureLinea(ruta.puntos.map(aCoordenada), {
+      featureLinea(coordenadasSuaves(ruta.puntos, 9), {
         id: "ruta",
         minutos: Math.round(ruta.minutos),
         metros: Math.round(ruta.distanciaM),

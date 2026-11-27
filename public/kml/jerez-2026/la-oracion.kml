@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Oración · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Jueves Santo
+Horario, itinerario y detalles de la Hermandad de la Oración en el Huerto de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-oracion-huerto-2026_0_2006283941.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Oración · Ida (21 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1368951,36.6861968,0 -6.1370099,36.6861295,0 -6.1371079,36.6861252,0 -6.1372017,36.6861026,0 -6.1365553,36.6855498,0 -6.1363622,36.6852143,0 -6.1362468,36.6852336,0 -6.135536,36.6851734,0 -6.1351552,36.6860854,0 -6.135005,36.6866167,0 -6.1349459,36.686892,0 -6.1350371,36.6869221,0 -6.1353,36.6871845,0 -6.1358311,36.6875932,0 -6.1359169,36.6875502,0 -6.136169,36.6877372,0 -6.1362843,36.6875437,0 -6.1363098,36.6875125,0 -6.1363326,36.6874814,0 -6.1363434,36.6874619,0 -6.136357,36.6874423,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Oración · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Oración · Vuelta (43 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1412981,36.6818211,0 -6.1411815,36.681706,0 -6.1410581,36.6815146,0 -6.1408703,36.6812597,0 -6.1406423,36.6813586,0 -6.1401166,36.6815888,0 -6.1400469,36.681606,0 -6.1397975,36.681563,0 -6.1394219,36.6815931,0 -6.1391966,36.6816318,0 -6.1391028,36.6817157,0 -6.1388399,36.6819329,0 -6.1387246,36.6820534,0 -6.1386468,36.6821566,0 -6.1386656,36.6823266,0 -6.1387326,36.6826396,0 -6.1388748,36.6831655,0 -6.138974,36.6833956,0 -6.1388882,36.683458,0 -6.1390089,36.6837269,0 -6.1390786,36.6838968,0 -6.1390625,36.6839613,0 -6.1389821,36.6840022,0 -6.1388506,36.6840388,0 -6.1386924,36.6840667,0 -6.1387192,36.6841958,0 -6.1387085,36.6842689,0 -6.1386119,36.6844044,0 -6.1385341,36.6845486,0 -6.1384859,36.6846346,0 -6.138105,36.6849572,0 -6.1378931,36.6851788,0 -6.1377509,36.6853788,0 -6.1376463,36.6856176,0 -6.1375042,36.6859123,0 -6.1374666,36.6860262,0 -6.1374398,36.6860929,0 -6.1372976,36.6861209,0 -6.1371796,36.6861424,0 -6.1371233,36.6861585,0 -6.1370669,36.6861596,0 -6.1369314,36.6862204,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 19:20 h.
+Último paso: 20:35 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1368951,36.6861968,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 21:00 h.
+Último paso: 21:55 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 22:20 h.
+Último paso: 23:15 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 22:30 h.
+Último paso: 23:25 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 22:40 h.
+Último paso: 23:35 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 01:05 h.
+Último paso: 01:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1369314,36.6862204,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

@@ -1,0 +1,275 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Carrera Oficial · Jerez",
+    "copyright": "CC0-1.0 · modelo esquemático de demostración"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Nazareno (demo)",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Falda",
+      "mesh": 1,
+      "translation": [
+        0,
+        0.72,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        1.45
+      ]
+    },
+    {
+      "name": "Torso",
+      "mesh": 1,
+      "translation": [
+        0,
+        1.62,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.55
+      ]
+    },
+    {
+      "name": "Capirote",
+      "mesh": 3,
+      "translation": [
+        0,
+        2.2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.72
+      ]
+    },
+    {
+      "name": "Rostro",
+      "mesh": 2,
+      "translation": [
+        0,
+        1.88,
+        0.28
+      ],
+      "scale": [
+        0.26,
+        0.26,
+        0.26
+      ]
+    },
+    {
+      "name": "Cirio",
+      "mesh": 0,
+      "translation": [
+        0.46,
+        1.3,
+        0.3
+      ],
+      "scale": [
+        0.06,
+        0.06,
+        0.85
+      ]
+    },
+    {
+      "name": "Llama",
+      "mesh": 0,
+      "translation": [
+        0.46,
+        1.75,
+        0.3
+      ],
+      "scale": [
+        0.11,
+        0.11,
+        0.11
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Pieza-Oro",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Pieza-Tela",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "Pieza-Cera",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "Pieza-Madera",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 3
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "Oro",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.83,
+          0.69,
+          0.22,
+          1
+        ],
+        "metallicFactor": 0.55,
+        "roughnessFactor": 0.35
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "Tela",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.36,
+          0.16,
+          0.54,
+          1
+        ],
+        "metallicFactor": 0.05,
+        "roughnessFactor": 0.75
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "Cera",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.96,
+          0.93,
+          0.87,
+          1
+        ],
+        "metallicFactor": 0.05,
+        "roughnessFactor": 0.6
+      },
+      "doubleSided": false
+    },
+    {
+      "name": "Madera",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.16,
+          0.11,
+          0.08,
+          1
+        ],
+        "metallicFactor": 0.1,
+        "roughnessFactor": 0.8
+      },
+      "doubleSided": false
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 288,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 72,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 648,
+      "uri": "data:application/octet-stream;base64,AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8AEAARABIAEAASABMAFAAVABYAFAAWABcA"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>Humildad de Barbadillo · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Sábado de Pasión
+Horario, itinerario y detalles de la Agrupación Parroquial de la Humildad (Barbadillo) de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-agrupacion-parroquial-humildad-barbadillo-2026_0_2006203453.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[Humildad de Barbadillo · Ida (28 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1082142,36.6863461,0 -6.1081177,36.6868232,0 -6.1071521,36.6869264,0 -6.1064601,36.6877739,0 -6.1056461,36.6879647,0 -6.1061933,36.6888293,0 -6.1070194,36.689595,0 -6.108779,36.6902833,0 -6.1100289,36.6894401,0 -6.1099437,36.689,0 -6.1094662,36.6865953,0 -6.1116857,36.6865069,0 -6.1131394,36.6864466,0 -6.1147702,36.6866531,0 -6.1153376,36.6868815,0 -6.1173183,36.6862746,0 -6.1196626,36.6860466,0 -6.1214972,36.6853411,0 -6.1232138,36.6849883,0 -6.1282135,36.6843817,0 -6.1316896,36.6839429,0 -6.1333418,36.6837579,0 -6.1350585,36.6851346,0 -6.1344523,36.6869155,0 -6.1358739,36.6868424,0 -6.1366302,36.6870188,0 -6.1372203,36.6865198,0 -6.1371935,36.686309,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[Humildad de Barbadillo · Vuelta (20 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1371506,36.6863477,0 -6.1366195,36.6869757,0 -6.1358202,36.6876296,0 -6.1345489,36.6881157,0 -6.1334652,36.6885932,0 -6.1308742,36.6883523,0 -6.1280257,36.6884985,0 -6.1264499,36.6878435,0 -6.1263534,36.689005,0 -6.1228504,36.6883898,0 -6.1218955,36.6882393,0 -6.1206403,36.6881704,0 -6.1183336,36.6877661,0 -6.1157264,36.6871466,0 -6.115034,36.6867718,0 -6.113827,36.6864492,0 -6.1119763,36.6865352,0 -6.1095355,36.6865654,0 -6.108189,36.6867675,0 -6.1083215,36.6863485,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA (Parroquia Rocío)</name>
+        <description><![CDATA[Cruz de Guía: 16:00 h.
+Último paso: 16:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1082142,36.6863461,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CONVENTO STO. DOMINGO</name>
+        <description><![CDATA[Cruz de Guía: 21:30 h.
+Último paso: 21:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1371832,36.6863368,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA (Parroquia Rocío)</name>
+        <description><![CDATA[Cruz de Guía: 02:00 h.
+Último paso: 02:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1083215,36.6863485,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

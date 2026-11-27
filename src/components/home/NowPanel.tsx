@@ -4,28 +4,33 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, FastForward, Radio, RotateCcw } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
-import { COFRADIAS, getCofradiasByDay } from "@/lib/data/cofradias";
-import { getEstadoEnVivo } from "@/lib/simulator";
+import { getEstadoResumen, getProximoHito } from "@/lib/simulator";
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
-import { getProximoHito } from "@/lib/simulator";
+import type { CofradiaAgenda } from "@/lib/types";
 import { Badge, Progress } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 /**
  * Panel "Ahora en la calle": el corazón de la portada. Usa el reloj de la app
  * para calcular qué cofradías están desfilando y cuál es el próximo hito.
+ * Recibe un resumen sin geometría para no enviar los 46 recorridos al cliente.
  */
-export function NowPanel() {
+export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
   const { now, day, label, isDemo, advanceMinutes, setSimulated } = useSimClock();
 
   const { activas, proximo, delDia } = useMemo(() => {
-    const vivas = COFRADIAS.map((c) => getEstadoEnVivo(c, now)).filter(
-      (v) => v.estado === "en-la-calle" || v.estado === "en-carrera" || v.estado === "volviendo",
-    );
-    const proximoHito = getProximoHito(COFRADIAS, now);
-    const dia = new Set(getCofradiasByDay(day).map((c) => c.id));
+    const vivas = cofradias
+      .map((cofradia) => ({ cofradia, ...getEstadoResumen(cofradia, now) }))
+      .filter(
+        (vivo) =>
+          vivo.estado === "en-la-calle" ||
+          vivo.estado === "en-carrera" ||
+          vivo.estado === "volviendo",
+      );
+    const proximoHito = getProximoHito(cofradias, now);
+    const dia = new Set(cofradias.filter((cofradia) => cofradia.dia === day).map((c) => c.id));
     return { activas: vivas, proximo: proximoHito, delDia: dia };
-  }, [now, day]);
+  }, [cofradias, now, day]);
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-night-850 via-night-900 to-night-850 p-5 sm:p-6">
@@ -91,7 +96,11 @@ export function NowPanel() {
                   </p>
                 </div>
               </div>
-              <Progress value={vivo.progreso} className="mt-3" />
+              <Progress
+                value={vivo.progreso}
+                label={`Progreso de ${vivo.cofradia.nombreCorto}`}
+                className="mt-3"
+              />
             </li>
           ))}
         </ul>

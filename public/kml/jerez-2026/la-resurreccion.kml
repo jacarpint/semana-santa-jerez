@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Resurrección · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Domingo de Resurrección
+Horario, itinerario y detalles del Hermandad del Resucitado de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-resucitado-jerez-2026_0_2006294592.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Recorrido</name>
+        <description><![CDATA[La Resurrección · Recorrido (56 puntos)]]></description>
+        <styleUrl>#recorrido</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1373484,36.6800996,0 -6.1374302,36.6801148,0 -6.1376341,36.6799276,0 -6.1377226,36.6799147,0 -6.1384086,36.6799121,0 -6.1384488,36.6800326,0 -6.1384703,36.6800691,0 -6.1385132,36.6800713,0 -6.1386607,36.6801186,0 -6.1389155,36.6802369,0 -6.1391288,36.6803434,0 -6.1385293,36.6812092,0 -6.1384998,36.6812716,0 -6.1391006,36.6816115,0 -6.1391462,36.6816502,0 -6.1390792,36.6817147,0 -6.1387439,36.6820352,0 -6.1386286,36.6821557,0 -6.1386554,36.6822869,0 -6.1378883,36.6823686,0 -6.1382504,36.6829483,0 -6.1384073,36.6831258,0 -6.1385186,36.6832408,0 -6.138642,36.683542,0 -6.1388995,36.6834646,0 -6.1390403,36.6838012,0 -6.1390859,36.6839216,0 -6.1390349,36.6839862,0 -6.1388981,36.6840206,0 -6.1386916,36.6840615,0 -6.1387372,36.6842292,0 -6.1386104,36.6844072,0 -6.138487,36.6846395,0 -6.1380793,36.6849751,0 -6.1377521,36.6847944,0 -6.1371781,36.6845793,0 -6.1365316,36.6843792,0 -6.1365826,36.68402,0 -6.1366309,36.6834307,0 -6.1366819,36.683022,0 -6.1367382,36.6827036,0 -6.1367811,36.682581,0 -6.1368347,36.6823917,0 -6.1369447,36.6822498,0 -6.1374946,36.6817787,0 -6.1373792,36.6816969,0 -6.1375697,36.6815227,0 -6.1373953,36.6813872,0 -6.1370761,36.6809763,0 -6.1370413,36.6809333,0 -6.1372887,36.6809048,0 -6.1374101,36.6808812,0 -6.1374664,36.6808177,0 -6.1374302,36.6801417,0 -6.1374369,36.6800482,0 -6.1374343,36.6800031,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA (San Miguel)</name>
+        <description><![CDATA[Cruz de Guía: 10:30]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1373484,36.6800996,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA (San Miguel)</name>
+        <description><![CDATA[Cruz de Guía: 14:20
+Último paso: 14:30]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1374343,36.6800031,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Reducto Cardenal Bueno Monreal</name>
+        <description><![CDATA[Punto de interés]]></description>
+        <styleUrl>#poi</styleUrl>
+        <Point><coordinates>-6.1415308,36.6821881,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Monumento Al Santo Ángel</name>
+        <description><![CDATA[Punto de interés]]></description>
+        <styleUrl>#poi</styleUrl>
+        <Point><coordinates>-6.1382866,36.6842452,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Calle José Luis Díez</name>
+        <description><![CDATA[Punto de interés]]></description>
+        <styleUrl>#poi</styleUrl>
+        <Point><coordinates>-6.1392285,36.6833029,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Calle Cruces</name>
+        <description><![CDATA[Punto de interés]]></description>
+        <styleUrl>#poi</styleUrl>
+        <Point><coordinates>-6.1408255,36.6827479,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

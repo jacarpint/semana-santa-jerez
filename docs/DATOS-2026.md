@@ -16,7 +16,8 @@ las fuentes oficiales de 2026 y cómo actualizarlo para 2027.
 | [Mapa de Servicios del Ayuntamiento de Jerez](https://www.jerez.es/semanasanta) | KML con servicios sanitarios, desfibriladores, pasos de peatones, zonas PMR, aseos públicos y puestos de comida | Puntos de interés de tipo servicio |
 | [Ayuntamiento de Jerez · Semana Santa](https://www.jerez.es/semanasanta) | Información práctica, accesibilidad, movilidad y enlaces a la app municipal | Contenido de la guía |
 | OpenStreetMap (Overpass) | Callejero y plazas del término municipal de Jerez | Georreferenciación de calles y templos |
-| Valhalla (servidor público de rutas) | Rutas peatonales | Geometría de cada recorrido siguiendo el callejero |
+| Diario de Jerez (KML de las fichas 2026) | Geometría publicada de ida, carrera oficial y vuelta, con hitos de cruz y último paso | Trazado principal de cada recorrido |
+| Valhalla (servidor público de rutas) | Rutas peatonales | Geometría de respaldo y relleno de tramos que falten en el KML |
 | Open-Meteo | Meteorología | Tarjeta del tiempo |
 
 ## 2. Cadena de generación
@@ -27,17 +28,25 @@ PDF oficial 2026 ──► extracción de texto (pdf-parse)
                             tiempo de paso, itinerario y controles horarios
                                 └─► geocodificación contra OSM (matching difuso)
                                         └─► geometría peatonal (Valhalla, tramos de 10 puntos)
-                                                └─► reparto de tiempos entre controles
-                                                        └─► src/lib/data/*.ts
+                                                └─► fusión con KML del Diario de Jerez
+                                                        └─► reparto de tiempos entre controles
+                                                                └─► src/lib/data/*.ts
 ```
 
 - Los **controles horarios oficiales** (cruz de guía y último paso) son las anclas
-  temporales: la cabeza del cortejo llega a cada control a la hora de la cruz.
+  temporales: la cabeza del cortejo llega a cada control a la hora de la cruz y
+  la cola a la hora del último paso.
+- La carrera oficial se interpreta como **Plaza Aladro → Plaza de la Asunción →
+  Catedral**. `carreraInicio` es Aladro, `estacion` es la Catedral, `carreraFin`
+  es la salida de la cabeza y `encierro` es la entrada del último paso. La salida
+  y la recogida de la cruz se guardan por separado.
 - Entre controles, el tiempo se reparte **en proporción a la distancia real** de la
   geometría; por eso las horas de paso intermedias son una interpolación, no un
   dato oficial punto a punto.
 - La geometría se simplifica (~170 puntos por cofradía) para que el mapa y el
-  bundle sigan siendo ligeros. Se cachea en `.tmp/sources/valhalla/`.
+  bundle sigan siendo ligeros. Se cachea en `scripts/data/valhalla/` y se indexa
+  por un hash de los waypoints: si cambia la geocodificación, no se reutiliza una
+  geometría antigua.
 
 ## 3. Ficheros generados
 
@@ -77,10 +86,35 @@ Los ficheros llevan la cabecera `FICHERO GENERADO: no editar a mano`.
 2. Sustituirlos en `.tmp/sources/` y ajustar `DEMO_YEAR`/`DEMO_DAYS` en
    `src/lib/demo-clock.ts` si cambia el calendario.
 3. Ejecutar la cadena: extracción de PDF → `parse-final.mjs` → geocodificación
-   (`fetch-osm-area.mjs`, `geo-final.mjs`) → `generate.mjs`.
-4. Revisar avisos del generador (templos ajustados, calles sin resolver) y validar
-   con `npm test` (comprueba coherencia de horarios, recorridos y pasos).
+   (`fetch-osm-area.mjs`, `geo-final.mjs`) → `npm run datos:todo` (descarga los
+   KML del diario, genera, fusiona y valida). Si los KML ya están descargados,
+   basta `npm run datos`.
+4. Revisar los avisos de `npm run datos:validate` (templos ajustados, calles sin
+   resolver, saltos de trazado, velocidades fuera de rango) y `npm test`.
 5. Regenerar capturas y la presentación si se publican.
 
-Los scripts de la cadena viven en `.tmp/` durante el desarrollo; antes de publicar
-conviene moverlos a `scripts/datos/` con una pequeña CLI (`npm run datos`).
+El generador (`scripts/datos/generate.mjs`) y el validador
+(`scripts/datos/validate.mjs`) ya están versionados. La caché de Valhalla y los
+JSON intermedios viven en `scripts/data/`.
+
+## 6. Edición desde el panel
+
+Además de la cadena de scripts, la app incluye un panel en `/admin` con
+**PGlite + Drizzle** para un único administrador. Permite editar horarios,
+controles, cortejo, itinerario y trazado sin tocar TypeScript. En
+`/admin/importar` acepta un **JSON completo** o un **CSV parcial por `slug`**
+(censos, nombres, tiempo de paso y emblema); el CSV se puede descargar desde el
+mismo panel para editarlo en Excel. Al publicar:
+
+- escribe `public/data/temporada/2027/latest.json` y `vN.json`;
+- en desarrollo, reescribe `src/lib/data/cofradias.ts` como semilla;
+- registra la publicación y la auditoría en la base de datos.
+
+La app pública lee `latest.json` en cada petición (caché de 5 s): los cambios se
+sirven **sin reconstruir ni redesplegar**. `GET /api/estado` indica la versión
+activa y `POST /api/admin/publicar` permite publicar desde un cron o script con
+la cabecera `x-carrera-secret`.
+
+En producción, PGlite necesita un volumen persistente. Define `PGLITE_DATA_DIR`
+y, si `public/` es de solo lectura, `CARRERA_DATA_DIR` apuntando a un volumen
+escribible. La validación sigue siendo la misma: `npm run datos:validate`.

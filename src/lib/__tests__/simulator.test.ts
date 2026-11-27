@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COFRADIAS, COFRADIA_DAYS, getCofradia, getCofradiasByDay, getResumenSemana } from "../data/cofradias";
 import { getVentana, duracionCortejoMin } from "../horario";
+import { reservaPasosMin } from "../cortejo";
 import {
   getEstadoEnVivo,
   getNazarenoPositions,
@@ -87,7 +88,7 @@ describe("simulador de posiciones", () => {
   });
 
   it("marca el estado de carrera oficial en su ventana", () => {
-    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "20:00"));
+    const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "18:30"));
     expect(vivo.estado).toBe("en-carrera");
     expect(vivo.hitoActual).toBeTruthy();
   });
@@ -96,6 +97,31 @@ describe("simulador de posiciones", () => {
     const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "23:30"));
     expect(vivo.estado).toBe("recogida");
     expect(vivo.posicion).toBeNull();
+  });
+
+  it("usa la carrera oficial real (Aladro → Asunción → Catedral)", () => {
+    const angustias = getCofradia("las-angustias")!;
+    expect(angustias.horario).toMatchObject({
+      salida: "18:50",
+      salidaUltimoPaso: "19:02",
+      carreraInicio: "20:25",
+      carreraAsuncion: "21:45",
+      estacion: "22:20",
+      carreraFin: "22:30",
+      recogidaCruz: "00:20",
+      encierro: "00:35",
+    });
+  });
+
+  it("coloca el último paso en la cola del cortejo", () => {
+    const cofradia = getCofradia("la-borriquita")!;
+    const when = fechaDe("la-borriquita", "18:00");
+    const vivo = getEstadoEnVivo(cofradia, when);
+    const pasos = getPosicionesPasos(cofradia, when);
+    const ultimo = pasos[pasos.length - 1];
+    expect(ultimo).toBeDefined();
+    expect(ultimo.lat).toBeCloseTo(vivo.cola!.lat, 5);
+    expect(ultimo.lon).toBeCloseTo(vivo.cola!.lon, 5);
   });
 
   it("admite cofradías que terminan pasada la medianoche", () => {
@@ -132,6 +158,23 @@ describe("simulador de posiciones", () => {
     expect(nazarenos).toHaveLength(120);
     const pasos = getPosicionesPasos(cofradia, fechaDe("la-borriquita", "17:00"));
     expect(pasos).toHaveLength(cofradia.pasos.length);
+  });
+
+  it("no pinta nazarenos dentro del espacio reservado a un paso", () => {
+    for (const cofradia of COFRADIAS) {
+      const when = fechaDe(cofradia.slug, cofradia.horario.salida);
+      when.setMinutes(when.getMinutes() + Math.round(duracionCortejoMin(cofradia) / 2));
+      const nazarenos = getNazarenoPositions(cofradia, when, 240);
+      const pasos = getPosicionesPasos(cofradia, when);
+      const mitadReserva = reservaPasosMin(cofradia, duracionCortejoMin(cofradia)) / 2;
+      for (const nazareno of nazarenos) {
+        for (const paso of pasos) {
+          expect(Math.abs(nazareno.offsetMin - paso.offsetMin)).toBeGreaterThan(
+            mitadReserva - 1e-6,
+          );
+        }
+      }
+    }
   });
 
   it("encuentra el próximo hito de la semana", () => {

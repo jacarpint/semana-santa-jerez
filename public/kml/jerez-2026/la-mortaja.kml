@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Mortaja · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Sábado Santo
+Horario, itinerario y detalles de la Hermandad de la Sagrada Mortaja de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-sagrada-mortaja-2026_0_2006291516.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Mortaja · Ida (13 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363613,36.6902671,0 -6.1361773,36.6901318,0 -6.1355523,36.6906071,0 -6.1351392,36.6903102,0 -6.1340154,36.689536,0 -6.1347396,36.6890714,0 -6.1354477,36.6885423,0 -6.1357642,36.688211,0 -6.1362094,36.6877034,0 -6.1362738,36.6876045,0 -6.1363006,36.6875443,0 -6.1363274,36.6874798,0 -6.1363678,36.6874251,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Mortaja · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Mortaja · Vuelta (43 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413442,36.6818379,0 -6.1415373,36.6820616,0 -6.1415308,36.6821881,0 -6.1414836,36.6822595,0 -6.1414944,36.6823198,0 -6.1412369,36.6824402,0 -6.1409311,36.6824746,0 -6.1407219,36.6825951,0 -6.1408828,36.682879,0 -6.1405824,36.6830339,0 -6.1405127,36.6830898,0 -6.1400245,36.6829952,0 -6.1399065,36.6830855,0 -6.1395954,36.6832189,0 -6.1400889,36.6837351,0 -6.1397751,36.6839717,0 -6.1396839,36.6841051,0 -6.1396088,36.6843632,0 -6.1393835,36.684303,0 -6.1390616,36.6841094,0 -6.1389811,36.6839975,0 -6.1388631,36.6840406,0 -6.1386861,36.6840578,0 -6.1387236,36.6842385,0 -6.1385895,36.6844579,0 -6.1385091,36.6846213,0 -6.1381067,36.6849655,0 -6.1378492,36.6852193,0 -6.1376776,36.6854946,0 -6.1375757,36.6857742,0 -6.1374416,36.6860194,0 -6.1374362,36.6861141,0 -6.1371841,36.6861313,0 -6.137168,36.6867852,0 -6.1371519,36.6873616,0 -6.1371358,36.6880757,0 -6.1371519,36.6885618,0 -6.1371197,36.6890952,0 -6.1367817,36.6893834,0 -6.1360817,36.6900265,0 -6.1363288,36.6901878,0 -6.1362916,36.6902287,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 17:05
+Último paso: 17:57]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363613,36.6902671,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO</name>
+        <description><![CDATA[Cruz de Guía: 18:07
+Último paso: 19:07]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:17
+Último paso: 19:37]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 19:47
+Último paso: 19:47]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 19:57
+Último paso: -]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 21:50
+Último paso: 22:00]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1362916,36.6902287,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

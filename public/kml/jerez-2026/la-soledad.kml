@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Soledad · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Viernes Santo
+Horario, itinerario y detalles de la Hermandad de la Soledad de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-soledad-2026_0_2006291245.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Soledad · Ida (24 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1408808,36.688511,0 -6.1409628,36.688571,0 -6.141109,36.6885221,0 -6.1402332,36.6878925,0 -6.1400187,36.6877333,0 -6.1399114,36.6875892,0 -6.1394608,36.6872752,0 -6.1391228,36.687572,0 -6.1388304,36.6877806,0 -6.1382135,36.6881957,0 -6.1379346,36.6883635,0 -6.1378675,36.6884194,0 -6.1377763,36.6882409,0 -6.1375027,36.6877032,0 -6.1374465,36.6875505,0 -6.137264,36.6875698,0 -6.1371433,36.6875741,0 -6.1371567,36.6882882,0 -6.1361295,36.6877849,0 -6.1362515,36.687615,0 -6.1362716,36.6875827,0 -6.136285,36.6875504,0 -6.1362985,36.6875225,0 -6.1363195,36.6874961,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Soledad · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Soledad · Vuelta (42 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413131,36.681824,0 -6.1415062,36.6820133,0 -6.141533,36.6821165,0 -6.1414874,36.6821961,0 -6.1415116,36.6822972,0 -6.1412273,36.6824435,0 -6.1409698,36.6824628,0 -6.1407203,36.6825983,0 -6.1409027,36.6828737,0 -6.1407015,36.6829748,0 -6.1405916,36.6830307,0 -6.1405326,36.6830716,0 -6.1401436,36.6830264,0 -6.1399398,36.6829963,0 -6.1397279,36.6830242,0 -6.139288,36.6832566,0 -6.1388884,36.6834609,0 -6.1390681,36.6838717,0 -6.1390627,36.6839642,0 -6.1389822,36.6840051,0 -6.1386979,36.6840632,0 -6.1387194,36.6842374,0 -6.1385906,36.6844482,0 -6.1385048,36.6846289,0 -6.1382259,36.6848526,0 -6.1379871,36.6850763,0 -6.1377994,36.6852892,0 -6.1376304,36.6856527,0 -6.1374614,36.6860012,0 -6.1374427,36.6860829,0 -6.1374775,36.6861001,0 -6.1376358,36.6861496,0 -6.1393095,36.687182,0 -6.1397547,36.6874595,0 -6.1399747,36.6876359,0 -6.1400524,36.687737,0 -6.1408491,36.6883112,0 -6.1410462,36.6884564,0 -6.1411106,36.6885048,0 -6.1409952,36.6885457,0 -6.1409211,36.6884865,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 19:35 h.
+Último paso: 20:10 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408808,36.688511,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 20:41 h.
+Último paso: 21:16 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 22:01 h.
+Último paso: 22:36 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 22:36 h.
+Último paso: 23:11 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 22:46 h.
+Último paso: 23:21 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 01:40 h.
+Último paso: 02:15 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1409211,36.6884865,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

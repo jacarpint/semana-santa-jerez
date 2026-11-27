@@ -4,16 +4,15 @@ import {
   Accessibility,
   ArrowRight,
   Backpack,
-  BookOpen,
   Boxes,
   Bus,
   Car,
   CarTaxiFront,
   Church,
+  ChevronDown,
   Clock3,
   CloudRain,
   Cross,
-  ExternalLink,
   Footprints,
   HeartHandshake,
   Home,
@@ -33,7 +32,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getWeather } from "@/lib/weather";
-import { COFRADIAS } from "@/lib/data/cofradias";
+import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { getPoint, getPointsByTipo, PUNTOS_RECOMENDADOS } from "@/lib/data/places";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge, Card, DemoNotice, Disclosure, SectionTitle } from "@/components/ui";
@@ -44,10 +43,10 @@ import { cofradiasDePunto } from "@/components/cofradias/puntos";
 export const metadata: Metadata = {
   title: "Guía práctica de la Semana Santa",
   description:
-    "Cómo llegar, dónde aparcar, puntos recomendados para ver las cofradías, consejos de calle, glosario cofrade, el tiempo en Jerez, accesibilidad y cómo activar las 3D Tiles de Google.",
+    "Cómo llegar, dónde aparcar, puntos recomendados para ver las cofradías, consejos de calle, glosario cofrade, el tiempo en Jerez, accesibilidad y cómo usar la vista 3D del mapa.",
 };
 
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 
 const SECCIONES = [
   { id: "llegar", label: "Cómo llegar" },
@@ -56,7 +55,7 @@ const SECCIONES = [
   { id: "glosario", label: "Glosario" },
   { id: "tiempo", label: "El tiempo" },
   { id: "accesibilidad", label: "Accesibilidad" },
-  { id: "api-key", label: "Clave 3D" },
+  { id: "vista-3d", label: "Vista 3D" },
 ] as const;
 
 const ICONO_SERVICIO: Record<string, LucideIcon> = {
@@ -114,17 +113,17 @@ const GLOSARIO: { termino: string; definicion: string }[] = [
   {
     termino: "Carrera oficial",
     definicion:
-      "Itinerario común que recorren las cofradías ante las autoridades y la Catedral. En Jerez transcurre entre la Plaza del Arenal y la Catedral.",
+      "Itinerario común que recorren las cofradías ante las autoridades y la Catedral. En Jerez transcurre entre la Plaza Aladro y la Catedral, con paso por la Plaza de la Asunción.",
   },
   {
     termino: "Estación de penitencia",
     definicion:
-      "Entrada del cortejo en la carrera oficial y visita a la Catedral. Es el momento culminante y el más solemne de la jornada.",
+      "Entrada del cortejo en la carrera oficial y visita a la Catedral. Es el momento culminante y el más solemne de la jornada. La cruz de guía abre el cortejo y el último paso lo cierra.",
   },
   {
     termino: "Salida y encierro",
     definicion:
-      "Los dos extremos del recorrido: cuando el cortejo abandona el templo y cuando vuelve a él. El encierro suele reunir a los vecinos del barrio.",
+      "Los dos extremos del recorrido: cuando la cruz de guía abandona el templo y cuando el último paso vuelve a él. El encierro suele reunir a los vecinos del barrio.",
   },
   {
     termino: "Cabeza y cola del cortejo",
@@ -268,20 +267,21 @@ const FAQS: { pregunta: string; respuesta: string }[] = [
       "No hay una red garantizada de aseos públicos en el centro. Lo habitual es usar los servicios de bares y establecimientos consumiendo, o esperar a los puntos con más oferta hostelera.",
   },
   {
-    pregunta: "¿Cómo activo la vista 3D con Google?",
+    pregunta: "¿Cómo activo la vista 3D del mapa?",
     respuesta:
-      "La vista 3D de Google Photorealistic 3D Tiles necesita una clave de Maps Platform. El resto de la app funciona sin ella en modo demostración. Tienes los tres pasos en la sección «Clave 3D» de esta guía.",
+      "Abre el mapa en vivo, pulsa el botón «3D» junto a «Capas» y verás los edificios reales de Jerez con nazarenos y pasos en tres dimensiones. No hace falta clave ni cuenta; los tres pasos están en la sección «Vista 3D» de esta guía.",
   },
 ];
 
 export default async function GuiaPage() {
   const weather = await getWeather();
+  const cofradias = await getCofradiasRuntime();
   const servicios = getPointsByTipo("servicio");
 
   const puntos: PuntoGuia[] = PUNTOS_RECOMENDADOS.map((recomendado) => ({
     recomendado,
     punto: getPoint(recomendado.pointId),
-    cofradias: cofradiasDePunto(recomendado, COFRADIAS).map((cofradia) => ({
+    cofradias: cofradiasDePunto(recomendado, cofradias).map((cofradia) => ({
       slug: cofradia.slug,
       nombreCorto: cofradia.nombreCorto,
     })),
@@ -304,7 +304,7 @@ export default async function GuiaPage() {
               <Church className="h-4 w-4" aria-hidden />
               Hermandades
             </Link>
-            <Link href="/plan" className="btn-ghost">
+            <Link href="/plan" className="btn-outline">
               Mi plan <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </>
@@ -316,7 +316,7 @@ export default async function GuiaPage() {
         className="sticky top-16 z-20 -mx-4 border-y border-white/[0.07] bg-night-950/85 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
       >
         <ul className="scroll-x">
-          {SECCIONES.map((seccion) => (
+          {SECCIONES.filter((seccion) => ["puntos", "consejos", "glosario"].includes(seccion.id)).map((seccion) => (
             <li key={seccion.id} className="shrink-0">
               <Link
                 href={`#${seccion.id}`}
@@ -327,6 +327,24 @@ export default async function GuiaPage() {
             </li>
           ))}
         </ul>
+        <details className="group mt-2">
+          <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-1 text-[0.6875rem] text-cream/50 transition hover:text-cream [&::-webkit-details-marker]:hidden">
+            Todas las secciones
+            <ChevronDown className="h-3 w-3 transition group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="scroll-x mt-2">
+            {SECCIONES.map((seccion) => (
+              <li key={seccion.id} className="shrink-0">
+                <Link
+                  href={`#${seccion.id}`}
+                  className="inline-block rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-cream/65 transition hover:border-gold-400/40 hover:text-gold-200"
+                >
+                  {seccion.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
       </nav>
 
       <DemoNotice />
@@ -347,7 +365,7 @@ export default async function GuiaPage() {
               icono: Footprints,
               titulo: "A pie",
               texto:
-                "La carrera oficial va del Arenal a la Catedral y se recorre en unos 15 minutos. Caminar es la forma más rápida de moverse entre puntos.",
+                "La carrera oficial va de Plaza Aladro a la Catedral y se recorre en unos 15 minutos. Caminar es la forma más rápida de moverse entre puntos.",
             },
             {
               icono: Car,
@@ -394,7 +412,7 @@ export default async function GuiaPage() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-cream">{servicio.nombre}</p>
-                      <p className="text-[10px] uppercase tracking-[0.14em] text-cream/35">
+                      <p className="text-[0.625rem] uppercase tracking-[0.14em] text-cream/35">
                         Servicio
                       </p>
                     </div>
@@ -402,7 +420,7 @@ export default async function GuiaPage() {
                   <p className="text-xs leading-relaxed text-cream/50">{servicio.descripcion}</p>
                   <Link
                     href={`/mapa?point=${servicio.id}`}
-                    className="mt-auto inline-flex items-center gap-1 text-[11px] font-medium text-gold-300/85 transition hover:text-gold-200"
+                    className="mt-auto inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300/85 transition hover:text-gold-200"
                   >
                     Ver en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
                   </Link>
@@ -585,6 +603,10 @@ export default async function GuiaPage() {
             <Accessibility className="h-4 w-4" aria-hidden />
             Planificar ruta accesible
           </Link>
+          <Link href="/accesible" className="btn-outline">
+            <Accessibility className="h-4 w-4" aria-hidden />
+            Zonas PMR y aseos
+          </Link>
           <Link href="/mapa" className="btn-ghost">
             Ver puntos en el mapa <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
@@ -596,13 +618,15 @@ export default async function GuiaPage() {
       </section>
 
       {/* ---------------------------------------------------------------- */}
-      {/* Clave 3D                                                         */}
+      {/* Vista 3D unificada en /mapa                                      */}
       {/* ---------------------------------------------------------------- */}
-      <section id="api-key" className="scroll-mt-32">
+      <section id="vista-3d" className="scroll-mt-32">
+        {/* Ancla heredada: muchos enlaces antiguos siguen apuntando a #api-key. */}
+        <span id="api-key" aria-hidden />
         <SectionTitle
           eyebrow="Vista 3D"
-          title="Cómo activar las 3D Tiles de Google"
-          description="La experiencia 3D puede cargar los edificios reales de Jerez con Google Photorealistic 3D Tiles. El resto de la app funciona sin clave, en modo demostración."
+          title="El mapa y la ciudad 3D, en un solo sitio"
+          description="El seguimiento en vivo y la vista 3D están juntos en /mapa. Los edificios son las huellas reales de OpenStreetMap servidas por OpenFreeMap: no hay caserío inventado ni hace falta ninguna clave."
         />
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
@@ -613,12 +637,14 @@ export default async function GuiaPage() {
                   1
                 </span>
                 <div>
-                  <p className="font-medium text-cream">Consigue una clave en Google Cloud</p>
-                  <p className="mt-1 text-sm leading-relaxed text-cream/55">
-                    Crea un proyecto en Google Cloud con facturación habilitada, activa la{" "}
-                    <strong className="font-medium text-cream/80">Map Tiles API</strong> y genera una
-                    clave restringida a esa API. Las 3D Tiles son un servicio de pago con cuota
-                    gratuita mensual.
+                  <p className="font-medium text-cream">Abre el mapa en vivo</p>
+                  <p className="mt-1 text-sm leading-relaxed text-cream/60">
+                    En{" "}
+                    <Link href="/mapa" className="font-medium text-gold-300 underline-offset-2 hover:underline">
+                      /mapa
+                    </Link>{" "}
+                    ves los cortejos, los cortes y los puntos recomendados sobre el mismo mapa que
+                    se usa para la vista 3D. Elige el día y la hora con la barra de tiempo.
                   </p>
                 </div>
               </li>
@@ -626,19 +652,14 @@ export default async function GuiaPage() {
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-400/15 text-sm font-semibold text-gold-200 ring-1 ring-gold-400/30">
                   2
                 </span>
-                <div className="min-w-0">
-                  <p className="font-medium text-cream">Añádela al proyecto</p>
-                  <p className="mt-1 text-sm leading-relaxed text-cream/55">
-                    Crea un fichero{" "}
-                    <code className="rounded bg-white/[0.06] px-1 py-0.5 text-[11px] text-gold-200">
-                      .env.local
-                    </code>{" "}
-                    en la raíz y añade la variable. Sin clave, la vista 3D sigue funcionando con la
-                    escena estilizada de demostración.
+                <div>
+                  <p className="font-medium text-cream">Pulsa «3D»</p>
+                  <p className="mt-1 text-sm leading-relaxed text-cream/60">
+                    El botón «3D», junto a «Capas», levanta los edificios reales a su altura,
+                    inclina la cámara y muestra nazarenos y pasos en tres dimensiones. Arrastra para
+                    girar, usa el botón de orientar al norte si te pierdes y vuelve a pulsar «3D»
+                    para volver al plano.
                   </p>
-                  <pre className="mt-2 overflow-x-auto rounded-xl border border-white/10 bg-night-950/80 p-3 text-[11px] leading-relaxed text-cream/70">
-                    <code>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=tu_clave</code>
-                  </pre>
                 </div>
               </li>
               <li className="flex gap-3">
@@ -646,69 +667,69 @@ export default async function GuiaPage() {
                   3
                 </span>
                 <div>
-                  <p className="font-medium text-cream">Reinicia y abre la vista 3D</p>
-                  <p className="mt-1 text-sm leading-relaxed text-cream/55">
-                    Reinicia el servidor de desarrollo para que Next.js lea la variable y abre{" "}
-                    <Link href="/3d" className="font-medium text-gold-300 underline-offset-2 hover:underline">
-                      /3d
-                    </Link>
-                    . Si la clave es válida verás los edificios reales; si no, se mantiene el modo
-                    demostración con un aviso.
+                  <p className="font-medium text-cream">Elige la cartografía</p>
+                  <p className="mt-1 text-sm leading-relaxed text-cream/60">
+                    En «Capas» puedes cambiar entre <strong className="font-medium text-cream/85">Noche cofrade</strong>{" "}
+                    (estilo propio sobre OpenFreeMap), OpenFreeMap y Carto Dark. Todos sirven
+                    edificios reales; si uno no carga, la app pasa al siguiente sola.
                   </p>
                 </div>
               </li>
             </ol>
 
+            <div className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5">
+              <p className="text-[0.6875rem] leading-relaxed text-cream/60">
+                <strong className="font-medium text-cream/85">Enlace directo:</strong>{" "}
+                <Link href="/mapa?vista=3d" className="font-medium text-gold-300 underline-offset-2 hover:underline">
+                  /mapa?vista=3d
+                </Link>{" "}
+                abre el mapa ya en 3D. Puedes compartir el momento con día, hora y cofradía desde el
+                propio panel.
+              </p>
+            </div>
+
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
-              <Link href="/3d" className="btn-primary">
+              <Link href="/mapa?vista=3d" className="btn-primary">
                 <Boxes className="h-4 w-4" aria-hidden />
                 Probar la vista 3D
               </Link>
-              <a
-                href="/docs/GOOGLE-3D-TILES.md"
-                className="btn-outline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <BookOpen className="h-4 w-4" aria-hidden />
-                Guía completa
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-              </a>
+              <Link href="/3d/ar" className="btn-outline">
+                <Boxes className="h-4 w-4" aria-hidden />
+                Ver un paso en AR
+              </Link>
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-cream/35">
-              Documentación del proyecto:{" "}
-              <code className="rounded bg-white/[0.06] px-1 py-0.5 text-gold-200/80">
-                docs/GOOGLE-3D-TILES.md
-              </code>
-              . El detalle técnico (restricciones de clave, cuotas y modelo de costes) se mantiene
-              en ese documento.
-            </p>
           </div>
 
           <div className="space-y-3">
             <article className="card p-5">
               <p className="flex items-center gap-2 font-display text-lg text-cream">
                 <KeyRound className="h-4 w-4 text-gold-300" aria-hidden />
-                Sin clave, todo sigue funcionando
+                Sin clave y sin geometría inventada
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-cream/55">
-                Cofradías, horarios, mapa en vivo, rutas y esta guía no dependen de ninguna clave.
-                La vista 3D detecta si falta la variable y muestra una escena de demostración en
-                lugar de fallar.
+                Cofradías, horarios, mapa en vivo, rutas y la vista 3D funcionan sin claves ni
+                cuentas. Los edificios que se levantan son los del callejero de OpenStreetMap; antes
+                se generaban cajas a lo largo del recorrido que no se correspondían con la ciudad.
               </p>
             </article>
             <article className="card p-5">
               <p className="flex items-center gap-2 font-display text-lg text-cream">
                 <ShieldAlert className="h-4 w-4 text-gold-300" aria-hidden />
-                Cuida tu clave
+                Créditos del mapa
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-cream/55">
-                Al ser una variable{" "}
-                <code className="rounded bg-white/[0.06] px-1 py-0.5 text-[11px] text-gold-200">
-                  NEXT_PUBLIC_*
-                </code>{" "}
-                queda visible en el navegador: restríngela por API y por dominios permitidos, y no
-                la subas nunca al repositorio.
+                Cartografía © OpenStreetMap, servida por OpenFreeMap. La atribución completa está
+                siempre visible en la esquina del mapa. El visor 3D histórico con Cesium y claves de
+                Google queda como documento técnico en{" "}
+                <a
+                  href="/docs/GOOGLE-3D-TILES.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-gold-300 underline-offset-2 hover:underline"
+                >
+                  docs/GOOGLE-3D-TILES.md
+                </a>
+                .
               </p>
             </article>
             <article className="rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4">

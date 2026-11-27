@@ -5,7 +5,6 @@
  */
 
 import type { LatLng, Punto } from "@/lib/types";
-import { nearestNode } from "@/lib/data/streets";
 
 export interface ExtremoRuta {
   id: string;
@@ -29,14 +28,12 @@ export function extremoDePunto(punto: Punto): ExtremoRuta {
 }
 
 export function extremoDesdeCoordenada(coordenada: LatLng): ExtremoRuta {
-  const nodo = nearestNode(coordenada);
   return {
     id: `mapa-${coordenada.lat.toFixed(4)}-${coordenada.lon.toFixed(4)}`,
-    nombre: `Punto en el mapa · ${nodo.nombre}`,
+    nombre: "Punto en el mapa",
     lat: coordenada.lat,
     lon: coordenada.lon,
     tipo: "mapa",
-    referencia: nodo.nombre,
   };
 }
 

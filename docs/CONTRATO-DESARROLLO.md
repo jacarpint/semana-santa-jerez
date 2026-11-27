@@ -42,7 +42,7 @@ experiencia 3D sobre Google Photorealistic 3D Tiles.
 - `getCofradiaEnLaCalle(when: Date): CofradiaEnVivo[]`
 - `getSiguienteHito(when: Date)` → próximo paso/salida/encierro con su hora.
 - `estado`: `"antes" | "en-la-calle" | "en-carrera" | "volviendo" | "recogida"`.
-- `carreraOficial` recorre la Plaza del Arenal → Catedral (estación de penitencia).
+- `carreraOficial` recorre Plaza Aladro → Plaza de la Asunción → Catedral (estación de penitencia).
 
 ### `sim-clock.tsx` (contexto de reloj)
 - `SimClockProvider` (en `layout.tsx`) + `useSimClock()`.

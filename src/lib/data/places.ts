@@ -161,6 +161,14 @@ const puntosEditoriales: Punto[] = SPECS.map((spec) => {
 
 export const POINTS: Punto[] = [...puntosEditoriales, ...TEMPLOS_2026, ...SERVICIOS_2026];
 
+/**
+ * Pasos de peatones del mapa municipal. La carrera oficial permanece cortada
+ * todo el día, pero se puede cruzar por estos puntos.
+ */
+export const PASOS_PEATONALES: Punto[] = SERVICIOS_2026.filter((punto) =>
+  punto.nombre.toLowerCase().includes("paso de peatones"),
+);
+
 const pointsById = new Map(POINTS.map((p) => [p.id, p]));
 
 export function getPoint(id: string): Punto {

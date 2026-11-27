@@ -6,6 +6,8 @@
 **Código de referencia:** prototipo `0.1.0`
 **Ámbito:** contrato REST + WebSocket para sustituir el simulador por posiciones GPS reales, e implementación del proveedor `GPS remoto` en el frontend.
 
+> **API pública implementada:** la app documenta el contrato actual en [`/api`](../src/app/api/page.tsx) y publica OpenAPI 3.1 en `/api/openapi`. Este documento describe el contrato objetivo con GPS real, no solo la demo.
+
 ---
 
 ## Índice
@@ -239,7 +241,7 @@ Cortes activos, fijos y dinámicos.
   "closures": [
     {
       "id": "corte-carrera-oficial",
-      "street": "Carrera oficial (Consistorio y Encarnación)",
+      "street": "Carrera oficial (Plaza Aladro–Catedral)",
       "edgeIds": ["e-arenal-consistorio", "e-consistorio-encarnacion"],
       "from": "17:00",
       "to": "02:30",

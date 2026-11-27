@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Salud · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Martes Santo
+Horario, itinerario y detalles de la Hermandad de la Salud de San Rafael de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-salud-san-rafael-2026_0_2006275429.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Salud · Ida (78 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1378258,36.6736074,0 -6.1379238,36.6735382,0 -6.139914,36.6749925,0 -6.1405792,36.6754571,0 -6.1401232,36.676309,0 -6.1408206,36.6766016,0 -6.141357,36.6767737,0 -6.1418237,36.6767909,0 -6.1425211,36.6767737,0 -6.1429771,36.6767307,0 -6.1431863,36.6766919,0 -6.1436905,36.6771007,0 -6.1440499,36.6773846,0 -6.1442431,36.6776557,0 -6.1443074,36.6778191,0 -6.1444447,36.6778185,0 -6.144611,36.67784,0 -6.144729,36.6779648,0 -6.144788,36.678068,0 -6.1451153,36.6781885,0 -6.1450616,36.679221,0 -6.1451635,36.6793716,0 -6.1447827,36.6797846,0 -6.1443106,36.6802062,0 -6.1432699,36.6811957,0 -6.1430821,36.6815055,0 -6.1430285,36.6817034,0 -6.142746,36.6819537,0 -6.1422793,36.6822764,0 -6.1419467,36.6824442,0 -6.14148,36.6826076,0 -6.1412976,36.682698,0 -6.1409543,36.6828701,0 -6.1406754,36.682969,0 -6.1405251,36.6830766,0 -6.1402462,36.6830378,0 -6.1398814,36.6829948,0 -6.1396159,36.6830895,0 -6.1393021,36.6832508,0 -6.1388997,36.6834616,0 -6.1386664,36.6835455,0 -6.138425,36.6836659,0 -6.1382667,36.6836939,0 -6.1383311,36.6837971,0 -6.1385564,36.6839929,0 -6.1386235,36.6840402,0 -6.1387012,36.6840639,0 -6.1387254,36.6842402,0 -6.1386503,36.6843327,0 -6.1385215,36.6845908,0 -6.1384438,36.6846618,0 -6.1381728,36.6849006,0 -6.1380602,36.6849995,0 -6.1378027,36.6852856,0 -6.1376579,36.6855824,0 -6.1374674,36.6859588,0 -6.1374513,36.6860857,0 -6.1376337,36.6861503,0 -6.1383579,36.6866084,0 -6.1382748,36.6867009,0 -6.1379851,36.687073,0 -6.1378644,36.6874086,0 -6.1377678,36.6876301,0 -6.1376015,36.6877807,0 -6.1375613,36.6878022,0 -6.1378108,36.6883442,0 -6.1378939,36.6884044,0 -6.1379019,36.6886345,0 -6.1375828,36.6888862,0 -6.1372287,36.6891206,0 -6.1370785,36.6890217,0 -6.1371348,36.6888217,0 -6.1371509,36.6882904,0 -6.136129,36.6877828,0 -6.1362497,36.6876021,0 -6.1362738,36.6875655,0 -6.1362873,36.6875376,0 -6.1363141,36.6874983,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Salud · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Salud · Vuelta (64 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413014,36.6818166,0 -6.1412022,36.6817198,0 -6.1410519,36.6815047,0 -6.1408615,36.6812659,0 -6.1406013,36.6814014,0 -6.1400907,36.6816326,0 -6.139963,36.681638,0 -6.1398798,36.6815499,0 -6.1412424,36.6806486,0 -6.1406496,36.6801721,0 -6.1402943,36.6800049,0 -6.1397672,36.6799065,0 -6.1396813,36.6798957,0 -6.1396384,36.6799624,0 -6.1395204,36.6799839,0 -6.139271,36.6801979,0 -6.1391583,36.6803281,0 -6.1387037,36.6801463,0 -6.1386044,36.6800947,0 -6.1384542,36.6800861,0 -6.1384274,36.6799204,0 -6.1382209,36.6799183,0 -6.1378132,36.6799226,0 -6.1376174,36.679886,0 -6.137502,36.6797075,0 -6.1373411,36.6796322,0 -6.137156,36.6795978,0 -6.1368311,36.6794509,0 -6.1361954,36.6792788,0 -6.1357528,36.6792143,0 -6.1354095,36.6791519,0 -6.1350072,36.6789583,0 -6.1347336,36.6787389,0 -6.1345592,36.6785733,0 -6.1340442,36.6782398,0 -6.1335212,36.6779731,0 -6.1329472,36.6776762,0 -6.1327112,36.6775386,0 -6.1327729,36.6774869,0 -6.1328989,36.6772912,0 -6.1334702,36.6769255,0 -6.1336634,36.676762,0 -6.133717,36.6765383,0 -6.1343768,36.6767018,0 -6.1345378,36.6765426,0 -6.1348382,36.6764823,0 -6.1352137,36.6765254,0 -6.1356482,36.6766802,0 -6.1358413,36.6766975,0 -6.1360988,36.6766071,0 -6.1363617,36.6764952,0 -6.1365655,36.6763404,0 -6.1368015,36.676108,0 -6.1368927,36.6758843,0 -6.1369088,36.6756046,0 -6.1368981,36.6753594,0 -6.137704,36.6753894,0 -6.1377845,36.6751743,0 -6.1379669,36.6748215,0 -6.1382458,36.6743482,0 -6.138557,36.6740427,0 -6.1377523,36.6733974,0 -6.1376917,36.6735065,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 14:45 h.
+Último paso: 14:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1378258,36.6736074,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:36 h.
+Último paso: 18:51 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:56 h.
+Último paso: 20:11 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:31 h.
+Último paso: 20:46 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:41 h.
+Último paso: 20:56 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 23:45 h.
+Último paso: 00:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1376917,36.6735065,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

@@ -10,9 +10,19 @@ export function duracionCortejoMin(cofradia: Cofradia): number {
 }
 
 export interface VentanaCofradia {
+  /** Salida de la cruz de guía. */
   salida: Date;
+  /** Salida del último paso del cortejo. */
+  salidaUltimoPaso: Date;
+  /** Entrada de la cruz de guía en la carrera oficial. */
   carreraInicio: Date;
+  /** Estación de penitencia (Catedral o San Marcos). */
+  estacion: Date;
+  /** Salida de la cabeza de la carrera oficial. */
   carreraFin: Date;
+  /** Recogida de la cruz de guía en el templo. */
+  recogidaCruz: Date;
+  /** Entrada del último paso en el templo. */
   encierro: Date;
   duracionTotalMin: number;
 }
@@ -22,17 +32,22 @@ export interface VentanaCofradia {
  * Tiene en cuenta las cofradías que terminan pasada la medianoche (la
  * madrugada del Jueves al Viernes Santo).
  */
-export function getVentana(cofradia: Cofradia): VentanaCofradia {
+export function getVentana(cofradia: Pick<Cofradia, "dia" | "horario">): VentanaCofradia {
   const base = dayDate(cofradia.dia);
   const salidaMin = minutesOfDay(cofradia.horario.salida);
-  const carreraInicioMin = minutesOfDay(cofradia.horario.carreraInicio);
-  const carreraFinMin = minutesOfDay(cofradia.horario.carreraFin);
-  const encierroMinRaw = minutesOfDay(cofradia.horario.encierro);
 
-  // Si el encierro es anterior a la salida en el reloj, termina al día siguiente.
-  const encierroMin = encierroMinRaw <= salidaMin ? encierroMinRaw + 1440 : encierroMinRaw;
-  const carreraInicio = carreraInicioMin < salidaMin ? carreraInicioMin + 1440 : carreraInicioMin;
-  const carreraFin = carreraFinMin < salidaMin ? carreraFinMin + 1440 : carreraFinMin;
+  /** Sitúa una hora del programa en la misma línea temporal que la salida. */
+  const ajustar = (hora: string): number => {
+    const v = minutesOfDay(hora);
+    return v < salidaMin ? v + 1440 : v;
+  };
+
+  const salidaUltimoPasoMin = ajustar(cofradia.horario.salidaUltimoPaso);
+  const carreraInicioMin = ajustar(cofradia.horario.carreraInicio);
+  const estacionMin = ajustar(cofradia.horario.estacion);
+  const carreraFinMin = ajustar(cofradia.horario.carreraFin);
+  const recogidaCruzMin = ajustar(cofradia.horario.recogidaCruz);
+  const encierroMin = ajustar(cofradia.horario.encierro);
 
   const startOfDay = new Date(base);
   startOfDay.setHours(0, 0, 0, 0);
@@ -40,8 +55,11 @@ export function getVentana(cofradia: Cofradia): VentanaCofradia {
 
   return {
     salida: at(salidaMin),
-    carreraInicio: at(carreraInicio),
-    carreraFin: at(carreraFin),
+    salidaUltimoPaso: at(salidaUltimoPasoMin),
+    carreraInicio: at(carreraInicioMin),
+    estacion: at(estacionMin),
+    carreraFin: at(carreraFinMin),
+    recogidaCruz: at(recogidaCruzMin),
     encierro: at(encierroMin),
     duracionTotalMin: Math.max(1, encierroMin - salidaMin),
   };

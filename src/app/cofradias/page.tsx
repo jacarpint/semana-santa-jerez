@@ -6,12 +6,10 @@ import { Badge, DemoNotice, Stat } from "@/components/ui";
 import { CofradiasExplorer } from "@/components/cofradias/CofradiasExplorer";
 import {
   COFRADIA_DAYS,
-  COFRADIAS,
-  TOTAL_COFRADIAS,
-  TOTAL_NAZARENOS,
-  getResumenSemana,
 } from "@/lib/data/cofradias";
+import { getCofradiasRuntime, getResumenSemanaRuntime } from "@/lib/data/runtime";
 import { getDay } from "@/lib/demo-clock";
+import { resumirCofradias } from "@/lib/data/resumen";
 import { fmtNumero } from "@/lib/format";
 import { fechaCorta } from "@/components/cofradias/utils";
 
@@ -36,20 +34,33 @@ const MESES = [
   "diciembre",
 ] as const;
 
-export default function CofradiasPage() {
-  const resumen = getResumenSemana();
-  const totalHermanos = COFRADIAS.reduce((total, cofradia) => total + cofradia.hermanos, 0);
-  const totalPasos = COFRADIAS.reduce((total, cofradia) => total + cofradia.pasos.length, 0);
+export const dynamic = "force-dynamic";
+
+export default async function CofradiasPage() {
+  const cofradias = await getCofradiasRuntime();
+  const resumen = await getResumenSemanaRuntime();
+  const totalNazarenos = cofradias.reduce((total, cofradia) => total + cofradia.nazarenos, 0);
+  const totalHermanos = cofradias.reduce((total, cofradia) => total + cofradia.hermanos, 0);
+  const totalPasos = cofradias.reduce((total, cofradia) => total + cofradia.pasos.length, 0);
   const primerDia = getDay(COFRADIA_DAYS[0]);
+  const resumenCofradias = resumirCofradias(cofradias);
 
   return (
     <div className="space-y-10">
       <PageHeader
         eyebrow="Guía de hermandades · Semana Santa 2027"
         title="Las cofradías de la Semana Santa de Jerez"
-        description={`${TOTAL_COFRADIAS} hermandades, ${COFRADIA_DAYS.length} días de carrera oficial y un centro que se convierte en un río de cirios. Consulta cada ficha con sus titulares, horarios, recorrido, historia y curiosidades, y añade a tu plan las que no te quieras perder.`}
+        description={`${cofradias.length} hermandades, ${COFRADIA_DAYS.length} días de carrera oficial y un centro que se convierte en un río de cirios. Consulta cada ficha con sus titulares, horarios, recorrido, historia y curiosidades, y añade a tu plan las que no te quieras perder.`}
         actions={
           <>
+            <a
+              href="/api/calendario?semana=1"
+              download="semana-santa-jerez-2027.ics"
+              className="btn-outline"
+            >
+              <CalendarDays className="h-4 w-4" aria-hidden />
+              Calendario (.ics)
+            </a>
             <Link href="/guia" className="btn-outline">
               <MapPinned className="h-4 w-4" aria-hidden />
               Guía práctica
@@ -61,15 +72,15 @@ export default function CofradiasPage() {
         }
       />
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <Stat
           label="Hermandades"
-          value={TOTAL_COFRADIAS}
+          value={cofradias.length}
           hint={`${COFRADIA_DAYS.length} días de carrera oficial`}
         />
         <Stat
           label="Nazarenos"
-          value={`~${fmtNumero(TOTAL_NAZARENOS)}`}
+          value={`~${fmtNumero(totalNazarenos)}`}
           hint="en los cortejos de la semana"
         />
         <Stat
@@ -79,7 +90,7 @@ export default function CofradiasPage() {
         />
         <Stat label="Hermanos" value={fmtNumero(totalHermanos)} hint="de las corporaciones" />
         <Stat label="Pasos" value={totalPasos} hint="imágenes y misterios" />
-      </dl>
+      </div>
 
       <section aria-labelledby="resumen-semana">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -111,7 +122,7 @@ export default function CofradiasPage() {
                     style={{ backgroundColor: info.color }}
                     aria-hidden
                   />
-                  <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-cream/40">
+                  <span className="inline-flex items-center gap-1 text-[0.625rem] uppercase tracking-[0.16em] text-cream/40">
                     <CalendarDays className="h-3 w-3" aria-hidden />
                     {numero} {MESES[mes - 1]?.slice(0, 3)}
                   </span>
@@ -137,7 +148,7 @@ export default function CofradiasPage() {
 
       <DemoNotice compact />
 
-      <CofradiasExplorer cofradias={COFRADIAS} />
+      <CofradiasExplorer cofradias={resumenCofradias} dias={COFRADIA_DAYS} />
 
       <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">

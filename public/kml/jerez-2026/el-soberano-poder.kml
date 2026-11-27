@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>El Soberano Poder · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Miércoles Santo
+Horario, itinerario y detalles de la Hermandad del Soberano Poder de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-soberano-poder-2026_0_2006045674.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[El Soberano Poder · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[El Soberano Poder · Vuelta (130 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413099,36.6818199,0 -6.1414547,36.6819576,0 -6.1415245,36.6820436,0 -6.1415191,36.682134,0 -6.141495,36.6821813,0 -6.1414896,36.6822372,0 -6.1415137,36.6822889,0 -6.141275,36.6824287,0 -6.1411597,36.6824351,0 -6.1409398,36.682476,0 -6.1407305,36.6825835,0 -6.1408995,36.6828546,0 -6.1406474,36.6829858,0 -6.1405669,36.6830374,0 -6.1405133,36.6830933,0 -6.1402182,36.6830482,0 -6.1400063,36.6829965,0 -6.1399822,36.6830245,0 -6.1399527,36.6830589,0 -6.1399366,36.6830783,0 -6.1399393,36.6831019,0 -6.1403095,36.6836095,0 -6.1397746,36.6839754,0 -6.1396968,36.6840915,0 -6.1396459,36.6842249,0 -6.1396056,36.6843475,0 -6.1394286,36.6843045,0 -6.1391631,36.6841797,0 -6.1390853,36.6841238,0 -6.1390075,36.6840593,0 -6.1389941,36.6839991,0 -6.1388573,36.6840335,0 -6.1387017,36.6840593,0 -6.1387259,36.6842335,0 -6.1385998,36.6844099,0 -6.1385059,36.6846056,0 -6.1384577,36.6846551,0 -6.1382029,36.6848788,0 -6.1380848,36.6849777,0 -6.1380044,36.6850573,0 -6.1378059,36.6852832,0 -6.1377227,36.6854574,0 -6.1376718,36.6855736,0 -6.1375323,36.685851,0 -6.1374492,36.686036,0 -6.1374304,36.6860941,0 -6.1372024,36.6861199,0 -6.137197,36.6865952,0 -6.1371622,36.687019,0 -6.1371407,36.6874965,0 -6.1371407,36.6880471,0 -6.13713,36.6882751,0 -6.1361268,36.6877847,0 -6.1361268,36.6876814,0 -6.1359122,36.6875438,0 -6.1354992,36.6878105,0 -6.1344263,36.6881546,0 -6.1338684,36.6884471,0 -6.1334607,36.6885848,0 -6.1330852,36.6885504,0 -6.1323771,36.6884299,0 -6.1314222,36.6883439,0 -6.1303708,36.6883353,0 -6.1296842,36.6883525,0 -6.129019,36.6884041,0 -6.1282572,36.688473,0 -6.1279675,36.6884816,0 -6.1278004,36.6884355,0 -6.1275912,36.6883796,0 -6.1274142,36.6884312,0 -6.1273445,36.6884915,0 -6.1273337,36.6886678,0 -6.1271674,36.68887,0 -6.1268402,36.6889775,0 -6.1266525,36.6890335,0 -6.1257888,36.6889216,0 -6.1246515,36.688784,0 -6.1238522,36.6886248,0 -6.1231441,36.6884484,0 -6.1223073,36.6882678,0 -6.1219318,36.6882334,0 -6.1218513,36.6881043,0 -6.1217333,36.6880398,0 -6.1215509,36.688057,0 -6.1214275,36.6881387,0 -6.12139,36.688242,0 -6.1213846,36.6883194,0 -6.1209823,36.6881903,0 -6.1206014,36.6881731,0 -6.1201293,36.6882075,0 -6.1197806,36.6881645,0 -6.1193676,36.6880097,0 -6.1186273,36.6878032,0 -6.1179406,36.6877214,0 -6.117549,36.6876397,0 -6.116857,36.6874461,0 -6.1166532,36.6878677,0 -6.1163313,36.6884312,0 -6.1157627,36.6888872,0 -6.1153335,36.6890636,0 -6.1148293,36.6893991,0 -6.1147703,36.6894249,0 -6.114958,36.6898766,0 -6.1149795,36.6903412,0 -6.1149473,36.6907283,0 -6.1147113,36.6912875,0 -6.1144323,36.6916747,0 -6.1138315,36.692208,0 -6.1134131,36.6925436,0 -6.1125011,36.6934038,0 -6.1113746,36.6944018,0 -6.1109669,36.6948491,0 -6.1109025,36.6950126,0 -6.1101193,36.6951588,0 -6.1089606,36.6953653,0 -6.1075981,36.6957868,0 -6.1071582,36.6958986,0 -6.107075,36.6958105,0 -6.1065171,36.6959933,0 -6.1063723,36.696032,0 -6.1064796,36.6962987,0 -6.1061389,36.6963761,0 -6.1060504,36.6962685,0 -6.1055167,36.6964212,0 -6.1054362,36.6964707,0 -6.1055408,36.6966987,0 -6.1053021,36.6967675,0 -6.105404,36.6969869,0 -6.1052586,36.6970248,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 15:00 h.
+Último paso: -]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1050922,36.6969409,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:25 h.
+Último paso: 18:50 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:45 h.
+Último paso: 20:10 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:20 h.
+Último paso: 20:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:30 h.
+Último paso: 20:55 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 02:20 h.
+Último paso: 02:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1052586,36.6970248,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

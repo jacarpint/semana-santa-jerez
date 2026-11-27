@@ -5,10 +5,19 @@ import type {
   LatLng,
 } from "./types";
 import { getVentana, duracionCortejoMin } from "./horario";
+import { offsetsNazarenos, offsetsPasos } from "./cortejo";
 import { interpolate, bearing } from "./geo";
 import { minutesOfDay, timeFromMinutes, toHHMM } from "./demo-clock";
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/** Campos mínimos para calcular el estado sin geometría. */
+type CofradiaBase = Pick<Cofradia, "dia" | "horario"> & {
+  controles: { nombre: string; minutoCabeza: number }[];
+};
+
+/** Además del estado, el próximo hito necesita el nombre para el texto. */
+type CofradiaConNombre = CofradiaBase & Pick<Cofradia, "nombreCorto">;
 
 export interface PosicionRecorrido {
   lat: number;
@@ -94,11 +103,28 @@ export function posicionEnMinuto(cofradia: Cofradia, minuto: number): PosicionRe
   };
 }
 
-/** Estado del cortejo en un instante concreto. */
-export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo {
+export interface EstadoResumenCofradia {
+  estado: EstadoCofradia;
+  /** Minutos desde la salida (negativo si aún no ha salido). */
+  minuto: number;
+  /** Progreso 0..1 del cortejo por su recorrido. */
+  progreso: number;
+  minutosParaSalida: number;
+  minutosParaEncierro: number;
+  hitoActual: string | null;
+  hitoSiguiente: string | null;
+}
+
+/**
+ * Estado del cortejo sin calcular posiciones: no necesita la geometría del
+ * recorrido. Es lo que usan las tarjetas, el plan y la portada.
+ */
+export function getEstadoResumen(
+  cofradia: CofradiaBase,
+  when: Date,
+): EstadoResumenCofradia {
   const ventana = getVentana(cofradia);
   const minuto = (when.getTime() - ventana.salida.getTime()) / 60_000;
-  const duracionCortejo = duracionCortejoMin(cofradia);
 
   const estado: EstadoCofradia =
     minuto < 0
@@ -112,20 +138,24 @@ export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo 
             : "en-la-calle";
 
   const salio = minuto >= 0 && when < ventana.encierro;
-  const cabeza = salio ? posicionEnMinuto(cofradia, minuto) : null;
-  // La cola del cortejo llega `duracionCortejo` minutos después de la cabeza.
-  const colaPos = salio ? posicionEnMinuto(cofradia, Math.max(0, minuto - duracionCortejo)) : null;
+  const progreso = salio
+    ? clamp(minuto / Math.max(1, ventana.duracionTotalMin), 0, 1)
+    : 0;
 
-  const hitoActual = cabeza?.hitoActual ?? null;
-  const hitoSiguiente = cabeza?.hitoSiguiente ?? cofradia.recorrido.hitos[0]?.nombre ?? null;
+  // Los hitos visibles son los controles oficiales, no cada punto del trazado:
+  // así el mapa no anuncia "Catedral" cuando el cortejo aún está en su barrio.
+  const salidaMin = minutesOfDay(cofradia.horario.salida);
+  const controles = cofradia.controles
+    .map((control) => ({ ...control, relativo: control.minutoCabeza - salidaMin }))
+    .sort((a, b) => a.relativo - b.relativo);
+  const hitoActual =
+    [...controles].reverse().find((control) => control.relativo <= minuto)?.nombre ?? null;
+  const hitoSiguiente = controles.find((control) => control.relativo > minuto)?.nombre ?? null;
 
   return {
-    cofradia,
     estado,
-    posicion: cabeza ? { lat: cabeza.lat, lon: cabeza.lon } : null,
-    cola: colaPos ? { lat: colaPos.lat, lon: colaPos.lon } : null,
     minuto,
-    progreso: cabeza?.progreso ?? 0,
+    progreso,
     minutosParaSalida: Math.max(0, Math.ceil(-minuto)),
     minutosParaEncierro: Math.max(
       0,
@@ -133,6 +163,25 @@ export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo 
     ),
     hitoActual,
     hitoSiguiente,
+  };
+}
+
+/** Estado del cortejo en un instante concreto. */
+export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo {
+  const ventana = getVentana(cofradia);
+  const resumen = getEstadoResumen(cofradia, when);
+  const salio = resumen.minuto >= 0 && when < ventana.encierro;
+  const cabeza = salio ? posicionEnMinuto(cofradia, resumen.minuto) : null;
+  // La cola del cortejo llega `duracionCortejo` minutos después de la cabeza.
+  const colaPos = salio
+    ? posicionEnMinuto(cofradia, Math.max(0, resumen.minuto - duracionCortejoMin(cofradia)))
+    : null;
+
+  return {
+    cofradia,
+    ...resumen,
+    posicion: cabeza ? { lat: cabeza.lat, lon: cabeza.lon } : null,
+    cola: colaPos ? { lat: colaPos.lat, lon: colaPos.lon } : null,
   };
 }
 
@@ -152,7 +201,7 @@ export function getCofradiasEnCarrera(cofradias: Cofradia[], when: Date): Cofrad
 export type TipoHitoSemana = "salida" | "carrera-inicio" | "carrera-fin" | "encierro";
 
 export interface ProximoHito {
-  cofradia: Cofradia;
+  cofradia: CofradiaConNombre;
   tipo: TipoHitoSemana;
   hora: Date;
   minutos: number;
@@ -160,7 +209,10 @@ export interface ProximoHito {
 }
 
 /** Próximo hito (salida, carrera o encierro) de toda la semana. */
-export function getProximoHito(cofradias: Cofradia[], when: Date): ProximoHito | null {
+export function getProximoHito(
+  cofradias: readonly CofradiaConNombre[],
+  when: Date,
+): ProximoHito | null {
   const candidatos: ProximoHito[] = [];
   for (const cofradia of cofradias) {
     const v = getVentana(cofradia);
@@ -203,58 +255,76 @@ export function getHitosCofradia(cofradia: Cofradia) {
   }));
   const carrera = {
     inicio: ventana.carreraInicio,
+    estacion: ventana.estacion,
     fin: ventana.carreraFin,
   };
-  return { hitos, carrera, salida: ventana.salida, encierro: ventana.encierro };
+  return {
+    hitos,
+    carrera,
+    salida: ventana.salida,
+    salidaUltimoPaso: ventana.salidaUltimoPaso,
+    recogidaCruz: ventana.recogidaCruz,
+    encierro: ventana.encierro,
+    controles: cofradia.controles,
+  };
 }
 
-/** Hora de paso de la cabeza del cortejo por cada hito, en formato HH:MM. */
+/** Hora de paso de la cabeza del cortejo por los controles oficiales. */
 export function getHorasDePaso(cofradia: Cofradia) {
-  const { hitos } = getHitosCofradia(cofradia);
-  const salida: { nombre: string; hora: string; minuto: number }[] = [];
-  for (const hito of hitos) {
-    // La geometría repite el nombre de la calle en cada punto: se conserva la
-    // primera hora de paso de cada tramo consecutivo.
-    if (salida.length > 0 && salida[salida.length - 1].nombre === hito.nombre) continue;
-    salida.push({ nombre: hito.nombre, hora: toHHMM(hito.hora), minuto: hito.minuto });
-  }
-  return salida;
+  const salidaMin = minutesOfDay(cofradia.horario.salida);
+  return cofradia.controles.map((control) => ({
+    nombre: control.nombre,
+    hora: control.horaCabeza,
+    minuto: control.minutoCabeza - salidaMin,
+  }));
+}
+
+export interface PosicionNazareno {
+  lat: number;
+  lon: number;
+  angulo: number;
+  indice: number;
+  /** Minutos por detrás de la cruz de guía, útil sincronizar capas 2D y 3D. */
+  offsetMin: number;
 }
 
 /**
- * Posiciones de los nazarenos del cortejo, distribuidas desde la cabeza hasta
- * la cola. `max` limita el número para no reventar el render.
+ * Posiciones de los nazarenos del cortejo, distribuidas solo por los huecos
+ * entre pasos (nunca encima del espacio reservado a un paso). `max` limita el
+ * número para no reventar el render.
  */
 export function getNazarenoPositions(
   cofradia: Cofradia,
   when: Date,
   max = 240,
-): { lat: number; lon: number; angulo: number; indice: number }[] {
+): PosicionNazareno[] {
   const { estado, minuto } = getEstadoEnVivo(cofradia, when);
   if (estado === "antes" || estado === "recogida") return [];
   const total = Math.min(max, cofradia.nazarenos);
-  const duracion = duracionCortejoMin(cofradia);
-  const out: { lat: number; lon: number; angulo: number; indice: number }[] = [];
-  for (let i = 0; i < total; i++) {
-    // i=0 es la cabeza; el último va justo en la cola.
-    const offset = (i / Math.max(1, total - 1)) * duracion;
+  const out: PosicionNazareno[] = [];
+  offsetsNazarenos(cofradia, total).forEach((offset, i) => {
     const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset));
-    out.push({ lat: p.lat, lon: p.lon, angulo: p.angulo, indice: i });
-  }
+    out.push({ lat: p.lat, lon: p.lon, angulo: p.angulo, indice: i, offsetMin: offset });
+  });
   return out;
 }
 
-/** Posición de cada paso (el paso va delante de sus nazarenos). */
-export function getPosicionesPasos(
-  cofradia: Cofradia,
-  when: Date,
-): { pasoId: string; nombre: string; lat: number; lon: number; angulo: number }[] {
+export interface PosicionPaso {
+  pasoId: string;
+  nombre: string;
+  lat: number;
+  lon: number;
+  angulo: number;
+  /** Minutos por detrás de la cruz de guía. */
+  offsetMin: number;
+}
+
+/** Posición de cada paso; el último cierra el cortejo. */
+export function getPosicionesPasos(cofradia: Cofradia, when: Date): PosicionPaso[] {
   const { estado, minuto } = getEstadoEnVivo(cofradia, when);
   if (estado === "antes" || estado === "recogida") return [];
-  const duracion = duracionCortejoMin(cofradia);
   return cofradia.pasos.map((paso, i) => {
-    // Los pasos se reparten a lo largo del cortejo.
-    const offset = (i / Math.max(1, cofradia.pasos.length)) * duracion * 0.75;
+    const offset = offsetsPasos(cofradia)[i];
     const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset));
     return {
       pasoId: paso.id,
@@ -262,6 +332,7 @@ export function getPosicionesPasos(
       lat: p.lat,
       lon: p.lon,
       angulo: p.angulo,
+      offsetMin: offset,
     };
   });
 }

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Sagrada Cena · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Lunes Santo
+Horario, itinerario y detalles de la Hermandad de la Cena de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-cena-2026_0_2006274428.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Sagrada Cena · Ida (30 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1389604,36.6856837,0 -6.1389321,36.6856435,0 -6.1385821,36.6857618,0 -6.1384238,36.685878,0 -6.1382414,36.6858866,0 -6.1380912,36.6858457,0 -6.1376648,36.6855725,0 -6.1374636,36.6860049,0 -6.1374502,36.6860845,0 -6.137587,36.686121,0 -6.1385472,36.6867147,0 -6.1394431,36.6872696,0 -6.1390407,36.6876396,0 -6.1384667,36.6880224,0 -6.1378927,36.6883838,0 -6.1377425,36.6881859,0 -6.1375709,36.6877987,0 -6.1374368,36.6875449,0 -6.1373778,36.6875622,0 -6.1373134,36.687575,0 -6.1372544,36.6875922,0 -6.1371418,36.6876052,0 -6.1371364,36.6882934,0 -6.1365141,36.687988,0 -6.1361279,36.6877815,0 -6.136254,36.6876052,0 -6.1362606,36.6875858,0 -6.136278,36.6875686,0 -6.1362861,36.6875471,0 -6.1363061,36.6875133,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Sagrada Cena · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Sagrada Cena · Vuelta (34 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413162,36.6817852,0 -6.1410292,36.6814776,0 -6.1408468,36.6812108,0 -6.1401226,36.6815851,0 -6.1400261,36.6815937,0 -6.13979,36.6815507,0 -6.1391839,36.6816152,0 -6.1389854,36.681783,0 -6.1386421,36.6821143,0 -6.1386582,36.6822993,0 -6.1388352,36.6830736,0 -6.1389854,36.6834006,0 -6.1388808,36.6834651,0 -6.1390685,36.6838394,0 -6.1390766,36.6839233,0 -6.1390524,36.6839577,0 -6.1388996,36.6840351,0 -6.1387091,36.6840588,0 -6.1387229,36.6842326,0 -6.1387095,36.6842671,0 -6.1385619,36.6844843,0 -6.1384922,36.6846327,0 -6.1383232,36.6847661,0 -6.138114,36.6849575,0 -6.1378351,36.6852436,0 -6.1376822,36.6855576,0 -6.138004,36.685777,0 -6.138165,36.6858545,0 -6.1382669,36.6858738,0 -6.1384252,36.6858631,0 -6.1386129,36.6857555,0 -6.1390072,36.6856275,0 -6.1390249,36.6856666,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA (San Marcos)</name>
+        <description><![CDATA[Cruz de Guía: 17:45 h.
+Último paso: 17:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1389604,36.6856837,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 19:51 h.
+Último paso: 20:26 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363357,36.6874273,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 21:11 h.
+Último paso: 21:46 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1384975,36.6832243,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 21:46 h.
+Último paso: 22:21 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1407881,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 21:56 h.
+Último paso: 22:31 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA (San Marcos)</name>
+        <description><![CDATA[Cruz de Guía: 23:30 h.
+Último paso: 23:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1390249,36.6856666,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

@@ -1,0 +1,362 @@
+{
+  "la-entrega": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#5b2a86",
+    "descripcion": "Túnica y antifaz de lana blanca merino, con capa, botonadura y fajín color berenjena.",
+    "fuente": "https://www.andaluciainformacion.es/articulo/semana-santa-jerez/todo-que-debe-saber-sabado-pasion-jerez/202603280058333234710.html",
+    "confianza": "alta"
+  },
+  "la-borriquita": {
+    "tunica": "#efe8d8",
+    "capirote": "#7fb3d5",
+    "acento": "#7fb3d5",
+    "descripcion": "La Estrella: sotana y capa blancas, antifaz azul de raso, cíngulo albiceleste.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/domingo-de-ramos/hermandad-la-estrella",
+    "confianza": "alta"
+  },
+  "la-coronacion": {
+    "tunica": "#efe8d8",
+    "capirote": "#1c1a24",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica y capa blancas con vueltas negras, antifaz de terciopelo negro.",
+    "fuente": "https://coronacionjerez.com/historia-de-la-hermandad",
+    "confianza": "alta"
+  },
+  "la-pasion": {
+    "tunica": "#5b2a86",
+    "capirote": "#1c1a24",
+    "acento": "#d4af37",
+    "descripcion": "Túnica y capa moradas con antifaz y filos negros; cíngulo negro y oro.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/domingo-de-ramos/hermandad-pasion",
+    "confianza": "alta"
+  },
+  "el-consuelo": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#1c1a24",
+    "descripcion": "El Transporte: túnica, capa y antifaz de lana crema, correa negra de cuero y escudo mercedario.",
+    "fuente": "https://www.semanasantadejerez.com/hermandades1234/transporte.html",
+    "confianza": "alta"
+  },
+  "el-perdon": {
+    "tunica": "#2b4f86",
+    "capirote": "#2b4f86",
+    "acento": "#7a2a2a",
+    "descripcion": "Túnica de cola y antifaz de sarga azul marino, botonadura burdeos y fajín de esparto.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/domingo-de-ramos/hermandad-el-perdon",
+    "confianza": "alta"
+  },
+  "las-angustias": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#b9a17a",
+    "descripcion": "Antifaz y túnica de cola negros, cinturón de esparto y escudo de los Siete Cuchillos.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/domingo-de-ramos/hermandad-las-angustias",
+    "confianza": "alta"
+  },
+  "la-trinidad": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#2b4f86",
+    "descripcion": "La Sed: antifaz, túnica y capa blancos, botonadura y cíngulo azules.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/lunes-santo/hermandad-la-sed",
+    "confianza": "alta"
+  },
+  "la-paz": {
+    "tunica": "#efe8d8",
+    "capirote": "#a51c3c",
+    "acento": "#a51c3c",
+    "descripcion": "Paz de Fátima: túnica y capa blancas, antifaz y botonadura de terciopelo carmesí.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_de_la_Paz_de_F%C3%A1tima_(Jerez)",
+    "confianza": "alta"
+  },
+  "las-misericordias": {
+    "tunica": "#5b2a86",
+    "capirote": "#5b2a86",
+    "acento": "#efe8d8",
+    "descripcion": "La Candelaria: túnica de lana morada, capa color hueso y antifaz de terciopelo morado.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/lunes-santo/hermandad-la-candelaria",
+    "confianza": "alta"
+  },
+  "amor-y-sacrificio": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#b9a17a",
+    "descripcion": "Túnica y capuz negros, soga de esparto ceñida a la cintura.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/lunes-santo/hermandad-amor-y-sacrificio",
+    "confianza": "alta"
+  },
+  "la-sagrada-cena": {
+    "tunica": "#efe8d8",
+    "capirote": "#a32020",
+    "acento": "#a32020",
+    "descripcion": "Túnica blanca; capa, antifaz, cíngulo y botonadura rojos.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/lunes-santo/hermandad-la-cena",
+    "confianza": "alta"
+  },
+  "la-santa-cruz": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#a12a56",
+    "descripcion": "La Viga: túnica y antifaz negros, capa y fajín de raso púrpura (túnica cardenalicia).",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/lunes-santo/hermandad-la-viga",
+    "confianza": "media"
+  },
+  "el-lavatorio": {
+    "tunica": "#b09a78",
+    "capirote": "#6d1f2e",
+    "acento": "#d4af37",
+    "descripcion": "Bondad y Misericordia: túnica color tierra, antifaz tinto y granada de San Juan de Dios bordada en oro.",
+    "fuente": "https://www.semanasantadejerez.com/hermandades1234/bondad.html",
+    "confianza": "alta"
+  },
+  "la-clemencia": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#7a2a2a",
+    "descripcion": "Túnica de sarga y antifaz blancos, botonadura y escapulario benedictino burdeos.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_de_la_Clemencia_(Jerez)",
+    "confianza": "alta"
+  },
+  "la-salud": {
+    "tunica": "#5b2a86",
+    "capirote": "#5b2a86",
+    "acento": "#efe8d8",
+    "descripcion": "Salud de San Rafael: túnica y antifaz morados, capa y botonadura color hueso.",
+    "fuente": "https://www.andaluciainformacion.es/jerez/todo-lo-que-debe-saber-de-las-cofradias-del-martes-santo-de-jerez/20250412162644957252.html",
+    "confianza": "alta"
+  },
+  "la-defension": {
+    "tunica": "#5b2a86",
+    "capirote": "#5b2a86",
+    "acento": "#b9a17a",
+    "descripcion": "Túnica de cola de ruán morado con antifaz del mismo color, capirote cónico y fajín de esparto.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/martes-santo/hermandad-la-defension",
+    "confianza": "alta"
+  },
+  "la-salvacion": {
+    "tunica": "#7a2a2a",
+    "capirote": "#7a2a2a",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica, capa y antifaz de rojo burdeos, con botonadura y fajín negros.",
+    "fuente": "https://salvacionjerez.org/hermandad/habito-nazareno/",
+    "confianza": "alta"
+  },
+  "el-amor": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#7a2a2a",
+    "descripcion": "Túnica blanca de cola con cinturón de esparto rojo inglés y Cruz de San Juan.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/martes-santo/hermandad-el-amor",
+    "confianza": "media"
+  },
+  "el-silencio": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#da984c",
+    "descripcion": "Santo Crucifijo de la Salud: túnica de cola, antifaz y sandalias de ruán negro.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_del_Santo_Crucifijo_(Jerez)",
+    "confianza": "alta"
+  },
+  "el-soberano-poder": {
+    "tunica": "#efe8d8",
+    "capirote": "#7a2a2a",
+    "acento": "#d4af37",
+    "descripcion": "Capa y túnica crema con botonadura granate; antifaz, fajín y cíngulo granates con dorado.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/miercoles-santo/hermandad-soberano-poder",
+    "confianza": "alta"
+  },
+  "el-amparo": {
+    "tunica": "#efe8d8",
+    "capirote": "#2b4f86",
+    "acento": "#1c1a24",
+    "descripcion": "Consuelo del Pelirón: túnica de cola crema con antifaz y escapulario azul marino.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_del_Consuelo_(Jerez)",
+    "confianza": "alta"
+  },
+  "las-tres-caidas": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#efe8d8",
+    "descripcion": "Túnica de cola y antifaz negros con cíngulo blanco y cinturón de esparto.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/miercoles-santo/hermandad-las-tres-caidas",
+    "confianza": "alta"
+  },
+  "la-flagelacion": {
+    "tunica": "#efe8d8",
+    "capirote": "#2b4f86",
+    "acento": "#7a2a2a",
+    "descripcion": "La Amargura: túnica y capa blancas con antifaz y cíngulo de terciopelo azul.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/miercoles-santo/hermandad-la-amargura",
+    "confianza": "alta"
+  },
+  "el-prendimiento": {
+    "tunica": "#efe8d8",
+    "capirote": "#7a2a2a",
+    "acento": "#7a2a2a",
+    "descripcion": "Túnica y capa blancas, capillo y cíngulo rojos, Cruz de Santiago al hombro.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/miercoles-santo/hermandad-el-prendimiento",
+    "confianza": "alta"
+  },
+  "la-vera-cruz": {
+    "tunica": "#1c1a24",
+    "capirote": "#2e6b4f",
+    "acento": "#1c1a24",
+    "descripcion": "Cristo con túnica negra y cinturón de esparto; palio con túnica y capa negras y antifaz verde.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/jueves-santo/hermandad-la-vera-cruz",
+    "confianza": "alta"
+  },
+  "la-redencion": {
+    "tunica": "#efe8d8",
+    "capirote": "#2b4f86",
+    "acento": "#d4af37",
+    "descripcion": "Túnica color hueso con capa, antifaz y fajín azules y cruz trebolada dorada.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/jueves-santo/hermandad-la-redencion",
+    "confianza": "alta"
+  },
+  "la-oracion": {
+    "tunica": "#efe8d8",
+    "capirote": "#1c1a24",
+    "acento": "#1c1a24",
+    "descripcion": "Hábito dominico: túnica blanca con escapulario, capa y antifaz negros.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/jueves-santo/hermandad-la-oracion-en-el-huerto",
+    "confianza": "alta"
+  },
+  "la-lanzada": {
+    "tunica": "#6b4f3a",
+    "capirote": "#6b4f3a",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica, escapulario y antifaz marrón carmelita con cinturón de cuero negro.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/jueves-santo/hermandad-la-lanzada",
+    "confianza": "alta"
+  },
+  "la-humildad": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#1c1a24",
+    "descripcion": "Humildad y Paciencia: hábito de cola, escapulario y antifaz color hueso, correa de cuero negro.",
+    "fuente": "https://humildadypacienciajerez.com/?page_id=100",
+    "confianza": "alta"
+  },
+  "el-ecce-homo": {
+    "tunica": "#efe8d8",
+    "capirote": "#5b2a86",
+    "acento": "#5b2a86",
+    "descripcion": "Mayor Dolor: cortejo del Ecce-Homo con túnica y capa blancas y antifaz morado.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_del_Mayor_Dolor_(Jerez)",
+    "confianza": "alta"
+  },
+  "el-santo-crucifijo": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#da984c",
+    "descripcion": "El Silencio: túnica de cola y antifaz de ruán negro con cinturón de esparto.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_del_Santo_Crucifijo_(Jerez)",
+    "confianza": "alta"
+  },
+  "las-cinco-llagas": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica de cola y antifaz de sarga blanca, cinturón de esparto y escudo impreso en negro.",
+    "fuente": "https://cincollagasjerez.com/tunica/",
+    "confianza": "alta"
+  },
+  "el-nazareno": {
+    "tunica": "#5b2a86",
+    "capirote": "#5b2a86",
+    "acento": "#d4af37",
+    "descripcion": "Túnica egipcia morada con fajín y cíngulo de abacá amarillo; toca egipcia en lugar de capirote.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/viernes-santo-madrugada/hermandad-el-nazareno",
+    "confianza": "alta"
+  },
+  "la-buena-muerte": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#efe8d8",
+    "descripcion": "Túnica de cola y antifaz alto de ruán negro; escudo bordado en negro sobre círculo blanco.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/viernes-santo-madrugada/hermandad-la-buena-muerte",
+    "confianza": "alta"
+  },
+  "la-yedra": {
+    "tunica": "#efe8d8",
+    "capirote": "#2e6b4f",
+    "acento": "#d4af37",
+    "descripcion": "Túnica y capa de merino blanco, antifaz y fajín de terciopelo verde, cíngulo verde y oro.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/viernes-santo-madrugada/hermandad-la-yedra",
+    "confianza": "alta"
+  },
+  "la-mision-redentora": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica, escapulario y antifaz de sarga color hueso con cíngulo de cuero negro.",
+    "fuente": "https://www.andaluciainformacion.es/articulo/semana-santa-jerez/todo-que-debe-saber-cofradias-madrugada-viernes-santo/202604030017203237728.html",
+    "confianza": "alta"
+  },
+  "el-loreto": {
+    "tunica": "#5b2a86",
+    "capirote": "#5b2a86",
+    "acento": "#efe8d8",
+    "descripcion": "Túnica de cola y antifaz morados, cíngulo franciscano blanco.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/viernes-santo/hermandad-loreto",
+    "confianza": "alta"
+  },
+  "la-exaltacion": {
+    "tunica": "#efe8d8",
+    "capirote": "#7fb3d5",
+    "acento": "#7a2a2a",
+    "descripcion": "Túnica blanca con botonadura y cíngulo rojos; capa y antifaz de sarga azul celeste.",
+    "fuente": "https://www.hermandaddelaexaltacion.com/viste-la-tunica/",
+    "confianza": "alta"
+  },
+  "la-expiracion": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#d4af37",
+    "descripcion": "Antifaz, túnica, capa y botonadura negros, cíngulo trenzado negro y dorado.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_de_la_Expiraci%C3%B3n_(Jerez)",
+    "confianza": "alta"
+  },
+  "la-soledad": {
+    "tunica": "#1c1a24",
+    "capirote": "#5b2a86",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica y capa de raso negro con antifaz de raso morado.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/viernes-santo/hermandad-la-soledad",
+    "confianza": "alta"
+  },
+  "las-almas": {
+    "sinFuente": true,
+    "nota": "La Hermandad Sacramental de Santiago no viste túnica de nazareno según fuentes de Jerez; no hay color de hábito que aplicar."
+  },
+  "la-mortaja": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#d4af37",
+    "descripcion": "Túnica de cola de sarga negra y antifaz del mismo color perfilado con ribete dorado.",
+    "fuente": "https://es.wikipedia.org/wiki/Hermandad_de_la_Sagrada_Mortaja_(Jerez_de_la_Frontera)",
+    "confianza": "alta"
+  },
+  "la-caridad": {
+    "sinFuente": true,
+    "nota": "No se ha hallado fuente jerezana fiable para una hermandad activa con este nombre; el hábito burdeos corresponde a otra ciudad."
+  },
+  "la-piedad": {
+    "tunica": "#1c1a24",
+    "capirote": "#1c1a24",
+    "acento": "#1c1a24",
+    "descripcion": "Túnica y capa negras con antifaz y cinturón de terciopelo del mismo color.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/sabado-santo/hermandad-la-piedad",
+    "confianza": "alta"
+  },
+  "la-resurreccion": {
+    "tunica": "#efe8d8",
+    "capirote": "#efe8d8",
+    "acento": "#7fb3d5",
+    "descripcion": "Túnicas nazarenas de blanco roto con cíngulo y botonadura celeste.",
+    "fuente": "https://www.jerez.es/semanasanta/las-hermandades/domingo-de-resurreccion/hermandad-sagrada-resureccion",
+    "confianza": "media"
+  }
+}

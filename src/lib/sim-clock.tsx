@@ -33,6 +33,7 @@ import {
   toHHMM,
 } from "./demo-clock";
 import type { DayId } from "./types";
+import { useSaveMode } from "./save-mode";
 
 export type ClockMode = "real" | "simulado";
 
@@ -40,7 +41,13 @@ export interface SimulatedState {
   day: DayId;
   /** Hora local en formato HH:MM. */
   time: string;
+  /** Segundos dentro del minuto; permite reproducir el cortejo sin saltos. */
+  seconds?: number;
 }
+
+/** Velocidades disponibles: en pausa, tiempo real y el doble. */
+export const VELOCIDADES_SIM = [0, 1, 2] as const;
+export type VelocidadSim = (typeof VELOCIDADES_SIM)[number];
 
 interface SimClockValue {
   now: Date;
@@ -60,6 +67,9 @@ interface SimClockValue {
   setSimulated: (patch: Partial<SimulatedState>) => void;
   /** Avanza el reloj simulado N minutos (mínimo 1). */
   advanceMinutes: (n: number) => void;
+  /** 0 = en pausa; 1 = tiempo real; 2 = el doble. */
+  velocidad: VelocidadSim;
+  setVelocidad: (velocidad: VelocidadSim) => void;
   resetToNow: () => void;
   /** Estamos dentro de la ventana de la Semana Santa real de 2027. */
   inDemoWeek: boolean;
@@ -73,11 +83,11 @@ const DEMO_END = new Date(dayDate("domingo-resurreccion").getTime() + 24 * 60 * 
 /** Hora simulada por defecto: Sábado Santo a las 21:10 (la noche grande). */
 export const DEFAULT_SIMULATED: SimulatedState = { day: "sabado-santo", time: "21:10" };
 
-function buildSimulatedDate({ day, time }: SimulatedState): Date {
+function buildSimulatedDate({ day, time, seconds = 0 }: SimulatedState): Date {
   const base = dayDate(day);
   const [h, m] = time.split(":").map(Number);
   const d = new Date(base);
-  d.setHours(h, m, 0, 0);
+  d.setHours(h, m, seconds, 0);
   return d;
 }
 
@@ -87,7 +97,7 @@ function isInsideDemoWeek(date: Date): boolean {
 
 /** Estado simulado que corresponde a una fecha concreta. */
 function stateFromDate(date: Date): SimulatedState {
-  return { day: dayIdOfDate(date), time: toHHMM(date) };
+  return { day: dayIdOfDate(date), time: toHHMM(date), seconds: date.getSeconds() };
 }
 
 export function SimClockProvider({ children }: { children: ReactNode }) {
@@ -98,14 +108,57 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
   const [simulated, setSimulatedState] = useState<SimulatedState>(DEFAULT_SIMULATED);
   const [realNow, setRealNow] = useState<Date>(() => new Date());
   const [mounted, setMounted] = useState(false);
+  const [velocidad, setVelocidad] = useState<VelocidadSim>(0);
+  const { ahorro } = useSaveMode();
 
   useEffect(() => {
     setMounted(true);
-    const id = window.setInterval(() => setRealNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+
+    // En ahorro, el reloj se actualiza cada 15 s (suficiente para HH:MM) y se
+    // detiene cuando la pestaña no está visible. Sin ahorro, cada segundo.
+    let id: number | undefined;
+    const tick = () => setRealNow(new Date());
+    const start = () => {
+      if (id !== undefined) return;
+      id = window.setInterval(tick, ahorro ? 15_000 : 1_000);
+    };
+    const stop = () => {
+      if (id === undefined) return;
+      window.clearInterval(id);
+      id = undefined;
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        tick();
+        start();
+      }
+    };
+
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [ahorro]);
 
   const simulatedDate = useMemo(() => buildSimulatedDate(simulated), [simulated]);
+
+  // Reproducción continua del modo simulado: un segundo real equivale a
+  // `velocidad` segundos de la Semana Santa. Así el cortejo avanza paso a paso
+  // por el mapa en lugar de dar saltos de 15 o 30 minutos.
+  useEffect(() => {
+    if (mode !== "simulado" || velocidad === 0) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setSimulatedState((prev) =>
+        stateFromDate(new Date(buildSimulatedDate(prev).getTime() + velocidad * 1000)),
+      );
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [mode, velocidad]);
 
   /**
    * Momento efectivo:
@@ -126,7 +179,13 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setSimulated = useCallback((patch: Partial<SimulatedState>) => {
-    setSimulatedState((prev) => ({ ...prev, ...patch }));
+    setSimulatedState((prev) => ({
+      ...prev,
+      ...patch,
+      // Mover la hora a mano empieza un minuto nuevo; la reproducción
+      // continuará sumando segundos desde ahí.
+      ...(patch.time !== undefined && patch.seconds === undefined ? { seconds: 0 } : {}),
+    }));
     setModeState("simulado");
   }, []);
 
@@ -166,10 +225,12 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       setMode,
       setSimulated,
       advanceMinutes,
+      velocidad,
+      setVelocidad,
       resetToNow,
       inDemoWeek: isInsideDemoWeek(effective),
     };
-  }, [mounted, now, simulated, simulatedDate, mode, realNow, setMode, setSimulated, advanceMinutes, resetToNow]);
+  }, [mounted, now, simulated, simulatedDate, mode, realNow, setMode, setSimulated, advanceMinutes, velocidad, resetToNow]);
 
   return <SimClockContext.Provider value={value}>{children}</SimClockContext.Provider>;
 }

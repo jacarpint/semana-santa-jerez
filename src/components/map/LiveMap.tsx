@@ -24,15 +24,20 @@ import {
   type MapMouseEvent,
   Popup,
 } from "maplibre-gl";
-import type { Cofradia, CofradiaEnVivo, Punto, PuntoRecomendado } from "@/lib/types";
+import type { Cofradia, CofradiaEnVivo, LatLng, Punto, PuntoRecomendado } from "@/lib/types";
 import type { CorteActivo } from "@/lib/data/streets";
 import { getEdge, getNode } from "@/lib/data/streets";
 import { distanceM } from "@/lib/geo";
+import { useSimClock } from "@/lib/sim-clock";
+import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
 import BaseMap from "./BaseMap";
+import { useCortejoMarkers } from "./useCortejoMarkers";
+import { useModelos3D } from "./useModelos3D";
 import type { CapasVisibles } from "./MapLegend";
 import type { PuntoMapa } from "@/lib/live/snapshot";
 import {
+  cortejo3DGeoJSON,
   cortejoGeoJSON,
   cortesGeoJSON,
   puntosGeoJSON,
@@ -40,6 +45,7 @@ import {
   templosGeoJSON,
   type CapasCortejo,
   type FeatureCollectionLineas,
+  type FeatureCollectionPoligonos,
   type FeatureCollectionPuntos,
 } from "@/lib/live/geojson";
 
@@ -56,9 +62,11 @@ export interface LiveMapHandle {
 interface DatosCapas {
   recorridos: FeatureCollectionLineas;
   cortejo: CapasCortejo;
+  cortejo3d: FeatureCollectionPoligonos;
   cortes: FeatureCollectionLineas;
   puntos: FeatureCollectionPuntos;
   templos: FeatureCollectionPuntos;
+  ubicacion: FeatureCollectionPuntos;
   capas: CapasVisibles;
 }
 
@@ -68,19 +76,25 @@ const IDS = {
   nazarenos: "nazarenos-src",
   extremos: "extremos-src",
   pasos: "pasos-src",
+  cortejo3d: "cortejo-3d-src",
   cortes: "cortes-src",
   puntos: "puntos-src",
   templos: "templos-src",
+  ubicacion: "ubicacion-src",
+  edificios3d: "edificios-3d",
 } as const;
+
+const CORTEJO_3D_LAYER = "cortejo-3d";
 
 const vaciaLineas: FeatureCollectionLineas = { type: "FeatureCollection", features: [] };
 const vaciaPuntos: FeatureCollectionPuntos = { type: "FeatureCollection", features: [] };
+const vaciaPoligonos: FeatureCollectionPoligonos = { type: "FeatureCollection", features: [] };
 
 /** Padding de cámara para que el cortejo no quede bajo el panel lateral. */
 function paddingCamara(panelAbierto: boolean) {
   if (typeof window === "undefined") return { top: 120, bottom: 120, left: 40, right: 40 };
   const movil = window.innerWidth < 1024;
-  if (!movil) return { top: 120, bottom: 80, left: 460, right: 60 };
+  if (!movil) return { top: 120, bottom: 80, left: 520, right: 60 };
   // En móvil, con la hoja abierta el mapa útil es la franja entre el header y el panel.
   if (panelAbierto) {
     return { top: 70, bottom: Math.round(window.innerHeight * 0.62) + 70, left: 20, right: 20 };
@@ -156,10 +170,16 @@ export interface LiveMapProps {
   capas: CapasVisibles;
   estiloIndex: number;
   onCambiarEstilo: (indice: number) => void;
+  /** Extruye los edificios reales del mapa base (sin token ni geometría inventada). */
+  vista3d?: boolean;
   /** Punto que se abre en un popup al llegar desde un enlace externo. */
   puntoDestacado?: { punto: Punto; recomendado?: PuntoRecomendado } | null;
+  /** Ubicación del usuario (solo si ha dado permiso). */
+  miUbicacion?: LatLng | null;
   /** La hoja inferior está abierta (afecta al encuadre de cámara). */
   panelAbierto?: boolean;
+  /** Muestra el itinerario completo en vez de solo la ruta pendiente. */
+  rutaCompleta?: boolean;
   /** El usuario ha movido el mapa a mano (para dejar de seguir la cabeza). */
   onInteraccion?: () => void;
   className?: string;
@@ -179,17 +199,27 @@ export default function LiveMap({
   capas,
   estiloIndex,
   onCambiarEstilo,
+  vista3d = false,
   puntoDestacado = null,
+  miUbicacion = null,
   panelAbierto = false,
+  rutaCompleta = false,
   onInteraccion,
   className,
   apiRef,
 }: LiveMapProps) {
+  const { velocidad } = useSimClock();
   const mapaRef = useRef<MapLibreMap | null>(null);
+  const [mapa, setMapa] = useState<MapLibreMap | null>(null);
   const estiloListoRef = useRef(false);
   const popupRef = useRef<Popup | null>(null);
   const ultimaSeguidaRef = useRef<{ lat: number; lon: number } | null>(null);
   const [versionMapa, setVersionMapa] = useState(0);
+  /** El estilo activo no trae huellas de edificio: hay que avisar al usuario. */
+  const [sinEdificios, setSinEdificios] = useState(false);
+  /** Ref para que la instalación de capas no dependa del estado de la vista. */
+  const vista3dRef = useRef(vista3d);
+  vista3dRef.current = vista3d;
 
   const onSeleccionarRef = useRef(onSeleccionarCofradia);
   onSeleccionarRef.current = onSeleccionarCofradia;
@@ -203,12 +233,36 @@ export default function LiveMap({
   /* GeoJSON memoizado                                                   */
   /* ------------------------------------------------------------------ */
 
-  const recorridos = useMemo(() => recorridosGeoJSON(cofradias, seleccionadaId), [cofradias, seleccionadaId]);
+  const recorridos = useMemo(
+    () => recorridosGeoJSON(cofradias, seleccionadaId, rutaCompleta ? undefined : vivos),
+    [cofradias, seleccionadaId, vivos, rutaCompleta],
+  );
   const cortejo = useMemo(
     () => cortejoGeoJSON(vivos, now, seleccionadaId),
     [vivos, now, seleccionadaId],
   );
-  const cortesGeo = useMemo(() => cortesGeoJSON(cortes), [cortes]);
+  const cortejo3d = useMemo(() => cortejo3DGeoJSON(vivos, now), [vivos, now]);
+  const cortesGeo = useMemo(
+    // Los cortes siguen calculándose para el planificador, pero no se dibujan.
+    () => cortesGeoJSON(cortes.filter((corte) => !corte.fijo)),
+    [cortes],
+  );
+  const ubicacionGeo = useMemo<FeatureCollectionPuntos>(
+    () =>
+      miUbicacion
+        ? {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                properties: { id: "mi-ubicacion" },
+                geometry: { type: "Point", coordinates: [miUbicacion.lon, miUbicacion.lat] },
+              },
+            ],
+          }
+        : { type: "FeatureCollection", features: [] },
+    [miUbicacion],
+  );
   const puntosGeo = useMemo(() => {
     const base = puntosGeoJSON(puntos);
     if (!puntoDestacado) return base;
@@ -232,19 +286,34 @@ export default function LiveMap({
   const datosRef = useRef<DatosCapas>({
     recorridos,
     cortejo,
+    cortejo3d,
     cortes: cortesGeo,
     puntos: puntosGeo,
     templos: templosGeo,
+    ubicacion: ubicacionGeo,
     capas,
   });
-  datosRef.current = { recorridos, cortejo, cortes: cortesGeo, puntos: puntosGeo, templos: templosGeo, capas };
+  datosRef.current = {
+    recorridos,
+    cortejo,
+    cortejo3d,
+    cortes: cortesGeo,
+    puntos: puntosGeo,
+    templos: templosGeo,
+    ubicacion: ubicacionGeo,
+    capas,
+  };
 
   /* ------------------------------------------------------------------ */
   /* Instalación de fuentes y capas (también tras cambiar de estilo)    */
   /* ------------------------------------------------------------------ */
 
-  const instalarCapas = useCallback((map: MapLibreMap) => {
-    const anadirFuente = (id: string, datos: FeatureCollectionLineas | FeatureCollectionPuntos) => {
+  const instalarCapas = useCallback(
+    (map: MapLibreMap) => {
+    const anadirFuente = (
+      id: string,
+      datos: FeatureCollectionLineas | FeatureCollectionPuntos | FeatureCollectionPoligonos,
+    ) => {
       if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: datos });
     };
 
@@ -255,7 +324,9 @@ export default function LiveMap({
     anadirFuente(IDS.nazarenos, vaciaPuntos);
     anadirFuente(IDS.extremos, vaciaPuntos);
     anadirFuente(IDS.pasos, vaciaPuntos);
+    anadirFuente(IDS.cortejo3d, vaciaPoligonos);
     anadirFuente(IDS.puntos, vaciaPuntos);
+    anadirFuente(IDS.ubicacion, vaciaPuntos);
 
     const capaLinea = (definicion: LineLayerSpecification) => {
       if (!map.getLayer(definicion.id)) map.addLayer(definicion);
@@ -264,24 +335,36 @@ export default function LiveMap({
       if (!map.getLayer(definicion.id)) map.addLayer(definicion);
     };
 
+    // Dos símbolos distintos: la carrera/corte fijo es rojo MACIZO; el paso
+    // temporal de una cofradía es naranja DISCONTINUO. Así no se confunden.
     capaLinea({
-      id: "cortes-brillo",
+      id: "cortes-fijos",
+      type: "line",
+      source: IDS.cortes,
+      filter: ["==", ["get", "fijo"], true],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": COLOR_CORTE_FIJO, "line-width": 4.5, "line-opacity": 0.95 },
+    });
+    capaLinea({
+      id: "cortes-dinamicos",
+      type: "line",
+      source: IDS.cortes,
+      filter: ["==", ["get", "fijo"], false],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": COLOR_CORTE_DINAMICO,
+        "line-width": 3.5,
+        "line-opacity": 0.9,
+        "line-dasharray": [1.2, 1.2],
+      },
+    });
+    // Igual que los recorridos: una calle cortada se toca, no se apunta.
+    capaLinea({
+      id: "cortes-hit",
       type: "line",
       source: IDS.cortes,
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ef4444", "line-width": 10, "line-opacity": 0.16, "line-blur": 4 },
-    });
-    capaLinea({
-      id: "cortes-linea",
-      type: "line",
-      source: IDS.cortes,
-      layout: { "line-cap": "butt", "line-join": "round" },
-      paint: {
-        "line-color": "#ef4444",
-        "line-width": 3.4,
-        "line-opacity": 0.95,
-        "line-dasharray": [1.4, 1.1],
-      },
+      paint: { "line-color": "#000000", "line-width": 18, "line-opacity": 0.01 },
     });
 
     capaLinea({
@@ -303,9 +386,18 @@ export default function LiveMap({
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": ["get", "color"],
-        "line-width": ["case", ["get", "sel"], 4.6, 2.1],
-        "line-opacity": ["case", ["get", "sel"], 0.95, 0.42],
+        "line-width": ["case", ["get", "sel"], 5, 1.8],
+        "line-opacity": ["case", ["get", "sel"], 0.98, 0.22],
       },
+    });
+    // Zona sensible ancha: seleccionar una hermandad en el mapa no puede
+    // depender de acertar en una línea de 2 px entre cuatro superpuestas.
+    capaLinea({
+      id: "recorridos-hit",
+      type: "line",
+      source: IDS.recorridos,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#000000", "line-width": 22, "line-opacity": 0.01 },
     });
 
     capaCirculo({
@@ -396,6 +488,25 @@ export default function LiveMap({
       },
     });
 
+    // Nazarenos y pasos como geometría 3D nativa: se apoya en el mismo buffer
+    // de profundidad que los edificios y siempre se compone correctamente.
+    if (!map.getLayer(CORTEJO_3D_LAYER)) {
+      map.addLayer({
+        id: CORTEJO_3D_LAYER,
+        type: "fill-extrusion",
+        source: IDS.cortejo3d,
+        minzoom: 14.5,
+        layout: { visibility: vista3dRef.current ? "visible" : "none" },
+        paint: {
+          "fill-extrusion-height": ["coalesce", ["get", "altura"], 1.8],
+          "fill-extrusion-base": ["coalesce", ["get", "base"], 0],
+          "fill-extrusion-color": ["coalesce", ["get", "color"], "#f0d27a"],
+          "fill-extrusion-opacity": 0.98,
+          "fill-extrusion-vertical-gradient": true,
+        },
+      });
+    }
+
     capaCirculo({
       id: "puntos-halo",
       type: "circle",
@@ -432,28 +543,184 @@ export default function LiveMap({
         "circle-stroke-color": "#06040c",
       },
     });
+
+    // "Estoy aquí": aro ancho y punto blanco con borde azul, siempre encima.
+    capaCirculo({
+      id: "ubicacion-halo",
+      type: "circle",
+      source: IDS.ubicacion,
+      paint: { "circle-radius": 22, "circle-color": "#38bdf8", "circle-opacity": 0.16, "circle-blur": 1 },
+    });
+    capaCirculo({
+      id: "ubicacion-punto",
+      type: "circle",
+      source: IDS.ubicacion,
+      paint: {
+        "circle-radius": 6,
+        "circle-color": "#f8fafc",
+        "circle-stroke-width": 3,
+        "circle-stroke-color": "#0ea5e9",
+        "circle-opacity": 1,
+      },
+    });
+
+    // --- Ciudad en 3D con edificios reales --------------------------------
+    // Se extruyen las huellas de edificio que ya traen las teselas vectoriales
+    // del estilo base. No hay caserío inventado: lo que se levanta es el trazado
+    // real de OpenStreetMap. Se instala siempre (aunque la vista esté en 2D) y
+    // el interruptor solo cambia su visibilidad, de modo que al cambiar de
+    // estilo la capa nunca quede perdida.
+    const estilo = map.getStyle();
+    const vectorId = Object.entries(estilo?.sources ?? {}).find(
+      ([, fuente]) => fuente.type === "vector",
+    )?.[0];
+    // El nombre de la capa cambia según el esquema: OpenMapTiles (Noche
+    // cofrade y OpenFreeMap) usa `building`; Protomaps (Carto Dark) usa
+    // `buildings`. Se detecta leyendo la capa que ya trae el estilo.
+    const capaFill = (estilo?.layers ?? []).find((capa) => {
+      const props = capa as unknown as Record<string, unknown>;
+      return (
+        capa.type === "fill" &&
+        typeof props["source-layer"] === "string" &&
+        /build/i.test(capa.id)
+      );
+    }) as unknown as Record<string, unknown> | undefined;
+    const sourceLayer = (capaFill?.["source-layer"] as string | undefined) ?? "building";
+
+    // El estilo `liberty` de OpenFreeMap trae su propia extrusión blanca: se
+    // oculta para no duplicar edificios ni romper la paleta nocturna.
+    for (const capa of estilo?.layers ?? []) {
+      if (capa.type === "fill-extrusion" && capa.id !== IDS.edificios3d) {
+        map.setLayoutProperty(capa.id, "visibility", "none");
+      }
+    }
+
+    if (vectorId && !map.getLayer(IDS.edificios3d)) {
+      const antesDe = map.getLayer("recorridos-halo") ? "recorridos-halo" : undefined;
+      map.addLayer(
+        {
+          id: IDS.edificios3d,
+          type: "fill-extrusion",
+          source: vectorId,
+          "source-layer": sourceLayer,
+          minzoom: 13.2,
+          layout: { visibility: vista3dRef.current ? "visible" : "none" },
+          paint: {
+            // `render_height` (OpenMapTiles) o `height` (Protomaps); 8 m si no hay.
+            "fill-extrusion-height": [
+              "coalesce",
+              ["to-number", ["get", "render_height"]],
+              ["to-number", ["get", "height"]],
+              8,
+            ],
+            "fill-extrusion-base": [
+              "coalesce",
+              ["to-number", ["get", "render_min_height"]],
+              ["to-number", ["get", "min_height"]],
+              0,
+            ],
+            "fill-extrusion-color": [
+              "interpolate",
+              ["linear"],
+              [
+                "coalesce",
+                ["to-number", ["get", "render_height"]],
+                ["to-number", ["get", "height"]],
+                8,
+              ],
+              0,
+              "#2a2038",
+              12,
+              "#3d2f50",
+              25,
+              "#554065",
+              45,
+              "#6b5478",
+            ],
+            "fill-extrusion-opacity": 0.94,
+            "fill-extrusion-vertical-gradient": true,
+          },
+        },
+        antesDe,
+      );
+    }
+    },
+    [],
+  );
+
+  /** Enciende o apaga la extrusión sin reconstruir la capa. */
+  const aplicarVista3d = useCallback((map: MapLibreMap, activa: boolean) => {
+    if (map.getLayer(IDS.edificios3d)) {
+      map.setLayoutProperty(IDS.edificios3d, "visibility", activa ? "visible" : "none");
+    }
+    if (map.getLayer(CORTEJO_3D_LAYER)) {
+      map.setLayoutProperty(CORTEJO_3D_LAYER, "visibility", activa ? "visible" : "none");
+    }
+    // En 3D la línea del itinerario no debe tapar las figuras del cortejo.
+    if (map.getLayer("recorridos-linea")) {
+      map.setPaintProperty(
+        "recorridos-linea",
+        "line-width",
+        activa ? ["case", ["get", "sel"], 2.2, 1.2] : ["case", ["get", "sel"], 5, 1.8],
+      );
+    }
+    // Cirios y pasos se leen mejor como luces sobre la ciudad; los edificios
+    // bajan de opacidad para que no oculten el cortejo a pie de calle.
+    if (map.getLayer("nazarenos-puntos")) {
+      map.setPaintProperty(
+        "nazarenos-puntos",
+        "circle-color",
+        activa ? "#ffd489" : ["get", "color"],
+      );
+      map.setPaintProperty("nazarenos-puntos", "circle-radius", activa ? 3.2 : 2.1);
+    }
+    if (map.getLayer("pasos-circulo")) {
+      map.setPaintProperty("pasos-circulo", "circle-radius", activa ? 8 : 5.5);
+    }
+    if (map.getLayer(IDS.edificios3d)) {
+      map.setPaintProperty(IDS.edificios3d, "fill-extrusion-opacity", activa ? 0.55 : 0.94);
+    }
+  }, []);
+
+  /**
+   * Inclina la cámara. Se aplica también al terminar de cargar el estilo: si el
+   * usuario pulsa «3D» antes de que las teselas estén listas, el efecto todavía
+   * no tiene mapa utilizable y, si no, la capa se vería desde arriba en plano.
+   */
+  const aplicarInclinacion = useCallback((map: MapLibreMap, activa: boolean) => {
+    map.easeTo({
+      pitch: activa ? 56 : 0,
+      zoom: activa ? Math.max(map.getZoom(), 16) : map.getZoom(),
+      duration: 700,
+      essential: true,
+    });
   }, []);
 
   const sincronizar = useCallback((map: MapLibreMap) => {
     const datos = datosRef.current;
-    const actualizar = (id: string, valor: FeatureCollectionLineas | FeatureCollectionPuntos) => {
+    const actualizar = (
+      id: string,
+      valor: FeatureCollectionLineas | FeatureCollectionPuntos | FeatureCollectionPoligonos,
+    ) => {
       const fuente = map.getSource(id);
       if (fuente) void (fuente as GeoJSONSource).setData(valor);
     };
 
     actualizar(IDS.recorridos, datos.recorridos);
     actualizar(IDS.espina, datos.cortejo.espina);
+    actualizar(IDS.cortejo3d, datos.cortejo3d);
     actualizar(IDS.nazarenos, datos.cortejo.nazarenos);
     actualizar(IDS.extremos, datos.cortejo.extremos);
     actualizar(IDS.pasos, datos.cortejo.pasos);
     actualizar(IDS.cortes, datos.cortes);
     actualizar(IDS.puntos, datos.puntos);
     actualizar(IDS.templos, datos.templos);
+    actualizar(IDS.ubicacion, datos.ubicacion);
 
     const grupos: Record<string, string[]> = {
-      recorridos: ["recorridos-halo", "recorridos-linea"],
+      recorridos: ["recorridos-halo", "recorridos-linea", "recorridos-hit"],
       cortejo: ["cortejo-espina", "nazarenos-puntos", "cabeza-halo", "cabeza-circulo", "pasos-halo", "pasos-circulo"],
-      cortes: ["cortes-brillo", "cortes-linea"],
+      cortes: ["cortes-fijos", "cortes-dinamicos", "cortes-hit"],
       puntos: ["puntos-halo", "puntos-circulo"],
       templos: ["templos-halo", "templos-circulo"],
     };
@@ -461,6 +728,20 @@ export default function LiveMap({
       const visible = datos.capas[clave as keyof CapasVisibles];
       for (const id of ids) {
         if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    }
+    // En 3D los modelos sustituyen a la simbología plana: se ocultan todos los
+    // círculos y la espina para no duplicar la representación del cortejo.
+    if (vista3dRef.current) {
+      for (const id of [
+        "cortejo-espina",
+        "nazarenos-puntos",
+        "cabeza-halo",
+        "cabeza-circulo",
+        "pasos-halo",
+        "pasos-circulo",
+      ]) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
       }
     }
   }, []);
@@ -494,7 +775,7 @@ export default function LiveMap({
       }
 
       if (capasAhora.cortes) {
-        const corte = buscar("cortes-linea");
+        const corte = buscar("cortes-hit");
         if (corte) {
           popup.setLngLat(event.lngLat).setHTML(htmlCorte(propsDe(corte))).addTo(map);
           return;
@@ -502,7 +783,7 @@ export default function LiveMap({
       }
 
       if (capasAhora.recorridos) {
-        const linea = buscar("recorridos-linea");
+        const linea = buscar("recorridos-hit");
         if (linea) {
           onSeleccionarRef.current(texto(propsDe(linea), "id") || null);
           return;
@@ -524,8 +805,8 @@ export default function LiveMap({
       const capasAhora = datosRef.current.capas;
       const candidatas: string[] = [];
       if (capasAhora.puntos) candidatas.push("puntos-circulo");
-      if (capasAhora.cortes) candidatas.push("cortes-linea");
-      if (capasAhora.recorridos) candidatas.push("recorridos-linea");
+      if (capasAhora.cortes) candidatas.push("cortes-hit");
+      if (capasAhora.recorridos) candidatas.push("recorridos-hit");
       if (capasAhora.cortejo) candidatas.push("cabeza-circulo");
       const disponibles = candidatas.filter((capa) => map.getLayer(capa));
       if (disponibles.length === 0) return;
@@ -541,6 +822,7 @@ export default function LiveMap({
   const alMapaListo = useCallback(
     (map: MapLibreMap) => {
       mapaRef.current = map;
+      setMapa(map);
       adjuntarInteracciones(map);
       setVersionMapa((valor) => valor + 1);
     },
@@ -553,8 +835,10 @@ export default function LiveMap({
       estiloListoRef.current = true;
       instalarCapas(map);
       sincronizar(map);
+      aplicarVista3d(map, vista3dRef.current);
+      aplicarInclinacion(map, vista3dRef.current);
     },
-    [instalarCapas, sincronizar],
+    [instalarCapas, sincronizar, aplicarVista3d, aplicarInclinacion],
   );
 
   // Sincroniza datos y visibilidad de capas cuando cambian.
@@ -562,7 +846,39 @@ export default function LiveMap({
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
     sincronizar(map);
-  }, [recorridos, cortejo, cortesGeo, puntosGeo, templosGeo, capas, sincronizar]);
+  }, [recorridos, cortejo, cortesGeo, puntosGeo, templosGeo, ubicacionGeo, capas, sincronizar]);
+
+  // Ciudad en 3D: muestra la extrusión de edificios reales e inclina la cámara.
+  useEffect(() => {
+    const map = mapaRef.current;
+    if (!map || !estiloListoRef.current) return;
+    try {
+      instalarCapas(map);
+    } catch (error) {
+      console.warn("[mapa] no se pudieron extruir los edificios:", error);
+    }
+    aplicarVista3d(map, vista3d);
+    aplicarInclinacion(map, vista3d);
+    sincronizar(map);
+    setSinEdificios(vista3d && !map.getLayer(IDS.edificios3d));
+  }, [vista3d, versionMapa, instalarCapas, aplicarVista3d, aplicarInclinacion, sincronizar]);
+
+  // La ubicación del usuario llega tras pedir permiso: se encuadra una vez.
+  const ultimaUbicacionRef = useRef<string>("");
+  useEffect(() => {
+    const map = mapaRef.current;
+    if (!map || !miUbicacion) return;
+    const clave = `${miUbicacion.lat.toFixed(5)},${miUbicacion.lon.toFixed(5)}`;
+    if (ultimaUbicacionRef.current === clave) return;
+    ultimaUbicacionRef.current = clave;
+    map.easeTo({
+      center: [miUbicacion.lon, miUbicacion.lat],
+      zoom: Math.max(map.getZoom(), 16.2),
+      duration: 900,
+      essential: true,
+      padding: paddingCamara(panelAbierto),
+    });
+  }, [miUbicacion, versionMapa, panelAbierto]);
 
   // Seguimiento suave de la cabeza del cortejo.
   useEffect(() => {
@@ -577,16 +893,19 @@ export default function LiveMap({
     const anterior = ultimaSeguidaRef.current;
     ultimaSeguidaRef.current = { lat: posicion.lat, lon: posicion.lon };
     const distancia = anterior ? distanceM(anterior, posicion) : Number.POSITIVE_INFINITY;
-    if (distancia < 14 && map.getZoom() >= 15.6) return;
+    const umbral = velocidad > 1 ? Math.max(4, 14 / velocidad) : 14;
+    if (distancia < umbral && map.getZoom() >= 15.6) return;
 
     map.easeTo({
       center: [posicion.lon, posicion.lat],
       zoom: Math.max(map.getZoom(), 16),
-      duration: 1100,
+      // Con reproducción acelerada la cámara debe alcanzar al cortejo antes
+      // del siguiente tick; si no, el seguimiento va detrás y parece un salto.
+      duration: velocidad > 1 ? Math.max(180, 900 / velocidad) : 1100,
       essential: true,
       padding: paddingCamara(panelAbierto),
     });
-  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, panelAbierto]);
+  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, panelAbierto, velocidad]);
 
   // Punto destacado desde un enlace externo (`/mapa?point=...`).
   useEffect(() => {
@@ -671,6 +990,26 @@ export default function LiveMap({
   }, [apiRef, seleccionada, panelAbierto]);
 
   /* ------------------------------------------------------------------ */
+  /* Etiquetas de cortejos (DOM sobre el mapa)                          */
+  /* ------------------------------------------------------------------ */
+
+  useCortejoMarkers({
+    map: mapa,
+    vivos,
+    seleccionadaId,
+    visible: capas.cortejo,
+    onSeleccionar: (id) => onSeleccionarRef.current(id),
+  });
+
+  useModelos3D({
+    map: mapa,
+    vivos,
+    now,
+    activo: vista3d,
+    visible: capas.cortejo,
+  });
+
+  /* ------------------------------------------------------------------ */
   /* Render                                                             */
   /* ------------------------------------------------------------------ */
 
@@ -688,6 +1027,16 @@ export default function LiveMap({
         onMapReady={alMapaListo}
         ariaLabel="Mapa del seguimiento en vivo de la Semana Santa de Jerez"
       />
+      {sinEdificios && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-28 z-10 flex justify-center lg:bottom-10">
+          <p
+            role="status"
+            className="rounded-full border border-amber-400/30 bg-night-900/95 px-3 py-1.5 text-center text-[0.6875rem] text-amber-200 shadow-lg shadow-black/40"
+          >
+            Este mapa base no incluye edificios. Cambia a «Noche cofrade» u OpenFreeMap en «Capas».
+          </p>
+        </div>
+      )}
     </div>
   );
 }

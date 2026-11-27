@@ -15,6 +15,8 @@ Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y c
 - [Funcionalidades clave](#funcionalidades-clave)
 - [Stack](#stack)
 - [Arranque rápido](#arranque-rápido)
+- [API pública](#api-pública)
+- [Despliegue con Docker](#despliegue-con-docker)
 - [Variables de entorno](#variables-de-entorno)
 - [Estructura de carpetas](#estructura-de-carpetas)
 - [Datos oficiales 2026](#datos-oficiales-2026)
@@ -32,7 +34,7 @@ Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y c
 1. **¿Dónde está ahora mi cofradía?** Mapa en vivo con la posición de cada cortejo, su progreso y el próximo hito (calle o plaza por la que va a pasar).
 2. **¿Cuándo sale y cuándo encierra?** Ficha completa de cada hermandad: titulares, pasos, horarios, recorrido, historia, curiosidades y puntos recomendados.
 3. **¿Por dónde voy sin cruzarme con un corte?** Planificador de rutas peatonales que evita las calles cortadas por la carrera oficial y por el paso de los cortejos, con modo específico para silla de ruedas.
-4. **¿Cómo se ve esto en 3D?** Vista del centro de Jerez con los cortejos sobre las Photorealistic 3D Tiles de Google, con alternativa estilizada si no hay clave.
+4. **¿Cómo se ve esto en 3D?** El mapa en vivo levanta los edificios reales y muestra nazarenos y pasos modelados en tres dimensiones, sin claves ni descargas externas.
 
 Y una idea de fondo: **la app debe ser útil sin GPS**. El seguimiento en vivo se calcula hoy con un simulador determinista a partir de los horarios; mañana se sustituirá por posiciones GPS reales sin tocar la interfaz (contrato en [docs/API-POSICIONES.md](docs/API-POSICIONES.md)).
 
@@ -67,20 +69,58 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Reloj de la Semana Santa con viaje en el tiempo (día + hora, ±15/30 min) | ✅ |
 | Calendario litúrgico calculado (Pascua → Domingo de Ramos → Resurrección) | ✅ |
 | Listado y ficha de las **46 hermandades** del programa 2026 (pasos, horarios, recorridos, historia) | ✅ |
-| Simulación de posiciones: cabeza, cola, progreso, nazarenos y pasos | ✅ |
-| Cortes de calle fijos y dinámicos (radio de 130 m alrededor de cada cortejo) | ✅ |
-| Planificador de rutas peatonales con Dijkstra y modo silla de ruedas | ✅ |
-| "Mi plan": guardar cofradías favoritas en el dispositivo | ✅ |
-| Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 3 días | ✅ |
-| PWA instalable con service worker y funcionamiento offline básico | ✅ |
+| Trazados con la geometría KML del Diario de Jerez y respaldo Valhalla | ✅ |
+| Simulación de posiciones: cruz de guía, último paso, progreso, nazarenos y pasos | ✅ |
+| Cortes fijos (carrera oficial toda la jornada, con pasos de peatones) y dinámicos (tramo real de cada cortejo, margen configurable) | ✅ |
+| Planificador de rutas peatonales con ORS/Valhalla (callejero real) y fallback local | ✅ |
+| «Llegar a tiempo»: hora de paso del cortejo por el destino y recomendación de salida | ✅ |
+| Exportación a calendario `.ics` por cofradía, día, plan o semana completa | ✅ |
+| Calendario suscribible de Mi plan (URL `https`/`webcal` y refresco cada 6 h) | ✅ |
+| Modo silla de ruedas con perfil `wheelchair` y avisos de accesibilidad | ✅ |
+| Riesgo de lluvia por cofradía, ventana seca y semáforo diario | ✅ |
+| Avisos in-app y Web Push por cofradía favorita | ✅ |
+| Avisos ciudadanos (`/reportes`): envío anónimo, moderación en el panel y publicación temporal | ✅ |
+| "Mi plan": guardar cofradías favoritas en el dispositivo, con tramos a pie, enlace para compartir y aviso si no llegas | ✅ |
+| Pasaporte cofrade (`/pasaporte`): sellos, progreso por día, logros, compartir y tarjeta PNG | ✅ |
+| Aviso «Cerca de mí»: vibración y aviso visual cuando una cofradía del plan pasa cerca | ✅ |
+| Radar de calle (`/cerca`): cofradías ordenadas por distancia y rumbo, con radio y sin enviar la ubicación | ✅ |
+| Semana Santa accesible (`/accesible`): zonas PMR, aparcamientos, aseos, pasos de peatones y ajustes de lectura | ✅ |
+| Lectura fácil (`/facil`): explicación con frases cortas y lectura en voz alta | ✅ |
+| Búsqueda global (`/buscar`, Ctrl/Cmd+K): hermandades por nombre, templo, día o paso y páginas de la app | ✅ |
+| «¿Qué pasa en mi calle?» (`/calle`): elige una calle del itinerario y ve qué cofradías pasan, con hora de cabeza y cola | ✅ |
+| Ficha de bolsillo imprimible por hermandad (`/cofradias/[slug]/imprimir`) con horario, itinerario, puntos y QR | ✅ |
+| Punto de encuentro familiar compartible (`/familia`): punto, hora y etiqueta en un enlace | ✅ |
+| Pasaporte con auto-sello por cercanía: detecta a menos de 120 m de una cofradía en la calle y pide confirmación | ✅ |
+| Carteles y códigos QR (`/qr`) para palcos, programas, bares y fichas de hermandad | ✅ |
+| Guías para visitantes en inglés (`/en`) y francés (`/fr`) | ✅ |
+| Cómo llegar y aparcar (`/llegar`): tiempos a pie, rutas, taxi y PMR | ✅ |
+| Programa de mano imprimible (`/programa`) con horarios por día y QR al mapa | ✅ |
+| Analítica anónima de avisos en el panel (`/admin/analitica`) | ✅ |
+| Auditoría del panel (`/admin/auditoria`) con filtros y detalle de cada cambio | ✅ |
+| Historial de publicaciones con comparación y restauración (`/admin/publicaciones`) | ✅ |
+| Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 10 días, y riesgo de lluvia por cofradía | ✅ |
+| PWA instalable con service worker y offline avanzado: agenda y recorridos guardables; cada build registra el SW con una versión nueva y avisa al usuario antes de recargar (nunca mezcla builds) | ✅ |
+| Navegación simplificada: cuatro destinos principales (Inicio, En vivo, Hermandades, Mi plan) y un único menú «Herramientas» agrupado por intención; pie reducido y reloj con dos acciones de calle | ✅ |
+| Modo calle: un solo interruptor que mantiene la pantalla encendida, espacia el reloj y quita animaciones; el ahorro automático sigue activándose al 20 % | ✅ |
 | SEO técnico: metadata, Open Graph, `robots.txt`, `sitemap.xml`, 404 temática | ✅ |
-| API pública simulada de posiciones, cortes, hermandades y clima | ✅ |
+| API de posiciones simuladas, cortes, mapa por día, hermandades, clima, rutas, calendario, configuración, avisos y estado | ✅ |
+| API pública documentada: página `/api`, OpenAPI 3.1 y CORS abierto | ✅ |
+| Tokens de API para medios y hostelería (`/admin/tokens`) con límite propio, uso y revocación | ✅ |
 | Tests unitarios de calendario, simulador y rutas | ✅ |
+| Auditoría automática WCAG 2.2 AA con axe-core en 23 páginas, integrada en CI | ✅ |
 | Mapa 2D en vivo con MapLibre (`/mapa`) | ✅ |
 | Guía práctica (`/guia`) y vista de "Mi plan" (`/plan`) | ✅ |
+| Guía familiar (`/familia`): quién es quién en el cortejo, juego y consejos con niños | ✅ |
 | Planificador de rutas interactivo con mapa y resultado (`/rutas`) | ✅ |
-| Vista 3D con Cesium sobre Google Photorealistic 3D Tiles (`/3d`), con escena estilizada sin clave | ✅ |
-| GPS real, backend, panel del Consejo, avisos push | 💡 propuesta |
+| Cinco rutas temáticas a pie con paradas, consejos y enlaces al mapa y al planificador (`/rutas/tematicas`) | ✅ |
+| Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. `/3d` redirige a `/mapa?vista=3d` | ✅ |
+| Visor Cesium histórico retirado: la vista 3D vive en `/mapa?vista=3d`; la documentación técnica se conserva en `docs/GOOGLE-3D-TILES.md` y los modelos glTF siguen en la AR | ✅ legado |
+| Prototipo de AR WebXR (`/3d/ar`): coloca el paso en el suelo a tamaño real y previsualización 3D sin AR | ✅ |
+| Modo kiosco (`/kiosco`) con cofradías en la calle, próximas salidas y meteo | ✅ |
+| Panel de administración con PGlite: edición de horarios, controles, cortejo, itinerario, trazado, ajustes de cortes, importación JSON/CSV y publicación versionada | ✅ MVP |
+| Exportación CSV editable para revisar censos y nombres en Excel | ✅ |
+| Publicación en vivo: los cambios del panel se sirven sin reconstruir la app (`latest.json`, `/api/estado`) | ✅ |
+| GPS real y backend multiusuario | 💡 siguiente |
 
 La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md).
 
@@ -123,11 +163,18 @@ npm run dev                     # http://localhost:3000
 **Comprobaciones:**
 
 ```bash
-npm run typecheck   # tsc --noEmit (sin emitir ficheros)
-npm test            # vitest run (28 tests del núcleo)
-npm run build       # build de producción
-npm start           # servir el build
+npm run typecheck      # tsc --noEmit (sin emitir ficheros)
+npm test               # vitest run (251 tests del núcleo)
+npm run datos:validate # valida las 46 fichas y los controles oficiales
+npm run build          # build de producción
+npm start              # servir el build
+
+# E2E del panel y del mapa (requiere la app arrancada)
+npx playwright install chromium
+npm run test:e2e
 ```
+
+CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `typecheck`, `npm test`, `datos:validate`, `build`, los E2E, **Lighthouse** (accesibilidad/SEO/buenas prácticas/rendimiento) y la construcción de la imagen Docker en cada push/PR.
 
 Notas:
 
@@ -138,17 +185,172 @@ Notas:
 
 ---
 
+## API pública
+
+La app expone sus datos en **`/api`** (página con parámetros y ejemplos) y publica un
+documento **OpenAPI 3.1** en `/api/openapi`, listo para Postman o generadores de
+clientes. La API pública tiene **CORS abierto**; administración y push quedan
+fuera y requieren sesión o secreto.
+
+```bash
+curl "http://localhost:3000/api/estado"
+curl "http://localhost:3000/api/mapa?day=sabado-santo"
+curl -X POST "http://localhost:3000/api/rutas" \
+  -H "Content-Type: application/json" \
+  -d '{"from":{"lat":36.6815,"lon":-6.1302},"to":{"lat":36.6852,"lon":-6.1265},"modo":"peatonal"}'
+```
+
+Los datos son de demostración hasta que exista el programa oficial 2027: cita la
+fuente y consulta el programa antes de usarlos en la calle.
+
+---
+
+## Panel de administración
+
+El panel vive en **`/admin`** y usa **PGlite** (Postgres embebido) + Drizzle. Está pensado para un único administrador y funciona sin backend externo.
+
+```bash
+# 1. Genera el hash de la contraseña
+npm run auth:hash -- "mi contraseña"
+
+# 2. Configura .env.local
+# AUTH_SECRET=...
+# ADMIN_EMAIL=admin@carrera-oficial.local
+# ADMIN_PASSWORD_HASH=scrypt:...
+# PGLITE_DATA_DIR=.data/pglite
+
+# 3. Arranca la app y entra en /admin
+npm run dev
+```
+
+En desarrollo, si no hay `ADMIN_PASSWORD_HASH`, la contraseña por defecto es `admin` (solo fuera de producción).
+
+**Qué se puede editar hoy:** horario de cruz y último paso, controles cabeza/cola, nazarenos y tiempo de paso, orden de los pasos, itinerario oficial y trazado georreferenciado (mapa con puntos arrastrables). En **`/admin/ajustes`** se configura el margen de los cortes dinámicos (0–60 min, 10 por defecto), que se guarda en la tabla `ajustes` y queda auditado. En **`/admin/importar`** se carga un JSON completo de la temporada o un **CSV parcial por `slug`** (censos, nombres, tiempo de paso y emblema) validado con zod; el CSV actual se descarga para editarlo en Excel. Al publicar se genera:
+
+- `public/data/temporada/2027/latest.json` y `vN.json` (snapshot inmutable).
+- En desarrollo, `src/lib/data/cofradias.ts` como semilla del dataset compilado.
+- Una fila en `publicaciones` y otra en `auditoria`.
+
+**Publicar sin reconstruir:** las páginas y APIs leen `latest.json` en cada petición (caché de 5 s). Al pulsar Publicar, los cambios se sirven en la siguiente petición. También se puede automatizar:
+
+```bash
+curl -X POST http://localhost:3000/api/admin/publicar \
+  -H "x-carrera-secret: $ADMIN_PUBLISH_SECRET" \
+  -H "content-type: application/json" \
+  -d '{"nota":"horarios revisados"}'
+```
+
+El estado que está sirviendo la app se consulta en `GET /api/estado`. En **`/admin/publicaciones`** está el historial completo: cada versión con su autor y nota, comparación campo a campo entre dos versiones y restauración de una anterior como versión nueva, sin borrar nada. En **`/admin/auditoria`** se consulta el registro de cada cambio, con filtros por acción y entidad, autor, fecha y detalle JSON.
+
+> **Producción:** PGlite necesita un volumen persistente (VPS/Fly.io). No lo despliegues en un filesystem efímero tipo Vercel serverless. Define `PGLITE_DATA_DIR` y, si `public/` es de solo lectura, `CARRERA_DATA_DIR` apuntando a un volumen escribible.
+
+Después de regenerar los datos con `npm run datos`, sincroniza el panel para que vea los nuevos trazados KML:
+
+```bash
+npm run datos:seed-admin
+```
+
+> ⚠️ `datos:seed-admin` sobrescribe las cofradías guardadas en la base de datos del panel. Úsalo antes de empezar a editar o cuando quieras partir del dataset generado. Las publicaciones y la auditoría se conservan.
+
+---
+
+## Rutas reales, meteo y avisos
+
+- **Rutas:** con `ORS_API_KEY` (o `ORS_BASE_URL` para una instancia propia), `/api/rutas` usa ORS con perfiles `foot-walking` y `wheelchair`. Sin clave, usa **Valhalla** (servidor público o `VALHALLA_URL`) con perfil peatonal/silla. El grafo local solo aparece si ambos motores fallan, marcado como "ruta simplificada". El navegador no descarga las geometrías: el servidor devuelve los cortes con su trazado y las cofradías que pasan cerca del destino.
+- **Cortes:** el tramo real de cada cortejo y la carrera oficial (con huecos en pasos de peatones) se convierten en polígonos de exclusión. El margen antes/después se edita en `/admin/ajustes`.
+- **Meteo:** Open-Meteo con 10 días de previsión horaria. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027.
+- **Avisos:** campana in-app para las cofradías de "Mi plan" (salida, carrera, estación, encierro y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
+- **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
+- **Pasaporte cofrade:** `/pasaporte` guarda un sello por hermandad en el dispositivo, con progreso por día, pasos vistos, siete logros y opción de compartir texto o una **tarjeta PNG** generada con Canvas. También se sella desde la ficha de cada cofradía.
+- **Guía familiar:** `/familia` explica quién es quién en un cortejo, propone puntos tranquilos y ofrece un juego de verdadero o falso con explicaciones para jugar en casa o en clase.
+- **Avisos ciudadanos:** `/reportes` permite enviar cortes, incidencias, aglomeraciones o cofradías a la vista de forma anónima. El panel los revisa y los aprobados se publican durante seis horas; el formulario admite un punto del mapa o la ubicación del dispositivo.
+- **Cerca de mí:** desde Mi plan se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
+- **Radar de calle:** `/cerca` ordena todas las cofradías en la calle por distancia y rumbo desde tu ubicación (o desde la Plaza del Arenal), con radio de 500 m a toda la ciudad, siguiente hito y enlaces a ficha y mapa. Se actualiza cada 30 s y la ubicación se queda en el navegador.
+- **Tramos a pie de Mi plan:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
+- **Compartir el plan:** «Copiar enlace» (o Compartir en el móvil) genera `/plan?cofradias=…`. Quien lo abre ve las hermandades y decide si las añade; el enlace no modifica su plan ni guarda nada hasta confirmarlo. Los slugs desconocidos se ignoran.
+- **Semana Santa accesible:** `/accesible` reúne las zonas reservadas PMR, los aparcamientos adaptados, los aseos con cabina PMR y los pasos de peatones habilitados, con enlaces al mapa y al planificador en silla de ruedas. Son datos municipales de 2026 y se pide comprobarlos en la calle. Incluye **ajustes de lectura** (texto grande y alto contraste) que se guardan en el dispositivo y también están en el panel del reloj.
+- **Lectura fácil:** `/facil` explica la Semana Santa con frases cortas, un glosario, consejos para evitar agobios y qué hacer si te pierdes. Incluye un botón para **escuchar la página** con la voz del navegador, sin enviar el texto a ningún servidor.
+- **Búsqueda global:** `/buscar` encuentra hermandades por nombre, templo, día o paso y páginas por título o palabras clave. Ignora tildes («coronacion» encuentra La Coronación) y se abre con **Ctrl/Cmd+K** desde cualquier página.
+- **Carteles y QR:** `/qr` genera códigos SVG para el mapa en vivo, una ficha de hermandad, un punto, Mi plan o el pasaporte. Tema claro para imprimir y oscuro para pantalla, con descarga y copia de URL. Cada ficha incluye un acceso directo a su QR.
+- **Visitantes:** `/en` y `/fr` ofrecen una guía breve en inglés y francés con lo esencial (carrera oficial, saetas, madrugada, etiqueta, movilidad y accesibilidad) y enlaces a las herramientas detalladas, que siguen en español.
+- **Llegar y aparcar:** `/llegar` compara los aparcamientos de Alameda y Casinos con tiempos a pie al Arenal y la Catedral, precarga la ruta en el planificador, recuerda la parada de taxi, el tren y las plazas PMR. No hay ocupación en tiempo real: es una guía de llegada, no un parking.
+- **Programa de mano:** `/programa` genera un programa blanco por días con salida, carrera, encierro y pasos, un QR al mapa y un botón de impresión. El CSS `@media print` oculta la shell y separa cada día en una página; sirve para bares, hoteles y hermandades.
+- **Analítica de avisos:** `/admin/analitica` resume los avisos de los últimos siete días por tipo, estado, punto, hora y día, con tasa de aprobación. Son recuentos anónimos, sin nombres ni IP.
+- **Historial de versiones:** `/admin/publicaciones` lista cada publicación con fecha, autor, nota y número de hermandades. Permite comparar dos versiones campo a campo y **restaurar** una anterior creando una versión nueva (con auditoría), sin borrar el historial. Al restaurar, el borrador del panel también vuelve a ese contenido, para que una publicación posterior no recupere los cambios descartados.
+- **Calendario:** `/api/calendario` genera un `.ics` por cofradía, día, plan o semana completa. En «Mi plan» hay una **URL suscribible** (https y `webcal`) con refresco cada 6 horas, además de la descarga manual. Se enlaza desde la ficha de cada hermandad, el listado y "Mi plan".
+
+```bash
+npm run push:keys
+# Copia las variables a .env.local y vuelve a construir.
+# VPS/Fly.io: PUSH_ENABLED=true (planificador interno cada minuto).
+# Sin proceso persistente: cron cada minuto a
+#   /api/push/enviar?secret=$PUSH_CRON_SECRET
+```
+
+La tabla `suscripciones` guarda endpoint, claves, favoritas, **antelación** y **franja de no molestar**; `envios` evita duplicados. En iOS hay que instalar la PWA. Tras activar los avisos en la campana, **Enviar prueba** lanza una notificación al dispositivo y valida VAPID, cifrado y entrega.
+
+---
+
+## Despliegue con Docker
+
+Incluye `Dockerfile` de tres etapas y `docker-compose.yml` con volumen
+persistente, usuario sin privilegios y `HEALTHCHECK` contra `/api/estado`.
+
+```bash
+cp .env.production.example .env.production
+# Rellena AUTH_SECRET y ADMIN_PASSWORD_HASH (ver docs/DESPLIEGUE.md)
+docker compose --env-file .env.production up -d --build
+curl -fsS http://localhost:3000/api/estado
+```
+
+- Estado persistente en el volumen `/data`: PGlite (`/data/pglite`) y las
+  versiones publicadas (`/data/temporada/2027`).
+- La primera vez sirve el dataset de demostración; publica desde `/admin`.
+- Copia de seguridad:
+
+  ```bash
+  docker compose exec -T carrera tar czf - -C /data . > backups/carrera-$(date +%F).tgz
+  ```
+
+- Una sola réplica: PGlite no admite varios escritores. No lo despliegues en
+  serverless ni con filesystem efímero.
+- Las variables `NEXT_PUBLIC_*` se incrustan al construir; reconstruye si
+  cambias dominio, clave de Google o clave VAPID pública.
+
+Guía completa, TLS, restauración y límites: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
+---
+
 ## Variables de entorno
 
 Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 
 | Variable | Por defecto | Para qué sirve |
 |---|---|---|
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | *(vacía)* | Activa las Photorealistic 3D Tiles en la vista 3D. Sin clave, escena estilizada. Guía: [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md). |
+| `NEXT_PUBLIC_CESIUM_ION_TOKEN` | *(vacía)* | **Vía gratuita y recomendada** para la ciudad 3D: plan Community de Cesium ion (sin tarjeta), con Google Photorealistic 3D Tiles (1.000 root tiles/mes) y OSM Buildings. Si se agota, la escena baja sola. Guía: [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md). |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | *(vacía)* | Clave propia de Google Maps Platform para las 3D Tiles. Tiene prioridad sobre ion, pero Google exige facturación con tarjeta aunque el consumo quede en la cuota gratuita. |
 | `NEXT_PUBLIC_LIVE_POSITIONS_URL` | *(vacía)* | URL base del backend de posiciones GPS (futuro `/v1`). Vacía ⇒ simulador. |
 | `NEXT_PUBLIC_LIVE_POSITIONS_MODE` | `simulated` | `simulated` \| `hybrid` \| `gps` (futuro selector de proveedor de posiciones). |
 | `NEXT_PUBLIC_WEATHER_LAT` / `NEXT_PUBLIC_WEATHER_LON` | `36.6858` / `-6.1265` | Coordenadas para Open-Meteo (no requiere clave). |
-| `NEXT_PUBLIC_SITE_URL` | *(sin definir)* | Dominio canónico usado por `robots.ts` y `sitemap.ts`. **Pendiente de añadir a `.env.example`.** |
+| `NEXT_PUBLIC_SITE_URL` | *(sin definir)* | Dominio canónico usado por `robots.ts` y `sitemap.ts`. |
+| `NEXT_PUBLIC_CORTE_MARGEN_MIN` | `10` | Valor inicial del margen de los cortes. Se puede cambiar en **/admin/ajustes**, que tiene prioridad y se guarda en PGlite. `0` = solo mientras pasa; máximo `60`. |
+| `ORS_API_KEY` | *(vacía)* | Clave de OpenRouteService. Sin ella, el planificador usa **Valhalla** (callejero real de OSM) y, si también falla, el grafo local. Con ella, usa ORS con perfiles `foot-walking`/`wheelchair` y `avoid_polygons`. |
+| `ORS_BASE_URL` | `https://api.openrouteservice.org` | URL de una instancia propia de ORS. Si se define, puede funcionar sin clave. |
+| `VALHALLA_URL` | `https://valhalla1.openstreetmap.de/route` | Servicio Valhalla para rutas reales sin clave. En producción conviene una instancia propia. |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | *(vacía)* | Clave pública VAPID que usa el navegador para suscribirse a Web Push. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | *(vacías)* | Par VAPID del servidor. Genera con `npm run push:keys`. |
+| `VAPID_SUBJECT` | `mailto:admin@carrera-oficial.local` | Contacto obligatorio de VAPID. |
+| `PUSH_ENABLED` | `false` | Activa el planificador interno cada minuto en un proceso Node persistente. |
+| `PUSH_CRON_SECRET` | *(vacío)* | Secreto para llamar a `/api/push/enviar` desde un cron externo. |
+| `PGLITE_DATA_DIR` | `.data/pglite` | Directorio del Postgres embebido del panel. En producción debe ser un **volumen persistente**. |
+| `CARRERA_DATA_DIR` | `public/data/temporada/2027` | Directorio del snapshot publicado (`latest.json` y `vN.json`). Si `public/` es de solo lectura, apunta a un volumen escribible. |
+| `ADMIN_PUBLISH_SECRET` | *(vacío)* | Secreto para publicar desde un cron o script con `POST /api/admin/publicar` sin cookie de sesión. |
+| `AUTH_SECRET` | *(dev)* | Secreto para firmar la cookie del administrador. Obligatorio en producción. |
+| `ADMIN_EMAIL` | `admin@carrera-oficial.local` | Único administrador del panel. |
+| `ADMIN_PASSWORD_HASH` | *(dev: `admin`)* | Hash scrypt de la contraseña. Genera con `npm run auth:hash -- "tu contraseña"`. |
+| `TZ` | `Europe/Madrid` | Zona horaria del proceso. La imagen Docker ya la fija; fuera de Docker, defínela o los horarios y cortes se desplazan. |
+| `TRUST_PROXY_HOPS` | `0` | Número de proxies de confianza delante de la app (1 con Caddy/Nginx). Hace que el límite por IP use la IP real y no una cabecera falsificable. |
+| `PUSH_ENDPOINT_HOSTS` | *(vacía)* | Hosts push adicionales admitidos (separados por comas), además de Chrome/Firefox/Edge/Safari. |
 
 ⚠️ Las variables `NEXT_PUBLIC_*` se exponen en el bundle del navegador: nunca pongas secretos ahí. La clave de Google, además, debe restringirse por *referrer* y por API en la consola de Google Cloud.
 
@@ -164,39 +366,58 @@ carrera-oficial-jerez/
 │   ├── icon.svg                 Icono de la PWA
 │   └── sw.js                    Service worker
 ├── scripts/
+│   ├── datos/
+│   │   ├── generate.mjs         Genera cofradías, templos, servicios y recomendados
+│   │   ├── kml-merge.mjs        Fusiona el KML del diario con el dataset
+│   │   └── validate.mjs         Valida horarios, controles y trazados
+│   ├── ddj-kml.mjs              Descarga y reconstruye los KML del Diario de Jerez
+│   ├── data/                    JSON intermedio, KML y caché de Valhalla
 │   └── copy-cesium.mjs          Copia los assets estáticos de Cesium
 ├── src/
 │   ├── app/                     Rutas (App Router)
 │   │   ├── page.tsx             Portada
 │   │   ├── layout.tsx           Shell: reloj, navegación, footer, PWA, metadata
-│   │   ├── cofradias/           Listado y ficha [slug]
-│   │   ├── mapa/                Mapa en vivo
-│   │   ├── rutas/               3d/  Planificador de rutas y experiencia 3D
+│   │   ├── admin/               Panel: login, dashboard, editor de ficha y trazado
+│   │   ├── cofradias/           Listado, ficha [slug] y ficha de bolsillo [slug]/imprimir
+│   │   ├── mapa/                Mapa en vivo (2D + «Ciudad en 3D»)
+│   │   ├── calle/               «¿Qué pasa en mi calle?»
+│   │   ├── rutas/  3d/          Planificador de rutas y experiencia 3D
 │   │   ├── guia/  plan/         Guía práctica y "mi plan"
 │   │   ├── docs/                Sirve los .md de docs/ para enlazarlos desde la app
-│   │   ├── api/                 Route handlers: positions, closures, cofradias, weather
+│   │   ├── api/                 Route handlers: positions, closures, cofradias, mapa, salud…
 │   │   ├── manifest.ts          Manifest de la PWA
 │   │   ├── robots.ts            robots.txt
 │   │   └── sitemap.ts           sitemap.xml
 │   ├── components/
 │   │   ├── ui/                  Card, Badge, Button, Progress, DemoNotice…
+│   │   ├── admin/               CofradiaEditor y RouteEditor del panel
 │   │   ├── shell/               TopNav, BottomNav, Footer, ClockBar, PwaRegister
 │   │   ├── home/                NowPanel, Countdown, WeatherCard
-│   │   ├── cofradias/           Tarjetas, hero, timeline, explorador
+│   │   ├── cofradias/           Tarjetas, hero, timeline, explorador, ficha de bolsillo
+│   │   ├── calle/               Tablero de paso por calle
 │   │   ├── map/                 BaseMap, LiveMap, MapLegend, LiveFeed, TimeScrubber…
-│   │   ├── three-d/             Escena Cesium (3D)
+│   │   ├── three-d/             Escena Cesium (ciudad 3D, cortejo y cámaras)
 │   │   └── plan/                PlanToggle, PlanView
 │   └── lib/
+│       ├── api/                 Acceso con tokens, contratos zod y OpenAPI
+│       ├── auth/                Sesión y hash de contraseña del administrador
+│       ├── db/                  PGlite + Drizzle: esquema, CRUD y publicación
 │       ├── data/                Datos demo: cofradías, lugares, puntos, grafo, cortes
 │       ├── live/                Snapshot del día para mapa y rutas
 │       ├── three-d/             Plan de escena 3D (puro, sin Cesium)
-│       ├── __tests__/           Tests de calendario, simulador y rutas
+│       ├── calle.ts             Paso de cofradías por calle
+│       ├── meeting-point.ts     Codec del punto de encuentro familiar
+│       ├── passport.ts          Sellos, logros y detección por cercanía
+│       ├── wake-lock.ts         Pantalla encendida durante el paso
+│       ├── salud.ts             Sonda agregada de /api/salud
+│       ├── __tests__/           Tests unitarios (322)
 │       ├── types.ts             Contrato de datos del dominio
 │       ├── demo-clock.ts        Calendario litúrgico y utilidades de tiempo
 │       ├── sim-clock.tsx        Reloj de la aplicación (Context)
 │       ├── simulator.ts         Posiciones, estados y cola del cortejo
 │       ├── horario.ts           Ventanas temporales (salida, carrera, encierro)
-│       ├── routing.ts           Dijkstra sobre el grafo peatonal
+│       ├── routing.ts           Dijkstra sobre el grafo peatonal (fallback)
+│       ├── routing/             ORS, polígonos de cortes, caché y rate limit
 │       ├── status.ts            Textos y tonos de estado
 │       ├── weather.ts           Open-Meteo (servidor)
 │       └── …                    geo, format, plan-store, cn
@@ -214,19 +435,28 @@ El dataset se genera de forma reproducible a partir de fuentes oficiales y públ
 
 | Fuente | Para qué |
 |---|---|
-| [Horarios e Itinerarios SS Jerez 2026](https://www.uniondehermandades.com/) (Unión de Hermandades) | 46 cofradías, templos, días, tiempos de paso, itinerarios de calles y controles horarios |
+| [Horarios e Itinerarios SS Jerez 2026](https://www.uniondehermandades.com/) (Unión de Hermandades) | 46 cofradías, templos, días, tiempos de paso, itinerarios de calles y controles horarios de **cruz de guía y último paso** |
 | [Horarios Sincronizados 2026](https://www.uniondehermandades.com/) | Horas de paso de referencia por calles principales |
 | [Mapa de Servicios del Ayuntamiento](https://www.jerez.es/semanasanta) (KML) | 43 puntos reales: sanitarios, desfibriladores, aseos, zonas PMR, pasos de peatones y puestos de comida |
-| OpenStreetMap + Valhalla | Georreferenciación de calles y geometría peatonal de cada recorrido |
+| [Diario de Jerez](https://www.diariodejerez.es/semanasanta/) (KML de las fichas 2026) | Geometría publicada de ida, carrera oficial y vuelta, con hitos de cruz y último paso. Es la fuente principal del trazado. |
+| OpenStreetMap + Valhalla | Georreferenciación de calles y geometría peatonal de respaldo |
 | Open-Meteo | Meteorología (sin clave) |
 
-La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → generación de los ficheros TypeScript**. El resultado está en:
+La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → fusión con el KML del Diario de Jerez → generación y validación de los ficheros TypeScript**. Los controles oficiales se interpretan así: `carreraInicio` es la entrada en **Plaza Aladro**, `estacion` es la llegada a la **Catedral**, `carreraFin` es la salida de la carrera y `encierro` es la entrada del **último paso**. La salida y la recogida de la **cruz de guía** se guardan aparte. El KML aporta la geometría publicada por el diario; Valhalla rellena los tramos que falten. El resultado está en:
 
 - `src/lib/data/cofradias.ts` (generado)
 - `src/lib/data/templos-2026.ts` y `servicios-2026.ts` (generados)
 - `scripts/data/` (JSON intermedio y KML de origen)
 
-Para actualizar a la temporada 2027 basta con sustituir los PDF de entrada y ejecutar el generador (ver [docs/DATOS-2026.md](docs/DATOS-2026.md)). El modelo de datos y las reglas están en [docs/DATOS.md](docs/DATOS.md).
+Para actualizar a la temporada 2027 basta con sustituir los PDF de entrada y ejecutar:
+
+```bash
+npm run datos:todo     # descarga KML del diario, genera, fusiona y valida
+npm run datos          # genera, fusiona el KML ya descargado y valida
+npm run datos:validate # solo validación
+```
+
+El generador y el validador viven en `scripts/datos/`. El modelo de datos y las reglas están en [docs/DATOS.md](docs/DATOS.md).
 
 ---
 
@@ -243,6 +473,7 @@ Para actualizar a la temporada 2027 basta con sustituir los PDF de entrada y eje
 | [docs/API-POSICIONES.md](docs/API-POSICIONES.md) | Contrato REST/WebSocket para conectar GPS real. |
 | [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | Cómo activar las 3D Tiles de Google, costes y licencias. |
 | [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Contrato interno para desarrollo paralelo (aperos, reglas y verificación). |
+| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción con Docker: secretos, volumen, backups, TLS y límites. |
 | [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentación ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
 
 Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` (route handler `src/app/docs/[file]/route.ts`, que solo sirve ficheros `.md` del directorio `docs/`). Las capturas reales del prototipo están en `docs/capturas/` y la presentación se regenera con `python presentacion/build_deck.py`.
@@ -251,14 +482,39 @@ Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` 
 
 ## Estado del proyecto
 
-**Snapshot:** 20 de noviembre de 2026 · versión `0.1.0` · documentación v1.0.
+**Snapshot:** 24 de noviembre de 2026 · versión `0.1.0` · documentación v1.2.
 
 | Área | Estado |
 |---|---|
-| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (28 tests) |
-| Portada, hermandades, mapa en vivo, rutas, 3D, guía y plan | ✅ Implementado (la vista 3D usa teselas de Google si hay clave; si no, escena estilizada) |
+| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (323 tests) |
+| Portada, hermandades, mapa en vivo, rutas, 3D, guía y plan | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
+| Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
+| Mapa en vivo | ✅ Línea de tiempo compacta, leyenda con interruptor por cofradía, 3D/Capas arriba a la derecha, sin cortes ni carrera dibujados (pero activos en el planificador), ruta pendiente con opción de verla completa, etiquetas con escudo, panel minimalista y modelos 3D reales de nazareno y paso en la vista 3D |
+| Panel de administración PGlite + Drizzle | ✅ MVP: edición, importación JSON, auditoría y publicación en vivo |
+| Despliegue | ✅ Dockerfile multi-etapa, Compose con volumen persistente, healthcheck, `TZ` de Madrid y guía de producción |
+| Rutas ORS/Valhalla + fallback local, «llegar a tiempo», meteo por cofradía, avisos in-app y Web Push | ✅ MVP |
+| E2E y CI | ✅ 94 pruebas Playwright (71 funcionales + 23 de accesibilidad con axe), Lighthouse y workflow de GitHub Actions |
+| Lighthouse | ✅ Portada, mapa, rutas, programa y guía EN con 100 en accesibilidad, SEO y buenas prácticas; rendimiento 96–100 |
+| Seguridad de API | ✅ Límite por IP con proxy de confianza, validación de endpoints push (anti-SSRF), límite de cuerpo y zona horaria fija |
+| Ahorro de batería | ✅ Automático al 20 % o manual; reloj espaciado, sin animaciones y con la pestaña oculta en pausa |
+| Pasaporte cofrade | ✅ Sellos locales, progreso por día, pasos vistos, siete logros, compartir y tarjeta PNG; sincronización entre pestañas |
+| Guía familiar | ✅ Quién es quién en el cortejo, juego de verdadero/falso con explicaciones, puntos tranquilos y consejos |
+| Avisos ciudadanos | ✅ Formulario anónimo, límite por IP, cola de moderación en el panel, publicación 6 h y retirada |
+| Aviso de proximidad | ✅ «Cerca de mí» vibra y avisa cuando una cofradía del plan pasa a menos de 150 m; ubicación solo local |
+| Accesibilidad PMR | ✅ Zonas reservadas, 71 plazas adaptadas, aseos con cabina PMR y 7 pasos de peatones con enlaces al mapa |
+| Lectura fácil | ✅ Texto grande (118,75 %) y alto contraste persistidos en el dispositivo; disponibles en `/accesible` y en el reloj |
+| Carteles y QR | ✅ Generador de QR SVG para mapa, ficha, punto, plan o pasaporte, con temas claro/oscuro y descarga |
+| Internacional | ✅ Guías breves EN/FR con `hreflang`, etiqueta, saetas, madrugada, movilidad y accesibilidad |
+| Llegada | ✅ `/llegar` con aparcamientos, tiempos a pie, rutas precargadas, taxi, tren y enlace a plazas PMR |
+| Programa impreso | ✅ `/programa` en blanco, por días, con QR al mapa y CSS de impresión que oculta la shell |
+| Analítica de avisos | ✅ `/admin/analitica` con recuentos por tipo, estado, punto, hora y día; sin datos personales |
+| Versiones publicadas | ✅ `/admin/publicaciones` con diff por campo, restauración como versión nueva y borrador alineado; sin perder historial |
+| Auditoría | ✅ `/admin/auditoria` paginada y filtrable: acción, entidad, autor, fecha y antes/después; solo lectura |
+| Plan compartido | ✅ `/plan?cofradias=…` con validación, confirmación, portapapeles y Web Share |
+| API con tokens | ✅ `/admin/tokens`: solo lectura, hash SHA-256, límite por minuto, usos y revocación inmediata |
+| Rendimiento: `CofradiaResumen` sin geometrías en portada, listado, plan y rutas; mapa por día | ✅ Portada 509 KB, listado 517 KB, rutas 564 KB, mapa 554 KB (antes ~1,07-1,12 MB) |
 | Datos oficiales | ⏳ Depende del acuerdo con el Consejo (Fase 1) |
-| GPS real, backend, panel, push | 💡 Propuesto (Fases 2–4) |
+| GPS real y multiusuario | 💡 Siguiente fase |
 
 Este repositorio se desarrolla por fases y en paralelo; es normal encontrar partes en integración. Antes de desplegar, ejecuta `npm run typecheck` y `npm test`: son los dos controles de calidad de referencia. El estado detallado y las fechas están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -271,9 +527,12 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 **Otras limitaciones honestas:**
 
 - **No hay GPS.** Las posiciones se interpolan entre hitos del recorrido según los horarios. La app lo indica con el aviso de "datos de demostración" y el reloj en modo simulación.
-- **Los cortes son estimaciones** (carrera oficial y obras de ejemplo, más un radio de 130 m alrededor de cada cortejo). No sustituyen a la señalización ni a las indicaciones de la Policía Local.
-- **El planificador de rutas** usa un grafo peatonal simplificado de 45 nodos, no el callejero completo de Jerez. Las rutas son orientativas.
-- **El 3D** usa teselas de Google (si hay clave) o una escena estilizada. No es un levantamiento del Ayuntamiento.
+- **Los cortes son estimaciones**: la carrera oficial se modela como un corredor cerrado toda la jornada, con huecos en los pasos de peatones; cada cortejo corta solo el tramo que ocupa, con un margen configurable desde **/admin/ajustes** (`NEXT_PUBLIC_CORTE_MARGEN_MIN` como valor inicial, 10 minutos por defecto). No sustituyen a la señalización ni a las indicaciones de la Policía Local.
+- **El planificador de rutas** usa ORS (`foot-walking`/`wheelchair`, `avoid_polygons`) cuando hay `ORS_API_KEY`; sin clave usa **Valhalla** con el callejero de OpenStreetMap y, solo si ambos fallan, el grafo peatonal simplificado de 45 nodos. La carrera oficial se ha corregido al eje real **Plaza Aladro → Asunción → Catedral**.
+- **«Llegar a tiempo»** cruza el recorrido de cada cofradía con el destino elegido y muestra la hora de paso de la cabeza y del último paso. La recomendación de salida es una estimación sobre los horarios oficiales: el cortejo puede retrasarse.
+- **El cortejo** se modela con la cruz de guía en la cabeza y el último paso en la cola. La salida y la recogida oficiales son las de la cruz; el encierro completo es el del último paso.
+- **El 3D** usa la ciudad real solo si configuras una fuente: con `NEXT_PUBLIC_CESIUM_ION_TOKEN` (gratis, sin tarjeta) intenta Google Photorealistic 3D Tiles y, si se agota la cuota, OSM Buildings; con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` usa la clave propia de Google. Sin nada de eso dibuja una escena estilizada (callejero OSM hasta su zoom máximo 19 + edificios esquemáticos). Ninguna de las tres es un levantamiento del Ayuntamiento. En `/mapa`, «Ciudad en 3D» extruye las huellas del mapa base: es la versión 2,5D tipo OSM Buildings, no fotogrametría.
+- **El mapa en vivo** permite compartir el «momento» (día y hora simulados) por enlace: `/mapa?dia=sabado-santo&hora=21:10`. La ubicación del usuario no sale del dispositivo salvo que la comparta con el formulario de avisos.
 - **No es un canal de emergencia.** Ante cualquier incidencia, llama al **112** o sigue las indicaciones de los servicios municipales.
 - **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Los emojis de las hermandades sustituyen provisionalmente a escudos e imágenes con derechos. Detalle en [docs/DATOS.md §10](docs/DATOS.md).
 
@@ -285,7 +544,8 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 |---|---|---|
 | `spawn EPERM` al ejecutar `next dev` o `next build` | El proceso se lanza dentro de un sandbox que bloquea procesos hijos (p. ej. un agente o CI restringido). | Ejecuta el comando en una terminal normal. Como alternativa, `npm run build && npm run start` funciona sin el paso de tipos. |
 | El mapa aparece en negro | No se pudieron descargar el estilo o las teselas de CARTO/OpenFreeMap (red corporativa o sin conexión). | La app prueba tres estilos en cascada y termina con un fondo nocturno propio; comprueba la consola y la red. |
-| La vista 3D dice «Modo estilizado» | No hay `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` o la clave no es válida. | Es el comportamiento esperado. Sigue `docs/GOOGLE-3D-TILES.md`; la app funciona igual en modo demostración. |
+| La vista 3D dice «Modo estilizado» | No hay `NEXT_PUBLIC_CESIUM_ION_TOKEN` ni `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, o la credencial no es válida. | Es el comportamiento esperado. Para activar la ciudad real gratis, sigue la sección 2 de `docs/GOOGLE-3D-TILES.md` (Cesium ion, sin tarjeta). |
+| La vista 3D dice «OSM Buildings» | La cuota gratuita de Google 3D Tiles en Cesium ion se ha agotado o el asset no está disponible. | Es el descenso automático previsto. Se renueva el día 1; mientras tanto, OSM Buildings sigue siendo gratis. |
 | `public/cesium` o `public/maplibre` vacíos | El `postinstall` no se ejecutó (p. ej. instalación con `--ignore-scripts`). | `node scripts/copy-cesium.mjs`. |
 | Los tipos no se comprueban en `next build` | El build tiene `typescript.ignoreBuildErrors` por compatibilidad con sandboxes. | `npm run typecheck` (o elimina esa opción en un CI normal). |
 

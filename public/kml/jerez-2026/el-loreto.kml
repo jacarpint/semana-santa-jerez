@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>El Loreto · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Viernes Santo
+Horario, itinerario y detalles de la Hermandad de Loreto de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-loreto-2026_0_2006290772.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[El Loreto · Ida (13 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1348405,36.6851631,0 -6.1348523,36.6850903,0 -6.1350507,36.6851333,0 -6.1344714,36.6868884,0 -6.1345733,36.6869099,0 -6.1350239,36.6869056,0 -6.1358232,36.6875982,0 -6.135909,36.6875638,0 -6.1361773,36.687723,0 -6.1362926,36.687538,0 -6.1363087,36.6875122,0 -6.1363275,36.6874907,0 -6.1363409,36.6874703,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[El Loreto · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[El Loreto · Vuelta (57 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413094,36.6818215,0 -6.1414971,36.6819871,0 -6.1415293,36.6821119,0 -6.1414837,36.6822001,0 -6.1415132,36.6822947,0 -6.1412825,36.6824259,0 -6.141009,36.682456,0 -6.1407273,36.6825894,0 -6.1409044,36.682869,0 -6.1405664,36.6830368,0 -6.1405423,36.683097,0 -6.1406844,36.6833831,0 -6.1409312,36.6835165,0 -6.1411377,36.6836434,0 -6.1410492,36.6837036,0 -6.1409017,36.6838004,0 -6.1409124,36.6839338,0 -6.1408856,36.6840435,0 -6.1408588,36.6842414,0 -6.1408641,36.6844522,0 -6.1408561,36.6845619,0 -6.1407863,36.6845812,0 -6.1406764,36.6845769,0 -6.1405423,36.6845597,0 -6.1399146,36.6844393,0 -6.1394935,36.6843296,0 -6.1393004,36.684265,0 -6.1390804,36.6841231,0 -6.139,36.684037,0 -6.1389946,36.683994,0 -6.1386969,36.6840564,0 -6.1386955,36.6840757,0 -6.1386942,36.6840984,0 -6.1387077,36.6841489,0 -6.1387305,36.6842327,0 -6.1387049,36.6842715,0 -6.1385386,36.6845533,0 -6.1384716,36.6846522,0 -6.1380585,36.6850093,0 -6.137801,36.6853039,0 -6.1376455,36.6856223,0 -6.1374443,36.6860374,0 -6.1374228,36.6861062,0 -6.1371788,36.6861342,0 -6.1371627,36.6867881,0 -6.1371573,36.6869774,0 -6.1367282,36.6868999,0 -6.1365672,36.6870032,0 -6.1362239,36.6868913,0 -6.135784,36.6868225,0 -6.1350705,36.6868956,0 -6.1349633,36.6868483,0 -6.1351349,36.6861471,0 -6.135548,36.6851663,0 -6.1346199,36.6850415,0 -6.1346179,36.6851354,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 17:50 h.
+Último paso: 18:05 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1348405,36.6851631,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:45 h.
+Último paso: 19:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 20:05 h.
+Último paso: 20:20 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:40 h.
+Último paso: 20:55 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:50 h.
+Último paso: 21:05 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 22:50 h.
+Último paso: 23:05 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1346179,36.6851354,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

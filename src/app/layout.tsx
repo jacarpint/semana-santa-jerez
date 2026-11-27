@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SimClockProvider } from "@/lib/sim-clock";
+import { SaveModeProvider } from "@/lib/save-mode";
+import { ModoCalleProvider } from "@/lib/modo-calle";
 import { TopNav } from "@/components/shell/TopNav";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { Footer } from "@/components/shell/Footer";
 import { ClockBar } from "@/components/shell/ClockBar";
+import { OfflineNotice } from "@/components/shell/OfflineNotice";
 import { PwaRegister } from "@/components/shell/PwaRegister";
+import { PwaUpdateNotice } from "@/components/shell/PwaUpdateNotice";
+import { AtajoBusqueda } from "@/components/shell/AtajoBusqueda";
+import { SITE_URL } from "@/lib/site-url";
+import { scriptPreferenciasLectura } from "@/lib/display-prefs";
 
 const SITE = "Carrera Oficial · Semana Santa de Jerez";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://carrera-oficial-jerez.es";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s · Carrera Oficial Jerez`,
   },
   description:
-    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento en vivo, rutas sin cortes y experiencia 3D sobre Google Photorealistic 3D Tiles.",
+    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento en vivo, rutas sin cortes y ciudad en 3D sobre mapas de OpenStreetMap.",
   applicationName: SITE,
   manifest: "/manifest.webmanifest",
   keywords: [
@@ -48,10 +54,59 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/**
+ * Recuperación automática ante módulos JS en caché de un build anterior.
+ * Se ejecuta antes de cargar el bundle: si la sesión anterior detectó el error
+ * «module factory is not available», limpia el service worker y las cachés y
+ * recarga una sola vez. No toca los ajustes de lectura ni los datos del plan.
+ */
+const SCRIPT_RECUPERACION_SW = `
+(function () {
+  try {
+    var clave = 'carrera-oficial:recuperar-sw';
+    if (sessionStorage.getItem(clave) === '1') {
+      sessionStorage.removeItem(clave);
+      var limpiar = Promise.resolve();
+      if ('serviceWorker' in navigator) {
+        limpiar = navigator.serviceWorker.getRegistrations()
+          .then(function (registros) {
+            return Promise.all(registros.map(function (registro) { return registro.unregister(); }));
+          })
+          .catch(function () {});
+      }
+      limpiar
+        .then(function () {
+          return 'caches' in window
+            ? caches.keys().then(function (claves) {
+                return Promise.all(claves.map(function (claveCache) { return caches.delete(claveCache); }));
+              }).catch(function () {})
+            : null;
+        })
+        .then(function () { window.location.reload(); });
+      return;
+    }
+    function sospechoso(texto) {
+      return /module factory is not available|Failed to fetch dynamically imported module/i.test(String(texto));
+    }
+    window.addEventListener('error', function (evento) {
+      if (sospechoso(evento.message)) sessionStorage.setItem(clave, '1');
+    });
+    window.addEventListener('unhandledrejection', function (evento) {
+      var razon = evento.reason && evento.reason.message ? evento.reason.message : evento.reason;
+      if (sospechoso(razon)) sessionStorage.setItem(clave, '1');
+    });
+  } catch (error) {}
+})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_RECUPERACION_SW }} />
+        <script
+          // Aplica alto contraste / texto grande antes del primer pintado.
+          dangerouslySetInnerHTML={{ __html: scriptPreferenciasLectura() }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -60,18 +115,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-dvh bg-night-950 bg-aurora">
-        <SimClockProvider>
-          <div className="relative flex min-h-dvh flex-col">
-            <TopNav />
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-24 sm:px-6 lg:px-8 lg:pb-16">
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <BottomNav />
-          <ClockBar />
-          <PwaRegister />
-        </SimClockProvider>
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-night-900 focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-cream focus:ring-2 focus:ring-gold-400 focus:ring-offset-2 focus:ring-offset-night-950"
+        >
+          Saltar al contenido
+        </a>
+        <SaveModeProvider>
+          <ModoCalleProvider>
+            <SimClockProvider>
+              <div className="relative flex min-h-dvh flex-col">
+                <TopNav />
+                <main
+                  id="contenido"
+                  // El enlace "Saltar al contenido" mueve el foco aquí: sin
+                  // tabIndex, algunos navegadores no lo transfieren y el
+                  // siguiente Tab vuelve a la cabecera.
+                  tabIndex={-1}
+                  className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-24 focus:outline-none sm:px-6 lg:px-8 lg:pb-16"
+                >
+                  <OfflineNotice />
+                  {children}
+                </main>
+                <Footer />
+              </div>
+              <BottomNav />
+              <ClockBar />
+              <PwaRegister />
+              <PwaUpdateNotice />
+              <AtajoBusqueda />
+            </SimClockProvider>
+          </ModoCalleProvider>
+        </SaveModeProvider>
       </body>
     </html>
   );

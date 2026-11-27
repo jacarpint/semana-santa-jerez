@@ -14,32 +14,43 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  ArrowRight,
+  Check,
   ChevronDown,
   ChevronUp,
-  Compass,
-  Construction,
+  Crosshair,
+  FastForward,
   LocateFixed,
   Maximize2,
   Minus,
   Plus,
   Radio,
+  Route,
+  Share2,
 } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
-import { getEstadoEnVivo } from "@/lib/simulator";
-import type { CorteActivo } from "@/lib/data/streets";
-import { getCofradia, getCofradiasByDay } from "@/lib/data/cofradias";
-import { POINTS, PUNTOS_RECOMENDADOS } from "@/lib/data/places";
-import { getDay } from "@/lib/demo-clock";
-import type { Punto, PuntoRecomendado } from "@/lib/types";
-import { getDiaSnapshot } from "@/lib/live/snapshot";
+import { getEstadoEnVivo, getCofradiasEnLaCalle, getProximoHito } from "@/lib/simulator";
+import { getCortesActivos } from "@/lib/cortes";
+import { DEMO_DAYS, getDay } from "@/lib/demo-clock";
+import { distanciaCortejo } from "@/lib/proximity";
+import type {
+  Cofradia,
+  CofradiaAgenda,
+  CorteActivo,
+  DayId,
+  LatLng,
+  Punto,
+  PuntoRecomendado,
+} from "@/lib/types";
+import type { PuntoMapa } from "@/lib/live/snapshot";
+import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { fmtHora, fmtMinutos } from "@/lib/format";
-import { Badge, DemoNotice, EmptyState } from "@/components/ui";
+import { Badge, DemoNotice } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { TimeScrubber } from "@/components/map/TimeScrubber";
 import { CAPAS_POR_DEFECTO, MapLegend, type CapasVisibles } from "@/components/map/MapLegend";
-import { LiveFeed } from "@/components/map/LiveFeed";
-import { ClosureList } from "@/components/map/ClosureList";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
+import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import type { LiveMapHandle } from "@/components/map/LiveMap";
 
 const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
@@ -54,7 +65,13 @@ const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
   ),
 });
 
-type Pestana = "vivas" | "cortes" | "ficha";
+interface MapaDia {
+  day: DayId;
+  fecha: string;
+  cofradias: Cofradia[];
+  puntos: PuntoMapa[];
+  agenda: CofradiaAgenda[];
+}
 
 export default function MapaPage() {
   return (
@@ -64,19 +81,36 @@ export default function MapaPage() {
   );
 }
 
-function CargandoMapa() {
+function CargandoMapa({
+  error = false,
+  onReintentar,
+}: {
+  error?: boolean;
+  onReintentar?: () => void;
+}) {
   return (
     <section className="fixed inset-0 z-10 grid place-items-center bg-night-900" aria-label="Cargando el mapa en vivo">
-      <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cream/60">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
-        Preparando el seguimiento en vivo…
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-cream/60">
+        <div className="flex items-center gap-3">
+          {!error && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
+          )}
+          {error
+            ? "No se han podido cargar los recorridos. Comprueba tu conexión."
+            : "Preparando el seguimiento en vivo…"}
+        </div>
+        {error && onReintentar && (
+          <button type="button" onClick={onReintentar} className="btn-outline min-h-10 px-4 py-2 text-xs">
+            Reintentar
+          </button>
+        )}
       </div>
     </section>
   );
 }
 
 function MapaContenido() {
-  const { now, day, isDemo, mode, label, setSimulated, advanceMinutes } = useSimClock();
+  const { now, day, isDemo, mode, label, clock, setSimulated, advanceMinutes } = useSimClock();
   const mapaRef = useRef<LiveMapHandle | null>(null);
   const searchParams = useSearchParams();
   const parametrosAplicadosRef = useRef("");
@@ -85,33 +119,145 @@ function MapaContenido() {
   const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
   const [seguir, setSeguir] = useState(false);
   const [hojaAbierta, setHojaAbierta] = useState(false);
-  const [pestana, setPestana] = useState<Pestana>("vivas");
   const [capas, setCapas] = useState<CapasVisibles>(CAPAS_POR_DEFECTO);
   const [estiloIndex, setEstiloIndex] = useState(0);
+  const [vista3d, setVista3d] = useState(false);
+  const [rutaCompleta, setRutaCompleta] = useState(false);
+  const [ocultas, setOcultas] = useState<string[]>([]);
+  const [margenCorteMin, setMargenCorteMin] = useState(MARGEN_CORTE_MIN);
+  const [miUbicacion, setMiUbicacion] = useState<LatLng | null>(null);
+  const [ubicacionEstado, setUbicacionEstado] = useState<
+    "inactiva" | "pidiendo" | "lista" | "denegada" | "error"
+  >("inactiva");
+  const [enlaceCopiado, setEnlaceCopiado] = useState(false);
+  const [intentoCarga, setIntentoCarga] = useState(0);
   const [puntoDestacado, setPuntoDestacado] = useState<{
     punto: Punto;
     recomendado?: PuntoRecomendado;
   } | null>(null);
 
-  const snapshot = useMemo(() => getDiaSnapshot(day, now), [day, now]);
+  // El margen de los cortes se edita en /admin/ajustes y se lee al cargar.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/configuracion", { signal: controller.signal })
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos: { margenCorteMin?: unknown } | null) => {
+        if (typeof datos?.margenCorteMin === "number") {
+          setMargenCorteMin(datos.margenCorteMin);
+        }
+      })
+      .catch(() => {
+        // Sin configuración se mantiene el valor de entorno.
+      });
+    return () => controller.abort();
+  }, []);
+
+  const [datosMapa, setDatosMapa] = useState<MapaDia | null>(null);
+  const [errorMapa, setErrorMapa] = useState(false);
+
+  // Los recorridos completos se piden por día: el navegador no descarga los
+  // hitos de las 46 cofradías para pintar una sola jornada.
+  useEffect(() => {
+    const controller = new AbortController();
+    setDatosMapa(null);
+    setErrorMapa(false);
+    // Si la petición se cuelga, mostrar el estado de error con reintento en vez
+    // de dejar el mapa para siempre en «Preparando el seguimiento…».
+    const temporizador = window.setTimeout(() => {
+      setErrorMapa(true);
+      controller.abort();
+    }, 12_000);
+    fetch(`/api/mapa?day=${day}`, { signal: controller.signal })
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos: MapaDia | null) => {
+        window.clearTimeout(temporizador);
+        if (datos) setDatosMapa(datos);
+        else setErrorMapa(true);
+      })
+      .catch((error) => {
+        window.clearTimeout(temporizador);
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setErrorMapa(true);
+      });
+    return () => {
+      window.clearTimeout(temporizador);
+      controller.abort();
+    };
+  }, [day, intentoCarga]);
+
+  const cofradiasDelDia = useMemo(() => datosMapa?.cofradias ?? [], [datosMapa]);
+  const vivos = useMemo(
+    () => getCofradiasEnLaCalle(cofradiasDelDia, now),
+    [cofradiasDelDia, now],
+  );
+  const cortes = useMemo(
+    () => getCortesActivos(now, cofradiasDelDia, margenCorteMin),
+    [cofradiasDelDia, now, margenCorteMin],
+  );
+  const siguiente = useMemo(
+    () => (datosMapa ? getProximoHito(datosMapa.agenda, now) : null),
+    [datosMapa, now],
+  );
+
+  const snapshot = useMemo(
+    () => ({
+      day,
+      cofradias: cofradiasDelDia,
+      vivos,
+      cortes,
+      puntos: datosMapa?.puntos ?? [],
+      siguiente,
+      enCarrera: vivos.filter((vivo) => vivo.estado === "en-carrera").length,
+    }),
+    [day, cofradiasDelDia, vivos, cortes, datosMapa, siguiente],
+  );
 
   // Al cambiar de día, una cofradía seleccionada puede dejar de existir.
   useEffect(() => {
-    if (seleccionadaId && !getCofradiasByDay(day).some((c) => c.id === seleccionadaId)) {
+    if (seleccionadaId && !cofradiasDelDia.some((c) => c.id === seleccionadaId)) {
       setSeleccionadaId(null);
       setSeguir(false);
     }
-  }, [day, seleccionadaId]);
+  }, [cofradiasDelDia, seleccionadaId]);
 
   const cofradiaSeleccionada = useMemo(
-    () => (seleccionadaId ? getCofradiasByDay(day).find((c) => c.id === seleccionadaId) ?? null : null),
-    [day, seleccionadaId],
+    () => (seleccionadaId ? cofradiasDelDia.find((c) => c.id === seleccionadaId) ?? null : null),
+    [cofradiasDelDia, seleccionadaId],
   );
 
   const vivoSeleccionada = useMemo(
     () => (cofradiaSeleccionada ? getEstadoEnVivo(cofradiaSeleccionada, now) : null),
     [cofradiaSeleccionada, now],
   );
+
+  // Momento compartido: /mapa?dia=sabado-santo&hora=21:10. Se aplica una sola
+  // vez al abrir el enlace para no pisar lo que haga el usuario después.
+  const momentoAplicadoRef = useRef(false);
+  useEffect(() => {
+    if (momentoAplicadoRef.current) return;
+    const diaParam = searchParams.get("dia");
+    const horaParam = searchParams.get("hora");
+    if (!diaParam && !horaParam) return;
+    momentoAplicadoRef.current = true;
+    const diaValido = DEMO_DAYS.find((opcion) => opcion.id === diaParam)?.id;
+    const horaValida =
+      horaParam && /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam) ? horaParam : undefined;
+    if (!diaValido && !horaValida) return;
+    setSimulated({
+      ...(diaValido ? { day: diaValido } : {}),
+      ...(horaValida ? { time: horaValida } : {}),
+    });
+  }, [searchParams, setSimulated]);
+
+  // Vista 3D compartida: /mapa?vista=3d (y /3d, que redirige aquí). Se aplica
+  // una sola vez para no pisar lo que el usuario elija después.
+  const vistaUrlAplicadaRef = useRef(false);
+  useEffect(() => {
+    if (vistaUrlAplicadaRef.current) return;
+    if (searchParams.get("vista") !== "3d") return;
+    vistaUrlAplicadaRef.current = true;
+    setVista3d(true);
+  }, [searchParams]);
 
   // Enlaces externos: /mapa?cofradia=<slug>&point=<pointId>
   useEffect(() => {
@@ -120,27 +266,49 @@ function MapaContenido() {
     if (!slug && !pointId) return;
     const clave = `${slug ?? ""}|${pointId ?? ""}`;
     if (parametrosAplicadosRef.current === clave) return;
-    parametrosAplicadosRef.current = clave;
+    if (!datosMapa) return;
+    // Si el enlace trae una hora explícita, se respeta: es un "momento".
+    const horaParam = searchParams.get("hora");
+    const horaCompartida =
+      horaParam && /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam) ? horaParam : null;
 
     if (slug) {
-      const cofradia = getCofradia(slug);
+      const enAgenda = datosMapa.agenda.find((c) => c.slug === slug);
+      if (enAgenda && enAgenda.dia !== datosMapa.day) {
+        // La cofradía es de otro día: primero movemos el reloj y esperamos
+        // a que lleguen sus recorridos.
+        setSimulated({
+          day: enAgenda.dia,
+          time: horaCompartida ?? getDay(enAgenda.dia).horaSugerida,
+        });
+        return;
+      }
+      const cofradia = datosMapa.cofradias.find((c) => c.slug === slug);
       if (cofradia) {
-        setSimulated({ day: cofradia.dia, time: getDay(cofradia.dia).horaSugerida });
+        parametrosAplicadosRef.current = clave;
+        setSimulated({
+          day: cofradia.dia,
+          time: horaCompartida ?? getDay(cofradia.dia).horaSugerida,
+        });
         setSeleccionadaId(cofradia.id);
         setSeguir(true);
-        setPestana("ficha");
         centrarUrlPendienteRef.current = true;
       }
     }
 
     if (pointId) {
-      const recomendado =
-        PUNTOS_RECOMENDADOS.find((r) => r.id === pointId) ??
-        PUNTOS_RECOMENDADOS.find((r) => r.pointId === pointId);
-      const punto = POINTS.find((p) => p.id === pointId) ?? (recomendado ? POINTS.find((p) => p.id === recomendado.pointId) : undefined);
-      if (punto) setPuntoDestacado({ punto, recomendado });
+      const encontrado = datosMapa.puntos.find(
+        ({ punto, recomendado }) => punto.id === pointId || recomendado.id === pointId,
+      );
+      if (encontrado) {
+        parametrosAplicadosRef.current = clave;
+        setPuntoDestacado({
+          punto: encontrado.punto,
+          recomendado: encontrado.recomendado,
+        });
+      }
     }
-  }, [searchParams, setSimulated]);
+  }, [searchParams, setSimulated, datosMapa]);
 
   // Si venimos de un enlace con cofradía, encuadramos su recorrido en cuanto
   // el mapa está montado (el módulo de MapLibre se carga en diferido).
@@ -161,18 +329,23 @@ function MapaContenido() {
     return () => window.clearInterval(intervalo);
   }, [cofradiaSeleccionada]);
 
+  const alternarCofradia = (id: string) => {
+    setOcultas((prev) => (prev.includes(id) ? prev.filter((entrada) => entrada !== id) : [...prev, id]));
+    if (seleccionadaId === id) {
+      setSeleccionadaId(null);
+      setSeguir(false);
+    }
+  };
+
   const seleccionar = (id: string | null) => {
     setSeleccionadaId(id);
     if (id) {
       setSeguir(true);
-      setPestana("ficha");
       setHojaAbierta(true);
     } else {
       setSeguir(false);
     }
   };
-
-  const cortes: CorteActivo[] = snapshot.cortes;
 
   const centrarEnCorte = (corte: CorteActivo) => {
     mapaRef.current?.centrarEnCorte(corte);
@@ -181,11 +354,84 @@ function MapaContenido() {
 
   const totalCortes = cortes.length;
 
-  const tabs: { id: Pestana; label: string; count?: number; icon: typeof Radio }[] = [
-    { id: "vivas", label: "En la calle", count: snapshot.vivos.length, icon: Radio },
-    { id: "cortes", label: "Cortes", count: totalCortes, icon: Construction },
-    { id: "ficha", label: "Ficha", icon: Compass },
-  ];
+  /** Cofradía en la calle más cercana al usuario (si ha compartido ubicación). */
+  const cercana = useMemo(() => {
+    if (!miUbicacion) return null;
+    let mejor: { nombre: string; distancia: number } | null = null;
+    for (const vivo of vivos) {
+      const distancia = distanciaCortejo(vivo.posicion, vivo.cola, miUbicacion);
+      if (distancia === null) continue;
+      if (!mejor || distancia < mejor.distancia) {
+        mejor = { nombre: vivo.cofradia.nombreCorto, distancia };
+      }
+    }
+    return mejor;
+  }, [vivos, miUbicacion]);
+
+  const pedirUbicacion = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setUbicacionEstado("error");
+      return;
+    }
+    setUbicacionEstado("pidiendo");
+    navigator.geolocation.getCurrentPosition(
+      (posicion) => {
+        setMiUbicacion({ lat: posicion.coords.latitude, lon: posicion.coords.longitude });
+        setUbicacionEstado("lista");
+      },
+      (error) => {
+        setUbicacionEstado(error.code === error.PERMISSION_DENIED ? "denegada" : "error");
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
+    );
+  };
+
+  /**
+   * Comparte el "momento": el enlace lleva día y hora simulados (y la cofradía
+   * seleccionada) para que quien lo abra vea lo mismo que quien lo envía.
+   */
+  const compartirMomento = async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("dia", day);
+    url.searchParams.set("hora", clock);
+    if (cofradiaSeleccionada) url.searchParams.set("cofradia", cofradiaSeleccionada.slug);
+    else url.searchParams.delete("cofradia");
+    if (vista3d) url.searchParams.set("vista", "3d");
+    else url.searchParams.delete("vista");
+    url.searchParams.delete("point");
+    const enlace = url.toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Semana Santa de Jerez · mapa en vivo",
+          text: `${label} · ${snapshot.vivos.length} ${
+            snapshot.vivos.length === 1 ? "cofradía en la calle" : "cofradías en la calle"
+          }`,
+          url: enlace,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(enlace);
+      setEnlaceCopiado(true);
+      window.setTimeout(() => setEnlaceCopiado(false), 2600);
+    } catch {
+      // El usuario canceló el diálogo de compartir o no hay portapapeles.
+    }
+  };
+
+  const estadoUbicacion: Record<typeof ubicacionEstado, string> = {
+    inactiva: "",
+    pidiendo: "Localizándote…",
+    lista: cercana
+      ? `Estás a ${Math.round(cercana.distancia)} m de ${cercana.nombre}`
+      : "Ubicación lista. No hay cortejos cerca ahora mismo.",
+    denegada: "Ubicación no permitida. Puedes seguir usando el mapa.",
+    error: "No se pudo obtener la ubicación.",
+  };
+
+  if (!datosMapa) {
+    return <CargandoMapa error={errorMapa} onReintentar={() => setIntentoCarga((n) => n + 1)} />;
+  }
 
   return (
     <>
@@ -195,8 +441,8 @@ function MapaContenido() {
         <LiveMap
           apiRef={mapaRef}
           className="absolute inset-0"
-          cofradias={snapshot.cofradias}
-          vivos={snapshot.vivos}
+          cofradias={snapshot.cofradias.filter((cofradia) => !ocultas.includes(cofradia.id))}
+          vivos={snapshot.vivos.filter((vivo) => !ocultas.includes(vivo.cofradia.id))}
           cortes={cortes}
           puntos={snapshot.puntos}
           now={now}
@@ -206,8 +452,11 @@ function MapaContenido() {
           capas={capas}
           estiloIndex={estiloIndex}
           onCambiarEstilo={setEstiloIndex}
+          vista3d={vista3d}
           puntoDestacado={puntoDestacado}
+          miUbicacion={miUbicacion}
           panelAbierto={hojaAbierta}
+          rutaCompleta={rutaCompleta}
           onInteraccion={() => setSeguir(false)}
         />
 
@@ -218,23 +467,55 @@ function MapaContenido() {
           {/* Control de tiempo: arriba en móvil, arriba a la izquierda en escritorio */}
           <div
             className={cn(
-              "pointer-events-auto absolute inset-x-2 top-[68px] z-20 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[408px]",
-              hojaAbierta && "max-lg:hidden",
+              "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
+              hojaAbierta && "max-lg:inset-x-3",
             )}
           >
-            <TimeScrubber />
-            <div className="flex justify-end">
+            <TimeScrubber
+              compacto={hojaAbierta}
+              rutaCompleta={rutaCompleta}
+              onRutaCompleta={setRutaCompleta}
+              siguiente={
+                snapshot.siguiente
+                  ? {
+                      minutos: snapshot.siguiente.minutos,
+                      descripcion: snapshot.siguiente.descripcion,
+                    }
+                  : null
+              }
+            />
+          </div>
+
+          {/* Esquina superior derecha: vista 3D, capas y leyenda. */}
+          <div className="absolute right-2 top-[410px] z-40 flex flex-col items-end gap-2 lg:right-6 lg:top-20">
+            <div className="pointer-events-auto">
               <MapLegend
                 capas={capas}
                 onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
                 estiloIndex={estiloIndex}
                 onEstilo={setEstiloIndex}
+                vista3d={vista3d}
+                onVista3d={setVista3d}
               />
             </div>
+            <CofradiaLegend
+              cofradias={cofradiasDelDia}
+              ocultas={ocultas}
+              onToggle={alternarCofradia}
+            />
           </div>
 
           {/* Controles de cámara */}
           <div className="pointer-events-auto absolute right-2 bottom-[172px] z-20 flex flex-col gap-1.5 lg:right-6 lg:bottom-24">
+            <BotonMapa
+              etiqueta={
+                miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"
+              }
+              onClick={pedirUbicacion}
+              activo={miUbicacion !== null}
+            >
+              <Crosshair className="h-4 w-4" aria-hidden />
+            </BotonMapa>
             <BotonMapa etiqueta="Acercar el mapa" onClick={() => mapaRef.current?.zoom(1)}>
               <Plus className="h-4 w-4" aria-hidden />
             </BotonMapa>
@@ -254,16 +535,30 @@ function MapaContenido() {
             )}
           </div>
 
+          {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
+          {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
+            <div className="pointer-events-none absolute bottom-[172px] left-2 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-xl border border-white/10 bg-night-900/90 px-2.5 py-1.5 text-left text-[0.625rem] leading-snug text-cream/70 shadow-lg shadow-black/40 backdrop-blur lg:text-right"
+              >
+                {estadoUbicacion[ubicacionEstado]}
+              </p>
+            </div>
+          )}
+
           {/* Panel lateral / hoja inferior */}
           <aside
             className={cn(
               "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-night-900/95 shadow-2xl shadow-black/60 backdrop-blur-xl transition-transform duration-300 ease-out",
               "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-[62dvh]",
-              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[288px] lg:h-auto lg:w-[408px] lg:rounded-3xl lg:transition-none",
+              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[410px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-3xl lg:transition-none",
               hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.75rem)] lg:translate-y-0",
             )}
             aria-label="Panel de seguimiento en vivo"
-          >            {/* Tirador / resumen (solo móvil) */}
+          >
+            {/* Tirador / resumen (solo móvil) */}
             <button
               type="button"
               onClick={() => setHojaAbierta((valor) => !valor)}
@@ -277,24 +572,15 @@ function MapaContenido() {
                   <Radio className="h-4 w-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-cream">
-                    {cofradiaSeleccionada ? (
-                      <>
-                        {cofradiaSeleccionada.nombreCorto}
-                        <span className="font-normal text-cream/40"> · seleccionada</span>
-                      </>
-                    ) : (
-                      <>
-                        {snapshot.vivos.length}{" "}
-                        {snapshot.vivos.length === 1 ? "cofradía en la calle" : "cofradías en la calle"}
-                        <span className="font-normal text-cream/40"> · {totalCortes} cortes</span>
-                      </>
-                    )}
+                  <span className="block truncate text-sm font-semibold text-cream">
+                    {cofradiaSeleccionada
+                      ? cofradiaSeleccionada.nombreCorto
+                      : `${snapshot.vivos.length} ${snapshot.vivos.length === 1 ? "cofradía" : "cofradías"} en la calle`}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-cream/45">
+                  <span className="mt-0.5 block truncate text-[0.6875rem] text-cream/60">
                     {snapshot.siguiente
                       ? `Siguiente: ${snapshot.siguiente.descripcion} · ${fmtHora(snapshot.siguiente.hora)}`
-                      : "Sin cofradías en la calle. Mueve el reloj."}
+                      : "Mueve el reloj para ver la próxima salida"}
                   </span>
                 </span>
                 <ChevronUp
@@ -304,134 +590,113 @@ function MapaContenido() {
               </span>
             </button>
 
-            {/* Contenido del panel */}
+            {/* Panel minimalista: la cofradía seleccionada y el próximo hito. */}
             <div
               id="panel-vivo"
-              className={cn("flex min-h-0 flex-1 flex-col border-t border-white/[0.06] lg:border-t-0", !hojaAbierta && "hidden lg:flex")}
+              className={cn(
+                "flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.06] px-3 pb-3 pt-3 lg:border-t-0",
+                !hojaAbierta && "hidden lg:flex",
+              )}
             >
-              <div className="hidden items-start justify-between gap-2 px-4 pb-1 pt-4 lg:flex">
+              <div className="mb-2 hidden items-center justify-between gap-2 px-1 lg:flex">
                 <div>
                   <p className="eyebrow">Panel en vivo</p>
-                  <p className="mt-1 font-display text-xl text-cream">{label}</p>
+                  <p className="font-display text-base leading-tight text-cream">{label}</p>
                 </div>
-                <div className="flex flex-col items-end gap-1">
-                  <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
-                  <span className="text-[10px] text-cream/35">{mode === "simulado" ? "Reloj simulado" : "Reloj real"}</span>
-                </div>
+                <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
               </div>
 
-              <div className="flex items-center gap-1 px-3 pt-3" role="tablist" aria-label="Secciones del panel en vivo">
-                {tabs.map((tab) => {
-                  const Icono = tab.icon;
-                  const activa = pestana === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      id={`tab-${tab.id}`}
-                      aria-selected={activa}
-                      aria-controls="panel-vivo-tabpanel"
-                      onClick={() => setPestana(tab.id)}
-                      className={cn(
-                        "focus-ring inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-medium transition",
-                        activa
-                          ? "bg-gold-400/15 text-gold-200 ring-1 ring-gold-400/30"
-                          : "text-cream/50 hover:bg-white/[0.04] hover:text-cream/80",
-                      )}
-                    >
-                      <Icono className="h-3.5 w-3.5" aria-hidden />
-                      {tab.label}
-                      {typeof tab.count === "number" && (
-                        <span className={cn("tabular-nums", activa ? "text-gold-200/70" : "text-cream/35")}>
-                          {tab.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => setHojaAbierta(false)}
-                  className="focus-ring ml-1 hidden rounded-xl p-2 text-cream/40 transition hover:text-cream sm:inline-flex lg:hidden"
-                  aria-label="Cerrar el panel"
-                >
-                  <ChevronDown className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-
-              <div
-                role="tabpanel"
-                id="panel-vivo-tabpanel"
-                aria-label={`Sección ${pestana}`}
-                className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-3"
+              <button
+                type="button"
+                onClick={() => setHojaAbierta(false)}
+                className="focus-ring ml-auto mb-2 rounded-xl p-2 text-cream/50 transition hover:text-cream sm:inline-flex lg:hidden"
+                aria-label="Cerrar el panel"
               >
-                {pestana === "vivas" && (
-                  <div className="space-y-3">
-                    <LiveFeed
-                      vivos={snapshot.vivos}
-                      seleccionadaId={seleccionadaId}
-                      onSeleccionar={seleccionar}
-                      siguiente={snapshot.siguiente}
-                      onIrASalida={() => {
-                        if (snapshot.siguiente) advanceMinutes(Math.max(1, snapshot.siguiente.minutos));
-                      }}
-                    />
-                    {snapshot.vivos.length > 0 && (
-                      <p className="px-1 text-[11px] leading-relaxed text-cream/35">
-                        Toca una cofradía para seguir su cabeza en el mapa. El cortejo se dibuja con los
-                        nazarenos y los pasos según los horarios oficiales de 2026.
-                      </p>
-                    )}
-                  </div>
-                )}
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </button>
 
-                {pestana === "cortes" && (
-                  <div className="space-y-3">
-                    <ClosureList cortes={cortes} onCentrar={centrarEnCorte} />
-                    <p className="px-1 text-[11px] leading-relaxed text-cream/35">
-                      Los cortes fijos son los de la carrera oficial y las obras; los dinámicos se generan
-                      al paso de cada cortejo. La hora de reapertura es una estimación.
-                    </p>
-                  </div>
-                )}
+              {vivoSeleccionada ? (
+                <CofradiaQuickCard
+                  vivo={vivoSeleccionada}
+                  siguiendo={seguir}
+                  onSeguir={() => setSeguir((valor) => !valor)}
+                  onVerRecorrido={() => mapaRef.current?.encuadrarSeleccion()}
+                  onCerrar={() => seleccionar(null)}
+                />
+              ) : (
+                <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+                  <p className="min-w-0 flex-1 text-xs leading-snug text-cream/70">
+                    Toca una etiqueta del mapa para ver su ficha.
+                  </p>
+                  <Link href="/cofradias" className="focus-ring shrink-0 text-[0.6875rem] text-gold-300 hover:text-gold-200">
+                    Hermandades <ArrowRight className="inline h-3 w-3" aria-hidden />
+                  </Link>
+                </div>
+              )}
 
-                {pestana === "ficha" &&
-                  (vivoSeleccionada ? (
-                    <CofradiaQuickCard
-                      vivo={vivoSeleccionada}
-                      siguiendo={seguir}
-                      onSeguir={() => setSeguir((valor) => !valor)}
-                      onVerRecorrido={() => mapaRef.current?.encuadrarSeleccion()}
-                      onCerrar={() => seleccionar(null)}
-                    />
-                  ) : (
-                    <EmptyState
-                      icon={<Compass className="h-5 w-5" aria-hidden />}
-                      title="Selecciona una cofradía"
-                      description="Toca un recorrido en el mapa o una cofradía de la lista para ver su ficha rápida y seguir su cabeza."
-                      action={
-                        <button type="button" onClick={() => setPestana("vivas")} className="btn-outline text-xs">
-                          Ver cofradías en la calle
-                        </button>
-                      }
-                    />
-                  ))}
-              </div>
+              {snapshot.siguiente && (
+                <section className="mt-2 flex shrink-0 items-center gap-2 rounded-xl border border-gold-400/20 bg-gold-400/[0.05] px-3 py-2.5" aria-label="Próximo hito">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-gold-300/80">
+                      Próximo hito
+                    </span>
+                    <span className="block truncate text-xs text-cream">
+                      {snapshot.siguiente.descripcion} · {fmtHora(snapshot.siguiente.hora)} (en {fmtMinutos(snapshot.siguiente.minutos)})
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => advanceMinutes(Math.max(1, snapshot.siguiente!.minutos))}
+                    className="focus-ring inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-gold-400/30 bg-gold-400/10 px-2 text-[0.6875rem] text-gold-200 transition hover:bg-gold-400/20"
+                  >
+                    <FastForward className="h-3.5 w-3.5" aria-hidden /> Ir
+                  </button>
+                </section>
+              )}
 
               <div className="shrink-0 space-y-2 border-t border-white/[0.06] px-3 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={compartirMomento}
+                    className="focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[0.6875rem] font-medium text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+                  >
+                    {enlaceCopiado ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden />
+                    ) : (
+                      <Share2 className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                    )}
+                    {enlaceCopiado ? "Enlace copiado" : "Compartir este momento"}
+                  </button>
+                  <span className="text-[0.625rem] tabular-nums text-cream/60">
+                    {fmtHora(now)} · {day === "sabado-santo" ? "Sábado Santo" : getDay(day).nombreCorto}
+                  </span>
+                </div>
                 <DemoNotice compact />
-                <p className="text-[10px] leading-relaxed text-cream/35">
-                  La posición se calcula con los horarios oficiales de 2026 aplicados a 2027: no es GPS.
-                  {snapshot.siguiente
-                    ? ` Próximo hito: ${snapshot.siguiente.descripcion} en ${fmtMinutos(snapshot.siguiente.minutos)}.`
-                    : ""}
-                  {" "}
-                  <Link href="/rutas" className="font-medium text-gold-300/90 underline-offset-2 hover:underline">
-                    Planifica una ruta sin cortes
-                  </Link>
-                  .
-                </p>
+                <details className="group">
+                  <summary className="focus-ring inline-flex min-h-7 cursor-pointer list-none items-center gap-1.5 rounded-lg text-xs text-cream/60 transition hover:text-cream [&::-webkit-details-marker]:hidden">
+                    <Route className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                    Cómo leer el mapa y estos datos
+                    <ChevronDown className="h-3 w-3 transition group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="space-y-1.5 pt-2 text-xs leading-relaxed text-cream/70">
+                    <p>
+                      Las líneas muestran la ruta que queda por recorrer. Pulsa el icono de ruta del
+                      reloj para ver el itinerario completo.
+                    </p>
+                    <p className="text-cream/60">
+                      La posición se calcula con los horarios oficiales de 2026 aplicados a 2027: no es
+                      GPS.
+                      {snapshot.siguiente
+                        ? ` Próximo hito: ${snapshot.siguiente.descripcion} en ${fmtMinutos(snapshot.siguiente.minutos)}.`
+                        : ""}{" "}
+                      <Link href="/rutas" className="font-medium text-gold-300/90 underline-offset-2 hover:underline">
+                        Planifica una ruta sin cortes
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                </details>
               </div>
             </div>
           </aside>
@@ -451,18 +716,25 @@ function BotonMapa({
   etiqueta,
   onClick,
   children,
+  activo = false,
 }: {
   etiqueta: string;
   onClick: () => void;
   children: ReactNode;
+  /** Resalta el botón cuando su modo está en uso (p. ej. «mi ubicación»). */
+  activo?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={etiqueta}
+      aria-pressed={activo || undefined}
       title={etiqueta}
-      className="focus-ring grid h-9 w-9 place-items-center rounded-xl border border-white/12 bg-night-900/90 text-cream/80 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/40 hover:text-cream"
+      className={cn(
+        "focus-ring grid h-9 w-9 place-items-center rounded-xl border border-white/12 bg-night-900/90 text-cream/80 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/40 hover:text-cream",
+        activo && "border-sky-400/60 text-sky-200 hover:border-sky-300/70",
+      )}
     >
       {children}
     </button>

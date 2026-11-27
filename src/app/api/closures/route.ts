@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
-import { getCortesActivos } from "@/lib/data/streets";
-import { dayDate, getDay, toHHMM } from "@/lib/demo-clock";
+import { comprobarAccesoApi } from "@/lib/api/acceso";
+import { CortesSchema, validarRespuesta } from "@/lib/api/contracts";
+import { getCortesActivos } from "@/lib/cortes";
+import { getCofradiasRuntime } from "@/lib/data/runtime";
+import { cortesConTrazado } from "@/lib/data/streets";
+import { getAjustes } from "@/lib/db/ajustes";
+import { dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
 
 /**
@@ -21,11 +26,31 @@ const DAY_IDS = new Set<string>([
   "domingo-resurreccion",
 ]);
 
-function resolveMoment(searchParams: URLSearchParams): Date {
+/** Fallo del contrato: se registra el detalle y se responde 500 tipado. */
+function respuestaInvalida(detalle: string): NextResponse {
+  console.error(`[api/closures] respuesta_invalida: ${detalle}`);
+  return NextResponse.json(
+    { error: "respuesta_invalida" },
+    {
+      status: 500,
+      headers: {
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": "*",
+      },
+    },
+  );
+}
+
+/**
+ * Momento y día pedidos. El día de la respuesta debe ser el de `?day` (o el que
+ * corresponda a `?at`), no un valor fijo: el cliente lo usa para casar los
+ * cortes con la jornada que está viendo.
+ */
+function resolveMoment(searchParams: URLSearchParams): { when: Date; dayId: DayId } {
   const at = searchParams.get("at");
   if (at) {
     const parsed = new Date(at);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
+    if (!Number.isNaN(parsed.getTime())) return { when: parsed, dayId: dayIdOfDate(parsed) };
   }
   const day = searchParams.get("day");
   const time = searchParams.get("time") ?? "21:10";
@@ -33,28 +58,37 @@ function resolveMoment(searchParams: URLSearchParams): Date {
   const base = dayDate(dayId);
   const [h, m] = time.split(":").map(Number);
   base.setHours(h || 0, m || 0, 0, 0);
-  return base;
+  return { when: base, dayId };
 }
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const when = resolveMoment(searchParams);
-  const cortes = getCortesActivos(when);
+  const acceso = await comprobarAccesoApi(request, "closures");
+  if ("response" in acceso) return acceso.response;
 
-  return NextResponse.json(
-    {
-      source: "simulated",
-      at: when.toISOString(),
-      dia: getDay("sabado-santo").id,
-      hora: toHHMM(when),
-      total: cortes.length,
-      cortes,
+  const { searchParams } = new URL(request.url);
+  const { when, dayId } = resolveMoment(searchParams);
+  const { margenCorteMin } = await getAjustes();
+  const cofradias = await getCofradiasRuntime();
+  const cortes = getCortesActivos(when, cofradias, margenCorteMin);
+
+  const cuerpo = {
+    source: "simulated",
+    at: when.toISOString(),
+    dia: dayId,
+    hora: toHHMM(when),
+    total: cortes.length,
+    // La ruta ya calculaba los cortes con este margen: devolverlo permite al
+    // cliente explicar el tramo ocupado sin pedir /api/configuracion aparte.
+    margenCorteMin,
+    cortes: cortesConTrazado(cortes),
+  };
+
+  const validado = validarRespuesta(CortesSchema, cuerpo);
+  if (!validado.ok) return respuestaInvalida(validado.detalle);
+  return NextResponse.json(validado.datos, {
+    headers: {
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
     },
-    {
-      headers: {
-        "Cache-Control": "no-store",
-        "Access-Control-Allow-Origin": "*",
-      },
-    },
-  );
+  });
 }

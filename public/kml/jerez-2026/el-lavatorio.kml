@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>El Lavatorio · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Martes Santo
+Horario, itinerario y detalles de la Hermandad de Bondad y Misericordia de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-bondad-misericordia-2026_0_2006275052.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[El Lavatorio · Ida (55 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1496946,36.6942482,0 -6.1495594,36.6942048,0 -6.1493877,36.6943769,0 -6.1486286,36.6939123,0 -6.1484918,36.6938155,0 -6.1484918,36.6937209,0 -6.1493662,36.6931251,0 -6.148823,36.6926347,0 -6.1483616,36.6923078,0 -6.1480719,36.6920755,0 -6.1479539,36.6918819,0 -6.1483777,36.6915185,0 -6.1484502,36.6914431,0 -6.1485091,36.6914002,0 -6.1484823,36.6913399,0 -6.1484636,36.6913099,0 -6.1484582,36.6912818,0 -6.1484233,36.6912431,0 -6.1484046,36.6912109,0 -6.1483107,36.691112,0 -6.1482141,36.6910281,0 -6.1481095,36.6908969,0 -6.1478198,36.6906646,0 -6.1471546,36.6902645,0 -6.146291,36.6898344,0 -6.1457331,36.6895032,0 -6.1452932,36.6891805,0 -6.1438555,36.6881395,0 -6.1437268,36.6881997,0 -6.1434639,36.6880492,0 -6.1431367,36.6878599,0 -6.143024,36.6878685,0 -6.1422033,36.6881008,0 -6.141125,36.6885224,0 -6.1408139,36.688303,0 -6.1400414,36.6877524,0 -6.1398107,36.6875115,0 -6.1392046,36.6871243,0 -6.1384321,36.6866468,0 -6.1376435,36.6861607,0 -6.1374718,36.6860833,0 -6.1374343,36.6861005,0 -6.1374182,36.6867673,0 -6.1373753,36.6873652,0 -6.1375081,36.6877367,0 -6.1371636,36.6877641,0 -6.1371448,36.6877555,0 -6.1371475,36.6882846,0 -6.1364796,36.6879598,0 -6.1361283,36.6877834,0 -6.1362732,36.6875662,0 -6.1362946,36.6875361,0 -6.136308,36.6875168,0 -6.1363161,36.6874952,0 -6.1363329,36.6874746,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[El Lavatorio · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[El Lavatorio · Vuelta (71 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413182,36.6818278,0 -6.1415113,36.6820042,0 -6.1415274,36.682116,0 -6.1414791,36.6821999,0 -6.141514,36.6822881,0 -6.1412753,36.6824344,0 -6.1411143,36.6824387,0 -6.1409507,36.682486,0 -6.1407362,36.6825914,0 -6.1409051,36.6828689,0 -6.1406664,36.6829807,0 -6.1405564,36.6830539,0 -6.1405779,36.6831722,0 -6.1407281,36.6834131,0 -6.1408354,36.6834755,0 -6.141117,36.6836239,0 -6.141117,36.6836648,0 -6.1409346,36.6837745,0 -6.1408998,36.683811,0 -6.140889,36.6840519,0 -6.1408595,36.6841681,0 -6.1408542,36.6845553,0 -6.140771,36.6845789,0 -6.1406101,36.6845703,0 -6.139843,36.6844262,0 -6.1396767,36.6843853,0 -6.1394782,36.6843316,0 -6.1392234,36.6842154,0 -6.1390973,36.6841337,0 -6.1389981,36.684024,0 -6.1389954,36.6839939,0 -6.1388425,36.6840304,0 -6.1387004,36.6840541,0 -6.1387299,36.6842391,0 -6.1386387,36.6843595,0 -6.1385126,36.6846262,0 -6.1382283,36.6848542,0 -6.1380781,36.6849833,0 -6.1378421,36.685235,0 -6.1376704,36.6855727,0 -6.1374826,36.6859362,0 -6.1374397,36.6860695,0 -6.137496,36.6860738,0 -6.1378608,36.6862653,0 -6.1383892,36.6865987,0 -6.1392529,36.6871364,0 -6.1399701,36.687613,0 -6.1401311,36.6877765,0 -6.1413112,36.6886024,0 -6.1417994,36.689024,0 -6.1422017,36.6896951,0 -6.1429206,36.6911103,0 -6.1433551,36.6920953,0 -6.1435697,36.6921685,0 -6.1436287,36.6920953,0 -6.1436179,36.6919534,0 -6.1445889,36.6925169,0 -6.1451897,36.6928567,0 -6.145474,36.69259,0 -6.1461285,36.6922029,0 -6.1470404,36.6917297,0 -6.1471638,36.6916738,0 -6.1475393,36.6920007,0 -6.1490234,36.6933272,0 -6.148436,36.6937337,0 -6.1484682,36.6938413,0 -6.1492219,36.6942994,0 -6.1493962,36.694409,0 -6.1496913,36.6941079,0 -6.1497617,36.6941967,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 15:00 h.
+Último paso: 15:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1496946,36.6942482,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:00 h.
+Último paso: 18:10 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:20 h.
+Último paso: 19:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 19:55 h.
+Último paso: 20:05 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:05 h.
+Último paso: 20:15 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 00:40 h.
+Último paso: 00:55 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1497617,36.6941967,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

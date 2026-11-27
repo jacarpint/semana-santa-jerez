@@ -1,0 +1,32 @@
+node_modules
+.next
+.git
+.github
+.vercel
+.data
+.env
+.env.*
+!.env.production.example
+
+# artefactos locales
+test-results
+playwright-report
+.chrome-profile
+.shots
+.tmp
+.npm-cache
+.pnpm-store
+presentacion
+*.tsbuildinfo
+AGENTS.md
+
+# la app solo sirve los Markdown de /docs, no las capturas
+docs/*
+!docs/*.md
+
+# no hacen falta en la imagen
+e2e
+scripts/data/valhalla
+public/cesium
+public/data/temporada
+public/sw.js.map

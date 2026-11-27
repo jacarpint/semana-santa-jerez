@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Footprints, Radio, RotateCcw, Search, X } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
 import { getCofradiaStatus } from "@/lib/status";
-import { getEstadoEnVivo } from "@/lib/simulator";
-import { COFRADIA_DAYS } from "@/lib/data/cofradias";
+import { getEstadoResumen } from "@/lib/simulator";
 import { getDay } from "@/lib/demo-clock";
 import { cn } from "@/lib/cn";
 import { Badge, EmptyState } from "@/components/ui";
-import type { Cofradia, DayId } from "@/lib/types";
+import { BotonAbrirReloj } from "@/components/ui/BotonAbrirReloj";
+import type { CofradiaResumen, DayId } from "@/lib/types";
 import { CofradiaCard } from "./CofradiaCard";
 import { fechaCorta, normalizar } from "./utils";
 
@@ -19,7 +19,14 @@ type FiltroDia = DayId | "todos";
  * Listado de hermandades con filtros de cliente: búsqueda libre, día y
  * "solo en la calle ahora" (según el reloj de la aplicación).
  */
-export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
+export function CofradiasExplorer({
+  cofradias,
+  dias,
+}: {
+  cofradias: CofradiaResumen[];
+  /** Días con carrera oficial, en orden. */
+  dias: DayId[];
+}) {
   const { now, label, isDemo } = useSimClock();
   const [query, setQuery] = useState("");
   const [dia, setDia] = useState<FiltroDia>("todos");
@@ -28,7 +35,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
   const enLaCalle = useMemo(() => {
     const activos = new Set<string>();
     for (const cofradia of cofradias) {
-      const estado = getEstadoEnVivo(cofradia, now).estado;
+      const estado = getEstadoResumen(cofradia, now).estado;
       if (estado === "en-la-calle" || estado === "en-carrera" || estado === "volviendo") {
         activos.add(cofradia.id);
       }
@@ -47,7 +54,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
           cofradia.nombre,
           cofradia.nombreCorto,
           cofradia.templo,
-          ...cofradia.pasos.map((paso) => paso.nombre),
+          ...cofradia.pasosNombres,
         ].join(" "),
       );
       return buscable.includes(q);
@@ -56,7 +63,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
 
   const grupos = useMemo(
     () =>
-      COFRADIA_DAYS.map((dayId) => ({
+      dias.map((dayId) => ({
         dayId,
         info: getDay(dayId),
         cofradias: filtradas.filter((cofradia) => cofradia.dia === dayId),
@@ -120,7 +127,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
             >
               <Radio className={cn("h-3.5 w-3.5", soloCalle && "animate-pulse")} aria-hidden />
               Solo en la calle ahora
-              <Badge tone={soloCalle ? "gold" : "outline"} className="px-2 py-0 text-[10px]">
+              <Badge tone={soloCalle ? "gold" : "outline"} className="px-2 py-0 text-[0.625rem]">
                 {enLaCalle.size}
               </Badge>
             </button>
@@ -140,7 +147,7 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
             >
               Todos los días
             </button>
-            {COFRADIA_DAYS.map((dayId) => {
+            {dias.map((dayId) => {
               const info = getDay(dayId);
               const total = cofradias.filter((cofradia) => cofradia.dia === dayId).length;
               return (
@@ -162,13 +169,13 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
                     aria-hidden
                   />
                   {info.nombreCorto}
-                  <span className="text-[10px] opacity-60">{total}</span>
+                  <span className="text-[0.625rem] opacity-60">{total}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-cream/45">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-cream/45">
             <p aria-live="polite">
               {filtradas.length === 1
                 ? "1 hermandad"
@@ -243,6 +250,15 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
                     </p>
                   </div>
                 </div>
+                <a
+                  href={`/api/calendario?dia=${grupo.dayId}`}
+                  download={`semana-santa-jerez-${grupo.dayId}.ics`}
+                  className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.6875rem] text-cream/60 transition hover:border-gold-400/30 hover:text-cream"
+                  aria-label={`Añadir el día: ${grupo.info.nombre} al calendario`}
+                >
+                  <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+                  Añadir el día
+                </a>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -263,14 +279,17 @@ export function CofradiasExplorer({ cofradias }: { cofradias: Cofradia[] }) {
           title="Ninguna hermandad coincide"
           description={
             soloCalle
-              ? "Según el reloj de la aplicación, ahora mismo no hay ninguna cofradía en la calle con estos filtros. Mueve el reloj desde la barra inferior o quita el filtro."
+              ? "Según el reloj de la aplicación, ahora mismo no hay ninguna cofradía en la calle con estos filtros. Abre el reloj (arriba a la derecha) o quita el filtro."
               : "Prueba con otro nombre, templo, paso o día. También puedes limpiar los filtros para volver a ver todas las hermandades."
           }
           action={
-            <button type="button" onClick={limpiarFiltros} className="btn-outline mt-2">
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              Ver todas las hermandades
-            </button>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              {soloCalle && <BotonAbrirReloj />}
+              <button type="button" onClick={limpiarFiltros} className="btn-outline">
+                <RotateCcw className="h-4 w-4" aria-hidden />
+                Ver todas las hermandades
+              </button>
+            </div>
           }
         />
       )}

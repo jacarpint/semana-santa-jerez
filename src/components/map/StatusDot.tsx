@@ -32,7 +32,7 @@ export function StatusDot({
 }) {
   const tono = TONO_STYLES[TONO_POR_ESTADO[estado]];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-medium", tono.text, className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[0.6875rem] font-medium", tono.text, className)}>
       <span className={cn("h-1.5 w-1.5 rounded-full", tono.dot)} aria-hidden />
       {conEtiqueta ? ETIQUETA_CORTA[estado] : null}
     </span>

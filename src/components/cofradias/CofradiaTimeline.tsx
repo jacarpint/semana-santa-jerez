@@ -2,58 +2,98 @@ import { toHHMM } from "@/lib/demo-clock";
 import { duracionCortejoMin } from "@/lib/horario";
 import { getHitosCofradia } from "@/lib/simulator";
 import { fmtMinutos } from "@/lib/format";
-import type { Cofradia } from "@/lib/types";
+import type { Cofradia, ControlHorario } from "@/lib/types";
+import { Badge } from "@/components/ui";
 
 function minutosEntre(desde: Date, hasta: Date): number {
   return Math.max(0, Math.round((hasta.getTime() - desde.getTime()) / 60_000));
 }
 
 /**
- * Horario de la cofradía como línea temporal vertical:
- * salida → entrada en carrera oficial → salida de la Catedral → encierro.
+ * Horario de la cofradía como línea temporal vertical.
+ *
+ * Distingue siempre la cabeza (cruz de guía) del cierre (último paso): la
+ * salida y la recogida oficiales son las de la cruz, pero el cortejo completo
+ * no termina hasta que entra el último paso.
  */
 export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
-  const { carrera, salida, encierro } = getHitosCofradia(cofradia);
+  const { carrera, salida, salidaUltimoPaso, recogidaCruz, encierro } = getHitosCofradia(cofradia);
   const duracionCortejo = duracionCortejoMin(cofradia);
+  const controles = cofradia.controles;
+
+  const porId = (id: string): ControlHorario | undefined => controles.find((c) => c.id === id);
+  const estacion = controles.find((c) => c.tipo === "estacion");
+  const salidaCarrera =
+    porId("fueraCatedral") ??
+    porId("fueraSanMarcos") ??
+    [...controles].reverse().find((c) => c.tipo === "carrera");
 
   const total = minutosEntre(salida, encierro);
   const ida = minutosEntre(salida, carrera.inicio);
   const enCarrera = minutosEntre(carrera.inicio, carrera.fin);
   const vuelta = minutosEntre(carrera.fin, encierro);
 
+  const horaCola = (control?: ControlHorario) => control?.horaCola ?? null;
+
   const hitos = [
     {
       id: "salida",
       hora: toHHMM(salida),
-      titulo: "Salida del templo",
-      detalle: `Primer nazareno en la calle desde ${cofradia.templo}. La cruz de guía abre el cortejo.`,
+      titulo: "Salida de la cruz de guía",
+      detalle: `Abre el cortejo desde ${cofradia.templo}. El último paso sale a las ${toHHMM(salidaUltimoPaso)}.`,
       color: cofradia.colores.acento,
     },
     {
       id: "carrera-inicio",
       hora: toHHMM(carrera.inicio),
       titulo: "Entrada en la carrera oficial",
-      detalle: `Recogida del cortejo en el Arco del Arenal, ${fmtMinutos(ida)} después de la salida.`,
+      detalle: `Plaza Aladro. La cruz llega a las ${toHHMM(carrera.inicio)}${
+        horaCola(porId("aladro")) ? ` y el último paso, a las ${horaCola(porId("aladro"))}` : ""
+      }. ${fmtMinutos(ida)} después de la salida.`,
       color: cofradia.colores.acento,
+    },
+    {
+      id: "estacion",
+      hora: toHHMM(carrera.estacion),
+      titulo: "Estación de penitencia",
+      detalle: `La cruz llega a las ${toHHMM(carrera.estacion)}${
+        horaCola(estacion) ? ` y el último paso, a las ${horaCola(estacion)}` : ""
+      }.`,
+      color: "#c9a227",
     },
     {
       id: "carrera-fin",
       hora: toHHMM(carrera.fin),
-      titulo: "Estación de penitencia en la Catedral",
-      detalle: `Sale de la Catedral tras ${fmtMinutos(enCarrera)} en la carrera oficial.`,
+      titulo: "Salida de la carrera oficial",
+      detalle: `La cabeza sale a las ${toHHMM(carrera.fin)}${
+        horaCola(salidaCarrera) ? `; el último paso lo hace a las ${horaCola(salidaCarrera)}` : ""
+      }.`,
       color: "#c9a227",
+    },
+    {
+      id: "recogida",
+      hora: toHHMM(recogidaCruz),
+      titulo: "Recogida de la cruz",
+      detalle: `La cruz de guía entra en ${cofradia.templo}. El cortejo aún no ha terminado.`,
+      color: cofradia.colores.acento,
     },
     {
       id: "encierro",
       hora: toHHMM(encierro),
-      titulo: "Encierro en el templo",
-      detalle: `Vuelta al templo: ${fmtMinutos(vuelta)} desde la Catedral. Duración total del cortejo: ${fmtMinutos(total)}.`,
+      titulo: "Encierro del último paso",
+      detalle: `El cortejo completo termina cuando entra el último paso. ${fmtMinutos(vuelta)} desde la salida de la carrera.`,
       color: cofradia.colores.acento,
     },
   ];
 
   return (
     <div className="space-y-5">
+      {cofradia.horario.estimado && (
+        <Badge tone="gold" className="text-[0.625rem]">
+          Carrera oficial estimada: el programa no publica estos controles
+        </Badge>
+      )}
+
       <ol className="relative space-y-5 border-l border-white/10 pl-6">
         {hitos.map((hito) => (
           <li key={hito.id} className="relative">
@@ -84,8 +124,8 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
         <p className="text-xs leading-relaxed text-cream/55">
           El cortejo completo tarda alrededor de{" "}
           <span className="font-semibold text-gold-200">{fmtMinutos(duracionCortejo)}</span> en
-          pasar de la cabeza a la cola por un mismo punto. Por eso, si quieres verlo entero,
-          conviene colocarse con antelación.
+          pasar de la cruz de guía al último paso por un mismo punto. La salida y la recogida
+          oficiales son las de la cruz; el cortejo no se completa hasta que entra el último paso.
         </p>
         <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
           {[
@@ -94,7 +134,7 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
             { label: "Vuelta al templo", valor: fmtMinutos(vuelta) },
           ].map((tramo) => (
             <div key={tramo.label} className="rounded-xl bg-night-950/50 px-2 py-2">
-              <dt className="text-[9px] uppercase tracking-[0.14em] text-cream/35">
+              <dt className="text-[0.5625rem] uppercase tracking-[0.14em] text-cream/35">
                 {tramo.label}
               </dt>
               <dd className="mt-0.5 text-xs font-medium tabular-nums text-cream/80">
@@ -103,6 +143,9 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
             </div>
           ))}
         </dl>
+        <p className="mt-3 text-[0.625rem] leading-relaxed text-cream/60">
+          Duración total en la calle: {fmtMinutos(total)}.
+        </p>
       </div>
     </div>
   );

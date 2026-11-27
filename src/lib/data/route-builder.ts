@@ -13,9 +13,9 @@ export function minutosEntre(desde: string, hasta: string): number {
 export interface RutaSpec {
   /** Lugar donde está el templo y arranca el cortejo. */
   salida: string;
-  /** Templo → entrada en carrera oficial (Arenal). */
+  /** Templo → entrada en carrera oficial (Plaza Aladro). */
   ida: string[];
-  /** Carrera oficial: Arenal → Catedral. */
+  /** Carrera oficial: Plaza Aladro → Asunción → Catedral. */
   carrera: string[];
   /** Catedral → templo (encierro). */
   vuelta: string[];
@@ -71,7 +71,7 @@ export function construirRecorrido(spec: RutaSpec, horario: Horario): Recorrido 
   const duracionTotalMin = hitos[hitos.length - 1].minuto;
   const nombresCalles = dedupe(puntos.map((p) => p.nombre));
 
-  return { hitos, nombresCalles, duracionTotalMin };
+  return { hitos, nombresCalles, callesOficiales: nombresCalles, duracionTotalMin };
 }
 
 function sliceDistancias(distancias: number[], from: number, to: number): number[] {

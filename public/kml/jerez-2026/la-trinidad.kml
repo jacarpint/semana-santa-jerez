@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Trinidad · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Lunes Santo
+Horario, itinerario y detalles de la Hermandad de la Sed de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-sed-2026_0_2006257091.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Trinidad · Ida (68 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1452663,36.6718132,0 -6.1452054,36.6718678,0 -6.1463909,36.6727778,0 -6.145597,36.6735566,0 -6.1453073,36.6739653,0 -6.1447789,36.674744,0 -6.1446153,36.6749592,0 -6.1448032,36.6750635,0 -6.1449748,36.6752184,0 -6.1452323,36.675696,0 -6.1453932,36.6759584,0 -6.1442667,36.6763887,0 -6.1435747,36.6766382,0 -6.1435801,36.6767414,0 -6.143682,36.6769781,0 -6.1439824,36.6772792,0 -6.1442131,36.677589,0 -6.1443043,36.677873,0 -6.1440896,36.6781234,0 -6.1431669,36.6786182,0 -6.1418365,36.6793152,0 -6.1411552,36.6796852,0 -6.1408495,36.679797,0 -6.1405813,36.6798056,0 -6.1401521,36.6797712,0 -6.13968,36.6798572,0 -6.1396532,36.6799519,0 -6.1394547,36.6800078,0 -6.1387895,36.6808596,0 -6.1384599,36.6812798,0 -6.1390899,36.6815695,0 -6.1391436,36.68169,0 -6.1387252,36.6820298,0 -6.1386286,36.6821288,0 -6.1386554,36.6823008,0 -6.1381726,36.6823331,0 -6.1378937,36.6823718,0 -6.1381592,36.6827977,0 -6.1382531,36.6829505,0 -6.1381646,36.6830569,0 -6.1380948,36.6831688,0 -6.1380814,36.6833043,0 -6.1381163,36.6834742,0 -6.1381995,36.6836829,0 -6.1382665,36.6836936,0 -6.1383121,36.6837689,0 -6.1384409,36.6839001,0 -6.1385884,36.6840292,0 -6.1387064,36.6840657,0 -6.1387252,36.6842357,0 -6.1386259,36.6843755,0 -6.1385361,36.684539,0 -6.1384985,36.6846314,0 -6.1380828,36.6849885,0 -6.1379755,36.6850874,0 -6.1377743,36.6853413,0 -6.1376644,36.6855929,0 -6.137541,36.6858166,0 -6.1374256,36.6860575,0 -6.137195,36.6861328,0 -6.1371735,36.6871093,0 -6.137136,36.6878105,0 -6.137136,36.6882837,0 -6.1361221,36.6877804,0 -6.1362132,36.6876213,0 -6.1362455,36.6875653,0 -6.1362777,36.6875137,0 -6.1363141,36.687451,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Trinidad · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Trinidad · Vuelta (59 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413131,36.6818252,0 -6.1415008,36.6820059,0 -6.141525,36.6821135,0 -6.1414874,36.6821931,0 -6.1415035,36.6822856,0 -6.1413023,36.6824232,0 -6.1411226,36.6824426,0 -6.140951,36.6824899,0 -6.1407364,36.6825889,0 -6.1409,36.6828685,0 -6.1410663,36.6828212,0 -6.1412836,36.6827072,0 -6.1415008,36.6825953,0 -6.1419809,36.6824361,0 -6.1422009,36.6823243,0 -6.142512,36.6821307,0 -6.1428607,36.6818769,0 -6.1430431,36.6816661,0 -6.1431665,36.6814553,0 -6.1432416,36.6812316,0 -6.143542,36.6809519,0 -6.1446363,36.6799022,0 -6.1448992,36.6796742,0 -6.1451942,36.6793644,0 -6.1450977,36.6792483,0 -6.1450762,36.6790159,0 -6.1451004,36.6785986,0 -6.1451218,36.678177,0 -6.144757,36.6780286,0 -6.1446095,36.6778414,0 -6.144411,36.6777704,0 -6.1442823,36.677665,0 -6.1441535,36.677437,0 -6.1438209,36.677181,0 -6.1433167,36.676811,0 -6.143204,36.6767078,0 -6.1430592,36.6766131,0 -6.1430324,36.6764324,0 -6.143204,36.6763119,0 -6.143365,36.6762861,0 -6.1434454,36.676299,0 -6.1434893,36.6761504,0 -6.143661,36.6753587,0 -6.1431943,36.6751866,0 -6.1432533,36.6747865,0 -6.1434142,36.6740938,0 -6.1435644,36.6733323,0 -6.1435322,36.6730999,0 -6.1434518,36.6725277,0 -6.1434786,36.6723728,0 -6.1437629,36.6721361,0 -6.1437253,36.6720028,0 -6.143779,36.6718952,0 -6.1438648,36.6718565,0 -6.1440579,36.6718307,0 -6.1442296,36.6717532,0 -6.1446105,36.6713961,0 -6.1450557,36.6717102,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 14:20 h.
+Último paso: 14:20 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1452663,36.6718132,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 17:55 h.
+Último paso: 18:13 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:15 h.
+Último paso: 19:33 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 19:50 h.
+Último paso: 20:08 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:00 h.
+Último paso: 20:18 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 22:40 h.
+Último paso: 23:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1450893,36.67171,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

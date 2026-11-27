@@ -1,5 +1,8 @@
-import { cn } from "@/lib/cn";
-import type { Cofradia } from "@/lib/types";
+﻿import { cn } from "@/lib/cn";
+import type { CofradiaResumen } from "@/lib/types";
+
+/** Campos mínimos para pintar el emblema y la franja de colores. */
+type CofradiaConEmblema = Pick<CofradiaResumen, "colores" | "nombreCorto" | "emblema">;
 
 const TAMANOS = {
   sm: "h-9 w-9 rounded-xl text-base",
@@ -17,7 +20,7 @@ export function CofradiaEmblema({
   tamano = "md",
   className,
 }: {
-  cofradia: Cofradia;
+  cofradia: CofradiaConEmblema;
   tamano?: keyof typeof TAMANOS;
   className?: string;
 }) {
@@ -47,7 +50,7 @@ export function FranjaColores({
   cofradia,
   className,
 }: {
-  cofradia: Cofradia;
+  cofradia: CofradiaConEmblema;
   className?: string;
 }) {
   const { tunica, capirote, acento } = cofradia.colores;
@@ -61,3 +64,4 @@ export function FranjaColores({
     />
   );
 }
+

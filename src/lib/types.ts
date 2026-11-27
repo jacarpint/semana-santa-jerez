@@ -56,14 +56,45 @@ export interface ColoresCofradia {
 }
 
 export interface Horario {
-  /** Hora de salida del templo (HH:MM, hora local). */
+  /** Salida de la cruz de guía (HH:MM, hora local). */
   salida: string;
-  /** Entrada en la carrera oficial, en el Arco del Arenal. */
+  /** Salida del último paso del cortejo (salida + tiempo de paso). */
+  salidaUltimoPaso: string;
+  /** Entrada de la cruz de guía en la carrera oficial (Plaza Aladro). */
   carreraInicio: string;
-  /** Salida de la carrera oficial, en la Catedral. */
+  /** Paso de la cruz de guía por la Plaza de la Asunción, si existe. */
+  carreraAsuncion?: string;
+  /** Estación de penitencia: Catedral o San Marcos. */
+  estacion: string;
+  /** Salida de la cabeza de la carrera oficial (Catedral o San Marcos). */
   carreraFin: string;
-  /** Hora de encierro en el templo. */
+  /** Recogida de la cruz de guía en el templo. */
+  recogidaCruz: string;
+  /** Entrada del último paso en el templo. */
   encierro: string;
+  /**
+   * true si la carrera oficial no venía publicada en los controles y se ha
+   * estimado a partir del itinerario. La UI debe indicarlo.
+   */
+  estimado?: boolean;
+}
+
+export type TipoControlHorario = "salida" | "carrera" | "estacion" | "encierro";
+
+export interface ControlHorario {
+  id: string;
+  nombre: string;
+  tipo: TipoControlHorario;
+  /** Hora de paso de la cruz de guía. */
+  horaCabeza: string;
+  /** Hora de paso del último paso, si el programa la publica. */
+  horaCola: string | null;
+  /** Minutos desde medianoche, ajustados al día de la cofradía (puede superar 1440). */
+  minutoCabeza: number;
+  /** Minutos desde medianoche del último paso, ajustados al día de la cofradía. */
+  minutoCola: number | null;
+  lat?: number;
+  lon?: number;
 }
 
 export interface HitoRecorrido extends LatLng {
@@ -75,8 +106,14 @@ export interface HitoRecorrido extends LatLng {
 export interface Recorrido {
   /** Puntos del itinerario con su minuto de paso (el primero es la salida). */
   hitos: HitoRecorrido[];
-  /** Calles principales del itinerario, en orden. */
+  /** Calles del trazado georreferenciado, en orden. */
   nombresCalles: string[];
+  /**
+   * Itinerario oficial publicado por la hermandad, en orden. Se conserva
+   * separado de la geometría para no perder calles que el geocodificador no
+   * resuelve (Palquillo, Asunción, plazas pequeñas…).
+   */
+  callesOficiales: string[];
   /** Duración total del cortejo desde la salida del primer nazareno. */
   duracionTotalMin: number;
 }
@@ -103,12 +140,56 @@ export interface Cofradia {
   pasos: Paso[];
   horario: Horario;
   recorrido: Recorrido;
+  /** Controles horarios oficiales (cruz de guía y último paso). */
+  controles: ControlHorario[];
   historia: string;
   curiosidades: string[];
   /** Ids de `PUNTOS_RECOMENDADOS`. */
   puntosRecomendados: string[];
   /** Emoji/glifo representativo para listas y leyendas. */
   emblema: string;
+}
+
+/**
+ * Cofradía sin la geometría del recorrido. Es lo que se envía a los
+ * componentes de cliente que solo necesitan horarios, estado en vivo y datos
+ * de tarjeta: así el navegador no descarga los ~500 KB de hitos de las 46
+ * hermandades.
+ */
+export interface CofradiaResumen {
+  id: string;
+  slug: string;
+  nombre: string;
+  nombreCorto: string;
+  dia: DayId;
+  templo: string;
+  /** Punto del mapa (de `POINTS`) donde está el templo. */
+  temploId: string;
+  /** Coordenadas del templo: primer hito del recorrido, si existe. */
+  temploUbicacion: LatLng | null;
+  colores: ColoresCofradia;
+  hermanos: number;
+  nazarenos: number;
+  numeroPasos: number;
+  /** Nombres de los pasos, solo para la búsqueda del listado. */
+  pasosNombres: string[];
+  horario: Horario;
+  /** Solo los campos que necesita el cálculo de estado en vivo. */
+  controles: { nombre: string; minutoCabeza: number }[];
+  emblema: string;
+}
+
+/** Lo mínimo para saber qué está pasando en la calle (portada). */
+export interface CofradiaAgenda {
+  id: string;
+  slug: string;
+  nombreCorto: string;
+  dia: DayId;
+  templo: string;
+  colores: Pick<ColoresCofradia, "tunica" | "acento">;
+  emblema: string;
+  horario: Horario;
+  controles: { nombre: string; minutoCabeza: number }[];
 }
 
 export type EstadoCofradia =
@@ -186,6 +267,8 @@ export interface Corte {
   id: string;
   calle: string;
   edgeIds: string[];
+  /** Trazado real del corte para pintarlo en el mapa. */
+  geometria?: LatLng[];
   /** HH:MM del día de la cofradía. */
   inicio: string;
   fin: string;
@@ -195,7 +278,27 @@ export interface Corte {
   fijo?: boolean;
 }
 
+/** Corte con el estado calculado para un instante concreto. */
+export interface CorteActivo extends Corte {
+  /** Hora estimada de reapertura ("HH:MM") o null si es fijo. */
+  hasta: string | null;
+  cofradiaNombre?: string;
+  /**
+   * Tramos resueltos desde el grafo. Permite pintar los cortes en clientes
+   * que no descargan el callejero (por ejemplo, el planificador de rutas).
+   */
+  tramos?: LatLng[][];
+}
+
 export type ModoRuta = "peatonal" | "silla-ruedas";
+export type ProveedorRuta = "ors" | "valhalla" | "local";
+
+export interface PasoRuta {
+  instruccion: string;
+  distanciaM: number;
+  minutos: number;
+  calle?: string;
+}
 
 export interface RutaPlan {
   from: LatLng;
@@ -210,6 +313,65 @@ export interface RutaPlan {
   cruzaCortes: boolean;
   /** Avisos adicionales (obras, escalones, etc.). */
   avisos: string[];
+  /** Motor que ha calculado la ruta. */
+  proveedor?: ProveedorRuta;
+  /** Indicaciones giro a giro cuando el motor las devuelve. */
+  pasos?: PasoRuta[];
+  /** Cortes activos a la hora de salida, para pintarlos en el mapa. */
+  cortes?: CorteActivo[];
+  /** Cofradías que pasan cerca del destino (para «Llegar a tiempo»). */
+  cerca?: PasoCercaDestino[];
+  /** Minutos de margen aplicados a los cortes en esta respuesta. */
+  margenCorteMin?: number;
+}
+
+/** Datos mínimos de una cofradía para la tarjeta «Llegar a tiempo». */
+export interface CofradiaCercaDestino {
+  id: string;
+  slug: string;
+  nombreCorto: string;
+  emblema: string;
+  tunica: string;
+  acento: string;
+}
+
+/** Paso del cortejo por el destino de la ruta. */
+export interface PasoCercaDestino {
+  cofradia: CofradiaCercaDestino;
+  distanciaM: number;
+  lugar: string;
+  /** ISO de la hora de paso de la cabeza. */
+  cabeza: string;
+  /** ISO de la hora de paso del último paso. */
+  cola: string;
+  minutosParaCabeza: number;
+  minutosParaCola: number;
+  pasandoAhora: boolean;
+  yaPasado: boolean;
+  duracionCortejoMin: number;
+}
+
+export interface WeatherHour {
+  /** Fecha local YYYY-MM-DD. */
+  fecha: string;
+  /** Hora local HH:MM. */
+  hora: string;
+  temperatura: number;
+  codigo: number;
+  lluviaProb: number;
+  lluviaMm: number;
+  viento: number;
+  rachas: number;
+}
+
+export interface WeatherDay {
+  fecha: string;
+  max: number;
+  min: number;
+  codigo: number;
+  lluviaProb: number;
+  lluviaMm: number;
+  vientoMax: number;
 }
 
 export interface WeatherNow {
@@ -221,8 +383,26 @@ export interface WeatherNow {
   humedad: number;
   lluviaProb: number;
   actualizado: string;
-  /** Pronóstico de las próximas horas. */
-  horas: { hora: string; temperatura: number; codigo: number; lluviaProb: number }[];
-  /** Pronóstico diario (3 días). */
-  dias: { fecha: string; max: number; min: number; codigo: number; lluviaProb: number }[];
+  /** Pronóstico horario desde la hora actual hasta 10 días. */
+  horas: WeatherHour[];
+  /** Pronóstico diario. */
+  dias: WeatherDay[];
+}
+
+export type TipoReporte = "corte" | "incidencia" | "aglomeracion" | "paso";
+export type EstadoReporte = "pendiente" | "aprobado" | "rechazado";
+
+/** Aviso ciudadano moderado por el panel. */
+export interface ReporteCiudadano {
+  id: string;
+  tipo: TipoReporte;
+  descripcion: string;
+  lat: number | null;
+  lon: number | null;
+  puntoId: string | null;
+  cofradiaSlug: string | null;
+  estado: EstadoReporte;
+  creadoEn: string;
+  moderadoPor: string | null;
+  moderadoEn: string | null;
 }

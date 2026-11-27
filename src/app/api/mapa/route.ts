@@ -1,0 +1,113 @@
+import { NextResponse } from "next/server";
+import { comprobarAccesoApi } from "@/lib/api/acceso";
+import {
+  getCofradiasByDayRuntime,
+  getCofradiasRuntime,
+  getRuntimeInfo,
+} from "@/lib/data/runtime";
+import { resumirAgenda } from "@/lib/data/resumen";
+import { getDay } from "@/lib/demo-clock";
+import { getRecomendadosDelDia } from "@/lib/live/snapshot";
+import type { DayId } from "@/lib/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * El contenido del mapa solo cambia cuando el panel publica una versión nueva.
+ * Una caché corta en el navegador/CDN ahorra trabajo sin arriesgar datos
+ * viejos: `stale-while-revalidate` permite revalidar en segundo plano.
+ */
+const CACHE_CONTROL = "public, max-age=30, stale-while-revalidate=300";
+
+const DAYS = new Set<DayId>([
+  "sabado-pasion",
+  "domingo-ramos",
+  "lunes-santo",
+  "martes-santo",
+  "miercoles-santo",
+  "jueves-santo",
+  "madrugada",
+  "viernes-santo",
+  "sabado-santo",
+  "domingo-resurreccion",
+]);
+
+/**
+ * ETag fuerte: la versión publicada y el día identifican por completo el
+ * cuerpo (la fecha y los horarios dependen del día, no del reloj). Si no hay
+ * versión se usa la fuente, para no confundir el dataset de demostración con
+ * una publicación sin número.
+ */
+function etagDe(
+  info: { source: "published" | "demo"; version: number | null },
+  day: DayId,
+): string {
+  const marca = info.version === null ? info.source : `v${info.version}`;
+  return `"${marca}-${day}"`;
+}
+
+/**
+ * Compara la cabecera `If-None-Match` con nuestro ETag. Acepta listas, el
+ * comodín `*` y la forma débil `W/"..."`, aunque el nuestro sea fuerte.
+ */
+function coincideIfNoneMatch(cabecera: string | null, etag: string): boolean {
+  if (!cabecera) return false;
+  return cabecera.split(",").some((valor) => {
+    const limpio = valor.trim();
+    return limpio === "*" || limpio === etag || limpio === `W/${etag}`;
+  });
+}
+
+/**
+ * Datos del mapa para un día: recorridos completos solo de ese día, puntos
+ * recomendados y una agenda ligera de la semana para el próximo hito.
+ *
+ * Lee la temporada publicada por el panel con respaldo al dataset generado.
+ */
+export async function GET(request: Request): Promise<NextResponse> {
+  const acceso = await comprobarAccesoApi(request, "mapa");
+  if ("response" in acceso) return acceso.response;
+
+  const requestUrl = new URL(request.url);
+  const param = requestUrl.searchParams.get("day");
+  const day: DayId = param && DAYS.has(param as DayId) ? (param as DayId) : "sabado-santo";
+
+  // Primero solo la versión: si el cliente ya tiene ese ETag no hace falta
+  // cargar las 46 cofradías ni resumir la agenda para responder 304.
+  const info = await getRuntimeInfo();
+  const etag = etagDe(info, day);
+  const cabeceras = {
+    ETag: etag,
+    "Cache-Control": CACHE_CONTROL,
+    "Access-Control-Allow-Origin": "*",
+  };
+  if (coincideIfNoneMatch(request.headers.get("if-none-match"), etag)) {
+    return new NextResponse(null, { status: 304, headers: cabeceras });
+  }
+
+  const [base, semana] = await Promise.all([
+    getCofradiasByDayRuntime(day),
+    getCofradiasRuntime(),
+  ]);
+  const cofradias =
+    day === "madrugada"
+      ? [
+          ...(await getCofradiasByDayRuntime("jueves-santo")),
+          ...base,
+        ]
+      : base;
+
+  return NextResponse.json(
+    {
+      day,
+      fecha: getDay(day).fecha,
+      source: info.source,
+      version: info.version,
+      cofradias,
+      puntos: getRecomendadosDelDia(day, semana),
+      agenda: semana.map(resumirAgenda),
+    },
+    { headers: cabeceras },
+  );
+}

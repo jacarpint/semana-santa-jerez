@@ -29,8 +29,8 @@ export function PlanToggle({
       aria-pressed={guardada}
       aria-label={
         guardada
-          ? `Quitar ${nombreCorto} de mi plan`
-          : `Añadir ${nombreCorto} a mi plan`
+          ? `En mi plan: quitar ${nombreCorto}`
+          : `Añadir a mi plan: ${nombreCorto}`
       }
       title={guardada ? "Quitar de mi plan" : "Añadir a mi plan"}
       className={cn(

@@ -1,9 +1,12 @@
-import type { Corte, GraphEdge, GraphNode, LatLng } from "../types";
-import { distanceM } from "../geo";
+﻿import type { Corte, CorteActivo, GraphEdge, GraphNode, LatLng } from "../types";
+import { distanceM, distanceToPolylineM } from "../geo";
 import { lugar } from "./lugares";
-import { COFRADIAS } from "./cofradias";
-import { getEstadoEnVivo } from "../simulator";
-import { minutesOfDay, toHHMM, addMinutes } from "../demo-clock";
+import { minutesOfDay } from "../demo-clock";
+import { CARRERA_OFICIAL } from "./carrera-oficial";
+
+export { CARRERA_OFICIAL } from "./carrera-oficial";
+
+export type { CorteActivo } from "../types";
 
 /**
  * Grafo peatonal de demostración del centro de Jerez.
@@ -153,32 +156,26 @@ export const GRAPH_EDGES: GraphEdge[] = EDGE_SPECS.map(([from, to, calle, escalo
   };
 });
 
-/** Aristas que pertenecen a la carrera oficial (cortadas de forma fija). */
-const CARRERA_EDGE_IDS = GRAPH_EDGES.filter(
-  (e) => e.calle === "Calle Consistorio" || e.calle === "Cuesta de la Encarnación",
-).map((e) => e.id);
+/**
+ * Aristas del grafo local que discurren por la carrera oficial. El umbral es
+ * estrecho (25 m): antes eran 120 m y bloqueaba medio centro, incluidas calles
+ * paralelas por las que sí se puede caminar.
+ */
+const CARRERA_EDGE_IDS = GRAPH_EDGES.filter((e) => {
+  const mid = edgeMidpoint(e);
+  return distanceToPolylineM(mid, CARRERA_OFICIAL) < 25;
+}).map((e) => e.id);
 
-const HONDA_EDGE_IDS = GRAPH_EDGES.filter((e) => e.calle === "Calle Honda").map((e) => e.id);
-
-/** Cortes fijos de demostración (carrera oficial, obras, actos). */
+/** Cortes fijos de demostración (carrera oficial). */
 export const CORTES: Corte[] = [
   {
     id: "corte-carrera-oficial",
-    calle: "Carrera oficial (Consistorio y Encarnación)",
+    calle: "Carrera oficial (Plaza Aladro–Catedral)",
     edgeIds: CARRERA_EDGE_IDS,
-    inicio: "17:00",
-    fin: "02:30",
-    motivo: "Carrera oficial: paso de cofradías y palcos",
-    cofradiaIds: [],
-    fijo: true,
-  },
-  {
-    id: "corte-obras-honda",
-    calle: "Calle Honda",
-    edgeIds: HONDA_EDGE_IDS,
-    inicio: "07:00",
-    fin: "22:30",
-    motivo: "Obras de reurbanización (demostración)",
+    geometria: CARRERA_OFICIAL,
+    inicio: "06:30",
+    fin: "03:00",
+    motivo: "Carrera oficial: palcos, paso de cofradías y estación de penitencia",
     cofradiaIds: [],
     fijo: true,
   },
@@ -213,66 +210,29 @@ export function getCortesFijos(when: Date): Corte[] {
   return CORTES.filter((c) => horaEnVentana(when, c.inicio, c.fin));
 }
 
-export interface CorteActivo extends Corte {
-  /** Hora estimada de reapertura ("HH:MM") o null si es fijo. */
-  hasta: string | null;
-  cofradiaNombre?: string;
-}
-
-/** Radio (m) alrededor del cortejo que se considera cortado. */
-const RADIO_CORTE_M = 130;
-
 /**
- * Cortes activos en un momento dado: los fijos más los generados por la
- * posición real (simulada) de cada cortejo en la calle.
+ * Resuelve los tramos de cada corte desde el grafo peatonal. La API los envía
+ * al cliente para que el mapa de rutas no tenga que descargar el callejero.
  */
-export function getCortesActivos(when: Date): CorteActivo[] {
-  const activos: CorteActivo[] = getCortesFijos(when).map((c) => ({
-    ...c,
-    hasta: c.fin,
-  }));
-
-  for (const cofradia of COFRADIAS) {
-    const vivo = getEstadoEnVivo(cofradia, when);
-    // Un cortejo "corta" desde 20 minutos antes de salir y hasta que encierra.
-    const aproximando = vivo.estado === "antes" && vivo.minutosParaSalida <= 20;
-    if (!aproximando && vivo.estado !== "en-la-calle" && vivo.estado !== "en-carrera" && vivo.estado !== "volviendo") {
-      continue;
+export function cortesConTrazado(cortes: CorteActivo[]): CorteActivo[] {
+  return cortes.map((corte) => {
+    if (corte.geometria && corte.geometria.length >= 2) return corte;
+    const tramos: LatLng[][] = [];
+    for (const edgeId of corte.edgeIds) {
+      try {
+        const edge = getEdge(edgeId);
+        const a = getNode(edge.from);
+        const b = getNode(edge.to);
+        tramos.push([
+          { lat: a.lat, lon: a.lon },
+          { lat: b.lat, lon: b.lon },
+        ]);
+      } catch {
+        // Una arista huérfana no debe tumbar el mapa.
+      }
     }
-    const posiciones = [vivo.posicion, vivo.cola].filter((p): p is LatLng => p !== null);
-    if (posiciones.length === 0) continue;
-
-    const bloqueadas = GRAPH_EDGES.filter((edge) => {
-      const mid = edgeMidpoint(edge);
-      return posiciones.some((p) => distanceM(mid, p) < RADIO_CORTE_M);
-    });
-    if (bloqueadas.length === 0) continue;
-
-    const calles = Array.from(new Set(bloqueadas.map((e) => e.calle)));
-    activos.push({
-      id: `corte-${cofradia.id}`,
-      calle: calles.join(", "),
-      edgeIds: bloqueadas.map((e) => e.id),
-      inicio: toHHMM(when),
-      fin: cofradia.horario.encierro,
-      hasta: toHHMM(addMinutes(when, 25)),
-      motivo: `Paso de ${cofradia.nombreCorto}`,
-      cofradiaIds: [cofradia.id],
-      cofradiaNombre: cofradia.nombreCorto,
-      fijo: false,
-    });
-  }
-
-  return activos;
-}
-
-/** Ids de aristas bloqueadas ahora mismo. */
-export function getEdgesBloqueados(when: Date): Set<string> {
-  const blocked = new Set<string>();
-  for (const corte of getCortesActivos(when)) {
-    for (const id of corte.edgeIds) blocked.add(id);
-  }
-  return blocked;
+    return tramos.length > 0 ? { ...corte, tramos } : corte;
+  });
 }
 
 /** Aristas con corte fijo en algún momento del día. */
@@ -306,3 +266,4 @@ export function nearestNode(p: LatLng): GraphNode {
   }
   return best;
 }
+

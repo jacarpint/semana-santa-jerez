@@ -14,11 +14,12 @@
  * los componentes de cada página para no imponer un diseño único.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   getVersion,
   getWorkerUrl,
   Map as MapLibreMap,
+  ScaleControl,
   setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -27,6 +28,13 @@ import { cn } from "@/lib/cn";
 
 export type { EstiloMapa };
 export { ESTILOS_MAPA };
+
+declare global {
+  interface Window {
+    /** Instancia de MapLibre expuesta para depuración y pruebas E2E. */
+    __mapaPrueba?: MapLibreMap | null;
+  }
+}
 
 /** Tiempo máximo que esperamos a que un estilo esté listo antes de pasar al siguiente. */
 const TIMEOUT_ESTILO_MS = 6500;
@@ -171,6 +179,84 @@ const MAP_UI_CSS = `
   color: rgba(245, 239, 226, 0.7);
 }
 .carrera-popup__strong { color: #f5efe2; font-weight: 600; }
+
+/* Etiqueta de cada cortejo: pastilla de cristal + escudo en la cruz de guía. */
+.maplibregl-marker.cortejo-marker {
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6));
+  transition: opacity 160ms ease, filter 160ms ease;
+}
+.maplibregl-marker.cortejo-marker::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--cortejo-acento, #f0d27a);
+  box-shadow: 0 0 0 3px rgba(6, 4, 12, 0.6), 0 0 12px var(--cortejo-acento, #f0d27a);
+}
+.cortejo-marker__pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 168px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 9999px;
+  border: 1px solid rgba(240, 210, 122, 0.34);
+  background: rgba(10, 6, 18, 0.74);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #f5efe2;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.cortejo-marker__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cortejo-acento, #f0d27a);
+  background: var(--cortejo-fondo, rgba(122, 42, 42, 0.4));
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 0 0 2px rgba(6, 4, 12, 0.55);
+}
+.cortejo-marker__etiqueta { overflow: hidden; text-overflow: ellipsis; }
+.maplibregl-marker.cortejo-marker:not(.cortejo-marker--sel) { opacity: 0.86; }
+.maplibregl-marker.cortejo-marker:hover,
+.maplibregl-marker.cortejo-marker:focus-visible { opacity: 1; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7)); }
+.maplibregl-marker.cortejo-marker:hover .cortejo-marker__pastilla,
+.maplibregl-marker.cortejo-marker:focus-visible .cortejo-marker__pastilla {
+  border-color: rgba(240, 210, 122, 0.7);
+  background: rgba(10, 6, 18, 0.88);
+}
+.maplibregl-marker.cortejo-marker--sel .cortejo-marker__pastilla {
+  border-color: rgba(240, 210, 122, 0.9);
+  background: rgba(28, 17, 9, 0.88);
+  box-shadow: 0 0 0 1px rgba(240, 210, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transform: translateY(-1px) scale(1.04);
+}
+.maplibregl-marker.cortejo-marker:focus-visible { outline: 2px solid #f0d27a; outline-offset: 3px; border-radius: 9999px; }
+@media (prefers-reduced-motion: reduce) {
+  .maplibregl-marker.cortejo-marker,
+  .cortejo-marker__pastilla { transition: none; }
+}
 `;
 
 export interface BaseMapProps {
@@ -204,12 +290,26 @@ export default function BaseMap({
   interactive = true,
   ariaLabel = "Mapa de Jerez de la Frontera",
 }: BaseMapProps) {
+  // Los estilos de los controles y popups se inyectan en <head>: meter un
+  // <style> dentro del JSX provoca una advertencia de React en cliente.
+  useEffect(() => {
+    const id = "mapa-ui-css";
+    if (document.getElementById(id)) return;
+    const estilo = document.createElement("style");
+    estilo.id = id;
+    estilo.textContent = MAP_UI_CSS;
+    document.head.append(estilo);
+  }, []);
+
   const contenedorRef = useRef<HTMLDivElement | null>(null);
   const mapaRef = useRef<MapLibreMap | null>(null);
   const listoRef = useRef(false);
   /** Índice del estilo que el mapa está intentando cargar ahora mismo. */
   const intentoRef = useRef(styleIndex);
   const temporizadorRef = useRef<number | null>(null);
+  /** WebGL no disponible o el mapa no pudo crearse. */
+  const [errorInicio, setErrorInicio] = useState<string | null>(null);
+  const instruccionesId = useId();
 
   // Callbacks en refs: los listeners de MapLibre se registran una sola vez.
   const onStyleReadyRef = useRef(onStyleReady);
@@ -239,6 +339,7 @@ export default function BaseMap({
       if (alFallar) mapa.off("error", alFallar);
       mapa.remove();
       mapaRef.current = null;
+      window.__mapaPrueba = null;
       listoRef.current = false;
     };
 
@@ -246,30 +347,49 @@ export default function BaseMap({
       const estiloInicial = ESTILOS_MAPA[intentoRef.current] ?? ESTILOS_MAPA[0];
       listoRef.current = false;
 
-      const mapa = new MapLibreMap({
-        container: contenedor,
-        style: estiloInicial.style ?? estiloInicial.url ?? undefined,
-        center,
-        zoom,
-        minZoom,
-        maxZoom,
-        maxPitch: 55,
-        dragRotate: false,
-        pitchWithRotate: false,
-        renderWorldCopies: false,
-        attributionControl: { compact: true },
-        maplibreLogo: false,
-        interactive,
-        locale: {
-          "NavigationControl.ZoomIn": "Acercar",
-          "NavigationControl.ZoomOut": "Alejar",
-          "NavigationControl.ResetBearing": "Orientar al norte",
-          "AttributionControl.ToggleAttribution": "Ver atribución del mapa",
-          "AttributionControl.MapFeedback": "Informar de un problema del mapa",
-        },
-      });
+      let mapa: MapLibreMap;
+      try {
+        mapa = new MapLibreMap({
+          container: contenedor,
+          style: estiloInicial.style ?? estiloInicial.url ?? undefined,
+          center,
+          zoom,
+          minZoom,
+          maxZoom,
+          maxPitch: 60,
+          dragRotate: false,
+          pitchWithRotate: false,
+          renderWorldCopies: false,
+          attributionControl: { compact: true },
+          maplibreLogo: false,
+          interactive,
+          locale: {
+            "NavigationControl.ZoomIn": "Acercar",
+            "NavigationControl.ZoomOut": "Alejar",
+            "NavigationControl.ResetBearing": "Orientar al norte",
+            "AttributionControl.ToggleAttribution": "Ver atribución del mapa",
+            "AttributionControl.MapFeedback": "Informar de un problema del mapa",
+          },
+        });
+      } catch (error) {
+        // Sin WebGL (o sin contexto) MapLibre lanza: se muestra un aviso útil
+        // en lugar de dejar la caja vacía y el resto de la página roto.
+        setErrorInicio(
+          "Tu navegador no puede dibujar el mapa interactivo (WebGL no disponible). La información de la página sigue disponible.",
+        );
+        console.warn("[mapa] no se pudo crear el mapa:", error);
+        return () => {};
+      }
 
       mapaRef.current = mapa;
+      window.__mapaPrueba = mapa;
+
+      // Escala métrica y atribución: sin escala no se pueden leer distancias.
+      try {
+        mapa.addControl(new ScaleControl({ maxWidth: 96, unit: "metric" }), "bottom-right");
+      } catch {
+        // Si el control falla, el mapa sigue siendo utilizable.
+      }
 
       const programarTimeout = (indice: number) => {
         limpiarTemporizador();
@@ -354,7 +474,12 @@ export default function BaseMap({
 
   return (
     <>
-      <style>{MAP_UI_CSS}</style>
+
+      <p id={instruccionesId} className="sr-only">
+        Mapa interactivo. Con el teclado, usa las flechas para desplazarte y las teclas más y menos
+        para acercar o alejar. También puedes arrastrar con el ratón o los dedos; los puntos y las
+        líneas del mapa se pueden tocar para ver su información.
+      </p>
       <div
         ref={contenedorRef}
         // MapLibre añade la clase .maplibregl-map con position:relative, que
@@ -362,7 +487,14 @@ export default function BaseMap({
         className={cn("h-full w-full", className)}
         role="application"
         aria-label={ariaLabel}
-      />
+        aria-describedby={instruccionesId}
+      >
+        {errorInicio && (
+          <div className="grid h-full w-full place-items-center bg-night-900 p-6 text-center">
+            <p className="max-w-sm text-sm leading-relaxed text-cream/70">{errorInicio}</p>
+          </div>
+        )}
+      </div>
     </>
   );
 }

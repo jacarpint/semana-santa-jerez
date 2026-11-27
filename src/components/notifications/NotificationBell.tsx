@@ -1,0 +1,241 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  Bell,
+  BellRing,
+  CheckCheck,
+  Church,
+  CloudRain,
+  Construction,
+  MapPin,
+  Megaphone,
+  Moon,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { useSimClock } from "@/lib/sim-clock";
+import { usePlanIds } from "@/lib/plan-store";
+import type { Notificacion, TipoNotificacion } from "@/lib/notifications/engine";
+import { guardarLeidas, leerLeidas } from "@/lib/notifications/store";
+import { PushSettings } from "./PushSettings";
+import { cn } from "@/lib/cn";
+
+const ICONOS: Record<TipoNotificacion, LucideIcon> = {
+  salida: MapPin,
+  carrera: Megaphone,
+  estacion: Church,
+  encierro: Moon,
+  lluvia: CloudRain,
+  corte: Construction,
+  retraso: Bell,
+};
+
+const HORA = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
+
+export function NotificationBell() {
+  const { now, clock, isDemo } = useSimClock();
+  const favoritos = usePlanIds();
+  const [open, setOpen] = useState(false);
+  const [leidas, setLeidas] = useState<string[]>([]);
+  const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
+
+  useEffect(() => {
+    setLeidas(leerLeidas());
+  }, []);
+
+  // El cálculo vive en el servidor para no cargar `cofradias.ts` en el bundle
+  // global. Se recalcula al cambiar de minuto o de cofradías favoritas.
+  useEffect(() => {
+    if (favoritos.length === 0) {
+      setNotificaciones([]);
+      return;
+    }
+    const controller = new AbortController();
+    fetch("/api/notificaciones", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ favoritos, when: now.toISOString() }),
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: Notificacion[]) => setNotificaciones(Array.isArray(data) ? data : []))
+      .catch(() => {
+        // Sin avisos si falla la red: el resto de la app sigue funcionando.
+      });
+    return () => controller.abort();
+    // `now` cambia cada segundo en modo real; basta con recalcular al cambiar
+    // el minuto visible (`clock`).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [favoritos, clock]);
+
+  const noLeidas = notificaciones.filter((notificacion) => !leidas.includes(notificacion.id));
+
+  const marcarTodas = () => {
+    const nuevas = Array.from(new Set([...leidas, ...notificaciones.map((n) => n.id)]));
+    setLeidas(nuevas);
+    guardarLeidas(nuevas);
+  };
+
+  const marcarUna = (id: string) => {
+    if (leidas.includes(id)) return;
+    const nuevas = [...leidas, id];
+    setLeidas(nuevas);
+    guardarLeidas(nuevas);
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((valor) => !valor)}
+        aria-expanded={open}
+        aria-controls="panel-avisos"
+        aria-label={
+          noLeidas.length > 0
+            ? `Mis avisos: ${noLeidas.length} sin leer`
+            : "Mis avisos"
+        }
+        className="focus-ring relative grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+      >
+        {noLeidas.length > 0 ? (
+          <BellRing className="h-4 w-4" aria-hidden />
+        ) : (
+          <Bell className="h-4 w-4" aria-hidden />
+        )}
+        {noLeidas.length > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold-400 px-1 text-[0.5625rem] font-bold text-night-950">
+            {noLeidas.length > 9 ? "9+" : noLeidas.length}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Cerrar avisos"
+            className="fixed inset-0 z-40 cursor-default bg-night-950/40 backdrop-blur-[1px]"
+          />
+          <div
+            id="panel-avisos"
+            className="absolute right-0 z-50 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-white/12 bg-night-900/97 shadow-2xl shadow-black/60 backdrop-blur-xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+              <div>
+                <p className="eyebrow">Mis avisos</p>
+                <p className="mt-0.5 text-[0.6875rem] text-cream/40">
+                  {noLeidas.length > 0
+                    ? `${noLeidas.length} sin leer`
+                    : favoritos.length > 0
+                      ? "Todo al día"
+                      : "Sin cofradías en Mi plan"}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                {noLeidas.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={marcarTodas}
+                    className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[0.625rem] text-cream/50 transition hover:bg-white/5 hover:text-cream"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" aria-hidden />
+                    Marcar todas
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="focus-ring rounded-lg p-1.5 text-cream/40 transition hover:bg-white/5 hover:text-cream"
+                  aria-label="Cerrar"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+
+            {favoritos.length === 0 ? (
+              <div className="px-4 py-6 text-center">
+                <p className="text-sm text-cream/70">Añade cofradías a Mi plan</p>
+                <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/40">
+                  Los avisos se calculan para tus cofradías favoritas: salida, carrera, estación,
+                  encierro y riesgo de lluvia.
+                </p>
+                <Link
+                  href="/cofradias"
+                  onClick={() => setOpen(false)}
+                  className="btn-outline mt-4 text-xs"
+                >
+                  Explorar hermandades
+                </Link>
+              </div>
+            ) : notificaciones.length === 0 ? (
+              <div className="px-4 py-6 text-center">
+                <p className="text-sm text-cream/70">No hay avisos próximos</p>
+                <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/40">
+                  Aparecerán 60 minutos antes de cada hito de tus cofradías. Mueve el reloj de la app
+                  para probarlos.
+                </p>
+              </div>
+            ) : (
+              <ul className="max-h-[60vh] divide-y divide-white/[0.05] overflow-y-auto">
+                {notificaciones.map((notificacion) => {
+                  const Icono = ICONOS[notificacion.tipo];
+                  const leida = leidas.includes(notificacion.id);
+                  return (
+                    <li key={notificacion.id}>
+                      <Link
+                        href={notificacion.href ?? "/plan"}
+                        onClick={() => {
+                          marcarUna(notificacion.id);
+                          setOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-start gap-2.5 px-4 py-3 transition hover:bg-white/[0.04]",
+                          leida && "opacity-55",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full",
+                            notificacion.prioridad === "alta"
+                              ? "bg-gold-400/15 text-gold-200"
+                              : "bg-white/[0.06] text-cream/55",
+                          )}
+                        >
+                          <Icono className="h-3.5 w-3.5" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium leading-snug text-cream/85">
+                            {notificacion.titulo}
+                          </span>
+                          <span className="mt-0.5 block text-[0.6875rem] leading-relaxed text-cream/45">
+                            {notificacion.cuerpo}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[0.625rem] tabular-nums text-cream/30">
+                          {HORA.format(new Date(notificacion.fecha))}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <div className="space-y-2 border-t border-white/[0.07] px-4 py-2.5">
+              <PushSettings favoritos={favoritos} />
+              <p className="text-[0.625rem] leading-relaxed text-cream/30">
+                Avisos in-app mientras la app está abierta; activa push para recibirlos con la app
+                cerrada.
+                {isDemo ? ` Ahora: simulación ${clock}.` : ""}
+              </p>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

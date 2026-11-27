@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>Las Tres Caídas · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Miércoles Santo
+Horario, itinerario y detalles de la Hermandad de las Tres Caídas de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-tres-caidas-2026_0_2006278406.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[Las Tres Caídas · Ida (60 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1375147,36.6799212,0 -6.1376883,36.6799137,0 -6.1379405,36.6799374,0 -6.1384394,36.6799202,0 -6.1384685,36.6800847,0 -6.1386402,36.6801149,0 -6.1391552,36.6803429,0 -6.1385007,36.6812678,0 -6.1391927,36.6816206,0 -6.1390103,36.6817884,0 -6.1386777,36.682111,0 -6.1386563,36.6821584,0 -6.138667,36.6823175,0 -6.1379267,36.6823606,0 -6.1379267,36.6824251,0 -6.1382647,36.6829757,0 -6.138203,36.6829919,0 -6.138085,36.6831769,0 -6.1380876,36.683364,0 -6.1381815,36.6836479,0 -6.1382379,36.6836996,0 -6.1382808,36.6837039,0 -6.1383183,36.6837877,0 -6.1385007,36.6839469,0 -6.1386053,36.6840373,0 -6.1386992,36.6840609,0 -6.1387287,36.6842395,0 -6.1386643,36.6843319,0 -6.1385329,36.6845686,0 -6.1384497,36.6846696,0 -6.1381332,36.6849342,0 -6.1378811,36.6851966,0 -6.1377577,36.6853773,0 -6.1376263,36.6856784,0 -6.1374654,36.6859946,0 -6.1374359,36.686085,0 -6.1376156,36.6861516,0 -6.1383505,36.6866055,0 -6.138262,36.6867216,0 -6.1380421,36.6869969,0 -6.1379482,36.6871604,0 -6.1378731,36.687354,0 -6.1378221,36.6875368,0 -6.1377041,36.6876938,0 -6.1375861,36.6877949,0 -6.1375566,36.6877949,0 -6.1375003,36.6877132,0 -6.1374708,36.6877046,0 -6.1371516,36.6877928,0 -6.1371569,36.6878186,0 -6.1371542,36.6882832,0 -6.1371328,36.6882961,0 -6.1365373,36.6879928,0 -6.1361457,36.6877906,0 -6.1361994,36.6876852,0 -6.1363201,36.6875153,0 -6.1363389,36.687483,0 -6.1363603,36.6874486,0 -6.1363711,36.6874249,0 -6.1363839,36.6873993,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[Las Tres Caídas · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[Las Tres Caídas · Vuelta (26 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413189,36.681814,0 -6.1412143,36.681743,0 -6.1409675,36.6814031,0 -6.1408442,36.6812418,0 -6.1403292,36.6815515,0 -6.1400314,36.6816677,0 -6.1398625,36.6815752,0 -6.1412492,36.680661,0 -6.1409407,36.6803598,0 -6.1405196,36.6800242,0 -6.1402782,36.6799414,0 -6.1399724,36.6799791,0 -6.1396774,36.6799167,0 -6.1395942,36.6799791,0 -6.1394923,36.6800071,0 -6.1393502,36.6801361,0 -6.1391544,36.6803233,0 -6.1389344,36.6802243,0 -6.1385857,36.6800781,0 -6.1384838,36.6800695,0 -6.138457,36.6799038,0 -6.1381003,36.6799103,0 -6.1376255,36.6798952,0 -6.137588,36.6798221,0 -6.1375202,36.6798395,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 17:00 h.
+Último paso: -]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1375147,36.6799212,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 19:14 h.
+Último paso: 19:59 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 20:34 h.
+Último paso: 21:19 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 21:09 h.
+Último paso: 21:54 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 21:19 h.
+Último paso: 22:04 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 22:50 h.
+Último paso: 23:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1375202,36.6798395,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

@@ -12,10 +12,11 @@
  */
 
 import type { Cofradia, EstadoCofradia, LatLng, Paso } from "@/lib/types";
-import { bearing, distanceM, interpolate } from "@/lib/geo";
+import { bearing, distanceM, distanceToPolylineM, interpolate } from "@/lib/geo";
 import { seededRandom } from "@/lib/demo-clock";
 import { getEstadoEnVivo, getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
-import { duracionCortejoMin } from "@/lib/horario";
+import { CARRERA_OFICIAL } from "@/lib/data/carrera-oficial";
+import { modeloParaPaso, type ModeloPaso } from "./models";
 
 /* -------------------------------------------------------------------------- */
 /* Constantes geográficas                                                     */
@@ -63,19 +64,46 @@ export interface Part {
 export interface StaticPlan {
   /** Trazado del recorrido (para dibujar la polilínea). */
   route: LatLng[];
+  /** Trazado de la carrera oficial, para destacarla sobre el recorrido. */
+  carrera: LatLng[];
   /** Edificios y ventanas esquemáticos del modo estilizado. */
   parts: Part[];
   /** Centro del recorrido. */
   center: LatLng;
   /** Radio aproximado del recorrido en metros (para encuadres aéreos). */
   radiusM: number;
+  /** Longitud del itinerario en metros. */
+  longitudM: number;
+  /** Salida del cortejo (primer hito: el templo). */
+  templo: LatLng | null;
+  /** Estación de penitencia (Catedral): último punto de la carrera oficial. */
+  estacion: LatLng | null;
+}
+
+/**
+ * Un punto de luz del cortejo: la llama del cirio de cada nazareno. Se usa
+ * cuando la cámara está lejos, como nivel de detalle barato (puntos mutables,
+ * sin reconstruir primitivas) y visualmente más fiel a una noche de cirios.
+ */
+export interface LuzNazareno {
+  lat: number;
+  lon: number;
+  /** Color de la llama, con variación mínima por nazareno. */
+  color: string;
 }
 
 export interface DynamicPlan {
   /** Piezas de los nazarenos (se pueden ocultar por separado de los pasos). */
   nazarenoParts: Part[];
-  /** Piezas de los pasos e imágenes. */
+  /** Llamas de los nazarenos visibles (nivel de detalle para vistas lejanas). */
+  nazarenoLuces: LuzNazareno[];
+  /** Piezas de los pasos e imágenes (respaldo procedural). */
   pasoParts: Part[];
+  /**
+   * Posiciones de los pasos visibles y su modelo glTF, si existe. Permite que
+   * Cesium dibuje un modelo real en lugar de las primitivas de respaldo.
+   */
+  pasoPlacements: PasoPlacement[];
   /** Nazarenos realmente representados (puede ser menor que `cofradia.nazarenos`). */
   nazarenos: number;
   pasos: number;
@@ -84,6 +112,16 @@ export interface DynamicPlan {
   estado: EstadoCofradia;
   progreso: number;
   minuto: number;
+}
+
+export interface PasoPlacement {
+  id: string;
+  tipo: Paso["tipo"];
+  lat: number;
+  lon: number;
+  /** Rumbo del cortejo en grados. */
+  angle: number;
+  modelo: ModeloPaso | null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -155,14 +193,30 @@ const BUILDING_COLORS = ["#241a2e", "#1e1526", "#2a2030", "#1a1420", "#312538", 
 const WINDOW_COLORS = ["#ffd88a", "#f0c060", "#ffe9b0", "#e8b455"];
 
 /**
+ * Parámetros del caserío esquemático. El centro de Jerez tiene calles
+ * estrechas (7-9 m) y casas de dos o tres plantas: si se modela como bloques
+ * grandes y separados la escena parece una maqueta rota. Con manzanas
+ * continuas, fachadas alineadas y alturas de 7-13 m se lee como una calle.
+ */
+const CALLE_SEMIANCHO_M = 3.5;
+const FACHADA_MIN_M = 5.5;
+const FACHADA_MAX_M = 9.5;
+const FONDO_MIN_M = 7;
+const FONDO_MAX_M = 13;
+const ALTO_MIN_M = 6.5;
+const ALTO_MAX_M = 13;
+
+/**
  * Edificios esquemáticos a ambos lados del recorrido. Solo se muestran cuando
  * no hay 3D Tiles reales (en modo estilizado dan volumen al centro histórico).
+ *
+ * Se generan por segmento con un ancho de calle propio y una fachada continua:
+ * las manzanas van pegadas a la línea de fachada (sin saltos de varios metros)
+ * para que la avenida se lea como una calle y no como bloques sueltos.
  */
 export function buildStaticPlan(cofradia: Cofradia): StaticPlan {
   const route: LatLng[] = cofradia.recorrido.hitos.map((h) => ({ lat: h.lat, lon: h.lon }));
-  const total = Math.max(1, distanceToRoute(route));
-  // Una parcela cada ~16 m como mínimo y ~110 por acera en recorridos largos.
-  const stepM = Math.max(15, total / 105);
+  // Ritmo de parcela: una casa cada 9-14 m, como una fachada real.
   const rng = seededRandom(`edificios:${cofradia.id}`);
   const parts: Part[] = [];
 
@@ -172,41 +226,60 @@ export function buildStaticPlan(cofradia: Cofradia): StaticPlan {
     const segLen = distanceM(a, b);
     if (segLen < 4) continue;
     const angle = bearing(a, b);
-    for (let d = stepM * 0.5; d < segLen; d += stepM) {
-      const base = interpolate(a, b, d / segLen);
+
+    // Ancho de calle estable por tramo: la fachada no zigzaguea.
+    const semiancho = CALLE_SEMIANCHO_M + rng() * 1.4;
+    // Una parcela cada 9-14 m; los recorridos largos no se llenan de casas.
+    const parcela = 9 + rng() * 5;
+    const nParcelas = Math.max(1, Math.round(segLen / parcela));
+    const paso = segLen / nParcelas;
+
+    for (let n = 0; n < nParcelas; n++) {
+      const base = interpolate(a, b, (n + 0.5) / nParcelas);
       for (const side of [-1, 1] as const) {
-        // Deja algunos huecos: plazas, patios y bocacalles.
-        if (rng() < 0.2) continue;
-        const lateral = side * (8.5 + rng() * 8);
-        const along = (rng() - 0.5) * stepM * 0.6;
-        const suelo = offsetLatLng(base, angle, lateral, along);
-        const height = 6 + rng() * 11;
-        const width = 5 + rng() * 5;
-        const depth = 6 + rng() * 8;
+        // Bocacalles, patios y solares: 12 % de huecos deterministas.
+        if (rng() < 0.12) continue;
+        const fachada = Math.min(
+          Math.max(FACHADA_MIN_M, paso * (0.72 + rng() * 0.26)),
+          FACHADA_MAX_M,
+        );
+        const fondo = FONDO_MIN_M + rng() * (FONDO_MAX_M - FONDO_MIN_M);
+        const altura = ALTO_MIN_M + rng() * (ALTO_MAX_M - ALTO_MIN_M);
+        const suelo = offsetLatLng(base, angle, side * (semiancho + fondo / 2), 0);
+
+        // En los giros, la manzana de un tramo puede invadir el tramo
+        // siguiente (la polilínea corta la esquina) y quedaría un edificio en
+        // mitad de la calle, tapando el cortejo y metiendo la cámara dentro.
+        // Se exige que la caja quede a más de 1,5 m del corredor: en su propio
+        // tramo siempre se cumple (el centro está a semiancho + fondo/2).
+        if (distanceToPolylineM(suelo, route) < fondo / 2 + 1.5) continue;
+
         parts.push({
           shape: "box",
           lat: suelo.lat,
           lon: suelo.lon,
           angle,
-          offset: [0, 0, height / 2],
-          scale: [width, depth, height],
+          offset: [0, 0, altura / 2],
+          scale: [fondo, fachada, altura],
           color: BUILDING_COLORS[Math.floor(rng() * BUILDING_COLORS.length)] ?? BUILDING_COLORS[0],
         });
 
         // Ventanas iluminadas en la fachada que da al recorrido.
-        const nWindows = rng() < 0.55 ? 2 : 1;
-        for (let w = 0; w < nWindows; w++) {
+        const nVentanas = rng() < 0.6 ? 2 : 1;
+        for (let w = 0; w < nVentanas; w++) {
+          const alturaVentana = 2.2 + rng() * Math.max(0.8, altura - 3.4);
           parts.push({
             shape: "box",
             lat: suelo.lat,
             lon: suelo.lon,
             angle,
             offset: [
-              -side * (width / 2 + 0.06),
-              (rng() - 0.5) * depth * 0.55,
-              2 + rng() * Math.max(1.5, height - 3.2),
+              -side * (fondo / 2 + 0.06),
+              (rng() - 0.5) * fachada * 0.62,
+              alturaVentana,
             ],
-            scale: [0.08, 0.85, 0.62],
+            // Un poco más grandes que antes: se leen a distancia de calle.
+            scale: [0.07, 0.8, 0.6],
             color: WINDOW_COLORS[Math.floor(rng() * WINDOW_COLORS.length)] ?? WINDOW_COLORS[0],
           });
         }
@@ -221,8 +294,18 @@ export function buildStaticPlan(cofradia: Cofradia): StaticPlan {
   let radiusM = 250;
   for (const p of route) radiusM = Math.max(radiusM, distanceM(center, p));
 
-  return { route, parts, center, radiusM: radiusM * 1.1 };
+  return {
+    route,
+    carrera: CARRERA_OFICIAL,
+    parts,
+    center,
+    radiusM: radiusM * 1.1,
+    longitudM: distanceToRoute(route),
+    templo: route[0] ?? null,
+    estacion: CARRERA_OFICIAL[CARRERA_OFICIAL.length - 1] ?? null,
+  };
 }
+
 
 /* -------------------------------------------------------------------------- */
 /* Nazarenos                                                                  */
@@ -397,6 +480,9 @@ function pasoPartsFor(
 /* Plan dinámico: nazarenos y pasos en su posición del recorrido              */
 /* -------------------------------------------------------------------------- */
 
+/** Colores de llama de cirio: apenas varían, rompen la monotonía del punto. */
+const LUZ_CIRIO = ["#ffd38a", "#ffe0a3", "#f7c46a", "#ffdda0"] as const;
+
 export function buildDynamicPlan(
   cofradia: Cofradia,
   when: Date,
@@ -407,7 +493,9 @@ export function buildDynamicPlan(
   if (!enCalle) {
     return {
       nazarenoParts: [],
+      nazarenoLuces: [],
       pasoParts: [],
+      pasoPlacements: [],
       nazarenos: 0,
       pasos: 0,
       head: null,
@@ -418,30 +506,41 @@ export function buildDynamicPlan(
   }
 
   const nazarenoParts: Part[] = [];
+  const nazarenoLuces: LuzNazareno[] = [];
   const posiciones = getNazarenoPositions(cofradia, when, maxNazarenos);
-  const totalNazarenos = Math.max(1, posiciones.length - 1);
-  const duracionCortejo = duracionCortejoMin(cofradia);
   let nazarenosVisibles = 0;
   for (const posicion of posiciones) {
-    // Cada nazareno va `offset` minutos por detrás de la cabeza; si todavía no
+    // El simulador ya reserva el hueco de los pasos; si el nazareno todavía no
     // ha salido del templo (minuto negativo) no se dibuja.
-    const offset = (posicion.indice / totalNazarenos) * duracionCortejo;
-    if (vivo.minuto - offset < 0) continue;
+    if (vivo.minuto - posicion.offsetMin < 0) continue;
     nazarenoParts.push(...nazarenoPartsFor(cofradia, posicion, posicion.indice));
     nazarenosVisibles++;
+    nazarenoLuces.push({
+      lat: posicion.lat,
+      lon: posicion.lon,
+      // Variación mínima de temperatura de llama, determinista por nazareno.
+      color: LUZ_CIRIO[posicion.indice % LUZ_CIRIO.length] ?? LUZ_CIRIO[0],
+    });
   }
 
   const pasoParts: Part[] = [];
+  const pasoPlacements: PasoPlacement[] = [];
   const posicionesPasos = getPosicionesPasos(cofradia, when);
-  const totalPasos = Math.max(1, cofradia.pasos.length);
   let pasosVisibles = 0;
   let cabezaPaso: { lat: number; lon: number; angulo: number } | null = null;
-  posicionesPasos.forEach((posicion, i) => {
-    const offset = (i / totalPasos) * duracionCortejo * 0.75;
-    if (vivo.minuto - offset < 0) return;
-    const paso = cofradia.pasos[i];
+  posicionesPasos.forEach((posicion) => {
+    if (vivo.minuto - posicion.offsetMin < 0) return;
+    const paso = cofradia.pasos.find((item) => item.id === posicion.pasoId);
     if (!paso) return;
     pasoParts.push(...pasoPartsFor(cofradia, paso, posicion));
+    pasoPlacements.push({
+      id: paso.id,
+      tipo: paso.tipo,
+      lat: posicion.lat,
+      lon: posicion.lon,
+      angle: posicion.angulo,
+      modelo: modeloParaPaso(paso),
+    });
     pasosVisibles++;
     if (!cabezaPaso) cabezaPaso = posicion;
   });
@@ -449,7 +548,9 @@ export function buildDynamicPlan(
   const cabeza = cabezaPaso ?? (nazarenosVisibles > 0 ? posiciones[0] : null);
   return {
     nazarenoParts,
+    nazarenoLuces,
     pasoParts,
+    pasoPlacements,
     nazarenos: nazarenosVisibles,
     pasos: pasosVisibles,
     head: cabeza ? { lat: cabeza.lat, lon: cabeza.lon, angle: cabeza.angulo } : null,
@@ -463,8 +564,8 @@ export function buildDynamicPlan(
  * Número máximo de nazarenos representados en escena. Es un tope de
  * rendimiento: 700 nazarenos reales se convertirían en miles de instancias.
  */
-export function maxNazarenosPara(viewportWidth: number): number {
-  if (viewportWidth < 640) return 170;
-  if (viewportWidth < 1280) return 240;
-  return 320;
+export function maxNazarenosPara(viewportWidth: number, factor = 1): number {
+  const base = viewportWidth < 640 ? 170 : viewportWidth < 1280 ? 240 : 320;
+  const ajustado = Math.round(base * Math.max(0.35, Math.min(1.25, factor)));
+  return Math.max(90, Math.min(360, ajustado));
 }

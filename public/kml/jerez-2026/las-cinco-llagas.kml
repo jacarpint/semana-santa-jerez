@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>Las Cinco Llagas · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Madrugada del Viernes Santo
+Horarios, itinerario y detalles de la Hermandad de las Cinco Llagas de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-cinco-llagas-2026_0_2005990071.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[Las Cinco Llagas · Ida (27 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363131,36.6817066,0 -6.1366505,36.6817317,0 -6.1366371,36.6822673,0 -6.1366264,36.6824759,0 -6.136389,36.682748,0 -6.1361476,36.683047,0 -6.1358844,36.6834213,0 -6.1357262,36.6836644,0 -6.1359381,36.6842151,0 -6.1362277,36.6848603,0 -6.1362921,36.6850281,0 -6.1363511,36.6852045,0 -6.1362599,36.6852518,0 -6.1358254,36.685183,0 -6.1355357,36.6851787,0 -6.1352729,36.6858154,0 -6.1350476,36.6863703,0 -6.1349456,36.6869123,0 -6.1350529,36.686908,0 -6.1351763,36.6870715,0 -6.1358093,36.6876006,0 -6.1359649,36.6875533,0 -6.136158,36.6877254,0 -6.136276,36.6875705,0 -6.1362948,36.6875469,0 -6.1363108,36.6875211,0 -6.1363329,36.6874811,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[Las Cinco Llagas · Carrera Oficial (28 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0 -6.1407506,36.6821488,0 -6.1407881,36.6821531,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[Las Cinco Llagas · Vuelta (24 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413108,36.6818201,0 -6.1411311,36.6816093,0 -6.1408468,36.6812544,0 -6.1407825,36.6812694,0 -6.1405518,36.6814049,0 -6.1400985,36.6816093,0 -6.1399349,36.6815856,0 -6.1397498,36.6815598,0 -6.1393528,36.6816114,0 -6.1391651,36.6816222,0 -6.1389854,36.6815211,0 -6.1385053,36.6812673,0 -6.1384731,36.6812458,0 -6.1380815,36.6810091,0 -6.137938,36.6811619,0 -6.137655,36.6814071,0 -6.1374887,36.6815684,0 -6.1373707,36.6816329,0 -6.1373036,36.6816502,0 -6.1368772,36.681505,0 -6.1367337,36.681448,0 -6.1366532,36.6817018,0 -6.1364239,36.6816964,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 02:45 h.
+Último paso: 02:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363131,36.6817066,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 04:10 h.
+Último paso: 04:29 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 05:20 h.
+Último paso: 05:39 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 05:50 h.
+Último paso: 06:09 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 06:00 h.
+Último paso: 06:19 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 06:55 h.
+Último paso: 07:15 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1364239,36.6816964,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

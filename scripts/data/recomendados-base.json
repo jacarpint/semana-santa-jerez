@@ -1,0 +1,82 @@
+[
+  {
+    "id": "r-catedral",
+    "pointId": "p-catedral",
+    "cofradias": [],
+    "porque": "La estación de penitencia frente a la Catedral es el momento culminante: el paso se detiene y suenan las marchas.",
+    "consejo": "Llega con una hora de antelación y colócate en la cuesta. Después de la estación el cortejo desciende hacia la Plaza de la Encarnación.",
+    "aforo": "alto"
+  },
+  {
+    "id": "r-arenal",
+    "pointId": "p-arenal",
+    "cofradias": [],
+    "porque": "El Arenal es uno de los puntos con más ambiente del recorrido: por aquí pasan muchas cofradías camino de la Plaza Aladro y la carrera oficial.",
+    "consejo": "Para ver los pasos de frente, sitúate en el lateral de la plaza; los niños ven mejor desde las jardineras. La entrada real en carrera es en Plaza Aladro, no en el Arco del Arenal.",
+    "aforo": "alto"
+  },
+  {
+    "id": "r-larga",
+    "pointId": "p-larga",
+    "cofradias": [],
+    "porque": "Una recta larga permite ver el cortejo completo, con los pasos meciéndose al compás de la banda.",
+    "consejo": "Busca un hueco en la acera izquierda según se sube: hay menos aglomeración y las fotos salen a contraluz de las farolas.",
+    "aforo": "alto"
+  },
+  {
+    "id": "r-arroyo",
+    "pointId": "p-arroyo",
+    "cofradias": [],
+    "porque": "Plaza de barrio con el paso muy cerca y saetas improvisadas desde los balcones. El Jerez más auténtico.",
+    "consejo": "Es un buen punto para quien busque silencio y no masificación. Respeta el silencio durante las saetas.",
+    "aforo": "bajo"
+  },
+  {
+    "id": "r-santiago",
+    "pointId": "p-santiago",
+    "cofradias": [],
+    "porque": "Desde la plaza de Santiago se ve bajar el cortejo por Calle Ancha entre naranjos, un plano muy fotogénico.",
+    "consejo": "Sube por la Cuesta de Santiago antes de las 20:00; después la calle se corta al paso del cortejo.",
+    "aforo": "medio"
+  },
+  {
+    "id": "r-belen",
+    "pointId": "p-belen",
+    "cofradias": [],
+    "porque": "Las recogidas de madrugada en San Lucas son de los momentos más íntimos de la semana.",
+    "consejo": "Si vas a la madrugada, lleva abrigo: la plaza se queda fría y húmeda. El encierro se ve desde la calle Santa María.",
+    "aforo": "bajo"
+  },
+  {
+    "id": "r-yerba",
+    "pointId": "p-yerba",
+    "cofradias": [],
+    "porque": "Combinación perfecta de tapeo y desfile: bares con terraza y el cortejo pasando a pocos metros.",
+    "consejo": "Reserva mesa con antelación o pide en barra temprano. A partir de las 21:00 es difícil moverse por la plaza.",
+    "aforo": "medio"
+  },
+  {
+    "id": "r-mamelon",
+    "pointId": "p-mamelon",
+    "cofradias": [],
+    "porque": "Plaza espaciosa del barrio alto, buen punto para ver cortejos de día y refugiarse si llueve.",
+    "consejo": "Ideal con niños: hay espacio, bancos y bares con aseos. El paso de las hermandades por aquí es muy lucido.",
+    "aforo": "medio"
+  },
+  {
+    "id": "r-porvera",
+    "pointId": "p-porvera",
+    "cofradias": [],
+    "porque": "La rampa de Porvera obliga a los costaleros a apretar: el paso se mece y la banda redobla.",
+    "consejo": "Sitúate en la parte baja de la rampa para ver el esfuerzo de los costaleros de frente.",
+    "aforo": "bajo"
+  },
+  {
+    "id": "r-alameda",
+    "pointId": "p-alameda",
+    "cofradias": [],
+    "porque": "Alameda arbolada con las cofradías del barrio de San Marcos y Santo Domingo. Ambiente tranquilo de tarde.",
+    "consejo": "Buen sitio para ver la salida de las cofradías y luego bajar andando a la carrera oficial en 10 minutos.",
+    "aforo": "medio"
+  }
+]

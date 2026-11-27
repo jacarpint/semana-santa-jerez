@@ -1,0 +1,45 @@
+name: carrera-oficial
+
+services:
+  carrera:
+    build:
+      context: .
+      args:
+        # NEXT_PUBLIC_* se incrustan en el bundle al construir la imagen.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://carrera-oficial-jerez.es}
+        NEXT_PUBLIC_CESIUM_ION_TOKEN: ${NEXT_PUBLIC_CESIUM_ION_TOKEN:-}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+    image: carrera-oficial:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      # Hora local de Jerez en todo el dominio (horarios, cortes, avisos).
+      TZ: ${TZ:-Europe/Madrid}
+      PGLITE_DATA_DIR: /data/pglite
+      CARRERA_DATA_DIR: /data/temporada/2027
+      AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env.production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@carrera-oficial.local}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Define ADMIN_PASSWORD_HASH en .env.production}
+      ADMIN_PUBLISH_SECRET: ${ADMIN_PUBLISH_SECRET:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://carrera-oficial-jerez.es}
+      NEXT_PUBLIC_LIVE_POSITIONS_URL: ${NEXT_PUBLIC_LIVE_POSITIONS_URL:-}
+      NEXT_PUBLIC_LIVE_POSITIONS_MODE: ${NEXT_PUBLIC_LIVE_POSITIONS_MODE:-simulated}
+      NEXT_PUBLIC_CORTE_MARGEN_MIN: ${NEXT_PUBLIC_CORTE_MARGEN_MIN:-10}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      ORS_BASE_URL: ${ORS_BASE_URL:-}
+      VALHALLA_URL: ${VALHALLA_URL:-https://valhalla1.openstreetmap.de/route}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@carrera-oficial.local}
+      PUSH_ENABLED: ${PUSH_ENABLED:-false}
+      PUSH_CRON_SECRET: ${PUSH_CRON_SECRET:-}
+    volumes:
+      - datos:/data
+    stop_grace_period: 30s
+
+volumes:
+  datos:

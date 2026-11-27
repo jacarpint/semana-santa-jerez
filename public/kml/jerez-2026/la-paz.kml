@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>La Paz · Semana Santa Jerez 2026</name>
+    <description><![CDATA[Lunes Santo
+Horario, itinerario y detalles de la Hermandad de La Paz de Fátima de Jerez 2026
+
+Fuente: Diario de Jerez
+https://www.diariodejerez.es/semanasanta/horario-itinerario-detalles-hermandad-paz-fatima-2026_0_2006257162.html]]></description>
+    <Style id="ida">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="carrera-oficial">
+      <LineStyle><color>ff1427a5</color><width>5</width></LineStyle>
+    </Style>
+    <Style id="vuelta">
+      <LineStyle><color>ff007cf5</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="recorrido">
+      <LineStyle><color>ffa79700</color><width>4</width></LineStyle>
+    </Style>
+    <Style id="hito">
+      <IconStyle><color>ff1a1aa5</color><scale>0.9</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/paddle/red-circle.png</href></Icon>
+      </IconStyle>
+      <LabelStyle><scale>0.8</scale></LabelStyle>
+    </Style>
+    <Style id="poi">
+      <IconStyle><color>ffc0c0c0</color><scale>0.6</scale>
+        <Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
+      </IconStyle>
+    </Style>
+      <Placemark>
+        <name>Ida</name>
+        <description><![CDATA[La Paz · Ida (20 puntos)]]></description>
+        <styleUrl>#ida</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1297739,36.6886175,0 -6.1299993,36.6886144,0 -6.1299886,36.6884424,0 -6.1301388,36.6883434,0 -6.1307918,36.6883488,0 -6.1320847,36.6884048,0 -6.1327338,36.6884865,0 -6.133077,36.6885768,0 -6.1335277,36.6885897,0 -6.1343806,36.6881897,0 -6.1351907,36.6878971,0 -6.1354642,36.6878283,0 -6.1357807,36.6882026,0 -6.1359095,36.6880391,0 -6.1362528,36.6876046,0 -6.1363252,36.6874971,0 -6.1363454,36.687467,0 -6.1363574,36.6874498,0 -6.1363628,36.6874283,0 -6.1363731,36.6874079,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Carrera Oficial</name>
+        <description><![CDATA[La Paz · Carrera Oficial (26 puntos)]]></description>
+        <styleUrl>#carrera-oficial</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1363357,36.6874273,0 -6.1368399,36.6868831,0 -6.1371725,36.6869917,0 -6.1372315,36.686098,0 -6.136518,36.6854914,0 -6.1363893,36.6851731,0 -6.1364161,36.684958,0 -6.1364644,36.6848892,0 -6.1364268,36.6848117,0 -6.1365234,36.6844289,0 -6.136636,36.6832673,0 -6.1367326,36.6827038,0 -6.1367916,36.6825274,0 -6.1368506,36.6823424,0 -6.1373441,36.6818993,0 -6.1374997,36.6817745,0 -6.1376875,36.6819595,0 -6.1380469,36.6826177,0 -6.1384975,36.6832243,0 -6.1388488,36.683149,0 -6.1389696,36.683448,0 -6.139903,36.6829748,0 -6.1396669,36.6826349,0 -6.1402141,36.682308,0 -6.1405789,36.6822091,0 -6.1406809,36.6821832,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vuelta</name>
+        <description><![CDATA[La Paz · Vuelta (74 puntos)]]></description>
+        <styleUrl>#vuelta</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-6.1412705,36.681844,0 -6.1413199,36.6818361,0 -6.1415157,36.6820189,0 -6.1415184,36.6821372,0 -6.1414808,36.6822297,0 -6.1415077,36.6822921,0 -6.1414819,36.6823174,0 -6.1412579,36.6824325,0 -6.1411131,36.6824389,0 -6.1409991,36.6824626,0 -6.1407335,36.6825895,0 -6.1409092,36.6828681,0 -6.1405592,36.6830326,0 -6.1405216,36.6830756,0 -6.1400308,36.6830111,0 -6.1399905,36.6830132,0 -6.1399235,36.6830713,0 -6.1396124,36.6832305,0 -6.1400796,36.6837258,0 -6.1398275,36.6839315,0 -6.1397497,36.6840089,0 -6.1396371,36.6842498,0 -6.1396102,36.6843552,0 -6.1392321,36.6842219,0 -6.1390577,36.6841057,0 -6.138988,36.6840025,0 -6.1388753,36.6840261,0 -6.138701,36.6840498,0 -6.1387198,36.6842262,0 -6.1385964,36.6844198,0 -6.1384998,36.6846263,0 -6.1381619,36.6849037,0 -6.137907,36.6851511,0 -6.1377327,36.6854049,0 -6.1376361,36.6856566,0 -6.1374725,36.6859685,0 -6.1374269,36.6860868,0 -6.1371989,36.6861255,0 -6.1371855,36.6864825,0 -6.1367269,36.6869062,0 -6.1365874,36.6869987,0 -6.136464,36.6869751,0 -6.1360885,36.6873536,0 -6.1359061,36.687558,0 -6.135485,36.6878053,0 -6.1353911,36.6878698,0 -6.1342968,36.6882527,0 -6.1335726,36.6885947,0 -6.1333902,36.6886119,0 -6.1332561,36.6886033,0 -6.1332695,36.6886592,0 -6.132894,36.6887302,0 -6.1322637,36.6888485,0 -6.1319981,36.6888764,0 -6.1319096,36.6889065,0 -6.1317139,36.6891346,0 -6.1313544,36.6895088,0 -6.1309306,36.6896443,0 -6.1302118,36.6898422,0 -6.1301823,36.6899045,0 -6.1301984,36.6900185,0 -6.1292703,36.6901024,0 -6.1292462,36.6900185,0 -6.129163,36.6895991,0 -6.1291335,36.689184,0 -6.1291121,36.6890119,0 -6.1280446,36.6890808,0 -6.1279346,36.6888463,0 -6.1280553,36.6888399,0 -6.1290397,36.688771,0 -6.1299744,36.6886699,0 -6.1299543,36.6884957,0 -6.1299596,36.6885151,0 -6.1297847,36.6885412,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>SALIDA</name>
+        <description><![CDATA[Cruz de Guía: 16:50 h.
+Último paso: 16:50 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1297739,36.6886175,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ALADRO (Inicio C.O.)</name>
+        <description><![CDATA[Cruz de Guía: 18:15 h.
+Último paso: 18:40 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1363383,36.6874402,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ASUNCIÓN</name>
+        <description><![CDATA[Cruz de Guía: 19:35 h.
+Último paso: 20:00 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1386763,36.6831893,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:10 h.
+Último paso: 20:35 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1408418,36.6821531,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>FUERA CATEDRAL</name>
+        <description><![CDATA[Cruz de Guía: 20:20 h.
+Último paso: 20:45 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1412705,36.681844,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ENTRADA</name>
+        <description><![CDATA[Cruz de Guía: 00:50 h.
+Último paso: 01:30 h.]]></description>
+        <styleUrl>#hito</styleUrl>
+        <Point><coordinates>-6.1297579,36.688495,0</coordinates></Point>
+      </Placemark>
+  </Document>
+</kml>

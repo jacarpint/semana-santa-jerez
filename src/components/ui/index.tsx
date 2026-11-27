@@ -95,7 +95,7 @@ export function Stat({
 }) {
   return (
     <div className={cn("card px-4 py-3", className)}>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/40">{label}</p>
+      <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-cream/40">{label}</p>
       <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-cream">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-cream/45">{hint}</p>}
     </div>
@@ -110,10 +110,13 @@ export function Progress({
   value,
   className,
   tone = "gold",
+  label = "Progreso del cortejo",
 }: {
   value: number;
   className?: string;
   tone?: "gold" | "plum" | "green";
+  /** Nombre accesible de la barra. */
+  label?: string;
 }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   const tones = {
@@ -125,6 +128,7 @@ export function Progress({
     <div
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-white/10", className)}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}

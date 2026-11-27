@@ -76,11 +76,11 @@
 
 @layer components {
   .card {
-    @apply rounded-3xl border border-white/10 bg-white/[0.035];
+    @apply rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.02] shadow-[0_18px_40px_-32px_rgba(0,0,0,0.9)];
   }
 
   .card-hover {
-    @apply transition duration-300 hover:border-gold-400/30 hover:bg-white/[0.06];
+    @apply transition duration-300 hover:border-gold-400/35 hover:from-white/[0.08] hover:to-white/[0.04];
   }
 
   .eyebrow {
@@ -100,7 +100,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-night-950 transition hover:bg-gold-300 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-night-950 shadow-[0_10px_30px_-14px_rgba(212,175,55,0.75)] transition hover:bg-gold-300 hover:shadow-[0_12px_34px_-12px_rgba(240,210,122,0.85)] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-outline {
@@ -128,7 +128,7 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-cream outline-none transition placeholder:text-cream/30 focus:border-gold-400/50;
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-cream outline-none transition placeholder:text-cream/30 focus:border-gold-400/50 focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
   }
 
   .scroll-x {
@@ -172,5 +172,134 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Modo ahorro de batería: sin animaciones, sin transiciones y sin el fondo
+ * decorativo. El reloj también espacia sus actualizaciones (ver save-mode.tsx).
+ */
+html[data-ahorro="1"] *,
+html[data-ahorro="1"] *::before,
+html[data-ahorro="1"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-ahorro="1"] .bg-aurora {
+  background-image: none;
+}
+
+/*
+ * Ajustes de lectura.
+ *
+ * - Texto grande: escala la raíz (Tailwind usa rem en casi todo).
+ * - Alto contraste: redefine los tokens de color y sube la opacidad de los
+ *   textos secundarios, además de solidificar tarjetas y cristales.
+ */
+html[data-texto="grande"] {
+  font-size: 118.75%;
+}
+
+html[data-contraste="1"] {
+  --color-night-950: #000000;
+  --color-night-900: #050505;
+  --color-night-850: #080808;
+  --color-night-800: #0d0d0d;
+  --color-cream: #ffffff;
+  --color-gold-200: #fff6cc;
+  --color-gold-300: #ffe28a;
+  --color-gold-400: #ffd24a;
+}
+
+html[data-contraste="1"] .card {
+  background-color: #0a0a0a;
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+html[data-contraste="1"] .glass {
+  background-color: #000000;
+  backdrop-filter: none;
+}
+
+html[data-contraste="1"] .btn-outline,
+html[data-contraste="1"] .chip {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-contraste="1"] :where(
+  .text-cream\/35,
+  .text-cream\/40,
+  .text-cream\/45,
+  .text-cream\/50,
+  .text-cream\/55
+) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+html[data-contraste="1"] :where(
+  .text-cream\/60,
+  .text-cream\/65,
+  .text-cream\/70,
+  .text-cream\/75
+) {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html[data-contraste="1"] :where(
+  .text-gold-300\/70,
+  .text-gold-300\/80,
+  .text-gold-300\/85,
+  .text-gold-200\/80
+) {
+  color: #ffe28a;
+}
+
+html[data-contraste="1"] :focus-visible {
+  outline-width: 3px;
+  outline-color: #ffe28a;
+}
+
+/*
+ * Programa imprimible: blanco, sin shell y sin sombras. El componente
+ * `.programa` ya usa fondo blanco, así que solo hay que limpiar el marco.
+ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .programa {
+    max-width: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .programa a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .break-before-page {
+    break-before: page;
   }
 }

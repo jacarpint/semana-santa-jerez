@@ -1,0 +1,166 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { MapPinned } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PrintButton } from "@/components/programa/PrintButton";
+import { COFRADIA_DAYS } from "@/lib/data/cofradias";
+import { getCofradiasRuntime } from "@/lib/data/runtime";
+import { resumirCofradias } from "@/lib/data/resumen";
+import { getDay } from "@/lib/demo-clock";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Programa imprimible",
+  description:
+    "Programa de la Semana Santa de Jerez 2027 para imprimir: horarios de salida, carrera oficial y encierro de las 46 hermandades, día a día.",
+};
+
+function fechaLarga(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
+
+export default async function ProgramaPage() {
+  const cofradias = resumirCofradias(await getCofradiasRuntime());
+  const porDia = COFRADIA_DAYS.map((day) => ({
+    day,
+    info: getDay(day),
+    cofradias: cofradias
+      .filter((c) => c.dia === day)
+      .sort((a, b) => a.horario.salida.localeCompare(b.horario.salida)),
+  })).filter((grupo) => grupo.cofradias.length > 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="no-print">
+        <PageHeader
+          eyebrow="Para imprimir · bares, hoteles y hermandades"
+          title="Programa de mano"
+          description="Una hoja por día con la salida, la carrera oficial y el encierro de cada hermandad. Imprímelo o guárdalo en PDF; el QR lleva al mapa en vivo con los horarios actualizados."
+          actions={
+            <>
+              <PrintButton className="btn-primary" />
+              <Link href="/mapa" className="btn-outline">
+                <MapPinned className="h-4 w-4" aria-hidden />
+                Mapa en vivo
+              </Link>
+            </>
+          }
+        />
+      </div>
+
+      <article className="programa mx-auto max-w-4xl rounded-3xl bg-white p-6 text-night-950 shadow-2xl shadow-black/30 sm:p-10">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-night-950/15 pb-5">
+          <div>
+            <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-night-950/70">
+              Carrera Oficial · Semana Santa de Jerez
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-semibold text-night-950">
+              Programa 2027
+            </h2>
+            <p className="mt-1 text-xs text-night-950/70">
+              Base del programa oficial de 2026 aplicada al calendario de 2027. Consulta el
+              programa oficial antes de usarlo en la calle.
+            </p>
+          </div>
+          <div className="text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/api/qr?url=%2Fmapa&tema=claro&size=220"
+              alt="Código QR al mapa en vivo"
+              width={96}
+              height={96}
+              className="h-24 w-24"
+            />
+            <p className="mt-1 text-[0.5625rem] text-night-950/70">Mapa en vivo</p>
+          </div>
+        </header>
+
+        <div className="mt-5 space-y-7">
+          {porDia.map(({ day, info, cofradias: delDia }, indice) => (
+            <section
+              key={day}
+              className={indice > 0 ? "break-before-page" : undefined}
+              aria-labelledby={`programa-${day}`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-night-950/10 pb-1">
+                <h3
+                  id={`programa-${day}`}
+                  className="font-display text-xl font-semibold capitalize text-night-950"
+                >
+                  {info.nombre}
+                </h3>
+                <p className="text-[0.6875rem] capitalize text-night-950/70">
+                  {fechaLarga(info.fecha)}
+                </p>
+              </div>
+
+              <table className="mt-2 w-full border-collapse text-left text-[0.6875rem]">
+                <caption className="sr-only">
+                  Programa del {info.nombre}, {fechaLarga(info.fecha)}
+                </caption>
+                <thead>
+                  <tr className="text-[0.5625rem] uppercase tracking-[0.12em] text-night-950/70">
+                    <th scope="col" className="py-1 pr-2 font-semibold">
+                      Hermandad
+                    </th>
+                    <th scope="col" className="py-1 pr-2 font-semibold">
+                      Templo
+                    </th>
+                    <th scope="col" className="py-1 pr-2 text-right font-semibold">
+                      Salida
+                    </th>
+                    <th scope="col" className="py-1 pr-2 text-right font-semibold">
+                      Carrera
+                    </th>
+                    <th scope="col" className="py-1 pr-2 text-right font-semibold">
+                      Encierro
+                    </th>
+                    <th scope="col" className="py-1 text-right font-semibold">
+                      Pasos
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {delDia.map((cofradia) => (
+                    <tr key={cofradia.slug} className="border-t border-night-950/10">
+                      <td className="py-1.5 pr-2 font-medium text-night-950">
+                        {cofradia.nombreCorto}
+                      </td>
+                      <td className="py-1.5 pr-2 text-night-950/75">{cofradia.templo}</td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">
+                        {cofradia.horario.salida}
+                      </td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">
+                        {cofradia.horario.carreraInicio}
+                      </td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">
+                        {cofradia.horario.encierro}
+                      </td>
+                      <td className="py-1.5 text-right tabular-nums">{cofradia.numeroPasos}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+        </div>
+
+        <footer className="mt-6 border-t border-night-950/15 pt-3 text-[0.625rem] leading-relaxed text-night-950/70">
+          Horarios de salida, entrada en carrera oficial (Plaza Aladro) y encierro. Los tiempos
+          intermedios y la información artística están pendientes de validar. Programa base 2026
+          aplicado a 2027.
+        </footer>
+      </article>
+
+      <p className="no-print text-center text-[0.6875rem] text-cream/40">
+        Al imprimir se ocultan la cabecera, el pie y los botones. Para guardar en PDF, elige
+        «Guardar como PDF» en el diálogo de impresión.
+      </p>
+    </div>
+  );
+}

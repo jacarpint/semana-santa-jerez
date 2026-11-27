@@ -1,18 +1,21 @@
 import type { MetadataRoute } from "next";
-import { COFRADIAS } from "@/lib/data/cofradias";
+import { getCofradiasRuntime } from "@/lib/data/runtime";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://carrera-oficial-jerez.es";
+import { SITE_URL as BASE } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const estaticas = ["", "/mapa", "/cofradias", "/rutas", "/3d", "/guia", "/plan"].map((path) => ({
+  const estaticas = ["", "/mapa", "/calle", "/cerca", "/cofradias", "/rutas", "/llegar", "/rutas/tematicas", "/3d/ar", "/guia", "/facil", "/familia", "/accesible", "/reportes", "/qr", "/programa", "/plan", "/pasaporte", "/kml", "/api", "/en", "/fr"].map((path) => ({
     url: `${BASE}${path}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.8,
   }));
 
-  const fichas = COFRADIAS.map((cofradia) => ({
+  const cofradias = await getCofradiasRuntime();
+  const fichas = cofradias.map((cofradia) => ({
     url: `${BASE}/cofradias/${cofradia.slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

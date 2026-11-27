@@ -8,17 +8,19 @@ import {
   Lightbulb,
   MapPinned,
   MapPin,
+  Printer,
   Sparkles,
 } from "lucide-react";
 import { Badge, Card, DemoNotice, SectionTitle, type BadgeTone } from "@/components/ui";
 import { CofradiaHero } from "@/components/cofradias/CofradiaHero";
 import { CofradiaRecorrido } from "@/components/cofradias/CofradiaRecorrido";
 import { CofradiaTimeline } from "@/components/cofradias/CofradiaTimeline";
+import { CofradiaWeatherRisk } from "@/components/cofradias/CofradiaWeatherRisk";
 import { CofradiaEmblema } from "@/components/cofradias/CofradiaEmblema";
 import { PasoVisual } from "@/components/cofradias/PasoVisual";
 import { TIPO_PASO } from "@/components/cofradias/utils";
 import { recomendadosDeCofradia } from "@/components/cofradias/puntos";
-import { COFRADIAS, getCofradia, getCofradiasByDay } from "@/lib/data/cofradias";
+import { getCofradiaRuntime, getCofradiasByDayRuntime } from "@/lib/data/runtime";
 import { getPoint } from "@/lib/data/places";
 import { getDay } from "@/lib/demo-clock";
 import type { Aforo, TipoPaso } from "@/lib/types";
@@ -40,16 +42,14 @@ const AFORO_INFO: Record<Aforo, { label: string; tone: BadgeTone }> = {
   bajo: { label: "Aforo bajo", tone: "green" },
 };
 
-export function generateStaticParams() {
-  return COFRADIAS.map((cofradia) => ({ slug: cofradia.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const cofradia = getCofradia(slug);
+  const cofradia = await getCofradiaRuntime(slug);
   if (!cofradia) return { title: "Hermandad no encontrada" };
   const dia = getDay(cofradia.dia);
-  const descripcion = `${cofradia.nombre}. Sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y encierra a las ${cofradia.horario.encierro}. Horario, recorrido oficial 2026, titulares y puntos recomendados para verla.`;
+  const descripcion = `${cofradia.nombre}. La cruz de guía sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y el último paso lo hace a las ${cofradia.horario.salidaUltimoPaso}. La cruz se recoge a las ${cofradia.horario.recogidaCruz} y el cortejo completo encierra a las ${cofradia.horario.encierro}. Horario, recorrido oficial 2026, titulares y puntos recomendados para verla.`;
   return {
     title: `${cofradia.nombreCorto} · ${dia.nombre}`,
     description: descripcion,
@@ -63,12 +63,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CofradiaPage({ params }: PageProps) {
   const { slug } = await params;
-  const cofradia = getCofradia(slug);
+  const cofradia = await getCofradiaRuntime(slug);
   if (!cofradia) notFound();
 
   const dia = getDay(cofradia.dia);
   const recomendados = recomendadosDeCofradia(cofradia);
-  const otrasDelDia = getCofradiasByDay(cofradia.dia).filter(
+  const otrasDelDia = (await getCofradiasByDayRuntime(cofradia.dia)).filter(
     (otra) => otra.id !== cofradia.id,
   );
 
@@ -120,7 +120,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                       <Badge tone={TONO_PASO[paso.tipo]}>
                         {TIPO_PASO[paso.tipo].label}
                       </Badge>
-                      <span className="text-[11px] text-cream/40">
+                      <span className="text-[0.6875rem] text-cream/40">
                         {paso.autor}{paso.año > 0 ? ` · ${paso.año}` : ""}
                       </span>
                     </div>
@@ -130,7 +130,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                     <p className="mt-2 text-sm leading-relaxed text-cream/55">
                       {paso.descripcion}
                     </p>
-                    <p className="mt-3 text-[11px] leading-relaxed text-cream/35">
+                    <p className="mt-3 text-[0.6875rem] leading-relaxed text-cream/35">
                       {TIPO_PASO[paso.tipo].descripcion}
                     </p>
                   </div>
@@ -151,10 +151,16 @@ export default async function CofradiaPage({ params }: PageProps) {
               {cofradia.nombreCorto}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-cream/60">{cofradia.historia}</p>
-            <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] leading-relaxed text-cream/40">
+            <p className="mt-3 border-t border-white/[0.06] pt-3 text-[0.6875rem] leading-relaxed text-cream/40">
               Sede canónica: {cofradia.templo}. El templo aparece en el mapa como punto de interés.
             </p>
           </Card>
+
+          <CofradiaWeatherRisk
+            nombreCorto={cofradia.nombreCorto}
+            dia={cofradia.dia}
+            horario={cofradia.horario}
+          />
 
           <section className="card p-5">
             <p className="eyebrow flex items-center gap-2">
@@ -194,7 +200,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                         <MapPin className="h-3.5 w-3.5 text-gold-300/70" aria-hidden />
                         {punto.nombre}
                       </p>
-                      <Badge tone={aforo.tone} className="py-0 text-[10px]">
+                      <Badge tone={aforo.tone} className="py-0 text-[0.625rem]">
                         {aforo.label}
                       </Badge>
                     </div>
@@ -203,7 +209,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                     </p>
                     <Link
                       href={`/mapa?point=${punto.id}`}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-gold-300/85 transition hover:text-gold-200"
+                      className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300/85 transition hover:text-gold-200"
                     >
                       Ver en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
                     </Link>
@@ -231,12 +237,14 @@ export default async function CofradiaPage({ params }: PageProps) {
             </p>
             <p className="mt-1 text-sm text-cream">{cofradia.templo}</p>
             <p className="mt-1 text-xs leading-relaxed text-cream/45">
-              El cortejo sale de aquí a las {cofradia.horario.salida} y regresa para el encierro a
-              las {cofradia.horario.encierro}. En el mapa puedes seguir el recorrido completo.
+              La cruz de guía sale de aquí a las {cofradia.horario.salida} y el último paso lo
+              hace a las {cofradia.horario.salidaUltimoPaso}. La cruz regresa a las{" "}
+              {cofradia.horario.recogidaCruz} y el último paso entra a las{" "}
+              {cofradia.horario.encierro}. En el mapa puedes seguir el recorrido completo.
             </p>
             <Link
               href={`/mapa?cofradia=${cofradia.slug}`}
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-gold-300/85 transition hover:text-gold-200"
+              className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300/85 transition hover:text-gold-200"
             >
               Ver el recorrido en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
             </Link>
@@ -301,6 +309,10 @@ export default async function CofradiaPage({ params }: PageProps) {
             ¿Quieres seguir la procesión sobre el mapa y calcular cómo llegar sin cortes?
           </p>
           <div className="flex flex-wrap gap-2">
+            <Link href={`/cofradias/${cofradia.slug}/imprimir`} className="btn-outline">
+              <Printer className="h-4 w-4" aria-hidden />
+              Ficha de bolsillo
+            </Link>
             <Link href={`/mapa?cofradia=${cofradia.slug}`} className="btn-outline">
               <MapPinned className="h-4 w-4" aria-hidden />
               Mapa en vivo

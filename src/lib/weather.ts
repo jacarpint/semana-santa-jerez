@@ -1,4 +1,4 @@
-import type { WeatherNow } from "./types";
+import type { WeatherDay, WeatherHour, WeatherNow } from "./types";
 
 /**
  * Clima en Jerez con Open-Meteo (gratuito, sin clave).
@@ -44,13 +44,15 @@ interface OpenMeteoResponse {
     relative_humidity_2m?: number;
     weather_code?: number;
     wind_speed_10m?: number;
-    precipitation?: number;
   };
   hourly?: {
     time?: string[];
     temperature_2m?: number[];
     weather_code?: number[];
     precipitation_probability?: number[];
+    precipitation?: number[];
+    wind_speed_10m?: number[];
+    wind_gusts_10m?: number[];
   };
   daily?: {
     time?: string[];
@@ -58,6 +60,8 @@ interface OpenMeteoResponse {
     temperature_2m_min?: number[];
     weather_code?: number[];
     precipitation_probability_max?: number[];
+    precipitation_sum?: number[];
+    wind_gusts_10m_max?: number[];
   };
 }
 
@@ -77,6 +81,10 @@ function fallback(): WeatherNow {
   };
 }
 
+function isoHourKey(fecha: string, hora: string): string {
+  return `${fecha}T${hora}:00`;
+}
+
 export async function getWeather(): Promise<WeatherNow> {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.searchParams.set("latitude", String(LAT));
@@ -87,14 +95,14 @@ export async function getWeather(): Promise<WeatherNow> {
   );
   url.searchParams.set(
     "hourly",
-    "temperature_2m,weather_code,precipitation_probability",
+    "temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m",
   );
   url.searchParams.set(
     "daily",
-    "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",
+    "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max",
   );
   url.searchParams.set("timezone", "Europe/Madrid");
-  url.searchParams.set("forecast_days", "3");
+  url.searchParams.set("forecast_days", "10");
 
   try {
     const res = await fetch(url, { next: { revalidate: 900 } });
@@ -104,22 +112,47 @@ export async function getWeather(): Promise<WeatherNow> {
     if (!current) return fallback();
 
     const hourly = data.hourly;
-    const horas =
-      hourly?.time?.slice(0, 12).map((iso, i) => ({
-        hora: iso.slice(11, 16),
-        temperatura: Math.round(hourly.temperature_2m?.[i] ?? 0),
-        codigo: hourly.weather_code?.[i] ?? 0,
-        lluviaProb: hourly.precipitation_probability?.[i] ?? 0,
-      })) ?? [];
+    const allHoras: WeatherHour[] =
+      hourly?.time?.map((iso, i) => {
+        const fecha = iso.slice(0, 10);
+        const hora = iso.slice(11, 16);
+        return {
+          fecha,
+          hora,
+          temperatura: Math.round(hourly.temperature_2m?.[i] ?? 0),
+          codigo: hourly.weather_code?.[i] ?? 0,
+          lluviaProb: hourly.precipitation_probability?.[i] ?? 0,
+          lluviaMm: Number((hourly.precipitation?.[i] ?? 0).toFixed(1)),
+          viento: Math.round(hourly.wind_speed_10m?.[i] ?? 0),
+          rachas: Math.round(hourly.wind_gusts_10m?.[i] ?? 0),
+        };
+      }) ?? [];
 
-    const daily = data.daily;
-    const dias =
-      daily?.time?.map((fecha, i) => ({
+    // La UI muestra "próximas horas": empezamos en la hora actual de Madrid,
+    // no a las 00:00 del primer día. No usamos la hora local del servidor
+    // porque puede estar en UTC.
+    const partes = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+    const parte = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+    const nowKey = `${parte("year")}-${parte("month")}-${parte("day")}T${parte("hour")}:00:00`;
+    const currentIndex = allHoras.findIndex((hora) => isoHourKey(hora.fecha, hora.hora) === nowKey);
+    const horas = currentIndex >= 0 ? allHoras.slice(currentIndex) : allHoras;
+
+    const dias: WeatherDay[] =
+      data.daily?.time?.map((fecha, i) => ({
         fecha,
-        max: Math.round(daily.temperature_2m_max?.[i] ?? 0),
-        min: Math.round(daily.temperature_2m_min?.[i] ?? 0),
-        codigo: daily.weather_code?.[i] ?? 0,
-        lluviaProb: daily.precipitation_probability_max?.[i] ?? 0,
+        max: Math.round(data.daily?.temperature_2m_max?.[i] ?? 0),
+        min: Math.round(data.daily?.temperature_2m_min?.[i] ?? 0),
+        codigo: data.daily?.weather_code?.[i] ?? 0,
+        lluviaProb: data.daily?.precipitation_probability_max?.[i] ?? 0,
+        lluviaMm: Number((data.daily?.precipitation_sum?.[i] ?? 0).toFixed(1)),
+        vientoMax: Math.round(data.daily?.wind_gusts_10m_max?.[i] ?? 0),
       })) ?? [];
 
     return {

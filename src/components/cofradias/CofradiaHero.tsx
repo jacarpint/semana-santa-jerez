@@ -81,22 +81,31 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
               <p className="eyebrow">
                 {dia.nombre} · {fechaCorta(dia.fecha)} · Semana Santa de Jerez
               </p>
-              <h1 className="display mt-2 max-w-2xl text-balance text-3xl leading-[1.05] text-cream sm:text-4xl lg:text-5xl">
-                {cofradia.nombre}
+              <h1 className="display mt-2 text-balance text-4xl leading-[1.02] text-cream sm:text-5xl lg:text-6xl">
+                {cofradia.nombreCorto}
               </h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream/65">
-                <span className="font-medium text-gold-200/90">{cofradia.nombreCorto}</span>
+              <p
+                className="mt-2 max-w-2xl text-xs leading-relaxed text-cream/55 sm:text-sm"
+                title={cofradia.nombre}
+              >
+                {cofradia.nombre}
+              </p>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream/70">
                 <span className="inline-flex items-center gap-1">
-                  <Church className="h-4 w-4 text-cream/40" aria-hidden />
+                  <Church className="h-4 w-4 text-cream/45" aria-hidden />
                   {cofradia.templo}
                 </span>
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone="gold">{dia.nombreCorto}</Badge>
-                <Badge tone="outline">Salida {cofradia.horario.salida}</Badge>
+                <Badge tone="outline">Cruz {cofradia.horario.salida}</Badge>
+                <Badge tone="outline">Último paso {cofradia.horario.salidaUltimoPaso}</Badge>
                 <Badge tone="outline">Encierro {cofradia.horario.encierro}</Badge>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] text-cream/50">
+                {cofradia.horario.estimado && (
+                  <Badge tone="wine">Horario estimado</Badge>
+                )}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.625rem] text-cream/50">
                   <span
                     className="h-2.5 w-2.5 rounded-full border border-white/20"
                     style={{ backgroundColor: tunica }}
@@ -129,7 +138,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
               key={cifra.label}
               className="rounded-2xl border border-white/[0.07] bg-night-950/40 px-3 py-2.5 backdrop-blur-sm"
             >
-              <dt className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-cream/40">
+              <dt className="flex items-center gap-1.5 text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/40">
                 <cifra.icono className="h-3 w-3" aria-hidden />
                 {cifra.label}
               </dt>
@@ -140,7 +149,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
           ))}
         </dl>
 
-        <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[11px] text-cream/40">
+        <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[0.6875rem] text-cream/40">
           <Sparkles className="h-3.5 w-3.5 text-gold-300/70" aria-hidden />
           Datos base del programa oficial 2026, aplicados al calendario de 2027. Los
           tiempos intermedios y la información artística están pendientes de validar.
