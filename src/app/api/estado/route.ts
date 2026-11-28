@@ -26,6 +26,6 @@ export async function GET(): Promise<NextResponse> {
           ? "Datos publicados desde el panel de administración."
           : "Datos de demostración: programa oficial 2026 aplicado a 2027.",
     },
-    { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } },
+    { headers: { "Cache-Control": "no-store" } },
   );
 }

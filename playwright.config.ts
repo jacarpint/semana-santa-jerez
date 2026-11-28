@@ -19,5 +19,14 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // La accesibilidad también se verifica en móvil: la barra inferior, la
+    // hoja de «Más» y el mapa tienen controles que no existen en escritorio.
+    {
+      name: "chromium-mobile",
+      use: { ...devices["Pixel 5"] },
+      grep: /WCAG 2\.2 AA/,
+    },
+  ],
 });

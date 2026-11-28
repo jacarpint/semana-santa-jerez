@@ -93,7 +93,7 @@ describe("simulador de posiciones", () => {
     expect(vivo.hitoActual).toBeTruthy();
   });
 
-  it("al encerrar deja de estar en la calle", () => {
+  it("al recogerse deja de estar en la calle", () => {
     const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "23:30"));
     expect(vivo.estado).toBe("recogida");
     expect(vivo.posicion).toBeNull();

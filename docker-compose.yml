@@ -19,6 +19,9 @@ services:
       NODE_ENV: production
       # Hora local de Jerez en todo el dominio (horarios, cortes, avisos).
       TZ: ${TZ:-Europe/Madrid}
+      # Detrás del proxy inverso, la IP real viene de X-Forwarded-For.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:-}
       PGLITE_DATA_DIR: /data/pglite
       CARRERA_DATA_DIR: /data/temporada/2027
       AUTH_SECRET: ${AUTH_SECRET:?Define AUTH_SECRET en .env.production}

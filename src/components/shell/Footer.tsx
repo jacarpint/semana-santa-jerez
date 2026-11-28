@@ -43,6 +43,15 @@ export function Footer() {
             <Link className="focus-ring rounded transition hover:text-gold-200" href="/creditos">
               Créditos y licencias
             </Link>
+            <Link className="focus-ring rounded transition hover:text-gold-200" href="/aviso-legal">
+              Aviso legal
+            </Link>
+            <Link className="focus-ring rounded transition hover:text-gold-200" href="/privacidad">
+              Privacidad
+            </Link>
+            <Link className="focus-ring rounded transition hover:text-gold-200" href="/cookies">
+              Cookies
+            </Link>
           </p>
         </div>
 

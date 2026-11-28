@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { permitir } from "@/lib/rate-limit";
 import { verifyPassword } from "@/lib/auth/password";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth/session";
 
@@ -17,6 +19,16 @@ export async function loginAction(formData: FormData): Promise<void> {
     : !isProduction && password === devPassword;
 
   if (email !== expectedEmail || !passwordOk) {
+    // Solo cuentan los fallos: un administrador que entra bien nunca se bloquea
+    // y la suite E2E puede iniciar sesión en varias pruebas seguidas.
+    const cabeceras = await headers();
+    const ip =
+      cabeceras.get("x-real-ip")?.trim() ||
+      cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "local";
+    if (!permitir(`login-fallos:${ip}`, 5, 15 * 60_000)) {
+      redirect("/admin/login?error=rate");
+    }
     redirect("/admin/login?error=1");
   }
 

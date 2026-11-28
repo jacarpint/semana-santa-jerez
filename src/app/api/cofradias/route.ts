@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const HEADERS = {
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
+  
 };
 
 /**

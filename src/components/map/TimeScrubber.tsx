@@ -106,7 +106,7 @@ export function TimeScrubber({
                     ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
                     : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
                 )}>
-                  {mode === "simulado" ? "Sim" : "Directo"}
+                  {mode === "simulado" ? "Sim" : "Real"}
                 </span>
               </span>
               <span className="block truncate text-[0.8125rem] text-cream/85">{dia.nombreCorto}</span>

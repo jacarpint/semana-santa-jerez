@@ -43,7 +43,7 @@ export default async function ProgramaPage() {
           className="no-print"
           eyebrow="Para imprimir · bares, hoteles y hermandades"
           titulo="Programa de mano"
-          descripcion="Una hoja por día con la salida, la carrera oficial y el recogida de cada hermandad. Imprímelo o guárdalo en PDF; el QR lleva al mapa en vivo con los horarios actualizados."
+          descripcion="Una hoja por día con la salida, la carrera oficial y la recogida de cada hermandad. Imprímelo o guárdalo en PDF; el QR lleva al mapa en vivo con los horarios actualizados."
           acciones={
             <>
               <PrintButton className="btn-primary" />
@@ -65,7 +65,10 @@ export default async function ProgramaPage() {
             <h2 className="mt-1 font-display text-3xl font-semibold text-night-950">
               Programa 2027
             </h2>
-            <p className="mt-1 text-[0.8125rem] text-night-950">
+            <p className="mt-2 inline-block rounded border border-night-950/40 px-2 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-night-950 print:border-2">
+              Borrador · datos 2026 aplicados a 2027 · no oficial
+            </p>
+            <p className="mt-2 text-[0.8125rem] text-night-950">
               Base del programa oficial de 2026 aplicada al calendario de 2027. Consulta el
               programa oficial antes de usarlo en la calle.
             </p>
@@ -79,7 +82,7 @@ export default async function ProgramaPage() {
               height={96}
               className="h-24 w-24"
             />
-            <p className="mt-1 text-[0.75rem] text-night-950">Mapa en vivo</p>
+            <p className="mt-1 text-[0.75rem] text-night-950">Mapa (elige el día)</p>
           </div>
         </header>
 

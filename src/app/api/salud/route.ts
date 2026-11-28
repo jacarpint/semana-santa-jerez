@@ -18,7 +18,6 @@ export async function GET(): Promise<NextResponse> {
     status: estado.ok ? 200 : 503,
     headers: {
       "Cache-Control": "no-store",
-      "Access-Control-Allow-Origin": "*",
-    },
+      },
   });
 }

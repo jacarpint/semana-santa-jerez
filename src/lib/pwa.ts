@@ -6,4 +6,10 @@
  * Nombre de la caché compartida con el service worker (`public/sw.js`).
  * Si cambias uno, cambia el otro: un test lo verifica.
  */
-export const PWA_CACHE = "carrera-oficial-v11";
+/**
+ * La caché se versiona con el id de build (inyectado por `next.config.ts`) para
+ * que cada despliegue empiece limpio. Un HTML cacheado de otro build pide chunks
+ * que ya no existen y Next muestra «This page couldn't load».
+ */
+const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
+export const PWA_CACHE = `carrera-oficial-${BUILD_ID}`;

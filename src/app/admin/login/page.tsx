@@ -55,8 +55,10 @@ export default async function AdminLoginPage({ searchParams }: PageProps) {
           </label>
 
           {error && (
-            <p className="surface border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">
-              Email o contraseña incorrectos.
+            <p role="alert" className="surface border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">
+              {error === "rate"
+                ? "Demasiados intentos fallidos. Espera 15 minutos antes de volver a probar."
+                : "Email o contraseña incorrectos."}
             </p>
           )}
 

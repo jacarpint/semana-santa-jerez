@@ -4,7 +4,7 @@ import { PosicionesSchema, validarRespuesta } from "@/lib/api/contracts";
 import { getCofradiasRuntime, getRuntimeInfo } from "@/lib/data/runtime";
 import { getEstadoEnVivo } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
-import { dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
+import { DEMO_DAYS, dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
 
 /**
@@ -18,17 +18,7 @@ import type { DayId } from "@/lib/types";
  */
 export const dynamic = "force-dynamic";
 
-const DAY_IDS = new Set<string>([
-  "domingo-ramos",
-  "lunes-santo",
-  "martes-santo",
-  "miercoles-santo",
-  "jueves-santo",
-  "madrugada",
-  "viernes-santo",
-  "sabado-santo",
-  "domingo-resurreccion",
-]);
+const DAY_IDS = new Set<string>(DEMO_DAYS.map((dia) => dia.id));
 
 /** Fallo del contrato: se registra el detalle y se responde 500 tipado. */
 function respuestaInvalida(detalle: string): NextResponse {
@@ -39,26 +29,29 @@ function respuestaInvalida(detalle: string): NextResponse {
       status: 500,
       headers: {
         "Cache-Control": "no-store",
-        "Access-Control-Allow-Origin": "*",
-      },
+          },
     },
   );
 }
 
-/** Momento y día pedidos: la cabecera `dia` debe casar con `?day` o `?at`. */
-function resolveMoment(searchParams: URLSearchParams): { when: Date; dayId: DayId } {
+/** Momento y día pedidos: un día fuera del contrato es un error del cliente. */
+function resolveMoment(
+  searchParams: URLSearchParams,
+): { when: Date; dayId: DayId } | { error: string } {
   const at = searchParams.get("at");
   if (at) {
     const parsed = new Date(at);
-    if (!Number.isNaN(parsed.getTime())) return { when: parsed, dayId: dayIdOfDate(parsed) };
+    if (Number.isNaN(parsed.getTime())) return { error: "Fecha `at` no válida" };
+    return { when: parsed, dayId: dayIdOfDate(parsed) };
   }
-  const day = searchParams.get("day");
+  const day = searchParams.get("day") ?? "sabado-santo";
+  if (!DAY_IDS.has(day)) return { error: `Día \`${day}\` no reconocido` };
   const time = searchParams.get("time") ?? "21:10";
-  const dayId: DayId = day && DAY_IDS.has(day) ? (day as DayId) : "sabado-santo";
-  const base = dayDate(dayId);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: "Hora `time` no válida (HH:MM)" };
+  const base = dayDate(day as DayId);
   const [h, m] = time.split(":").map(Number);
-  base.setHours(h || 0, m || 0, 0, 0);
-  return { when: base, dayId };
+  base.setHours(h, m, 0, 0);
+  return { when: base, dayId: day as DayId };
 }
 
 export async function GET(request: Request) {
@@ -66,7 +59,14 @@ export async function GET(request: Request) {
   if ("response" in acceso) return acceso.response;
 
   const { searchParams } = new URL(request.url);
-  const { when, dayId } = resolveMoment(searchParams);
+  const momento = resolveMoment(searchParams);
+  if ("error" in momento) {
+    return NextResponse.json(
+      { error: momento.error },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  const { when, dayId } = momento;
   const [datos, info] = await Promise.all([getCofradiasRuntime(), getRuntimeInfo()]);
 
   const cofradias = datos.map((cofradia) => {
@@ -122,7 +122,6 @@ export async function GET(request: Request) {
   return NextResponse.json(validado.datos, {
     headers: {
       "Cache-Control": "no-store",
-      "Access-Control-Allow-Origin": "*",
-    },
+      },
   });
 }

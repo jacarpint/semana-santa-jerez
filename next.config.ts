@@ -7,7 +7,13 @@ import type { NextConfig } from "next";
  * aunque el fichero `public/sw.js` no haya cambiado de bytes.
  */
 const BUILD_ID = createHash("sha1")
-  .update(`${process.env.GITHUB_SHA ?? process.env.COMMIT_SHA ?? ""}:${Date.now()}`)
+  .update(
+    process.env.GITHUB_SHA ??
+      process.env.COMMIT_SHA ??
+      process.env.VERCEL_GIT_COMMIT_SHA ??
+      process.env.npm_package_version ??
+      "local",
+  )
   .digest("hex")
   .slice(0, 12);
 
@@ -17,10 +23,9 @@ const nextConfig: NextConfig = {
   // PGlite incluye WASM y debe ejecutarse en Node, no empaquetarse en el bundle
   // del servidor como si fuera JS normal.
   serverExternalPackages: ["@electric-sql/pglite"],
-  // El chequeo de tipos se ejecuta aparte con `npm run typecheck`: en algunos
-  // entornos de CI/agente el sandbox bloquea los procesos hijos que lanza Next
-  // durante el build. Para un CI normal, cambia a false o elimina la opción.
-  typescript: { ignoreBuildErrors: true },
+  // Los tipos se comprueban también en el build: un despliegue no debe poder
+  // publicarse con errores de TypeScript.
+  typescript: { ignoreBuildErrors: false },
   experimental: {
     optimizePackageImports: ["lucide-react"],
     // El build usa hilos en lugar de procesos hijos (más compatible con
@@ -66,6 +71,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // Endurecimiento mínimo sin romper teselas, fuentes ni el visor 3D.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Impide que la app se incruste en un iframe de terceros.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
       {
         source: "/cesium/:path*",
         headers: [

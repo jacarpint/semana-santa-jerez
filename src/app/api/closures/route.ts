@@ -35,8 +35,7 @@ function respuestaInvalida(detalle: string): NextResponse {
       status: 500,
       headers: {
         "Cache-Control": "no-store",
-        "Access-Control-Allow-Origin": "*",
-      },
+          },
     },
   );
 }
@@ -88,7 +87,6 @@ export async function GET(request: Request) {
   return NextResponse.json(validado.datos, {
     headers: {
       "Cache-Control": "no-store",
-      "Access-Control-Allow-Origin": "*",
-    },
+      },
   });
 }

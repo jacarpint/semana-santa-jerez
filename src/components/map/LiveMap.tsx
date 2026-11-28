@@ -109,6 +109,12 @@ function paddingCamara(panelAbierto: boolean) {
   return { top: 130, bottom: 300, left: 24, right: 24 };
 }
 
+/** Quien pide movimiento reducido no quiere transiciones de cámara. */
+function duracionCamara(ms: number): number {
+  if (typeof window === "undefined") return ms;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
+}
+
 function propsDe(feature: MapGeoJSONFeature): Record<string, unknown> {
   return (feature.properties ?? {}) as Record<string, unknown>;
 }
@@ -715,7 +721,7 @@ export default function LiveMap({
     map.easeTo({
       pitch: activa ? 56 : 0,
       zoom: activa ? Math.max(map.getZoom(), 16) : map.getZoom(),
-      duration: 700,
+      duration: duracionCamara(700),
       essential: true,
     });
   }, []);

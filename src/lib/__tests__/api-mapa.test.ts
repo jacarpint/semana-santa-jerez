@@ -21,7 +21,9 @@ describe("GET /api/mapa: ETag y caché", () => {
     const etag = res.headers.get("etag");
     expect(etag).toMatch(/-domingo-ramos"$/);
     expect(res.headers.get("cache-control")).toBe(CACHE_CONTROL);
-    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    // Sin API_CORS_ORIGINS no se abre la API a otros orígenes: la política CORS
+    // la aplica el proxy solo para orígenes autorizados explícitamente.
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
 
     const datos = (await res.json()) as { day: string; cofradias: unknown[] };
     expect(datos.day).toBe("domingo-ramos");

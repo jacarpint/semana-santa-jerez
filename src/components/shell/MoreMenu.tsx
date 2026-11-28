@@ -104,6 +104,8 @@ export function BottomMoreMenu() {
   const [abierto, setAbierto] = useState(false);
   const [montado, setMontado] = useState(false);
   const pathname = usePathname();
+  const dialogoRef = useRef<HTMLDivElement | null>(null);
+  const disparadorRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => setMontado(true), []);
 
@@ -111,18 +113,44 @@ export function BottomMoreMenu() {
     setAbierto(false);
   }, [pathname]);
 
-  // Mientras la hoja está abierta, Escape la cierra y el fondo no se desplaza.
+  // Mientras la hoja está abierta: Escape la cierra, el foco queda dentro y se
+  // devuelve al botón que la abrió (role="dialog" aria-modal exige trampa).
   useEffect(() => {
     if (!abierto) return;
-    const cerrarEsc = (evento: KeyboardEvent) => {
-      if (evento.key === "Escape") setAbierto(false);
+    const enfocables = () =>
+      Array.from(
+        dialogoRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((elemento) => elemento.offsetParent !== null);
+
+    const temporizador = window.setTimeout(() => enfocables()[0]?.focus(), 40);
+    const alPulsar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") {
+        setAbierto(false);
+        return;
+      }
+      if (evento.key !== "Tab") return;
+      const lista = enfocables();
+      if (lista.length === 0) return;
+      const primero = lista[0]!;
+      const ultimo = lista[lista.length - 1]!;
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
+      }
     };
-    document.addEventListener("keydown", cerrarEsc);
+    document.addEventListener("keydown", alPulsar);
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", cerrarEsc);
+      window.clearTimeout(temporizador);
+      document.removeEventListener("keydown", alPulsar);
       document.body.style.overflow = anterior;
+      disparadorRef.current?.focus();
     };
   }, [abierto]);
 
@@ -130,7 +158,11 @@ export function BottomMoreMenu() {
     <>
       <button
         type="button"
-        onClick={() => setAbierto((valor) => !valor)}
+        onClick={(evento) => {
+          disparadorRef.current = evento.currentTarget;
+          setAbierto((valor) => !valor);
+        }}
+        ref={disparadorRef}
         aria-expanded={abierto}
         aria-controls="menu-mas-movil"
         aria-label="Más secciones"
@@ -168,6 +200,7 @@ export function BottomMoreMenu() {
             className="fixed inset-0 z-[125] cursor-default bg-night-950/70 backdrop-blur-sm"
           />
           <div
+            ref={dialogoRef}
             id="menu-mas-movil"
             role="dialog"
             aria-modal="true"

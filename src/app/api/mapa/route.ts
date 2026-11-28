@@ -80,7 +80,6 @@ export async function GET(request: Request): Promise<NextResponse> {
   const cabeceras = {
     ETag: etag,
     "Cache-Control": CACHE_CONTROL,
-    "Access-Control-Allow-Origin": "*",
   };
   if (coincideIfNoneMatch(request.headers.get("if-none-match"), etag)) {
     return new NextResponse(null, { status: 304, headers: cabeceras });

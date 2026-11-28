@@ -11,8 +11,9 @@ import { PWA_CACHE } from "../pwa";
 describe("caché PWA", () => {
   it("el service worker usa la misma versión que la app", () => {
     const sw = readFileSync(resolve(process.cwd(), "public/sw.js"), "utf8");
-    const declarada = sw.match(/const CACHE = "([^"]+)"/)?.[1];
-    expect(declarada).toBe(PWA_CACHE);
+    const version = sw.match(/searchParams\.get\("v"\) \|\| "([^"]+)"/)?.[1];
+    expect(version).toBeTruthy();
+    expect(PWA_CACHE).toBe(`carrera-oficial-${version}`);
   });
 
   it("el service worker no cachea el panel de administración", () => {

@@ -21,6 +21,17 @@ test("el panel exige iniciar sesión", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Acceso al panel" })).toBeVisible();
 });
 
+test("bloquea la fuerza bruta tras cinco intentos fallidos", async ({ page }) => {
+  for (let intento = 0; intento < 6; intento++) {
+    await page.goto("/admin/login");
+    await page.locator('input[name="email"]').fill(EMAIL);
+    await page.locator('input[name="password"]').fill("contraseña-incorrecta");
+    await page.getByRole("button", { name: "Entrar" }).click();
+  }
+  await expect(page).toHaveURL(/error=rate/);
+  await expect(page.getByText(/Demasiados intentos fallidos/)).toBeVisible();
+});
+
 test("un administrador puede cambiar el margen de los cortes", async ({ page, request }) => {
   await entrar(page);
   await page.getByRole("link", { name: "Ajustes" }).click();

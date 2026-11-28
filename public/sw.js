@@ -9,11 +9,13 @@
  * Sí se guardan la geometría del mapa, la configuración y la última meteo.
  */
 /**
- * Versión de la caché. Debe coincidir con `PWA_CACHE` de `src/lib/pwa.ts`
- * (hay un test que lo comprueba): el plan guarda fichas en esta misma caché y
- * la activación del worker borra cualquier caché distinta.
+ * Versión de la caché: la misma que `PWA_CACHE` de `src/lib/pwa.ts`, derivada
+ * del id de build que `PwaRegister` añade como query (`/sw.js?v=…`). Así cada
+ * despliegue usa una caché nueva y `activate` borra la anterior, sin mezclar
+ * HTML viejo con chunks nuevos (causa de «This page couldn't load»).
  */
-const CACHE = "carrera-oficial-v11";
+const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
+const CACHE = "carrera-oficial-" + VERSION;
 /**
  * Páginas que se precargan al instalar la PWA. La agenda y el plan funcionan
  * sin red; el mapa y el 3D necesitan conexión para las teselas.
@@ -162,16 +164,13 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
+    // Nunca guardamos HTML de navegación: un documento cacheado de otro build
+    // referencia chunks que ya no existen. Solo se usa el shell como respaldo
+    // cuando no hay red; con conexión siempre gana el servidor.
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match("/")),
-        ),
+      fetch(request).catch(() =>
+        caches.match(request).then((cached) => cached || caches.match("/")),
+      ),
     );
     return;
   }

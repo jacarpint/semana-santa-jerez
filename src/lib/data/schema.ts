@@ -36,10 +36,12 @@ export const DAY_IDS = [
 export const TIPOS_PASO = ["cristo", "virgen", "misterio", "palio"] as const;
 export const TIPOS_CONTROL = ["salida", "carrera", "estacion", "recogida"] as const;
 
+const COLOR_HEX = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color hexadecimal #RRGGBB esperado");
+
 export const colorSchema = z.object({
-  tunica: z.string().min(1),
-  capirote: z.string().min(1),
-  acento: z.string().min(1),
+  tunica: COLOR_HEX,
+  capirote: COLOR_HEX,
+  acento: COLOR_HEX,
 });
 
 export const horarioSchema = z.preprocess(

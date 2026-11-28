@@ -96,11 +96,13 @@ export const LatLngSchema = z.object({
   lon: z.number().min(-180).max(180),
 });
 
+const ColorHexSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color hexadecimal #RRGGBB esperado");
+
 export const ColoresCofradiaSchema = z
   .object({
-    tunica: z.string().min(1),
-    capirote: z.string().min(1),
-    acento: z.string().min(1),
+    tunica: ColorHexSchema,
+    capirote: ColorHexSchema,
+    acento: ColorHexSchema,
   })
   .passthrough();
 

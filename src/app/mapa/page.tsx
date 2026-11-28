@@ -662,6 +662,14 @@ function MapaContenido() {
             </>
           )}
 
+          {/* Aviso permanente: las posiciones son cálculos, no GPS. En escritorio
+              ya figura en el panel lateral; en móvil no puede quedar oculto. */}
+          <div className="pointer-events-none absolute bottom-[calc(8.6rem+env(safe-area-inset-bottom))] left-3 right-[4.5rem] z-20 lg:hidden">
+            <p className="surface rounded-full px-3 py-1.5 text-center text-[0.75rem] leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur">
+              Posiciones estimadas · sin GPS · datos 2026→2027
+            </p>
+          </div>
+
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
             <div className="pointer-events-none absolute bottom-[calc(14rem+env(safe-area-inset-bottom))] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">

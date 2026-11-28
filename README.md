@@ -512,7 +512,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **El 3D** usa la ciudad real solo si configuras una fuente: con `NEXT_PUBLIC_CESIUM_ION_TOKEN` (gratis, sin tarjeta) intenta Google Photorealistic 3D Tiles y, si se agota la cuota, OSM Buildings; con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` usa la clave propia de Google. Sin nada de eso dibuja una escena estilizada (callejero OSM hasta su zoom máximo 19 + edificios esquemáticos). Ninguna de las tres es un levantamiento del Ayuntamiento. En `/mapa`, «Ciudad en 3D» extruye las huellas del mapa base: es la versión 2,5D tipo OSM Buildings, no fotogrametría.
 - **El mapa en vivo** permite compartir el «momento» (día y hora simulados) por enlace: `/mapa?dia=sabado-santo&hora=21:10`. La ubicación del usuario no sale del dispositivo salvo que la comparta con el formulario de avisos.
 - **No es un canal de emergencia.** Ante cualquier incidencia, llama al **112** o sigue las indicaciones de los servicios municipales.
-- **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Las fotografías son ilustraciones de ambiente con licencia Creative Commons de Wikimedia Commons, acreditadas en `/creditos` y detalladas en [docs/DISENO.md](docs/DISENO.md). Los emblemas de las hermandades sustituyen provisionalmente a escudos con derechos. Detalle en [docs/DATOS.md §10](docs/DATOS.md).
+- **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Las fotografías son ilustraciones de ambiente con licencia Creative Commons de Wikimedia Commons, acreditadas en `/creditos` y detalladas en [docs/DISENO.md](docs/DISENO.md). Los escudos son blasones vectoriales generados con los colores y el motivo de cada hermandad; si se dispone del escudo oficial, se puede colocar en `public/escudos/<slug>.svg`. Detalle en [docs/DATOS.md §10](docs/DATOS.md). Las páginas `/aviso-legal`, `/privacidad`, `/cookies` y `/api/terminos` recogen las condiciones de uso.
 
 ---
 
@@ -534,7 +534,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **Diseño y accesibilidad:** el objetivo es **WCAG 2.2 AA**; cualquier aportación en ese sentido es bienvenida.
 - **Antes de un PR:** `npm run typecheck` y `npm test` en verde; nada de `any` sin justificar; sin dependencias nuevas sin acordarlo.
 
-**Licencia:** pendiente de definir. Se recomienda código con licencia permisiva (MIT o Apache-2.0) y datos/textos con una licencia abierta separada, excluyendo expresamente imágenes de terceros y teselas de Google. Mientras no exista `LICENSE`, el código es "todos los derechos reservados" a efectos legales.
+**Licencia:** código bajo MIT (`LICENSE`) y datos/textos bajo CC BY-SA 4.0 (`LICENSE-DATOS.md`), excluyendo expresamente imágenes de terceros y teselas de Google. Antes de publicar, completa los marcadores de identidad del responsable en `/aviso-legal` y `/privacidad`.
 
 ---
 

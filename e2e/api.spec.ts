@@ -26,14 +26,22 @@ test("la API pública sirve OpenAPI, CORS y preflight", async ({ request }) => {
 
   const estado = await request.get("/api/estado");
   expect(estado.ok()).toBe(true);
-  expect(estado.headers()["access-control-allow-origin"]).toBe("*");
+  // Sin API_CORS_ORIGINS, la API no se abre a otros navegadores.
+  expect(estado.headers()["access-control-allow-origin"]).toBeUndefined();
 
-  const preflight = await request.fetch("/api/rutas", { method: "OPTIONS" });
+  const preflight = await request.fetch("/api/rutas", {
+    method: "OPTIONS",
+    headers: { Origin: "https://ejemplo.es" },
+  });
   expect(preflight.status()).toBe(204);
   expect(preflight.headers()["access-control-allow-methods"]).toContain("POST");
-  expect(preflight.headers()["access-control-allow-origin"]).toBe("*");
+  expect(preflight.headers()["access-control-allow-origin"]).toBeUndefined();
 
   // Los endpoints de administración no se anuncian como API abierta.
   const admin = await request.fetch("/api/admin/publicar", { method: "OPTIONS" });
   expect(admin.headers()["access-control-allow-origin"]).toBeUndefined();
+
+  // Un día fuera del contrato no se degrada silenciosamente a otro día.
+  const diaInvalido = await request.get("/api/positions?day=no-existe");
+  expect(diaInvalido.status()).toBe(400);
 });

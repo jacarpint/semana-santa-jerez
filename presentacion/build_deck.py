@@ -265,7 +265,7 @@ add_title(s, "Cada cortejo, su posición y su próxima calle")
 add_image_fit(s, SHOTS / "02-mapa-en-vivo.png", Inches(0.75), Inches(1.95), Inches(7.3), Inches(4.9))
 add_text(s, Inches(8.35), Inches(1.95), Inches(4.2), Inches(4.9), [
     {"text": "Cómo funciona hoy", "size": 15, "bold": True, "color": GOLD_SOFT, "space_after": 8},
-    {"text": "1. El itinerario se define como hitos con minuto de paso (salida, carrera oficial, encierro).",
+    {"text": "1. El itinerario se define como hitos con minuto de paso (salida, carrera oficial, recogida).",
      "size": 11.5, "color": CREAM, "space_after": 6},
     {"text": "2. El motor interpola la cabeza y la cola del cortejo según la hora; deriva el estado "
              "(antes, en la calle, en carrera, volviendo).",
@@ -373,7 +373,7 @@ s = add_slide()
 add_kicker(s, "Hoja de ruta de producto")
 add_title(s, "Doce propuestas para un servicio de ciudad")
 ideas = [
-    ("Avisos push por cofradía", "Cuando sale tu hermandad, cuando entra en carrera y cuando encierra.", "Must"),
+    ("Avisos push por cofradía", "Cuando sale tu hermandad, cuando entra en carrera y cuando se recoge.", "Must"),
     ("Pasaporte cofrade", "Sella cada paso visto y comparte tu Semana Santa.", "Should"),
     ("Incidencias ciudadanas", "Reportes de aglomeraciones, cortes o incidencias con moderación.", "Must"),
     ("Aforo en tiempo real", "Estimación de ocupación por plaza y avisos de «mejor ahora».", "Should"),

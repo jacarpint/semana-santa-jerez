@@ -27,9 +27,13 @@ const MOTIVOS: Record<string, string> = {
  * MapLibre crea con DOM en `useCortejoMarkers`.
  */
 export function escudoSvg(cofradia: DatosEscudo, px = 64): string {
-  const { tunica, capirote, acento } = cofradia.colores;
+  const escapar = (valor: string) =>
+    valor.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tunica = escapar(cofradia.colores.tunica);
+  const capirote = escapar(cofradia.colores.capirote);
+  const acento = escapar(cofradia.colores.acento);
   const motivo = MOTIVOS[cofradia.emblema] ?? MOTIVOS["🕯️"];
-  const nombre = cofradia.nombreCorto.replace(/"/g, "&quot;");
+  const nombre = escapar(cofradia.nombreCorto);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" width="${px}" height="${px}" role="img" aria-label="Escudo de ${nombre}">
   <path d="M32 2C21 8 9 10 6 12v24c0 16 11 27 26 34 15-7 26-18 26-34V12c-3-2-15-4-26-10Z" fill="${tunica}" stroke="${acento}" stroke-width="3"/>
   <path d="M32 7C22 12 12 14 10 15v21c0 13 9 22 22 28 13-6 22-15 22-28V15c-2-1-12-3-22-8Z" fill="none" stroke="#f5efe2" stroke-opacity=".42" stroke-width="1.2"/>

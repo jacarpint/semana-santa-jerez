@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s · Carrera Oficial Jerez`,
   },
   description:
-    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento en vivo, rutas sin cortes y ciudad en 3D sobre mapas de OpenStreetMap.",
+    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento simulado de cortejos, rutas con cortes estimados y mapas de OpenStreetMap.",
   applicationName: SITE,
   manifest: "/manifest.webmanifest",
   keywords: [
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE,
     description:
-      "Cofradías, horarios, seguimiento en vivo y representación 3D de la Semana Santa de Jerez.",
+      "Cofradías, horarios, seguimiento simulado y mapas de la Semana Santa de Jerez. Datos 2026 aplicados a 2027, no oficiales.",
     locale: "es_ES",
     type: "website",
   },
@@ -86,7 +86,7 @@ const SCRIPT_RECUPERACION_SW = `
       return;
     }
     function sospechoso(texto) {
-      return /module factory is not available|Failed to fetch dynamically imported module/i.test(String(texto));
+      return /module factory is not available|Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk \d+ failed|ChunkLoadError|This page couldn't load/i.test(String(texto));
     }
     window.addEventListener('error', function (evento) {
       if (sospechoso(evento.message)) sessionStorage.setItem(clave, '1');

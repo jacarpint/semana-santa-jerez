@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
+    "lighthouse:mobile": "lhci autorun --config=lighthouserc.mobile.json",
     "datos:generate": "node scripts/datos/generate.mjs",
     "datos:kml": "node scripts/ddj-kml.mjs",
     "datos:kml-merge": "node scripts/datos/kml-merge.mjs",

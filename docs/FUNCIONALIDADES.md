@@ -184,7 +184,7 @@ Prioridad referida a la temporada 2027; las propuestas marcadas con fase posteri
 | P23 | **"Llegar a tiempo"**: ETA del cortejo a tu punto y aviso "sal ahora" | Uso real: no correr sin saber | **M** | M | 2 |
 | P24 | **Modo kiosco / pantalla para bares y hoteles** | Difusión pasiva en locales | **C** | S | 3 |
 
-> Además de las 24 propuestas, el backlog incluye mejoras menores que no llegan a ficha propia: favoritos en el mapa, compartir una cofradía por WhatsApp con imagen OG dinámica, enlace "cómo llegar" a Google/Apple Maps, historial de años anteriores, y aviso de "tu cofradía ha encerrado".
+> Además de las 24 propuestas, el backlog incluye mejoras menores que no llegan a ficha propia: favoritos en el mapa, compartir una cofradía por WhatsApp con imagen OG dinámica, enlace "cómo llegar" a Google/Apple Maps, historial de años anteriores, y aviso de "tu cofradía se ha recogido".
 
 ---
 
