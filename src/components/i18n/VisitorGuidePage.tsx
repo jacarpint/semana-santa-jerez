@@ -5,6 +5,8 @@ import {
   GUIAS_VISITANTE,
   type LocaleVisitante,
 } from "@/lib/i18n/guia-visitante";
+import { COFRADIAS } from "@/lib/data/cofradias";
+import { DEMO_DAYS } from "@/lib/demo-clock";
 
 /** Guía breve para visitantes; el detalle operativo sigue en español. */
 export function VisitorGuidePage({ locale }: { locale: LocaleVisitante }) {
@@ -61,6 +63,67 @@ export function VisitorGuidePage({ locale }: { locale: LocaleVisitante }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="programa-visitante" className="space-y-4">
+        <div>
+          <h2 id="programa-visitante" className="section-title">
+            {guia.programa.titulo}
+          </h2>
+          <p className="text-body mt-2">{guia.programa.intro}</p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-4">
+          <span className="eyebrow">{guia.programa.hermandad}</span>
+          <span className="eyebrow">{guia.programa.salida}</span>
+          <span className="eyebrow">{guia.programa.carrera}</span>
+          <span className="eyebrow">{guia.programa.recogida}</span>
+        </div>
+        <div className="space-y-2">
+          {DEMO_DAYS.map((dia) => {
+            const cofradias = COFRADIAS.filter((c) => c.dia === dia.id).sort((a, b) =>
+              a.horario.salida.localeCompare(b.horario.salida),
+            );
+            if (cofradias.length === 0) return null;
+            return (
+              <details key={dia.id} className="surface group px-4 py-3">
+                <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg font-medium text-cream [&::-webkit-details-marker]:hidden">
+                  <span>{guia.programa.dias[dia.id] ?? dia.nombre}</span>
+                  <span className="text-sm tabular-nums text-gold-300">
+                    {cofradias.length}
+                  </span>
+                </summary>
+                <ul className="mt-3 divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                  {cofradias.map((cofradia) => (
+                    <li
+                      key={cofradia.id}
+                      className="grid gap-1 py-2 text-sm sm:grid-cols-4 sm:items-center sm:gap-3"
+                    >
+                      <Link
+                        className="min-w-0 truncate text-gold-300 underline-offset-2 hover:underline"
+                        href={`/mapa?dia=${dia.id}&hora=${cofradia.horario.salida}&cofradia=${cofradia.slug}`}
+                      >
+                        {cofradia.nombreCorto}
+                      </Link>
+                      <span className="tabular-nums text-cream/90">{cofradia.horario.salida}</span>
+                      <span className="tabular-nums text-cream/90">{cofradia.horario.carreraInicio}</span>
+                      <span className="tabular-nums text-cream/90">{cofradia.horario.recogida}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </div>
+        <p className="text-small">{guia.programa.nota}</p>
+      </section>
+
+      <section aria-label={guia.plano.titulo} className="surface-strong space-y-2 p-5">
+        <p className="font-display text-xl text-cream">{guia.plano.titulo}</p>
+        <p className="text-body">{guia.plano.texto}</p>
+        <Link href="/plano" className="inline-flex items-center gap-1 text-sm text-gold-300 underline">
+          {guia.plano.enlace}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
       </section>
 
       <section aria-label={guia.etiqueta} className="surface-strong space-y-3 p-5">

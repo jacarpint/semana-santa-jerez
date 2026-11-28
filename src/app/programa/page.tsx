@@ -83,6 +83,9 @@ export default async function ProgramaPage() {
               className="h-24 w-24"
             />
             <p className="mt-1 text-[0.75rem] text-night-950">Mapa (elige el día)</p>
+            <Link className="mt-1 block text-[0.7rem] underline" href="/plano">
+              Plano para imprimir
+            </Link>
           </div>
         </header>
 

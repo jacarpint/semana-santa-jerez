@@ -21,6 +21,7 @@ const PAGINAS = [
   { ruta: "/guia", nombre: "guía práctica", espera: "La guía para vivir" },
   { ruta: "/accesible", nombre: "semana santa accesible", espera: "Semana Santa accesible" },
   { ruta: "/programa", nombre: "programa imprimible", espera: "Programa de mano" },
+  { ruta: "/plano", nombre: "plano imprimible", espera: "Plano imprimible" },
   { ruta: "/creditos", nombre: "créditos de fotografía", espera: "Créditos de fotografía" },
   { ruta: "/en", nombre: "guía en inglés", espera: "Holy Week in Jerez, in brief" },
   { ruta: "/fr", nombre: "guía en francés", espera: "La Semaine Sainte à Jerez" },

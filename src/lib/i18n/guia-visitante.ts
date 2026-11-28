@@ -17,6 +17,18 @@ export interface BloqueGuia {
   texto: string;
 }
 
+export interface GuiaPrograma {
+  titulo: string;
+  intro: string;
+  dia: string;
+  hermandad: string;
+  salida: string;
+  carrera: string;
+  recogida: string;
+  nota: string;
+  dias: Record<string, string>;
+}
+
 export interface GuiaVisitante {
   lang: string;
   eyebrow: string;
@@ -28,6 +40,8 @@ export interface GuiaVisitante {
   enlaces: EnlaceGuia[];
   aviso: string;
   cambiar: string;
+  programa: GuiaPrograma;
+  plano: { titulo: string; texto: string; enlace: string };
 }
 
 export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
@@ -78,10 +92,41 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
       { href: "/accesible", label: "Accessible Holy Week" },
       { href: "/guia", label: "Practical guide (ES)" },
       { href: "/programa", label: "Programme of the week" },
+      { href: "/plano", label: "Printable street plan" },
     ],
     aviso:
       "Schedules are based on the official 2026 programme applied to the 2027 calendar. Always check the official programme and local announcements on the day.",
     cambiar: "Leer en español",
+    programa: {
+      titulo: "Schedules of all 46 brotherhoods",
+      intro:
+        "Times are shortened names: Cross = guide cross leaving the temple; Official = entry into the carrera oficial; End = last float back in the temple. Tap a name to see that moment on the map.",
+      dia: "Day",
+      hermandad: "Brotherhood",
+      salida: "Cross",
+      carrera: "Official",
+      recogida: "End",
+      nota:
+        "Estimated positions, not GPS. Times come from the 2026 programme applied to 2027; check the official programme on the day.",
+      dias: {
+        "sabado-pasion": "Saturday of Passion",
+        "domingo-ramos": "Palm Sunday",
+        "lunes-santo": "Holy Monday",
+        "martes-santo": "Holy Tuesday",
+        "miercoles-santo": "Holy Wednesday",
+        "jueves-santo": "Holy Thursday",
+        madrugada: "Good Friday dawn",
+        "viernes-santo": "Good Friday",
+        "sabado-santo": "Holy Saturday",
+        "domingo-resurreccion": "Easter Sunday",
+      },
+    },
+    plano: {
+      titulo: "Printable street plan",
+      texto:
+        "A one-page plan with the official route, first-aid points, accessible areas and pedestrian crossings. It prints in black and white and works offline.",
+      enlace: "Open printable plan",
+    },
   },
   fr: {
     lang: "fr",
@@ -130,9 +175,40 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
       { href: "/accesible", label: "Semaine Sainte accessible" },
       { href: "/guia", label: "Guide pratique (ES)" },
       { href: "/programa", label: "Programme de la semaine" },
+      { href: "/plano", label: "Plan imprimable du centre" },
     ],
     aviso:
       "Les horaires sont basés sur le programme officiel 2026 appliqué au calendrier 2027. Vérifiez toujours le programme officiel et les annonces locales le jour même.",
     cambiar: "Leer en español",
+    programa: {
+      titulo: "Horaires des 46 confréries",
+      intro:
+        "Abréviations : Croix = départ de la croix de guide ; Officiel = entrée dans la carrera oficial ; Fin = dernier char de retour au temple. Touchez un nom pour voir ce moment sur la carte.",
+      dia: "Jour",
+      hermandad: "Confrérie",
+      salida: "Croix",
+      carrera: "Officiel",
+      recogida: "Fin",
+      nota:
+        "Positions estimées, pas de GPS. Horaires du programme 2026 appliqués à 2027 : vérifiez le programme officiel le jour même.",
+      dias: {
+        "sabado-pasion": "Samedi de la Passion",
+        "domingo-ramos": "Dimanche des Rameaux",
+        "lunes-santo": "Lundi Saint",
+        "martes-santo": "Mardi Saint",
+        "miercoles-santo": "Mercredi Saint",
+        "jueves-santo": "Jeudi Saint",
+        madrugada: "Aube du Vendredi Saint",
+        "viernes-santo": "Vendredi Saint",
+        "sabado-santo": "Samedi Saint",
+        "domingo-resurreccion": "Dimanche de Pâques",
+      },
+    },
+    plano: {
+      titulo: "Plan imprimable du centre",
+      texto:
+        "Une feuille avec le parcours officiel, les services de secours, les zones accessibles et les passages piétons. S’imprime en noir et blanc et fonctionne hors connexion.",
+      enlace: "Ouvrir le plan imprimable",
+    },
   },
 };

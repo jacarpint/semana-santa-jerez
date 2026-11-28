@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarDays,
   Languages,
+  MapPinned,
   Route,
   ScrollText,
 } from "lucide-react";
@@ -40,6 +41,18 @@ export const HERRAMIENTAS: GrupoHerramientas[] = [
         label: "Programa de mano",
         descripcion: "Horarios de toda la semana",
         icon: CalendarDays,
+      },
+      {
+        href: "/plano",
+        label: "Plano imprimible",
+        descripcion: "Carrera, servicios y pasos de peatones",
+        icon: MapPinned,
+      },
+      {
+        href: "/rutas/tematicas",
+        label: "Rutas temáticas",
+        descripcion: "Cinco recorridos comentados",
+        icon: Route,
       },
     ],
   },
