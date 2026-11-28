@@ -108,10 +108,10 @@ function minutosDe(hora: string): number {
 export function eventoDeCofradia(cofradia: Cofradia, urlBase?: string): EventoICS {
   const dia = getDay(cofradia.dia);
   const salida = cofradia.horario.salida;
-  const encierro = cofradia.horario.encierro;
-  // Si el encierro es anterior a la salida, termina pasada la medianoche.
+  const recogida = cofradia.horario.recogida;
+  // Si el recogida es anterior a la salida, termina pasada la medianoche.
   const fechaFin =
-    minutosDe(encierro) < minutosDe(salida) ? sumarDia(dia.fecha) : dia.fecha;
+    minutosDe(recogida) < minutosDe(salida) ? sumarDia(dia.fecha) : dia.fecha;
 
   const lineas = [
     `Salida de la cruz de guía: ${salida}`,
@@ -123,7 +123,7 @@ export function eventoDeCofradia(cofradia: Cofradia, urlBase?: string): EventoIC
     `Estación de penitencia: ${cofradia.horario.estacion}`,
     `Salida de la carrera oficial: ${cofradia.horario.carreraFin}`,
     `Recogida de la cruz de guía: ${cofradia.horario.recogidaCruz}`,
-    `Encierro del último paso: ${encierro}`,
+    `Recogida del último paso: ${recogida}`,
     "",
     `${cofradia.pasos.map((paso) => paso.nombre).join(" · ")}`,
     "",
@@ -140,7 +140,7 @@ export function eventoDeCofradia(cofradia: Cofradia, urlBase?: string): EventoIC
     fecha: dia.fecha,
     horaInicio: salida,
     fechaFin,
-    horaFin: encierro,
+    horaFin: recogida,
     titulo: `${cofradia.nombreCorto} · ${dia.nombre}`,
     descripcion: lineas.join("\n"),
     ubicacion: cofradia.templo,

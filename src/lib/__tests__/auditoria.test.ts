@@ -16,8 +16,8 @@ describe("presentación de la auditoría", () => {
   });
 
   it("detecta los campos que cambian aunque el orden de claves varíe", () => {
-    const antes = { horario: { salida: "16:00", encierro: "22:00" }, controles: [] };
-    const despues = { controles: [], horario: { encierro: "22:15", salida: "16:00" } };
+    const antes = { horario: { salida: "16:00", recogida: "22:00" }, controles: [] };
+    const despues = { controles: [], horario: { recogida: "22:15", salida: "16:00" } };
     expect(camposCambiados(antes, despues)).toEqual(["horario"]);
     expect(camposCambiados(antes, antes)).toEqual([]);
   });

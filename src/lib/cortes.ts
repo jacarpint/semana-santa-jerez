@@ -112,7 +112,7 @@ export function getCortesActivos(
       edgeIds: bloqueadas.map((e) => e.id),
       geometria: tramo.puntos,
       inicio: toHHMM(when),
-      fin: cofradia.horario.encierro,
+      fin: cofradia.horario.recogida,
       hasta: toHHMM(addMinutes(when, Math.max(0, Math.round(tramo.abiertoEnMin)))),
       motivo: `Paso de ${cofradia.nombreCorto}`,
       cofradiaIds: [cofradia.id],

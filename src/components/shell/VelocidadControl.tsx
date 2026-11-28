@@ -8,7 +8,7 @@ const AVANCES = VELOCIDADES_SIM.filter((v) => v > 0);
 
 /**
  * Reproducción continua del modo simulado. Dos controles: play/pausa y
- * velocidad (x1 o x2). Se usa en el reloj y en el mapa.
+ * velocidad (x1, x2, x4, x8 o x16). Se usa en el reloj y en el mapa.
  */
 export function VelocidadControl({
   className,
@@ -67,7 +67,7 @@ export function VelocidadControl({
         type="button"
         onClick={cambiar}
         aria-label={`Velocidad de simulación x${velocidad === 0 ? 1 : velocidad}. Pulsar para cambiar.`}
-        title="Velocidad: x1 → x2"
+        title={`Velocidad: ${AVANCES.map((v) => `x${v}`).join(" → ")}`}
         className={cn(
           base,
           "font-semibold tabular-nums",

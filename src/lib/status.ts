@@ -9,7 +9,7 @@ export interface StatusCofradia {
   tono: TonoEstado;
   label: string;
   descripcion: string;
-  /** Texto corto para chips: "En la calle", "En carrera", "Ya encerrada"... */
+  /** Texto corto para chips: "En la calle", "En carrera", "Ya recogida"... */
   corto: string;
 }
 
@@ -26,7 +26,7 @@ const CORTO_POR_ESTADO: Record<EstadoCofradia, string> = {
   "en-la-calle": "En la calle",
   "en-carrera": "En carrera oficial",
   volviendo: "De vuelta al templo",
-  recogida: "Ya encerrada",
+  recogida: "Ya recogida",
 };
 
 type CofradiaParaEstado = Pick<CofradiaResumen, "dia" | "horario" | "controles" | "templo">;
@@ -55,10 +55,10 @@ export function getCofradiaStatus(cofradia: CofradiaParaEstado, when: Date): Sta
       descripcion = `En la carrera oficial, entre el Arenal y la Catedral. Próximo hito: ${vivo.hitoSiguiente ?? "—"}.`;
       break;
     case "volviendo":
-      descripcion = `De vuelta a ${cofradia.templo}. Encierro a las ${cofradia.horario.encierro}.`;
+      descripcion = `De vuelta a ${cofradia.templo}. Recogida a las ${cofradia.horario.recogida}.`;
       break;
     case "recogida":
-      descripcion = `Encierro completado a las ${cofradia.horario.encierro}.`;
+      descripcion = `Recogida completada a las ${cofradia.horario.recogida}.`;
       break;
   }
 
@@ -74,9 +74,9 @@ export function getCuentaAtras(vivo: CofradiaEnVivo): string {
     const m = vivo.minutosParaSalida % 60;
     return `Sale en ${h} h ${String(m).padStart(2, "0")} min`;
   }
-  if (vivo.estado === "recogida") return "Encerrada";
+  if (vivo.estado === "recogida") return "Recogida";
   if (vivo.estado === "volviendo") {
-    return `Encierro en ${vivo.minutosParaEncierro} min`;
+    return `Recogida en ${vivo.minutosParaRecogida} min`;
   }
   return `En la calle desde las ${toHHMM(getVentana(vivo.cofradia).salida)}`;
 }

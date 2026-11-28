@@ -49,7 +49,7 @@ describe("iCalendar", () => {
     expect(sumarDia("2028-02-28")).toBe("2028-02-29");
   });
 
-  it("construye el evento de una cofradía con el encierro después de medianoche", () => {
+  it("construye el evento de una cofradía con el recogida después de medianoche", () => {
     const cofradia = getCofradia("las-angustias")!;
     const evento = eventoDeCofradia(cofradia, "https://example.test");
 

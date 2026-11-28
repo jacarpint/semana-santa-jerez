@@ -161,8 +161,8 @@ function mergeGeometry(current, segments) {
 
 function assignTimes(points, hitos, cofradia) {
   const salida = hhmm(cofradia.horario.salida);
-  const encierro = ajustar(hhmm(cofradia.horario.encierro), salida);
-  const duracion = Math.max(1, encierro - salida);
+  const recogida = ajustar(hhmm(cofradia.horario.recogida), salida);
+  const duracion = Math.max(1, recogida - salida);
 
   const anchors = [];
   // Los hitos del diario ya vienen en orden de recorrido, pero se ordenan por

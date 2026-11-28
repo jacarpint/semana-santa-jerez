@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const cofradia = await getCofradiaRuntime(slug);
   if (!cofradia) return { title: "Hermandad no encontrada" };
   const dia = getDay(cofradia.dia);
-  const descripcion = `${cofradia.nombre}. La cruz de guía sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y el último paso lo hace a las ${cofradia.horario.salidaUltimoPaso}. La cruz se recoge a las ${cofradia.horario.recogidaCruz} y el cortejo completo encierra a las ${cofradia.horario.encierro}. Horario, recorrido oficial 2026, titulares y puntos recomendados para verla.`;
+  const descripcion = `${cofradia.nombre}. La cruz de guía sale de ${cofradia.templo} el ${dia.nombre} a las ${cofradia.horario.salida} y el último paso lo hace a las ${cofradia.horario.salidaUltimoPaso}. La cruz se recoge a las ${cofradia.horario.recogidaCruz} y el cortejo completo se recoge a las ${cofradia.horario.recogida}. Horario, recorrido oficial 2026, titulares y puntos recomendados para verla.`;
   return {
     title: `${cofradia.nombreCorto} · ${dia.nombre}`,
     description: descripcion,
@@ -83,7 +83,7 @@ export default async function CofradiaPage({ params }: PageProps) {
             <SectionTitle
               eyebrow="Horario"
               title="El día de la cofradía"
-              description={`Del templo a la carrera oficial y de vuelta a ${cofradia.templo}. Horas de salida, estación de penitencia y encierro.`}
+              description={`Del templo a la carrera oficial y de vuelta a ${cofradia.templo}. Horas de salida, estación de penitencia y recogida.`}
             />
             <div className="mt-5">
               <CofradiaTimeline cofradia={cofradia} />

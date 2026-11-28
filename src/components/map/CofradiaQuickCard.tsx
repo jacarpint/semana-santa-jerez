@@ -14,6 +14,7 @@ import type { CofradiaEnVivo } from "@/lib/types";
 import { fmtMinutos } from "@/lib/format";
 import { getCuentaAtras } from "@/lib/status";
 import { Progress } from "@/components/ui";
+import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
 import { cn } from "@/lib/cn";
 import { StatusDot } from "./StatusDot";
 
@@ -45,16 +46,7 @@ export function CofradiaQuickCard({
       )}
     >
       <header className="flex items-center gap-3 p-4 pb-3">
-        <span
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl"
-          style={{
-            backgroundColor: `${cofradia.colores.tunica}30`,
-            border: `1px solid ${cofradia.colores.acento}77`,
-          }}
-          aria-hidden
-        >
-          {cofradia.emblema}
-        </span>
+        <EscudoCofradia cofradia={cofradia} tamano="md" className="rounded-xl" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-xl leading-tight text-cream">{cofradia.nombreCorto}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-cream/90">
@@ -88,8 +80,8 @@ export function CofradiaQuickCard({
         {[
           { label: "Cruz", valor: cofradia.horario.salida },
           { label: "Último", valor: cofradia.horario.salidaUltimoPaso },
-          { label: "Recogida", valor: cofradia.horario.recogidaCruz },
-          { label: "Encierro", valor: cofradia.horario.encierro },
+          { label: "Recogida cruz", valor: cofradia.horario.recogidaCruz },
+          { label: "Recogida final", valor: cofradia.horario.recogida },
         ].map((dato) => (
           <div key={dato.label} className="stat-tile px-2 py-2">
             <dt className="label truncate text-[0.65rem]">{dato.label}</dt>
@@ -111,7 +103,7 @@ export function CofradiaQuickCard({
               : vivo.hitoActual
                 ? `En ${vivo.hitoActual}`
                 : "Esperando la salida"}
-            {enLaCalle && vivo.minutosParaEncierro > 0 ? ` · encierra en ${fmtMinutos(vivo.minutosParaEncierro)}` : ""}
+            {enLaCalle && vivo.minutosParaRecogida > 0 ? ` · se recoge en ${fmtMinutos(vivo.minutosParaRecogida)}` : ""}
           </span>
         </li>
       </ul>

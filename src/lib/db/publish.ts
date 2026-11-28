@@ -8,6 +8,10 @@ import { listCofradias, reemplazarCofradias } from "./cofradias";
 import { obtenerPublicacion } from "./publicaciones";
 import { invalidarDatosRuntime } from "@/lib/data/runtime";
 import { dataDir, latestFile, versionFile } from "@/lib/data/paths";
+import {
+  normalizarControlesLegado,
+  normalizarHorarioLegado,
+} from "@/lib/horario-legado";
 
 const YEAR = 2027;
 
@@ -87,10 +91,15 @@ export async function restaurarTemporada(
 
   // Alinea el borrador del panel con lo que se va a publicar: si no, la
   // siguiente edición y publicación resucitaría los cambios descartados.
-  await reemplazarCofradias(origen.payload, actor);
+  const payloadNormalizado = origen.payload.map((cofradia) => ({
+    ...cofradia,
+    horario: normalizarHorarioLegado(cofradia.horario) as Cofradia["horario"],
+    controles: normalizarControlesLegado(cofradia.controles) as Cofradia["controles"],
+  }));
+  await reemplazarCofradias(payloadNormalizado, actor);
 
   return crearVersion({
-    cofradiasData: origen.payload,
+    cofradiasData: payloadNormalizado,
     actor,
     nota: `Restauración de v${version}${detalle ? ` · ${detalle}` : ""}`,
     restoredFrom: version,
@@ -112,6 +121,13 @@ async function crearVersion({
 }: NuevaVersion): Promise<PublishResult> {
   const db = await getDb();
   const publishedAt = new Date().toISOString();
+  // Las versiones históricas pueden traer `encierro`: se publican ya con el
+  // vocabulario actual para no reintroducir el campo antiguo en el dataset.
+  const cofradiasNormalizadas = cofradiasData.map((cofradia) => ({
+    ...cofradia,
+    horario: normalizarHorarioLegado(cofradia.horario) as Cofradia["horario"],
+    controles: normalizarControlesLegado(cofradia.controles) as Cofradia["controles"],
+  }));
 
   // Reserva la fila en la base antes de tocar el disco. El índice único
   // `(year, version)` evita que dos publicaciones simultáneas repitan número;
@@ -136,7 +152,7 @@ async function crearVersion({
           version: candidata,
           createdBy: actor,
           nota: nota ?? null,
-          payload: cofradiasData,
+          payload: cofradiasNormalizadas,
         })
         .onConflictDoNothing()
         .returning({ version: publicaciones.version });
@@ -153,7 +169,7 @@ async function crearVersion({
         antes: restoredFrom ? { version: restoredFrom } : null,
         despues: {
           version: fila.version,
-          cofradias: cofradiasData.length,
+          cofradias: cofradiasNormalizadas.length,
           ...(restoredFrom ? { origen: restoredFrom } : {}),
         },
       });
@@ -174,7 +190,7 @@ async function crearVersion({
     generatedBy: actor,
     note: nota ?? null,
     restoredFrom: restoredFrom ?? null,
-    cofradias: cofradiasData,
+    cofradias: cofradiasNormalizadas,
   };
 
   // El JSON se escribe solo cuando la fila ya está confirmada: si el disco
@@ -194,7 +210,7 @@ async function crearVersion({
   if (regenerarSemilla) {
     dataPath = path.join(process.cwd(), "src", "lib", "data", "cofradias.ts");
     try {
-      await actualizarCofradiasTs(dataPath, cofradiasData);
+      await actualizarCofradiasTs(dataPath, cofradiasNormalizadas);
     } catch (error) {
       // En un despliegue de solo lectura esto no debe impedir publicar: la app
       // ya lee el JSON. Solo avisamos por consola.

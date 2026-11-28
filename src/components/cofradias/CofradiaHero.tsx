@@ -129,7 +129,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
                 <Badge tone="gold">{dia.nombreCorto}</Badge>
                 <Badge tone="outline">Cruz {cofradia.horario.salida}</Badge>
                 <Badge tone="outline">Último paso {cofradia.horario.salidaUltimoPaso}</Badge>
-                <Badge tone="outline">Encierro {cofradia.horario.encierro}</Badge>
+                <Badge tone="outline">Recogida {cofradia.horario.recogida}</Badge>
                 {cofradia.horario.estimado && (
                   <Badge tone="wine">Horario estimado</Badge>
                 )}

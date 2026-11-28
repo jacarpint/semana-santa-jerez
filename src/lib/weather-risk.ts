@@ -51,7 +51,7 @@ function horasDeVentana(
   const ventana = getVentana(cofradia);
   return weather.horas.filter((hora) => {
     const date = horaDate(hora);
-    return date >= ventana.salida && date <= ventana.encierro;
+    return date >= ventana.salida && date <= ventana.recogida;
   });
 }
 

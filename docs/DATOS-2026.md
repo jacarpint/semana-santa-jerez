@@ -38,7 +38,7 @@ PDF oficial 2026 ──► extracción de texto (pdf-parse)
   la cola a la hora del último paso.
 - La carrera oficial se interpreta como **Plaza Aladro → Plaza de la Asunción →
   Catedral**. `carreraInicio` es Aladro, `estacion` es la Catedral, `carreraFin`
-  es la salida de la cabeza y `encierro` es la entrada del último paso. La salida
+  es la salida de la cabeza y `recogida` es la entrada del último paso. La salida
   y la recogida de la cruz se guardan por separado.
 - Entre controles, el tiempo se reparte **en proporción a la distancia real** de la
   geometría; por eso las horas de paso intermedias son una interpolación, no un

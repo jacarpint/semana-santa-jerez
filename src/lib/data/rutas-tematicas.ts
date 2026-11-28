@@ -191,7 +191,7 @@ export const RUTAS_TEMATICAS: RutaTematica[] = [
       },
       {
         recomendadoId: "r-arroyo",
-        nota: "Termina en el Arroyo y comprueba la hora del último encierro.",
+        nota: "Termina en el Arroyo y comprueba la hora del último recogida.",
       },
     ],
     consejo:

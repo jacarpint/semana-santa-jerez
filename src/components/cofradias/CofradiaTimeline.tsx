@@ -17,7 +17,7 @@ function minutosEntre(desde: Date, hasta: Date): number {
  * no termina hasta que entra el último paso.
  */
 export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
-  const { carrera, salida, salidaUltimoPaso, recogidaCruz, encierro } = getHitosCofradia(cofradia);
+  const { carrera, salida, salidaUltimoPaso, recogidaCruz, recogida } = getHitosCofradia(cofradia);
   const duracionCortejo = duracionCortejoMin(cofradia);
   const controles = cofradia.controles;
 
@@ -28,10 +28,10 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
     porId("fueraSanMarcos") ??
     [...controles].reverse().find((c) => c.tipo === "carrera");
 
-  const total = minutosEntre(salida, encierro);
+  const total = minutosEntre(salida, recogida);
   const ida = minutosEntre(salida, carrera.inicio);
   const enCarrera = minutosEntre(carrera.inicio, carrera.fin);
-  const vuelta = minutosEntre(carrera.fin, encierro);
+  const vuelta = minutosEntre(carrera.fin, recogida);
 
   const horaCola = (control?: ControlHorario) => control?.horaCola ?? null;
 
@@ -71,16 +71,16 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
       color: "#c9a227",
     },
     {
-      id: "recogida",
+      id: "recogida-cruz",
       hora: toHHMM(recogidaCruz),
       titulo: "Recogida de la cruz",
       detalle: `La cruz de guía entra en ${cofradia.templo}. El cortejo aún no ha terminado.`,
       color: cofradia.colores.acento,
     },
     {
-      id: "encierro",
-      hora: toHHMM(encierro),
-      titulo: "Encierro del último paso",
+      id: "recogida",
+      hora: toHHMM(recogida),
+      titulo: "Recogida del último paso",
       detalle: `El cortejo completo termina cuando entra el último paso. ${fmtMinutos(vuelta)} desde la salida de la carrera.`,
       color: cofradia.colores.acento,
     },

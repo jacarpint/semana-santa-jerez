@@ -32,15 +32,15 @@ experiencia 3D sobre Google Photorealistic 3D Tiles.
 - `LatLng = { lat: number; lon: number }`
 - `Cofradia`: `id, slug, nombre, nombreCorto, dia: DayId, templo: string, temploId: string, colores: { tunica, capirote, capa?, boton?, escudo? }, hermanos: number, nazarenos: number, pasos: Paso[], horario: Horario, recorrido: Recorrido, historia: string, curiosidades: string[], puntosRecomendados: string[]` (ids de `POINTS`)
 - `Paso`: `id, nombre, tipo: "cristo" | "virgen" | "misterio" | "palio", autor?, año?, descripcion`
-- `Horario`: `salida, carreraInicio, carreraFin, encierro` (`HH:MM` del día de la cofradía)
+- `Horario`: `salida, carreraInicio, carreraFin, recogida` (`HH:MM` del día de la cofradía)
 - `Recorrido`: `{ puntos: LatLng[], nombresCalles: string[], duracionTotalMin: number }` (el simulador reparte el tiempo entre segmentos)
-- `CofradiaEnVivo`: `{ cofradia, estado, posicion, cabeza, cola, progreso, minutosParaSalida, minutosParaEncierro, posicionPaso? }`
+- `CofradiaEnVivo`: `{ cofradia, estado, posicion, cabeza, cola, progreso, minutosParaSalida, minutosParaRecogida, posicionPaso? }`
 
 ### `simulator.ts`
 - `getEstadoEnVivo(cofradia, when: Date): CofradiaEnVivo`
 - `getPosicionEnRecorrido(cofradia, when)` → `{ lat, lon, segmento, angulo } | null`
 - `getCofradiaEnLaCalle(when: Date): CofradiaEnVivo[]`
-- `getSiguienteHito(when: Date)` → próximo paso/salida/encierro con su hora.
+- `getSiguienteHito(when: Date)` → próximo paso/salida/recogida con su hora.
 - `estado`: `"antes" | "en-la-calle" | "en-carrera" | "volviendo" | "recogida"`.
 - `carreraOficial` recorre Plaza Aladro → Plaza de la Asunción → Catedral (estación de penitencia).
 
@@ -87,7 +87,7 @@ experiencia 3D sobre Google Photorealistic 3D Tiles.
 - `getWeather()` (server-side, `fetch` a Open-Meteo con `next: { revalidate: 900 }`, `cached`/fallback).
 
 ### `data/timeline.ts`
-- `getTimelineDelDia(day, when)` → hitos ordenados (`salida`, `carrera`, `encierro`) por hora.
+- `getTimelineDelDia(day, when)` → hitos ordenados (`salida`, `carrera`, `recogida`) por hora.
 - `getAhoraEnLaCalle(day, when)`.
 
 ## Componentes compartidos (`src/components/`)

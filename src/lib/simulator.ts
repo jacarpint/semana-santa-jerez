@@ -110,7 +110,7 @@ export interface EstadoResumenCofradia {
   /** Progreso 0..1 del cortejo por su recorrido. */
   progreso: number;
   minutosParaSalida: number;
-  minutosParaEncierro: number;
+  minutosParaRecogida: number;
   hitoActual: string | null;
   hitoSiguiente: string | null;
 }
@@ -129,7 +129,7 @@ export function getEstadoResumen(
   const estado: EstadoCofradia =
     minuto < 0
       ? "antes"
-      : when >= ventana.encierro
+      : when >= ventana.recogida
         ? "recogida"
         : when >= ventana.carreraFin
           ? "volviendo"
@@ -137,7 +137,7 @@ export function getEstadoResumen(
             ? "en-carrera"
             : "en-la-calle";
 
-  const salio = minuto >= 0 && when < ventana.encierro;
+  const salio = minuto >= 0 && when < ventana.recogida;
   const progreso = salio
     ? clamp(minuto / Math.max(1, ventana.duracionTotalMin), 0, 1)
     : 0;
@@ -157,9 +157,9 @@ export function getEstadoResumen(
     minuto,
     progreso,
     minutosParaSalida: Math.max(0, Math.ceil(-minuto)),
-    minutosParaEncierro: Math.max(
+    minutosParaRecogida: Math.max(
       0,
-      Math.ceil((ventana.encierro.getTime() - when.getTime()) / 60_000),
+      Math.ceil((ventana.recogida.getTime() - when.getTime()) / 60_000),
     ),
     hitoActual,
     hitoSiguiente,
@@ -170,7 +170,7 @@ export function getEstadoResumen(
 export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo {
   const ventana = getVentana(cofradia);
   const resumen = getEstadoResumen(cofradia, when);
-  const salio = resumen.minuto >= 0 && when < ventana.encierro;
+  const salio = resumen.minuto >= 0 && when < ventana.recogida;
   const cabeza = salio ? posicionEnMinuto(cofradia, resumen.minuto) : null;
   // La cola del cortejo llega `duracionCortejo` minutos después de la cabeza.
   const colaPos = salio
@@ -198,7 +198,7 @@ export function getCofradiasEnCarrera(cofradias: Cofradia[], when: Date): Cofrad
   return getCofradiasEnLaCalle(cofradias, when).filter((v) => v.estado === "en-carrera");
 }
 
-export type TipoHitoSemana = "salida" | "carrera-inicio" | "carrera-fin" | "encierro";
+export type TipoHitoSemana = "salida" | "carrera-inicio" | "carrera-fin" | "recogida";
 
 export interface ProximoHito {
   cofradia: CofradiaConNombre;
@@ -208,7 +208,7 @@ export interface ProximoHito {
   descripcion: string;
 }
 
-/** Próximo hito (salida, carrera o encierro) de toda la semana. */
+/** Próximo hito (salida, carrera o recogida) de toda la semana. */
 export function getProximoHito(
   cofradias: readonly CofradiaConNombre[],
   when: Date,
@@ -228,7 +228,7 @@ export function getProximoHito(
         hora: v.carreraFin,
         descripcion: `${cofradia.nombreCorto} sale de la Catedral`,
       },
-      { tipo: "encierro", hora: v.encierro, descripcion: `Encierro de ${cofradia.nombreCorto}` },
+      { tipo: "recogida", hora: v.recogida, descripcion: `Recogida de ${cofradia.nombreCorto}` },
     ];
     for (const entrada of entradas) {
       if (entrada.hora > when) {
@@ -264,7 +264,7 @@ export function getHitosCofradia(cofradia: Cofradia) {
     salida: ventana.salida,
     salidaUltimoPaso: ventana.salidaUltimoPaso,
     recogidaCruz: ventana.recogidaCruz,
-    encierro: ventana.encierro,
+    recogida: ventana.recogida,
     controles: cofradia.controles,
   };
 }

@@ -186,7 +186,7 @@ export function FichaBolsillo({
             { etiqueta: "Cruz de guía", hora: cofradia.horario.salida },
             { etiqueta: "Salida del último paso", hora: cofradia.horario.salidaUltimoPaso },
             { etiqueta: "Recogida de la cruz", hora: cofradia.horario.recogidaCruz },
-            { etiqueta: "Encierro del último paso", hora: cofradia.horario.encierro },
+            { etiqueta: "Recogida del último paso", hora: cofradia.horario.recogida },
           ].map((dato) => (
             <div
               key={dato.etiqueta}
@@ -207,7 +207,7 @@ export function FichaBolsillo({
             : ""}
           Entrada en carrera: {cofradia.horario.carreraInicio} · Estación:{" "}
           {cofradia.horario.estacion} · Salida de la carrera: {cofradia.horario.carreraFin}. La
-          recogida de la cruz es la de la cabeza; el cortejo no termina hasta el encierro del
+          recogida de la cruz es la de la cabeza; el cortejo no termina hasta el recogida del
           último paso.
         </p>
       </section>

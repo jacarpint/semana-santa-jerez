@@ -11,7 +11,7 @@ import { fmtNumero } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Hermandades y cofradías",
   description:
-    "Listado completo de las cofradías de la Semana Santa de Jerez: día, templo, horarios de salida y encierro, nazarenos, pasos e historial, a partir del programa oficial de 2026.",
+    "Listado completo de las cofradías de la Semana Santa de Jerez: día, templo, horarios de salida y recogida, nazarenos, pasos e historial, a partir del programa oficial de 2026.",
 };
 
 export const dynamic = "force-dynamic";

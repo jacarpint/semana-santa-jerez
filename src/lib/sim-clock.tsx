@@ -45,8 +45,8 @@ export interface SimulatedState {
   seconds?: number;
 }
 
-/** Velocidades disponibles: en pausa, tiempo real y el doble. */
-export const VELOCIDADES_SIM = [0, 1, 2] as const;
+/** Velocidades disponibles: en pausa, tiempo real y acelerados hasta x16. */
+export const VELOCIDADES_SIM = [0, 1, 2, 4, 8, 16] as const;
 export type VelocidadSim = (typeof VELOCIDADES_SIM)[number];
 
 interface SimClockValue {
@@ -67,7 +67,7 @@ interface SimClockValue {
   setSimulated: (patch: Partial<SimulatedState>) => void;
   /** Avanza el reloj simulado N minutos (mínimo 1). */
   advanceMinutes: (n: number) => void;
-  /** 0 = en pausa; 1 = tiempo real; 2 = el doble. */
+  /** 0 = en pausa; 1 = tiempo real; 2, 4, 8 y 16 = reproducción acelerada. */
   velocidad: VelocidadSim;
   setVelocidad: (velocidad: VelocidadSim) => void;
   resetToNow: () => void;
@@ -114,13 +114,14 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMounted(true);
 
-    // En ahorro, el reloj se actualiza cada 15 s (suficiente para HH:MM) y se
-    // detiene cuando la pestaña no está visible. Sin ahorro, cada segundo.
+    // La hora real solo se muestra con minutos: un tick por minuto basta y
+    // evita recalcular el mapa entero cada segundo. En ahorro se espacia a 15 s
+    // por si la pestaña lleva mucho tiempo abierta. La pestaña oculta no ticks.
     let id: number | undefined;
     const tick = () => setRealNow(new Date());
     const start = () => {
       if (id !== undefined) return;
-      id = window.setInterval(tick, ahorro ? 15_000 : 1_000);
+      id = window.setInterval(tick, ahorro ? 15_000 : 60_000);
     };
     const stop = () => {
       if (id === undefined) return;

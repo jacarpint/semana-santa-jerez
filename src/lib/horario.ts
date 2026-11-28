@@ -23,7 +23,7 @@ export interface VentanaCofradia {
   /** Recogida de la cruz de guía en el templo. */
   recogidaCruz: Date;
   /** Entrada del último paso en el templo. */
-  encierro: Date;
+  recogida: Date;
   duracionTotalMin: number;
 }
 
@@ -47,7 +47,7 @@ export function getVentana(cofradia: Pick<Cofradia, "dia" | "horario">): Ventana
   const estacionMin = ajustar(cofradia.horario.estacion);
   const carreraFinMin = ajustar(cofradia.horario.carreraFin);
   const recogidaCruzMin = ajustar(cofradia.horario.recogidaCruz);
-  const encierroMin = ajustar(cofradia.horario.encierro);
+  const recogidaMin = ajustar(cofradia.horario.recogida);
 
   const startOfDay = new Date(base);
   startOfDay.setHours(0, 0, 0, 0);
@@ -60,8 +60,8 @@ export function getVentana(cofradia: Pick<Cofradia, "dia" | "horario">): Ventana
     estacion: at(estacionMin),
     carreraFin: at(carreraFinMin),
     recogidaCruz: at(recogidaCruzMin),
-    encierro: at(encierroMin),
-    duracionTotalMin: Math.max(1, encierroMin - salidaMin),
+    recogida: at(recogidaMin),
+    duracionTotalMin: Math.max(1, recogidaMin - salidaMin),
   };
 }
 

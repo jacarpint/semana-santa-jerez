@@ -30,7 +30,7 @@ const ajustar = (hora: string, salida: string): number => {
   return value < start ? value + 1440 : value;
 };
 
-const TIPOS_CONTROL: TipoControlHorario[] = ["salida", "carrera", "estacion", "encierro"];
+const TIPOS_CONTROL: TipoControlHorario[] = ["salida", "carrera", "estacion", "recogida"];
 
 export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
   const [data, setData] = useState<Cofradia>(cofradia);
@@ -196,7 +196,7 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
               ["estacion", "Estación de penitencia"],
               ["carreraFin", "Salida de la carrera"],
               ["recogidaCruz", "Recogida de la cruz"],
-              ["encierro", "Encierro del último paso"],
+              ["recogida", "Recogida del último paso"],
             ] as const
           ).map(([key, label]) => (
             <label key={key}>

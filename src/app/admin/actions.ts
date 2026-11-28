@@ -23,7 +23,7 @@ function normalizar(data: Cofradia): Cofradia {
     "estacion",
     "carreraFin",
     "recogidaCruz",
-    "encierro",
+    "recogida",
   ] as const) {
     if (!HORA.test(data.horario[campo])) {
       throw new Error(`Hora inválida en ${campo}: ${data.horario[campo]}`);

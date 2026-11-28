@@ -17,7 +17,7 @@ const ETIQUETA_CORTA: Record<EstadoCofradia, string> = {
   "en-la-calle": "En la calle",
   "en-carrera": "En carrera",
   volviendo: "De vuelta",
-  recogida: "Encerrada",
+  recogida: "Recogida",
 };
 
 /** Punto de estado con color + texto: no depende solo del color (a11y). */

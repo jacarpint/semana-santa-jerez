@@ -80,11 +80,11 @@ Dos piezas:
       "progreso": 0.412,
       "hitoSiguiente": "Calle Larga",
       "minutosParaSalida": 0,
-      "minutosParaEncierro": 290,
-      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "encierro": "02:00" },
+      "minutosParaRecogida": 290,
+      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "recogida": "02:00" },
       "ventana": {
         "salida": "2027-03-27T19:30:00.000Z",
-        "encierro": "2027-03-28T01:00:00.000Z"
+        "recogida": "2027-03-28T01:00:00.000Z"
       }
     }
   ]
@@ -175,10 +175,10 @@ Estado actual de todos los cortejos.
       "progreso": 0.412,
       "hitoSiguiente": "Calle Larga",
       "minutosParaSalida": 0,
-      "minutosParaEncierro": 290,
+      "minutosParaRecogida": 290,
       "calidad": "buena",
       "ultimaActualizacion": "2027-03-27T20:09:51.000Z",
-      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "encierro": "02:00" }
+      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "recogida": "02:00" }
     }
   ]
 }
@@ -195,7 +195,7 @@ Trazado recorrido por una cofradía en una ventana temporal. Es la base del "ras
 | Parámetro | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `from` | ISO-8601 | No | Inicio del track. Por defecto, la salida. |
-| `to` | ISO-8601 | No | Fin del track. Por defecto, ahora (o el encierro). |
+| `to` | ISO-8601 | No | Fin del track. Por defecto, ahora (o la recogida). |
 | `maxPoints` | int (≤ 2000) | No | Decimación por distancia (mínimo 10 m). Por defecto 500. |
 | `format` | `json` \| `geojson` | No | `geojson` devuelve `LineString` con propiedades por punto. |
 
@@ -384,12 +384,12 @@ Todos los eventos comparten envoltorio:
 }
 ```
 
-#### `cofradia.encierro`
+#### `cofradia.recogida`
 
 ```json
 {
   "id": "01HQ9A0C7D2",
-  "type": "cofradia.encierro",
+  "type": "cofradia.recogida",
   "ts": "2027-03-28T01:02:41.000Z",
   "seq": 21503,
   "data": {

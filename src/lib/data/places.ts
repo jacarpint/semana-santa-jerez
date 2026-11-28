@@ -93,7 +93,7 @@ const SPECS: PuntoSpec[] = [
     lugarId: "belen",
     tipo: "mirador",
     descripcion:
-      "Recogidas y encierros del barrio de San Lucas. Menos público y momentos de mucha intimidad.",
+      "Recogidas y recogidas del barrio de San Lucas. Menos público y momentos de mucha intimidad.",
     icono: "Moon",
   },
   {

@@ -75,7 +75,7 @@ for (let i = 0; i < cofradias.length; i++) {
     "estacion",
     "carreraFin",
     "recogidaCruz",
-    "encierro",
+    "recogida",
   ]) {
     if (hhmm(c.horario[campo]) == null) {
       errors.push(`${nombre}: horario.${campo} inválido (${c.horario[campo]})`);
@@ -87,8 +87,8 @@ for (let i = 0; i < cofradias.length; i++) {
     const carreraInicio = ajustar(c.horario.carreraInicio, salida);
     const estacion = ajustar(c.horario.estacion, salida);
     const carreraFin = ajustar(c.horario.carreraFin, salida);
-    const recogida = ajustar(c.horario.recogidaCruz, salida);
-    const encierro = ajustar(c.horario.encierro, salida);
+    const recogidaCruzMin = ajustar(c.horario.recogidaCruz, salida);
+    const recogidaMin = ajustar(c.horario.recogida, salida);
 
     if (salidaUltimo != null && salidaUltimo < salida) {
       errors.push(`${nombre}: el último paso sale antes que la cruz`);
@@ -107,11 +107,11 @@ for (let i = 0; i < cofradias.length; i++) {
     if (carreraFin != null && estacion != null && carreraFin < estacion) {
       errors.push(`${nombre}: salida de carrera antes de la estación`);
     }
-    if (recogida != null && carreraFin != null && recogida < carreraFin) {
-      errors.push(`${nombre}: recogida antes de salir de carrera`);
+    if (recogidaCruzMin != null && carreraFin != null && recogidaCruzMin < carreraFin) {
+      errors.push(`${nombre}: recogida de la cruz antes de salir de carrera`);
     }
-    if (encierro != null && recogida != null && encierro < recogida) {
-      errors.push(`${nombre}: encierro antes de la recogida de la cruz`);
+    if (recogidaMin != null && recogidaCruzMin != null && recogidaMin < recogidaCruzMin) {
+      errors.push(`${nombre}: recogida del último paso antes que la de la cruz`);
     }
 
     // Controles oficiales: si existen, deben ser la fuente del horario.
@@ -132,8 +132,8 @@ for (let i = 0; i < cofradias.length; i++) {
       errors.push(`${nombre}: estacion ${c.horario.estacion} ≠ catedral-cruz ${catedral}`);
     }
     const entrada = ctrl(src, "entrada", "ult");
-    if (entrada && !same(c.horario.encierro, entrada)) {
-      errors.push(`${nombre}: encierro ${c.horario.encierro} ≠ entrada-ult ${entrada}`);
+    if (entrada && !same(c.horario.recogida, entrada)) {
+      errors.push(`${nombre}: recogida ${c.horario.recogida} ≠ entrada-ult ${entrada}`);
     }
     const entradaCruz = ctrl(src, "entrada", "cruz");
     if (entradaCruz && !same(c.horario.recogidaCruz, entradaCruz)) {

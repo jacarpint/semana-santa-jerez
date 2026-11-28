@@ -32,7 +32,7 @@ describe("resumen ligero de cofradías", () => {
         expect(ligero.hitoActual).toBe(completo.hitoActual);
         expect(ligero.hitoSiguiente).toBe(completo.hitoSiguiente);
         expect(ligero.minutosParaSalida).toBe(completo.minutosParaSalida);
-        expect(ligero.minutosParaEncierro).toBe(completo.minutosParaEncierro);
+        expect(ligero.minutosParaRecogida).toBe(completo.minutosParaRecogida);
         expect(ligero.progreso).toBeCloseTo(completo.progreso, 6);
       }
     }

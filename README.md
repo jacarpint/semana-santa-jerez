@@ -32,7 +32,7 @@ Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y c
 **Carrera Oficial** responde a cuatro preguntas que todo el mundo se hace en Semana Santa:
 
 1. **¿Dónde está ahora mi cofradía?** Mapa en vivo con la posición de cada cortejo, su progreso y el próximo hito (calle o plaza por la que va a pasar).
-2. **¿Cuándo sale y cuándo encierra?** Ficha completa de cada hermandad: titulares, pasos, horarios, recorrido, historia, curiosidades y puntos recomendados.
+2. **¿Cuándo sale y cuándo se recoge?** Ficha completa de cada hermandad: titulares, pasos, horarios, recorrido, historia, curiosidades y puntos recomendados.
 3. **¿Por dónde voy sin cruzarme con un corte?** Planificador de rutas peatonales que evita las calles cortadas por la carrera oficial y por el paso de los cortejos, con modo específico para silla de ruedas.
 4. **¿Cómo se ve esto en 3D?** El mapa en vivo levanta los edificios reales y muestra nazarenos y pasos modelados en tres dimensiones, sin claves ni descargas externas.
 
@@ -247,7 +247,7 @@ npm run datos:seed-admin
 - **Rutas:** con `ORS_API_KEY` (o `ORS_BASE_URL` para una instancia propia), `/api/rutas` usa ORS con perfiles `foot-walking` y `wheelchair`. Sin clave, usa **Valhalla** (servidor público o `VALHALLA_URL`) con perfil peatonal/silla. El grafo local solo aparece si ambos motores fallan, marcado como "ruta simplificada". El navegador no descarga las geometrías: el servidor devuelve los cortes con su trazado y las cofradías que pasan cerca del destino.
 - **Cortes:** el tramo real de cada cortejo y la carrera oficial (con huecos en pasos de peatones) se convierten en polígonos de exclusión. El margen antes/después se edita en `/admin/ajustes`.
 - **Meteo:** Open-Meteo con 10 días de previsión horaria. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027.
-- **Avisos:** campana in-app para las cofradías de "Mi plan" (salida, carrera, estación, encierro y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
+- **Avisos:** campana in-app para las cofradías de "Mi plan" (salida, carrera, estación, recogida y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
 - **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
 - **Cerca de mí:** desde Mi plan se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
 - **Tramos a pie de Mi plan:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
@@ -255,7 +255,7 @@ npm run datos:seed-admin
 - **Semana Santa accesible:** `/accesible` reúne las zonas reservadas PMR, los aparcamientos adaptados, los aseos con cabina PMR y los pasos de peatones habilitados, con enlaces al mapa y al planificador en silla de ruedas. Son datos municipales de 2026 y se pide comprobarlos en la calle. Incluye **ajustes de lectura** (texto grande y alto contraste) que se guardan en el dispositivo y también están en el panel del reloj.
 - **Búsqueda global:** `/buscar` encuentra hermandades por nombre, templo, día o paso y páginas por título o palabras clave. Ignora tildes («coronacion» encuentra La Coronación) y se abre con **Ctrl/Cmd+K** desde cualquier página.
 - **Visitantes:** `/en` y `/fr` ofrecen una guía breve en inglés y francés con lo esencial (carrera oficial, saetas, madrugada, etiqueta, movilidad y accesibilidad) y enlaces a las herramientas detalladas, que siguen en español.
-- **Programa de mano:** `/programa` genera un programa blanco por días con salida, carrera, encierro y pasos, un QR al mapa y un botón de impresión. El CSS `@media print` oculta la shell y separa cada día en una página; sirve para bares, hoteles y hermandades.
+- **Programa de mano:** `/programa` genera un programa blanco por días con salida, carrera, recogida y pasos, un QR al mapa y un botón de impresión. El CSS `@media print` oculta la shell y separa cada día en una página; sirve para bares, hoteles y hermandades.
 - **Analítica de avisos:** `/admin/analitica` resume los avisos de los últimos siete días por tipo, estado, punto, hora y día, con tasa de aprobación. Son recuentos anónimos, sin nombres ni IP.
 - **Historial de versiones:** `/admin/publicaciones` lista cada publicación con fecha, autor, nota y número de hermandades. Permite comparar dos versiones campo a campo y **restaurar** una anterior creando una versión nueva (con auditoría), sin borrar el historial. Al restaurar, el borrador del panel también vuelve a ese contenido, para que una publicación posterior no recupere los cambios descartados.
 - **Calendario:** `/api/calendario` genera un `.ics` por cofradía, día, plan o semana completa. En «Mi plan» hay una **URL suscribible** (https y `webcal`) con refresco cada 6 horas, además de la descarga manual. Se enlaza desde la ficha de cada hermandad, el listado y "Mi plan".
@@ -396,7 +396,7 @@ carrera-oficial-jerez/
 │       ├── demo-clock.ts        Calendario litúrgico y utilidades de tiempo
 │       ├── sim-clock.tsx        Reloj de la aplicación (Context)
 │       ├── simulator.ts         Posiciones, estados y cola del cortejo
-│       ├── horario.ts           Ventanas temporales (salida, carrera, encierro)
+│       ├── horario.ts           Ventanas temporales (salida, carrera, recogida)
 │       ├── routing.ts           Dijkstra sobre el grafo peatonal (fallback)
 │       ├── routing/             ORS, polígonos de cortes, caché y rate limit
 │       ├── status.ts            Textos y tonos de estado
@@ -423,7 +423,7 @@ El dataset se genera de forma reproducible a partir de fuentes oficiales y públ
 | OpenStreetMap + Valhalla | Georreferenciación de calles y geometría peatonal de respaldo |
 | Open-Meteo | Meteorología (sin clave) |
 
-La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → fusión con el KML del Diario de Jerez → generación y validación de los ficheros TypeScript**. Los controles oficiales se interpretan así: `carreraInicio` es la entrada en **Plaza Aladro**, `estacion` es la llegada a la **Catedral**, `carreraFin` es la salida de la carrera y `encierro` es la entrada del **último paso**. La salida y la recogida de la **cruz de guía** se guardan aparte. El KML aporta la geometría publicada por el diario; Valhalla rellena los tramos que falten. El resultado está en:
+La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → fusión con el KML del Diario de Jerez → generación y validación de los ficheros TypeScript**. Los controles oficiales se interpretan así: `carreraInicio` es la entrada en **Plaza Aladro**, `estacion` es la llegada a la **Catedral**, `carreraFin` es la salida de la carrera y `recogida` es la entrada del **último paso**. La salida y la recogida de la **cruz de guía** se guardan aparte. El KML aporta la geometría publicada por el diario; Valhalla rellena los tramos que falten. El resultado está en:
 
 - `src/lib/data/cofradias.ts` (generado)
 - `src/lib/data/templos-2026.ts` y `servicios-2026.ts` (generados)
@@ -508,7 +508,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **Los cortes son estimaciones**: la carrera oficial se modela como un corredor cerrado toda la jornada, con huecos en los pasos de peatones; cada cortejo corta solo el tramo que ocupa, con un margen configurable desde **/admin/ajustes** (`NEXT_PUBLIC_CORTE_MARGEN_MIN` como valor inicial, 10 minutos por defecto). No sustituyen a la señalización ni a las indicaciones de la Policía Local.
 - **El planificador de rutas** usa ORS (`foot-walking`/`wheelchair`, `avoid_polygons`) cuando hay `ORS_API_KEY`; sin clave usa **Valhalla** con el callejero de OpenStreetMap y, solo si ambos fallan, el grafo peatonal simplificado de 45 nodos. La carrera oficial se ha corregido al eje real **Plaza Aladro → Asunción → Catedral**.
 - **«Llegar a tiempo»** cruza el recorrido de cada cofradía con el destino elegido y muestra la hora de paso de la cabeza y del último paso. La recomendación de salida es una estimación sobre los horarios oficiales: el cortejo puede retrasarse.
-- **El cortejo** se modela con la cruz de guía en la cabeza y el último paso en la cola. La salida y la recogida oficiales son las de la cruz; el encierro completo es el del último paso.
+- **El cortejo** se modela con la cruz de guía en la cabeza y el último paso en la cola. La salida y la recogida de la cruz son las de la cabeza; la recogida completa es la del último paso.
 - **El 3D** usa la ciudad real solo si configuras una fuente: con `NEXT_PUBLIC_CESIUM_ION_TOKEN` (gratis, sin tarjeta) intenta Google Photorealistic 3D Tiles y, si se agota la cuota, OSM Buildings; con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` usa la clave propia de Google. Sin nada de eso dibuja una escena estilizada (callejero OSM hasta su zoom máximo 19 + edificios esquemáticos). Ninguna de las tres es un levantamiento del Ayuntamiento. En `/mapa`, «Ciudad en 3D» extruye las huellas del mapa base: es la versión 2,5D tipo OSM Buildings, no fotogrametría.
 - **El mapa en vivo** permite compartir el «momento» (día y hora simulados) por enlace: `/mapa?dia=sabado-santo&hora=21:10`. La ubicación del usuario no sale del dispositivo salvo que la comparta con el formulario de avisos.
 - **No es un canal de emergencia.** Ante cualquier incidencia, llama al **112** o sigue las indicaciones de los servicios municipales.

@@ -105,7 +105,7 @@ Reglas: `src/lib` no importa de `src/app` ni de `src/components`; los datos no i
 
 ## 6. Modelo de simulación
 
-Cada cofradía tiene un `Horario` (salida, entrada en carrera, salida de la Catedral, encierro) y un `Recorrido` con **hitos**: puntos con el minuto en que pasa la cabeza del cortejo. Dado un instante:
+Cada cofradía tiene un `Horario` (salida, entrada en carrera, salida de la Catedral, recogida) y un `Recorrido` con **hitos**: puntos con el minuto en que pasa la cabeza del cortejo. Dado un instante:
 
 ```
 minuto   = (when − salida) / 60 000 ms     // negativo antes de salir
@@ -116,9 +116,9 @@ cola     = posición en (minuto − duracionCortejoMin)
 
 `posicionEnMinuto` devuelve además el rumbo del tramo (`bearing`) para orientar el icono. El progreso es `minuto / duracionTotalMin` acotado a `[0,1]`.
 
-**Generación de hitos.** `construirRecorrido(spec, horario)` recibe los lugares de ida, carrera y vuelta, y reparte el tiempo de cada fase **proporcional a la distancia**, con mínimo de 1 minuto por tramo y ajuste de redondeo para que la suma cuadre. Así los horarios y los tiempos de paso son siempre coherentes (reglas R3–R5 de [DATOS.md](./DATOS.md) §6). Ejemplo real (`la-amargura`): 11 hitos, 270 minutos, salida 01:30 y encierro 06:00.
+**Generación de hitos.** `construirRecorrido(spec, horario)` recibe los lugares de ida, carrera y vuelta, y reparte el tiempo de cada fase **proporcional a la distancia**, con mínimo de 1 minuto por tramo y ajuste de redondeo para que la suma cuadre. Así los horarios y los tiempos de paso son siempre coherentes (reglas R3–R5 de [DATOS.md](./DATOS.md) §6). Ejemplo real (`la-amargura`): 11 hitos, 270 minutos, salida 01:30 y recogida 06:00.
 
-**Estados.** `antes` (`when < salida`) · `en-la-calle` (camino de la carrera oficial) · `en-carrera` (Plaza Aladro → Asunción → Catedral) · `volviendo` (de vuelta al templo) · `recogida` (encierro del último paso completado). Las cofradías que cruzan medianoche se resuelven en `getVentana()` sumando 1.440 minutos cuando la hora es menor que la salida.
+**Estados.** `antes` (`when < salida`) · `en-la-calle` (camino de la carrera oficial) · `en-carrera` (Plaza Aladro → Asunción → Catedral) · `volviendo` (de vuelta al templo) · `recogida` (recogida del último paso completado). Las cofradías que cruzan medianoche se resuelven en `getVentana()` sumando 1.440 minutos cuando la hora es menor que la salida.
 
 **Cola del cortejo.** `max(6, round(nazarenos / 40) + 4)` minutos. Es una aproximación: un cortejo de 480 nazarenos tarda en la realidad 30–50 min en pasar, no 16. Se usa para dibujar la longitud del cortejo y para calcular cortes dinámicos; mejora cuando el tiempo de paso sea un dato oficial.
 

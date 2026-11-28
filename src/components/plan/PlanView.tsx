@@ -69,7 +69,7 @@ interface HitoFuturo {
   minutos: number;
 }
 
-/** Próximo hito de la cofradía a partir de `when` (salida, carrera o encierro). */
+/** Próximo hito de la cofradía a partir de `when` (salida, carrera o recogida). */
 function proximoHito(cofradia: CofradiaResumen, when: Date): HitoFuturo | null {
   const ventana = getVentana(cofradia);
   const candidatos: { etiqueta: string; hora: Date }[] = [
@@ -79,7 +79,7 @@ function proximoHito(cofradia: CofradiaResumen, when: Date): HitoFuturo | null {
     { etiqueta: "Estación de penitencia", hora: ventana.estacion },
     { etiqueta: "Salida de la carrera oficial", hora: ventana.carreraFin },
     { etiqueta: "Recogida de la cruz", hora: ventana.recogidaCruz },
-    { etiqueta: "Encierro del último paso", hora: ventana.encierro },
+    { etiqueta: "Recogida del último paso", hora: ventana.recogida },
   ];
   const siguiente = candidatos.find((candidato) => candidato.hora.getTime() > when.getTime());
   if (!siguiente) return null;
@@ -100,7 +100,7 @@ function planComoTexto(favoritas: CofradiaResumen[], dias: DayId[]): string {
     lineas.push(getDay(dayId).nombre.toUpperCase());
     for (const cofradia of delDia) {
       lineas.push(
-        `- ${cofradia.nombreCorto} · ${cofradia.templo} · cruz ${cofradia.horario.salida} · último paso ${cofradia.horario.salidaUltimoPaso} · recogida ${cofradia.horario.recogidaCruz} · encierra el último paso ${cofradia.horario.encierro}`,
+        `- ${cofradia.nombreCorto} · ${cofradia.templo} · cruz ${cofradia.horario.salida} · último paso ${cofradia.horario.salidaUltimoPaso} · recogida ${cofradia.horario.recogidaCruz} · recogida del último paso ${cofradia.horario.recogida}`,
       );
     }
     lineas.push("");
@@ -691,7 +691,7 @@ export function PlanView({
                               <span aria-hidden>·</span>
                               <span>Último paso {cofradia.horario.salidaUltimoPaso}</span>
                               <span aria-hidden>·</span>
-                              <span>Encierra {cofradia.horario.encierro}</span>
+                              <span>Recogida {cofradia.horario.recogida}</span>
                               <span aria-hidden>·</span>
                               <span>
                                 {cofradia.numeroPasos}{" "}
@@ -887,8 +887,8 @@ export function PlanView({
 
                     <p className="text-body mt-5">
                       {grupo.cofradias.length === 1
-                        ? `Dedícale la jornada a ${primera.nombreCorto}: la cruz de guía sale de ${primera.templo} a las ${primera.horario.salida} y el último paso encierra a las ${primera.horario.encierro}.`
-                        : `Empieza con la cruz de ${primera.nombreCorto} a las ${primera.horario.salida} y cierra con el último paso de ${ultima.nombreCorto} hacia las ${ultima.horario.encierro}. Calcula el paseo entre templos y guarda margen por los cortes de calle.`}
+                        ? `Dedícale la jornada a ${primera.nombreCorto}: la cruz de guía sale de ${primera.templo} a las ${primera.horario.salida} y el último paso se recoge a las ${primera.horario.recogida}.`
+                        : `Empieza con la cruz de ${primera.nombreCorto} a las ${primera.horario.salida} y cierra con el último paso de ${ultima.nombreCorto} hacia las ${ultima.horario.recogida}. Calcula el paseo entre templos y guarda margen por los cortes de calle.`}
                     </p>
 
                     <div className="mt-5 flex flex-wrap gap-3">

@@ -13,7 +13,7 @@ describe("dataset de cofradías", () => {
       expect(cofradia.horario.estacion).toMatch(HORA);
       expect(cofradia.horario.carreraFin).toMatch(HORA);
       expect(cofradia.horario.recogidaCruz).toMatch(HORA);
-      expect(cofradia.horario.encierro).toMatch(HORA);
+      expect(cofradia.horario.recogida).toMatch(HORA);
 
       expect(cofradia.recorrido.callesOficiales.length).toBeGreaterThan(0);
       expect(cofradia.controles.some((control) => control.id === "salida")).toBe(true);
@@ -32,7 +32,7 @@ describe("dataset de cofradías", () => {
       estacion: "22:20",
       carreraFin: "22:30",
       recogidaCruz: "00:20",
-      encierro: "00:35",
+      recogida: "00:35",
     });
   });
 });

@@ -29,6 +29,7 @@ import type { CorteActivo } from "@/lib/data/streets";
 import { getEdge, getNode } from "@/lib/data/streets";
 import { distanceM } from "@/lib/geo";
 import { useSimClock } from "@/lib/sim-clock";
+import { useSaveMode } from "@/lib/save-mode";
 import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
 import BaseMap from "./BaseMap";
@@ -103,7 +104,7 @@ function paddingCamara(panelAbierto: boolean) {
   if (!movil) return { top: 120, bottom: 80, left: 520, right: 60 };
   // En móvil, con la hoja abierta el mapa útil es la franja entre el header y el panel.
   if (panelAbierto) {
-    return { top: 70, bottom: Math.round(window.innerHeight * 0.62) + 70, left: 20, right: 20 };
+    return { top: 70, bottom: Math.round(window.innerHeight * 0.58) + 70, left: 20, right: 20 };
   }
   return { top: 130, bottom: 300, left: 24, right: 24 };
 }
@@ -215,6 +216,7 @@ export default function LiveMap({
   apiRef,
 }: LiveMapProps) {
   const { velocidad } = useSimClock();
+  const { ahorro } = useSaveMode();
   const mapaRef = useRef<MapLibreMap | null>(null);
   const [mapa, setMapa] = useState<MapLibreMap | null>(null);
   const estiloListoRef = useRef(false);
@@ -236,6 +238,14 @@ export default function LiveMap({
 
   const seleccionada = seleccionadaId ? cofradias.find((c) => c.id === seleccionadaId) ?? null : null;
   const vivoSeleccionada = seleccionadaId ? vivos.find((v) => v.cofradia.id === seleccionadaId) ?? null : null;
+
+  const etiquetasVisibles = useMemo(() => {
+    if (typeof window === "undefined" || !window.matchMedia("(max-width: 767px)").matches) return null;
+    const ids = new Set<string>();
+    if (seleccionadaId) ids.add(seleccionadaId);
+    for (const vivo of vivos.slice(0, 2)) ids.add(vivo.cofradia.id);
+    return ids;
+  }, [seleccionadaId, vivos]);
 
   /* ------------------------------------------------------------------ */
   /* GeoJSON memoizado                                                   */
@@ -710,55 +720,69 @@ export default function LiveMap({
     });
   }, []);
 
-  const sincronizar = useCallback((map: MapLibreMap) => {
-    const datos = datosRef.current;
-    const actualizar = (
+  const actualizarFuente = useCallback(
+    (
+      map: MapLibreMap,
       id: string,
       valor: FeatureCollectionLineas | FeatureCollectionPuntos | FeatureCollectionPoligonos,
     ) => {
       const fuente = map.getSource(id);
       if (fuente) void (fuente as GeoJSONSource).setData(valor);
-    };
+    },
+    [],
+  );
 
-    actualizar(IDS.recorridos, datos.recorridos);
-    actualizar(IDS.espina, datos.cortejo.espina);
-    actualizar(IDS.cortejo3d, datos.cortejo3d);
-    actualizar(IDS.nazarenos, datos.cortejo.nazarenos);
-    actualizar(IDS.extremos, datos.cortejo.extremos);
-    actualizar(IDS.pasos, datos.cortejo.pasos);
-    actualizar(IDS.cortes, datos.cortes);
-    actualizar(IDS.puntos, datos.puntos);
-    actualizar(IDS.templos, datos.templos);
-    actualizar(IDS.ubicacion, datos.ubicacion);
-
-    const grupos: Record<string, string[]> = {
+  const aplicarVisibilidad = useCallback((map: MapLibreMap, clave: keyof CapasVisibles) => {
+    const grupos: Record<keyof CapasVisibles, string[]> = {
       recorridos: ["recorridos-halo", "recorridos-linea", "recorridos-hit"],
       cortejo: ["cortejo-espina", "nazarenos-puntos", "cabeza-halo", "cabeza-circulo", "pasos-halo", "pasos-circulo"],
       cortes: ["cortes-fijos", "cortes-dinamicos", "cortes-hit"],
       puntos: ["puntos-halo", "puntos-circulo"],
       templos: ["templos-halo", "templos-circulo"],
     };
-    for (const [clave, ids] of Object.entries(grupos)) {
-      const visible = datos.capas[clave as keyof CapasVisibles];
-      for (const id of ids) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
-      }
-    }
-    // En 3D los modelos sustituyen a la simbología plana: se ocultan todos los
-    // círculos y la espina para no duplicar la representación del cortejo.
-    if (vista3dRef.current) {
-      for (const id of [
-        "cortejo-espina",
-        "nazarenos-puntos",
-        "cabeza-halo",
-        "cabeza-circulo",
-        "pasos-halo",
-        "pasos-circulo",
-      ]) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
-      }
+    const visible = datosRef.current.capas[clave] && !(clave === "cortejo" && vista3dRef.current);
+    for (const id of grupos[clave]) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
     }
   }, []);
+
+  /** Datos que cambian con el reloj: se reescriben en cada tick. */
+  const sincronizarCortejo = useCallback(
+    (map: MapLibreMap) => {
+      const datos = datosRef.current;
+      actualizarFuente(map, IDS.espina, datos.cortejo.espina);
+      actualizarFuente(map, IDS.cortejo3d, datos.cortejo3d);
+      actualizarFuente(map, IDS.nazarenos, datos.cortejo.nazarenos);
+      actualizarFuente(map, IDS.extremos, datos.cortejo.extremos);
+      actualizarFuente(map, IDS.pasos, datos.cortejo.pasos);
+      aplicarVisibilidad(map, "cortejo");
+    },
+    [actualizarFuente, aplicarVisibilidad],
+  );
+
+  /** Datos estáticos: no se tocan cuando solo avanza la hora. */
+  const sincronizarEstaticos = useCallback(
+    (map: MapLibreMap) => {
+      const datos = datosRef.current;
+      actualizarFuente(map, IDS.recorridos, datos.recorridos);
+      actualizarFuente(map, IDS.cortes, datos.cortes);
+      actualizarFuente(map, IDS.puntos, datos.puntos);
+      actualizarFuente(map, IDS.templos, datos.templos);
+      actualizarFuente(map, IDS.ubicacion, datos.ubicacion);
+      for (const clave of ["recorridos", "cortes", "puntos", "templos"] as const) {
+        aplicarVisibilidad(map, clave);
+      }
+    },
+    [actualizarFuente, aplicarVisibilidad],
+  );
+
+  const sincronizar = useCallback(
+    (map: MapLibreMap) => {
+      sincronizarEstaticos(map);
+      sincronizarCortejo(map);
+    },
+    [sincronizarEstaticos, sincronizarCortejo],
+  );
 
   /* ------------------------------------------------------------------ */
   /* Interacción                                                        */
@@ -855,12 +879,20 @@ export default function LiveMap({
     [instalarCapas, sincronizar, aplicarVista3d, aplicarInclinacion],
   );
 
-  // Sincroniza datos y visibilidad de capas cuando cambian.
+  // El cortejo se reescribe en cada tick del reloj; el resto de capas solo
+  // cuando cambian sus datos o su visibilidad. Antes todo se subía a la GPU
+  // cada segundo, incluso recorridos y puntos que no habían cambiado.
   useEffect(() => {
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
-    sincronizar(map);
-  }, [recorridos, cortejo, cortesGeo, puntosGeo, templosGeo, ubicacionGeo, capas, sincronizar]);
+    sincronizarCortejo(map);
+  }, [cortejo, cortejo3d, sincronizarCortejo]);
+
+  useEffect(() => {
+    const map = mapaRef.current;
+    if (!map || !estiloListoRef.current) return;
+    sincronizarEstaticos(map);
+  }, [recorridos, cortesGeo, puntosGeo, templosGeo, ubicacionGeo, capas, sincronizarEstaticos]);
 
   // Ciudad en 3D: muestra la extrusión de edificios reales e inclina la cámara.
   useEffect(() => {
@@ -1025,6 +1057,7 @@ export default function LiveMap({
     vivos,
     seleccionadaId,
     visible: capas.cortejo,
+    etiquetasVisibles,
     onSeleccionar: (id) => onSeleccionarRef.current(id),
   });
 
@@ -1034,6 +1067,7 @@ export default function LiveMap({
     now,
     activo: vista3d,
     visible: capas.cortejo,
+    ahorro,
     onListo: () => {
       modelosListosRef.current = true;
       if (mapa && vista3dRef.current) aplicarVista3d(mapa, true);

@@ -239,7 +239,7 @@ export interface SelloCerca {
  * reloj de la app. La ubicación nunca sale del navegador.
  *
  * Solo se tienen en cuenta las cofradías que están en la calle en `when`: ni las
- * que aún no han salido ni las que ya están encerradas. La distancia es la
+ * que aún no han salido ni las que ya se han recogido. La distancia es la
  * mínima al templo (primer hito del recorrido) o a cualquier hito por el que
  * pasa el cortejo, de modo que sirve tanto para sellar al ver la salida como al
  * cruzarse con el paso en una plaza.

@@ -133,7 +133,7 @@ export default async function AdminImportarPage({ searchParams }: PageProps) {
             <code>,</code> y comillas.
           </p>
           <p className="mt-3 text-sm leading-[1.7] text-cream/75">
-            Las horas de salida, carrera y encierro se editan en la ficha para que los controles se
+            Las horas de salida, carrera y recogida se editan en la ficha para que los controles se
             ajusten a la vez.
           </p>
         </Card>

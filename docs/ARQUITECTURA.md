@@ -278,7 +278,7 @@ sequenceDiagram
     SC-->>SC: now = buildSimulatedDate(...)
     SC-->>V: now (Date), label, isDemo
     V->>SIM: getEstadoEnVivo(cofradia, now)
-    SIM->>SIM: getVentana() → salida, carrera, encierro
+    SIM->>SIM: getVentana() → salida, carrera, recogida
     SIM->>SIM: posicionEnMinuto(cofradia, minuto) → interpola hitos
     SIM-->>V: { estado, posicion, cola, progreso, hitoSiguiente… }
     V-->>U: Mapa + panel + timeline actualizados

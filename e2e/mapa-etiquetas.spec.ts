@@ -6,7 +6,7 @@ test("el mapa etiqueta cada cortejo con su nombre corto y su escudo", async ({ p
   const marcador = page.locator(".cortejo-marker").first();
   await expect(marcador).toBeVisible({ timeout: 30_000 });
   await expect(marcador).toHaveAttribute("aria-label", /^Ver ficha de /);
-  await expect(marcador.locator(".cortejo-marker__avatar")).not.toBeEmpty();
+  await expect(marcador.locator(".cortejo-marker__avatar svg")).toBeVisible();
   await expect(marcador.locator(".cortejo-marker__etiqueta")).not.toBeEmpty();
 });
 

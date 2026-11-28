@@ -7,7 +7,7 @@ export type TipoNotificacion =
   | "salida"
   | "carrera"
   | "estacion"
-  | "encierro"
+  | "recogida"
   | "lluvia"
   | "corte"
   | "retraso";
@@ -75,10 +75,10 @@ export function getNotificaciones({
         fecha: ventana.estacion,
       },
       {
-        tipo: "encierro",
-        titulo: `${cofradia.nombreCorto} encierra`,
+        tipo: "recogida",
+        titulo: `Recogida de ${cofradia.nombreCorto}`,
         cuerpo: `El último paso entra en ${cofradia.templo}.`,
-        fecha: ventana.encierro,
+        fecha: ventana.recogida,
       },
     ];
 

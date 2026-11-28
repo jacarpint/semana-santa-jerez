@@ -366,7 +366,7 @@ async function buildRecorrido(c, meta, templo) {
   addControl("fueraCatedral", "Salida de la Catedral", "carrera", controlCoords.catedral);
   addControl("sanMarcos", "Estación de penitencia · San Marcos", "estacion", controlCoords.sanMarcos);
   addControl("fueraSanMarcos", "Salida de San Marcos", "carrera", controlCoords.sanMarcos);
-  addControl("entrada", "Recogida en el templo", "encierro", templePoint);
+  addControl("entrada", "Recogida en el templo", "recogida", templePoint);
 
   // El programa oficial publica la lista de calles; se conserva separada del
   // trazado georreferenciado para que la ficha muestre el itinerario real.
@@ -445,7 +445,7 @@ async function buildRecorrido(c, meta, templo) {
           estacion: formatMinutes(estacionMin),
           carreraFin: formatMinutes(carreraFinMin),
           recogidaCruz: formatMinutes(entradaCruzMin),
-          encierro: formatMinutes(entradaUltimoPasoMin),
+          recogida: formatMinutes(entradaUltimoPasoMin),
           estimado:
             (ctrl["aladro-cruz"] == null && ctrl["sanMarcos-cruz"] == null) ||
             (ctrl["fueraCatedral-cruz"] == null && ctrl["fueraSanMarcos-cruz"] == null),
@@ -528,7 +528,7 @@ async function buildRecorrido(c, meta, templo) {
       estacion: formatMinutes(estacionMin),
       carreraFin: formatMinutes(carreraFinMin),
       recogidaCruz: formatMinutes(entradaCruzMin),
-      encierro: formatMinutes(entradaUltimoPasoMin),
+      recogida: formatMinutes(entradaUltimoPasoMin),
       estimado:
         (ctrl["aladro-cruz"] == null && ctrl["sanMarcos-cruz"] == null) ||
         (ctrl["fueraCatedral-cruz"] == null && ctrl["fueraSanMarcos-cruz"] == null),
@@ -788,7 +788,7 @@ for (const c of parsed) {
     historia: `Hermandad de ${corto} (${temploNombre}). Cortejo con ${c.pasos} ${c.pasos === 1 ? "paso" : "pasos"} y un tiempo de paso de ${c.tiempoPaso} minutos según el programa oficial de 2026.`,
     curiosidades: [
       `La cruz de guía sale a las ${horario.salida} y el último paso lo hace a las ${horario.salidaUltimoPaso}.`,
-      `Entra en la carrera oficial a las ${horario.carreraInicio} y sale de ${estacionNombre} a las ${horario.carreraFin}. La recogida de la cruz es a las ${horario.recogidaCruz} y el último paso entra a las ${horario.encierro}.`,
+      `Entra en la carrera oficial a las ${horario.carreraInicio} y sale de ${estacionNombre} a las ${horario.carreraFin}. La recogida de la cruz es a las ${horario.recogidaCruz} y el último paso entra a las ${horario.recogida}.`,
     ],
     puntosRecomendados: [],
     emblema,

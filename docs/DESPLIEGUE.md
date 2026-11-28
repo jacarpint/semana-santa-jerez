@@ -168,7 +168,7 @@ subidas de hasta 6 MB si vas a importar JSON/CSV desde el panel.
 ### Zona horaria e IP real
 
 La imagen fija `TZ=Europe/Madrid`: todos los horarios del dominio (salidas,
-cortes, encierros, «faltan 20 min») se calculan en hora local de Jerez. Si
+cortes, recogidas, «faltan 20 min») se calculan en hora local de Jerez. Si
 despliegas fuera de Docker, define `TZ` tú mismo; en UTC los estados y los
 cortes se desplazan una o dos horas.
 

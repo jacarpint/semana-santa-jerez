@@ -71,7 +71,7 @@ export interface Horario {
   /** Recogida de la cruz de guía en el templo. */
   recogidaCruz: string;
   /** Entrada del último paso en el templo. */
-  encierro: string;
+  recogida: string;
   /**
    * true si la carrera oficial no venía publicada en los controles y se ha
    * estimado a partir del itinerario. La UI debe indicarlo.
@@ -79,7 +79,7 @@ export interface Horario {
   estimado?: boolean;
 }
 
-export type TipoControlHorario = "salida" | "carrera" | "estacion" | "encierro";
+export type TipoControlHorario = "salida" | "carrera" | "estacion" | "recogida";
 
 export interface ControlHorario {
   id: string;
@@ -211,7 +211,7 @@ export interface CofradiaEnVivo {
   /** Progreso 0..1 del cortejo por su recorrido. */
   progreso: number;
   minutosParaSalida: number;
-  minutosParaEncierro: number;
+  minutosParaRecogida: number;
   /** Hito más cercano por el que ya ha pasado o está pasando. */
   hitoActual: string | null;
   hitoSiguiente: string | null;

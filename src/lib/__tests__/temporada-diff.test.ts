@@ -22,7 +22,7 @@ function cofradia(slug: string, extra: Partial<Cofradia> = {}): Cofradia {
       estacion: "Catedral",
       carreraFin: "19:00",
       recogidaCruz: "21:00",
-      encierro: "21:30",
+      recogida: "21:30",
     },
     recorrido: {
       hitos: [
@@ -67,7 +67,7 @@ describe("comparación de temporadas", () => {
   it("resume los campos modificados y los ordena por nombre", () => {
     const diff = compararTemporadas(
       [cofradia("a"), cofradia("b")],
-      [cofradia("a", { horario: { ...cofradia("a").horario, encierro: "22:15" } }), cofradia("b")],
+      [cofradia("a", { horario: { ...cofradia("a").horario, recogida: "22:15" } }), cofradia("b")],
     );
     expect(diff.modificadas).toHaveLength(1);
     expect(diff.modificadas[0].slug).toBe("a");

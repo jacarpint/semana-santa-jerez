@@ -21,7 +21,7 @@ function horario(salida: string): Horario {
     estacion: salida,
     carreraFin: salida,
     recogidaCruz: salida,
-    encierro: salida,
+    recogida: salida,
   };
 }
 

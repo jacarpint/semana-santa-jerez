@@ -21,7 +21,7 @@
  *    STL original no es watertight.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MercatorCoordinate, type Map as MapLibreMap, type CustomLayerInterface } from "maplibre-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -31,8 +31,11 @@ import { getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
 
 const CAPA_ID = "modelos-3d-cortejos";
 
-/** Nazarenos dibujados con modelo por cortejo. */
+/** Nazarenos dibujados con modelo por cortejo en escritorio. */
 const NAZARENOS_POR_CORTEJO = 40;
+/** En móvil se reduce el número de figuras: es lo que más pesa en la GPU. */
+const NAZARENOS_MOVIL = 14;
+const NAZARENOS_AHORRO = 8;
 
 /** Filas en que marcha el cortejo y separación entre ellas, en metros. */
 const FILAS = 2;
@@ -181,6 +184,7 @@ export function useModelos3D({
   now,
   activo,
   visible,
+  ahorro = false,
   onListo,
 }: {
   map: MapLibreMap | null;
@@ -188,10 +192,21 @@ export function useModelos3D({
   now: Date;
   activo: boolean;
   visible: boolean;
+  /** Modo ahorro: todavía menos figuras y sin repintados continuos. */
+  ahorro?: boolean;
   /** Avisa cuando los modelos están cargados (para retirar el respaldo extruido). */
   onListo?: () => void;
 }) {
   const cortejosRef = useRef<CortejoInstancias[]>([]);
+  /** Función publicada por el efecto de MapLibre para reconstruir al cambiar la hora. */
+  const reconstruirRef = useRef<((cortejos: CortejoInstancias[]) => void) | null>(null);
+  const [modelosListos, setModelosListos] = useState(false);
+
+  const maxNazarenos = ahorro
+    ? NAZARENOS_AHORRO
+    : typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+      ? NAZARENOS_MOVIL
+      : NAZARENOS_POR_CORTEJO;
 
   cortejosRef.current = vivos.map((vivo) => {
     const tipos = new Map(vivo.cofradia.pasos.map((paso) => [paso.id, paso.tipo]));
@@ -199,7 +214,7 @@ export function useModelos3D({
       tunica: vivo.cofradia.colores.tunica,
       capirote: vivo.cofradia.colores.capirote,
       acento: vivo.cofradia.colores.acento,
-      nazarenos: getNazarenoPositions(vivo.cofradia, now, NAZARENOS_POR_CORTEJO).map(
+      nazarenos: getNazarenoPositions(vivo.cofradia, now, maxNazarenos).map(
         (posicion) => ({ lon: posicion.lon, lat: posicion.lat, angulo: posicion.angulo }),
       ),
       pasos: getPosicionesPasos(vivo.cofradia, now).map((paso) => ({
@@ -251,6 +266,7 @@ export function useModelos3D({
           pasoPalio: palio.scene,
           pasoCristo: cristo.scene,
         };
+        setModelosListos(true);
         onListo?.();
       })
       .catch((error) => {
@@ -397,6 +413,8 @@ export function useModelos3D({
       }
     };
 
+    reconstruirRef.current = reconstruir;
+
     const capa: CustomLayerInterface = {
       id: CAPA_ID,
       type: "custom",
@@ -415,7 +433,9 @@ export function useModelos3D({
         const matriz = datos.defaultProjectionData?.mainMatrix ?? datos.matrix;
         if (!matriz) return;
 
-        reconstruir(cortejosRef.current);
+        // La geometría solo se reconstruye cuando cambia el momento (ver el
+        // efecto más abajo). Aquí solo se actualizan las matrices de anclas,
+        // que es lo que tiene que acompañar a la cámara en cada fotograma.
 
         // La matriz de MapLibre tiene magnitudes de ~1e7 y las coordenadas
         // mercator de ~0.5: multiplicarlas en la GPU (float32) deforma la
@@ -431,7 +451,6 @@ export function useModelos3D({
 
         equipo.renderer.resetState();
         equipo.renderer.render(equipo.escena, equipo.camara);
-        map.triggerRepaint();
       },
       onRemove() {
         equipo.renderer?.dispose();
@@ -453,6 +472,8 @@ export function useModelos3D({
 
     return () => {
       cancelado = true;
+      reconstruirRef.current = null;
+      setModelosListos(false);
       map.off("style.load", instalar);
       map.off("load", instalar);
       if (map.getLayer(CAPA_ID)) map.removeLayer(CAPA_ID);
@@ -462,4 +483,14 @@ export function useModelos3D({
       equipo.figurasPaso.clear();
     };
   }, [map, activo, visible]);
+
+  // Solo reconstruimos la geometría cuando cambia el momento, no en cada
+  // fotograma: antes la clave se calculaba 60 veces por segundo y era la
+  // principal causa de consumo en móvil. Un único repintado basta para que
+  // MapLibre dibuje la nueva posición; el movimiento de cámara ya repinta solo.
+  useEffect(() => {
+    if (!map || !activo || !visible || !modelosListos) return;
+    reconstruirRef.current?.(cortejosRef.current);
+    map.triggerRepaint();
+  }, [map, activo, visible, modelosListos, now]);
 }

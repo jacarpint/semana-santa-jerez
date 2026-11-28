@@ -111,7 +111,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
                   <p className="mt-1 text-[0.8125rem] leading-snug text-cream/70">
                     {vivo.hitoSiguiente ? `Hacia ${vivo.hitoSiguiente}` : "Camino del templo"} ·{" "}
                     {vivo.estado === "volviendo"
-                      ? `encierra en ${fmtMinutos(vivo.minutosParaEncierro)}`
+                      ? `se recoge en ${fmtMinutos(vivo.minutosParaRecogida)}`
                       : `${Math.round(vivo.progreso * 100)} % del recorrido`}
                   </p>
                 </div>

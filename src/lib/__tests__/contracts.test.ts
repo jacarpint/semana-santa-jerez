@@ -63,14 +63,14 @@ const posicion = {
   progreso: 0.42,
   hitoSiguiente: "Catedral",
   minutosParaSalida: 0,
-  minutosParaEncierro: 96,
+  minutosParaRecogida: 96,
   horario: cofradia.horario,
   ventana: {
     salida: "2027-03-21T16:20:00.000Z",
     salidaUltimoPaso: "2027-03-21T16:48:00.000Z",
     estacion: "2027-03-21T20:20:00.000Z",
     recogidaCruz: "2027-03-22T00:00:00.000Z",
-    encierro: "2027-03-22T01:00:00.000Z",
+    recogida: "2027-03-22T01:00:00.000Z",
   },
 };
 
@@ -323,14 +323,14 @@ describe("Los contratos aceptan el dataset completo", () => {
         progreso: Number(vivo.progreso.toFixed(3)),
         hitoSiguiente: vivo.hitoSiguiente,
         minutosParaSalida: vivo.minutosParaSalida,
-        minutosParaEncierro: vivo.minutosParaEncierro,
+        minutosParaRecogida: vivo.minutosParaRecogida,
         horario: { ...c.horario },
         ventana: {
           salida: ventana.salida.toISOString(),
           salidaUltimoPaso: ventana.salidaUltimoPaso.toISOString(),
           estacion: ventana.estacion.toISOString(),
           recogidaCruz: ventana.recogidaCruz.toISOString(),
-          encierro: ventana.encierro.toISOString(),
+          recogida: ventana.recogida.toISOString(),
         },
       };
     });

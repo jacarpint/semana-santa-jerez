@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Programa imprimible",
   description:
-    "Programa de la Semana Santa de Jerez 2027 para imprimir: horarios de salida, carrera oficial y encierro de las 46 hermandades, día a día.",
+    "Programa de la Semana Santa de Jerez 2027 para imprimir: horarios de salida, carrera oficial y recogida de las 46 hermandades, día a día.",
 };
 
 function fechaLarga(iso: string): string {
@@ -43,7 +43,7 @@ export default async function ProgramaPage() {
           className="no-print"
           eyebrow="Para imprimir · bares, hoteles y hermandades"
           titulo="Programa de mano"
-          descripcion="Una hoja por día con la salida, la carrera oficial y el encierro de cada hermandad. Imprímelo o guárdalo en PDF; el QR lleva al mapa en vivo con los horarios actualizados."
+          descripcion="Una hoja por día con la salida, la carrera oficial y el recogida de cada hermandad. Imprímelo o guárdalo en PDF; el QR lleva al mapa en vivo con los horarios actualizados."
           acciones={
             <>
               <PrintButton className="btn-primary" />
@@ -121,7 +121,7 @@ export default async function ProgramaPage() {
                       Carrera
                     </th>
                     <th scope="col" className="py-1 pr-2 text-right font-semibold">
-                      Encierro
+                      Recogida
                     </th>
                     <th scope="col" className="py-1 text-right font-semibold">
                       Pasos
@@ -142,7 +142,7 @@ export default async function ProgramaPage() {
                         {cofradia.horario.carreraInicio}
                       </td>
                       <td className="py-1.5 pr-2 text-right tabular-nums">
-                        {cofradia.horario.encierro}
+                        {cofradia.horario.recogida}
                       </td>
                       <td className="py-1.5 text-right tabular-nums">{cofradia.numeroPasos}</td>
                     </tr>
@@ -154,7 +154,7 @@ export default async function ProgramaPage() {
         </div>
 
         <footer className="mt-6 border-t border-night-950/15 pt-3 text-[0.75rem] leading-relaxed text-night-950">
-          Horarios de salida, entrada en carrera oficial (Plaza Aladro) y encierro. Los tiempos
+          Horarios de salida, entrada en carrera oficial (Plaza Aladro) y recogida. Los tiempos
           intermedios y la información artística están pendientes de validar. Programa base 2026
           aplicado a 2027.
         </footer>

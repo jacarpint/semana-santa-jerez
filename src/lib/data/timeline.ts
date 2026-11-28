@@ -9,7 +9,7 @@ export interface HitoTimeline {
   hora: string;
   fecha: Date;
   cofradia: Cofradia;
-  tipo: "salida" | "carrera-inicio" | "estacion" | "carrera-fin" | "recogida" | "encierro";
+  tipo: "salida" | "carrera-inicio" | "estacion" | "carrera-fin" | "recogida-cruz" | "recogida";
   titulo: string;
   descripcion: string;
   /** Minutos desde `when` (negativo si ya pasó). */
@@ -24,7 +24,7 @@ export interface TimelineDia {
   siguiente: HitoTimeline | null;
 }
 
-/** Línea temporal del día: salidas, carrera oficial y encierros ordenados. */
+/** Línea temporal del día: salidas, carrera oficial y recogidas ordenadas. */
 export function getTimelineDelDia(day: DayId, when: Date): TimelineDia {
   const cofradias = getCofradiasByDay(day);
   const hitos: HitoTimeline[] = [];
@@ -81,16 +81,16 @@ export function getTimelineDelDia(day: DayId, when: Date): TimelineDia {
     );
     push(
       cofradia,
-      "recogida",
+      "recogida-cruz",
       v.recogidaCruz,
       `Recogida de la cruz de ${cofradia.nombreCorto}`,
       `La cruz entra en ${cofradia.templo}`,
     );
     push(
       cofradia,
-      "encierro",
-      v.encierro,
-      `Encierro del último paso de ${cofradia.nombreCorto}`,
+      "recogida",
+      v.recogida,
+      `Recogida del último paso de ${cofradia.nombreCorto}`,
       `El cortejo completo termina en ${cofradia.templo}`,
     );
   }

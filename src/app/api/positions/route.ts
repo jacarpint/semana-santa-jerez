@@ -83,14 +83,14 @@ export async function GET(request: Request) {
       progreso: Number(vivo.progreso.toFixed(3)),
       hitoSiguiente: vivo.hitoSiguiente,
       minutosParaSalida: vivo.minutosParaSalida,
-      minutosParaEncierro: vivo.minutosParaEncierro,
+      minutosParaRecogida: vivo.minutosParaRecogida,
       horario: { ...cofradia.horario },
       ventana: {
         salida: ventana.salida.toISOString(),
         salidaUltimoPaso: ventana.salidaUltimoPaso.toISOString(),
         estacion: ventana.estacion.toISOString(),
         recogidaCruz: ventana.recogidaCruz.toISOString(),
-        encierro: ventana.encierro.toISOString(),
+        recogida: ventana.recogida.toISOString(),
       },
     };
   });

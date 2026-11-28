@@ -31,6 +31,8 @@ import {
   RotateCw,
   Route,
   Share2,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
 import { getEstadoEnVivo, getCofradiasEnLaCalle, getProximoHito } from "@/lib/simulator";
@@ -114,7 +116,8 @@ function CargandoMapa({
 }
 
 function MapaContenido() {
-  const { now, day, isDemo, mode, label, clock, setSimulated, advanceMinutes } = useSimClock();
+  const { now, day, isDemo, mode, label, clock, setSimulated, advanceMinutes, setVelocidad, velocidad } =
+    useSimClock();
   const mapaRef = useRef<LiveMapHandle | null>(null);
   const searchParams = useSearchParams();
   const parametrosAplicadosRef = useRef("");
@@ -123,7 +126,15 @@ function MapaContenido() {
   const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
   const [seguir, setSeguir] = useState(false);
   const [hojaAbierta, setHojaAbierta] = useState(false);
-  const [capas, setCapas] = useState<CapasVisibles>(CAPAS_POR_DEFECTO);
+  const [herramientasAbiertas, setHerramientasAbiertas] = useState(false);
+  const [escritorio, setEscritorio] = useState(false);
+  // En móvil el mapa se lee mejor con menos capas: se pueden activar desde
+  // Herramientas, pero no compiten con los cortejos al abrir la página.
+  const [capas, setCapas] = useState<CapasVisibles>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+      ? { ...CAPAS_POR_DEFECTO, puntos: false, templos: false }
+      : CAPAS_POR_DEFECTO,
+  );
   const [estiloIndex, setEstiloIndex] = useState(0);
   const [vista3d, setVista3d] = useState(false);
   const [rutaCompleta, setRutaCompleta] = useState(false);
@@ -154,6 +165,40 @@ function MapaContenido() {
         // Sin configuración se mantiene el valor de entorno.
       });
     return () => controller.abort();
+  }, []);
+
+  // Atajos de simulación: solo cuando el foco no está en un control.
+  useEffect(() => {
+    const alPulsar = (evento: KeyboardEvent) => {
+      const destino = evento.target as HTMLElement | null;
+      if (
+        destino?.isContentEditable ||
+        ["INPUT", "SELECT", "TEXTAREA", "BUTTON", "SUMMARY"].includes(destino?.tagName ?? "")
+      ) {
+        return;
+      }
+      if (evento.code === "Space") {
+        evento.preventDefault();
+        setSimulated({});
+        setVelocidad(velocidad > 0 ? 0 : 1);
+      } else if (evento.key === "ArrowLeft") {
+        evento.preventDefault();
+        advanceMinutes(-5);
+      } else if (evento.key === "ArrowRight") {
+        evento.preventDefault();
+        advanceMinutes(5);
+      }
+    };
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  }, [advanceMinutes, setSimulated, setVelocidad, velocidad]);
+
+  useEffect(() => {
+    const consulta = window.matchMedia("(min-width: 1024px)");
+    const actualizar = () => setEscritorio(consulta.matches);
+    actualizar();
+    consulta.addEventListener("change", actualizar);
+    return () => consulta.removeEventListener("change", actualizar);
   }, []);
 
   const [datosMapa, setDatosMapa] = useState<MapaDia | null>(null);
@@ -346,6 +391,7 @@ function MapaContenido() {
     if (id) {
       setSeguir(true);
       setHojaAbierta(true);
+      setHerramientasAbiertas(false);
     } else {
       setSeguir(false);
     }
@@ -389,6 +435,45 @@ function MapaContenido() {
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
     );
   };
+
+  /** Controles de cámara compartidos por la columna de escritorio y el panel móvil. */
+  const botonesCamara = (
+    <>
+      <BotonMapa
+        etiqueta={miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"}
+        onClick={pedirUbicacion}
+        activo={miUbicacion !== null}
+      >
+        <Crosshair className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa etiqueta="Acercar el mapa" onClick={() => mapaRef.current?.zoom(1)}>
+        <Plus className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa etiqueta="Alejar el mapa" onClick={() => mapaRef.current?.zoom(-1)}>
+        <Minus className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa etiqueta="Centrar en el centro de Jerez" onClick={() => mapaRef.current?.centrarEnJerez()}>
+        <LocateFixed className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      {cofradiaSeleccionada && (
+        <BotonMapa
+          etiqueta={`Ver el recorrido completo de ${cofradiaSeleccionada.nombreCorto}`}
+          onClick={() => mapaRef.current?.encuadrarSeleccion()}
+        >
+          <Maximize2 className="h-4 w-4" aria-hidden />
+        </BotonMapa>
+      )}
+      <BotonMapa etiqueta="Orientar el mapa al norte" onClick={() => mapaRef.current?.orientarAlNorte()}>
+        <Compass className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa
+        etiqueta="Inclinar o poner el mapa plano"
+        onClick={() => mapaRef.current?.alternarInclinacion()}
+      >
+        <Rotate3d className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+    </>
+  );
 
   /**
    * Comparte el "momento": el enlace lleva día y hora simulados (y la cofradía
@@ -490,76 +575,96 @@ function MapaContenido() {
             />
           </div>
 
-          {/* Esquina superior derecha: vista 3D, capas y leyenda. */}
-          <div className="absolute right-2 top-[286px] z-40 flex flex-col items-end gap-3 lg:right-6 lg:top-20">
-            <div className="pointer-events-auto">
-              <MapLegend
-                capas={capas}
-                onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
-                estiloIndex={estiloIndex}
-                onEstilo={setEstiloIndex}
-                vista3d={vista3d}
-                onVista3d={setVista3d}
-              />
-            </div>
-            <CofradiaLegend
-              cofradias={cofradiasDelDia}
-              ocultas={ocultas}
-              onToggle={alternarCofradia}
-            />
-          </div>
+          {/* Escritorio: capas, leyenda y cámara siempre a la vista. */}
+          {escritorio && (
+            <>
+              <div className="absolute right-6 top-20 z-40 flex flex-col items-end gap-3">
+                <div className="pointer-events-auto">
+                  <MapLegend
+                    capas={capas}
+                    onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
+                    estiloIndex={estiloIndex}
+                    onEstilo={setEstiloIndex}
+                    vista3d={vista3d}
+                    onVista3d={setVista3d}
+                  />
+                </div>
+                <CofradiaLegend
+                  cofradias={cofradiasDelDia}
+                  ocultas={ocultas}
+                  onToggle={alternarCofradia}
+                />
+              </div>
+              <div className="pointer-events-auto absolute bottom-24 right-6 z-20 flex flex-col gap-2">
+                {botonesCamara}
+                <span className="h-px w-full bg-white/15" aria-hidden />
+                <BotonMapa etiqueta="Girar la cámara a la izquierda" onClick={() => mapaRef.current?.girar(-25)}>
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                </BotonMapa>
+                <BotonMapa etiqueta="Girar la cámara a la derecha" onClick={() => mapaRef.current?.girar(25)}>
+                  <RotateCw className="h-4 w-4" aria-hidden />
+                </BotonMapa>
+              </div>
+            </>
+          )}
 
-          {/*
-            Controles de cámara en un único bloque: en móvil, rejilla 2×2 en la
-            esquina inferior izquierda; en escritorio, columna a la derecha.
-            Van juntos para que nunca se solapen en pantallas bajas.
-          */}
-          <div className="pointer-events-auto absolute bottom-[168px] right-2 z-20 grid grid-cols-2 gap-2 lg:bottom-24 lg:right-6 lg:flex lg:flex-col">
-            <BotonMapa
-              etiqueta={miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"}
-              onClick={pedirUbicacion}
-              activo={miUbicacion !== null}
-            >
-              <Crosshair className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa etiqueta="Acercar el mapa" onClick={() => mapaRef.current?.zoom(1)}>
-              <Plus className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa etiqueta="Alejar el mapa" onClick={() => mapaRef.current?.zoom(-1)}>
-              <Minus className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa etiqueta="Centrar en el centro de Jerez" onClick={() => mapaRef.current?.centrarEnJerez()}>
-              <LocateFixed className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            {cofradiaSeleccionada && (
-              <BotonMapa
-                etiqueta={`Ver el recorrido completo de ${cofradiaSeleccionada.nombreCorto}`}
-                onClick={() => mapaRef.current?.encuadrarSeleccion()}
+          {/* Móvil: un solo botón abre todas las herramientas del mapa. */}
+          {!escritorio && (
+            <>
+              <button
+                type="button"
+                onClick={() => setHerramientasAbiertas((valor) => !valor)}
+                aria-expanded={herramientasAbiertas}
+                aria-controls="herramientas-mapa"
+                className="focus-ring pointer-events-auto absolute bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-3 z-40 grid h-12 w-12 place-items-center rounded-full border border-gold-400/40 bg-night-900/95 text-gold-200 shadow-lg shadow-black/50 backdrop-blur"
+                aria-label={herramientasAbiertas ? "Cerrar herramientas del mapa" : "Abrir herramientas del mapa"}
               >
-                <Maximize2 className="h-4 w-4" aria-hidden />
-              </BotonMapa>
-            )}
-            <span className="col-span-2 h-px w-full bg-white/15 lg:my-1" aria-hidden />
-            <BotonMapa etiqueta="Girar la cámara a la izquierda" onClick={() => mapaRef.current?.girar(-25)}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa etiqueta="Girar la cámara a la derecha" onClick={() => mapaRef.current?.girar(25)}>
-              <RotateCw className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa etiqueta="Orientar el mapa al norte" onClick={() => mapaRef.current?.orientarAlNorte()}>
-              <Compass className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-            <BotonMapa
-              etiqueta="Inclinar o poner el mapa plano"
-              onClick={() => mapaRef.current?.alternarInclinacion()}
-            >
-              <Rotate3d className="h-4 w-4" aria-hidden />
-            </BotonMapa>
-          </div>
+                <SlidersHorizontal className="h-5 w-5" aria-hidden />
+              </button>
+
+              {herramientasAbiertas && (
+                <div
+                  id="herramientas-mapa"
+                  className="surface-strong pointer-events-auto absolute inset-x-3 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 max-h-[54dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl shadow-black/70"
+                  aria-label="Herramientas del mapa"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <p className="eyebrow">Herramientas del mapa</p>
+                    <button
+                      type="button"
+                      onClick={() => setHerramientasAbiertas(false)}
+                      className="focus-ring grid h-10 w-10 place-items-center rounded-full text-cream/90 hover:bg-white/5"
+                      aria-label="Cerrar herramientas"
+                    >
+                      <X className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    <MapLegend
+                      capas={capas}
+                      onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
+                      estiloIndex={estiloIndex}
+                      onEstilo={setEstiloIndex}
+                      vista3d={vista3d}
+                      onVista3d={setVista3d}
+                    />
+                    <CofradiaLegend
+                      cofradias={cofradiasDelDia}
+                      ocultas={ocultas}
+                      onToggle={alternarCofradia}
+                    />
+                  </div>
+                  <div className="divider my-3" />
+                  <p className="eyebrow mb-2">Cámara</p>
+                  <div className="grid grid-cols-4 gap-2">{botonesCamara}</div>
+                </div>
+              )}
+            </>
+          )}
 
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
-            <div className="pointer-events-none absolute bottom-[172px] left-2 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
+            <div className="pointer-events-none absolute bottom-[calc(14rem+env(safe-area-inset-bottom))] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
               <p
                 role="status"
                 aria-live="polite"
@@ -574,9 +679,9 @@ function MapaContenido() {
           <aside
             className={cn(
               "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-[1.75rem] border border-white/15 bg-night-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-transform duration-300 ease-out",
-              "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-[62dvh]",
+              "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-[58dvh]",
               "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[310px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
-              hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.75rem)] lg:translate-y-0",
+              hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.25rem)] lg:translate-y-0",
             )}
             aria-label="Panel de seguimiento en vivo"
           >

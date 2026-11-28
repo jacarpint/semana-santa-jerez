@@ -17,6 +17,10 @@
  */
 
 import { z } from "zod";
+import {
+  normalizarHorarioLegado,
+  normalizarTipoLegado,
+} from "../horario-legado";
 import type {
   Cofradia,
   CofradiaAgenda,
@@ -67,12 +71,10 @@ export const EstadoCofradiaSchema = z.enum([
 ]);
 
 export const TipoPasoSchema = z.enum(["cristo", "virgen", "misterio", "palio"]);
-export const TipoControlHorarioSchema = z.enum([
-  "salida",
-  "carrera",
-  "estacion",
-  "encierro",
-]);
+export const TipoControlHorarioSchema = z.preprocess(
+  normalizarTipoLegado,
+  z.enum(["salida", "carrera", "estacion", "recogida"]),
+);
 export const TipoPuntoSchema = z.enum([
   "plaza",
   "templo",
@@ -82,15 +84,10 @@ export const TipoPuntoSchema = z.enum([
   "gastronomia",
 ]);
 export const AforoSchema = z.enum(["alto", "medio", "bajo"]);
-export const TipoNotificacionSchema = z.enum([
-  "salida",
-  "carrera",
-  "estacion",
-  "encierro",
-  "lluvia",
-  "corte",
-  "retraso",
-]);
+export const TipoNotificacionSchema = z.preprocess(
+  normalizarTipoLegado,
+  z.enum(["salida", "carrera", "estacion", "recogida", "lluvia", "corte", "retraso"]),
+);
 export const PrioridadNotificacionSchema = z.enum(["alta", "media", "baja"]);
 
 /** Coordenada geográfica. Se usa en posiciones, cortes e hitos. */
@@ -107,21 +104,24 @@ export const ColoresCofradiaSchema = z
   })
   .passthrough();
 
-export const HorarioSchema = z
-  .object({
-    salida: HoraSchema,
-    salidaUltimoPaso: HoraSchema,
-    carreraInicio: HoraSchema,
-    /** Solo la publican algunas hermandades. */
-    carreraAsuncion: HoraSchema.optional(),
-    estacion: HoraSchema,
-    carreraFin: HoraSchema,
-    recogidaCruz: HoraSchema,
-    encierro: HoraSchema,
-    /** true si la carrera oficial se estimó y no venía en el programa. */
-    estimado: z.boolean().optional(),
-  })
-  .passthrough();
+export const HorarioSchema = z.preprocess(
+  normalizarHorarioLegado,
+  z
+    .object({
+      salida: HoraSchema,
+      salidaUltimoPaso: HoraSchema,
+      carreraInicio: HoraSchema,
+      /** Solo la publican algunas hermandades. */
+      carreraAsuncion: HoraSchema.optional(),
+      estacion: HoraSchema,
+      carreraFin: HoraSchema,
+      recogidaCruz: HoraSchema,
+      recogida: HoraSchema,
+      /** true si la carrera oficial se estimó y no venía en el programa. */
+      estimado: z.boolean().optional(),
+    })
+    .passthrough(),
+);
 
 /* -------------------------------------------------------------------------- */
 /* Cofradías                                                                  */
@@ -306,7 +306,7 @@ export const VentanaCofradiaSchema = z.object({
   salidaUltimoPaso: IsoDateTimeSchema,
   estacion: IsoDateTimeSchema,
   recogidaCruz: IsoDateTimeSchema,
-  encierro: IsoDateTimeSchema,
+  recogida: IsoDateTimeSchema,
 });
 
 /**
@@ -327,7 +327,7 @@ export const PosicionCofradiaSchema = z
     progreso: z.number().min(0).max(1),
     hitoSiguiente: z.string().nullable(),
     minutosParaSalida: z.number().int().nonnegative(),
-    minutosParaEncierro: z.number().int().nonnegative(),
+    minutosParaRecogida: z.number().int().nonnegative(),
     horario: HorarioSchema,
     ventana: VentanaCofradiaSchema,
   })

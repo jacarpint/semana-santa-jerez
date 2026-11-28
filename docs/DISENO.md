@@ -128,8 +128,14 @@ la hermandad. Los pasos usan su palio o su cruz según el tipo real del paso.
 
 La cámara se puede orientar desde el propio mapa: girar ±25°, volver al norte e
 inclinar o poner el plano (además de arrastrar con dos dedos o con el botón
-derecho). En móvil los controles se agrupan en una rejilla 2×2 y en escritorio
-en una columna a la derecha.
+derecho). En móvil **todos** los controles (capas, estilo, leyenda y cámara) se
+agrupan en un único botón «Herramientas» sobre la hoja inferior; en escritorio
+siguen en una columna a la derecha.
+
+Para que el terminal no se sobrecargue, la geometría del cortejo solo se
+reconstruye cuando cambia el momento, no en cada fotograma, y MapLibre repinta
+una sola vez tras ese cambio. En móvil se dibujan 14 nazarenos por cortejo (40
+en escritorio, 8 en modo ahorro).
 
 Tres cosas que no hay que romper:
 
@@ -145,6 +151,36 @@ Tres cosas que no hay que romper:
    watertight: hay que fusionar (`mergeGeometries`) y usar `DoubleSide`.
 
 Los modelos se regeneran con `python scripts/3d/convertir-modelos.py`.
+
+## Mapa y tiempo en móvil
+
+La vista `/mapa` es la pantalla principal y debe dejar ver la ciudad. Reglas:
+
+1. **Una sola barra de momento.** En móvil muestra día, hora, modo y
+   reproducción en una línea; el selector de día, el scrub y los saltos se
+   despliegan solo al tocar. En escritorio se mantiene la línea de tiempo
+   completa. La simulación avanzada vive en el panel del reloj (`ClockBar`).
+2. **Un único acceso a herramientas.** No hay botones flotantes de capas,
+   leyenda, 3D ni cámara compitiendo con el mapa. Todo entra por «Herramientas»
+   y se cierra al tocar una cofradía.
+3. **Mapa despejado por defecto.** En móvil se dibujan cortejos y recorridos;
+   puntos recomendados y templos se activan bajo demanda. Solo se rotulan la
+   cofradía seleccionada y las dos más avanzadas; las demás son un punto con su
+   color.
+4. **Posiciones calculadas.** Nada de `top-[286px]` ni `bottom-[168px]`: se
+   usan `env(safe-area-inset-bottom)` y la altura real de la hoja.
+5. **Atajos.** Espacio reproduce/pausa; las flechas mueven ±5 minutos.
+
+### Vocabulario cofrade
+
+| Término | Uso |
+|---|---|
+| **Recogida de la cruz** | Hora en que entra la cruz de guía (`recogidaCruz`). |
+| **Recogida del último paso** | Hora en que termina el cortejo (`recogida`). Antes se decía «encierro». |
+| **Carrera oficial** | Tramo Plaza Aladro → Asunción → Catedral. Se conserva. |
+
+En datos y API el campo es `recogida`. Los snapshots históricos que aún traen
+`encierro` se normalizan al leer (`src/lib/horario-legado.ts`); no se reescriben.
 
 ## Cómo extender el sistema
 

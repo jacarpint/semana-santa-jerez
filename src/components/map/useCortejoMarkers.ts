@@ -13,6 +13,7 @@
 import { useEffect, useRef } from "react";
 import { Marker, type Map as MapLibreMap } from "maplibre-gl";
 import type { CofradiaEnVivo } from "@/lib/types";
+import { escudoSvg } from "@/components/cofradias/EscudoCofradia";
 
 interface EntradaMarcador {
   marker: Marker;
@@ -26,12 +27,15 @@ export function useCortejoMarkers({
   vivos,
   seleccionadaId,
   visible,
+  etiquetasVisibles,
   onSeleccionar,
 }: {
   map: MapLibreMap | null;
   vivos: CofradiaEnVivo[];
   seleccionadaId: string | null;
   visible: boolean;
+  /** En móvil solo se rotulan la cofradía seleccionada y las más avanzadas. */
+  etiquetasVisibles?: Set<string> | null;
   onSeleccionar: (id: string) => void;
 }) {
   const marcadores = useRef(new Map<string, EntradaMarcador>());
@@ -47,7 +51,7 @@ export function useCortejoMarkers({
       const posicion = vivo.posicion;
       if (!posicion) continue;
 
-      const { id, nombreCorto, emblema, colores } = vivo.cofradia;
+      const { id, nombreCorto, colores } = vivo.cofradia;
       activos.add(id);
 
       let entrada = registro.get(id);
@@ -84,8 +88,11 @@ export function useCortejoMarkers({
       // El reloj mueve la cabeza cada segundo: solo cambiamos coordenadas y
       // texto, sin reconstruir el DOM ni volver a añadir el marcador.
       entrada.marker.setLngLat([posicion.lon, posicion.lat]);
-      entrada.avatar.textContent = emblema;
-      entrada.etiqueta.textContent = nombreCorto;
+      const escudo = escudoSvg(vivo.cofradia, 22);
+      if (entrada.avatar.innerHTML !== escudo) entrada.avatar.innerHTML = escudo;
+      const conEtiqueta = !etiquetasVisibles || etiquetasVisibles.has(id);
+      entrada.etiqueta.textContent = conEtiqueta ? nombreCorto : "";
+      entrada.boton.classList.toggle("cortejo-marker--compacto", !conEtiqueta);
       entrada.boton.setAttribute("aria-label", `Ver ficha de ${nombreCorto}`);
       entrada.boton.setAttribute("aria-pressed", String(id === seleccionadaId));
       entrada.boton.classList.toggle("cortejo-marker--sel", id === seleccionadaId);
@@ -99,7 +106,7 @@ export function useCortejoMarkers({
       entrada.marker.remove();
       registro.delete(id);
     }
-  }, [map, vivos, seleccionadaId, visible]);
+  }, [map, vivos, seleccionadaId, visible, etiquetasVisibles]);
 
   useEffect(() => {
     const registro = marcadores.current;

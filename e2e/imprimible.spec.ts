@@ -7,7 +7,7 @@ test("la ficha de bolsillo reúne horario, itinerario y QR", async ({ page }) =>
 
   await expect(page.getByRole("heading", { name: /La Caridad/i }).first()).toBeVisible();
   await expect(page.getByText(/Cruz de guía/i).first()).toBeVisible();
-  await expect(page.getByText(/Encierro/i).first()).toBeVisible();
+  await expect(page.getByText(/Recogida/i).first()).toBeVisible();
 
   const qr = page.getByRole("img", { name: /Código QR/i }).first();
   await expect(qr).toBeVisible();

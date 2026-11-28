@@ -57,10 +57,10 @@ describe("datos oficiales 2026", () => {
   it("el horario de cada cofradía coincide con su ventana real", () => {
     for (const cofradia of COFRADIAS) {
       const ventana = getVentana(cofradia);
-      const total = Math.round((ventana.encierro.getTime() - ventana.salida.getTime()) / 60_000);
+      const total = Math.round((ventana.recogida.getTime() - ventana.salida.getTime()) / 60_000);
       expect(total).toBe(cofradia.recorrido.duracionTotalMin);
       expect(ventana.carreraInicio.getTime()).toBeGreaterThanOrEqual(ventana.salida.getTime());
-      expect(ventana.encierro.getTime()).toBeGreaterThan(ventana.carreraFin.getTime());
+      expect(ventana.recogida.getTime()).toBeGreaterThan(ventana.carreraFin.getTime());
     }
   });
 
@@ -109,7 +109,7 @@ describe("simulador de posiciones", () => {
       estacion: "22:20",
       carreraFin: "22:30",
       recogidaCruz: "00:20",
-      encierro: "00:35",
+      recogida: "00:35",
     });
   });
 
@@ -128,7 +128,7 @@ describe("simulador de posiciones", () => {
     const paz = getCofradia("la-paz")!;
     const ventana = getVentana(paz);
     expect(ventana.salida.getDate()).toBe(22); // lunes 22 de marzo
-    expect(ventana.encierro.getDate()).toBe(23); // ya martes
+    expect(ventana.recogida.getDate()).toBe(23); // ya martes
     const enLaCalle = getEstadoEnVivo(paz, new Date(2027, 2, 23, 0, 45));
     expect(["en-la-calle", "volviendo", "en-carrera"]).toContain(enLaCalle.estado);
   });

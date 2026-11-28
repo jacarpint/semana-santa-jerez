@@ -26,7 +26,7 @@ const ICONOS: Record<TipoNotificacion, LucideIcon> = {
   salida: MapPin,
   carrera: Megaphone,
   estacion: Church,
-  encierro: Moon,
+  recogida: Moon,
   lluvia: CloudRain,
   corte: Construction,
   retraso: Bell,
@@ -161,7 +161,7 @@ export function NotificationBell() {
                 <p className="text-sm text-cream/90">Añade cofradías a Mi plan</p>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/90">
                   Los avisos se calculan para tus cofradías favoritas: salida, carrera, estación,
-                  encierro y riesgo de lluvia.
+                  recogida y riesgo de lluvia.
                 </p>
                 <Link
                   href="/cofradias"

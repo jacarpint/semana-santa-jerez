@@ -8,6 +8,11 @@
  */
 
 import { z } from "zod";
+import {
+  normalizarControlesLegado,
+  normalizarHorarioLegado,
+  normalizarTipoLegado,
+} from "../horario-legado";
 
 const HHMM = z
   .string()
@@ -29,7 +34,7 @@ export const DAY_IDS = [
 ] as const;
 
 export const TIPOS_PASO = ["cristo", "virgen", "misterio", "palio"] as const;
-export const TIPOS_CONTROL = ["salida", "carrera", "estacion", "encierro"] as const;
+export const TIPOS_CONTROL = ["salida", "carrera", "estacion", "recogida"] as const;
 
 export const colorSchema = z.object({
   tunica: z.string().min(1),
@@ -37,22 +42,25 @@ export const colorSchema = z.object({
   acento: z.string().min(1),
 });
 
-export const horarioSchema = z.object({
-  salida: HHMM,
-  salidaUltimoPaso: HHMM,
-  carreraInicio: HHMM,
-  carreraAsuncion: HHMM.optional(),
-  estacion: HHMM,
-  carreraFin: HHMM,
-  recogidaCruz: HHMM,
-  encierro: HHMM,
-  estimado: z.boolean().optional(),
-});
+export const horarioSchema = z.preprocess(
+  normalizarHorarioLegado,
+  z.object({
+    salida: HHMM,
+    salidaUltimoPaso: HHMM,
+    carreraInicio: HHMM,
+    carreraAsuncion: HHMM.optional(),
+    estacion: HHMM,
+    carreraFin: HHMM,
+    recogidaCruz: HHMM,
+    recogida: HHMM,
+    estimado: z.boolean().optional(),
+  }),
+);
 
 export const controlSchema = z.object({
   id: z.string().min(1),
   nombre: z.string().min(1),
-  tipo: z.enum(TIPOS_CONTROL),
+  tipo: z.preprocess(normalizarTipoLegado, z.enum(TIPOS_CONTROL)),
   horaCabeza: HHMM,
   horaCola: HHMM.nullable(),
   minutoCabeza: z.number().int().nonnegative(),
@@ -99,7 +107,7 @@ export const cofradiaSchema = z.object({
   pasos: z.array(pasoSchema).min(1),
   horario: horarioSchema,
   recorrido: recorridoSchema,
-  controles: z.array(controlSchema).min(2),
+  controles: z.preprocess(normalizarControlesLegado, z.array(controlSchema).min(2)),
   historia: z.string().min(1),
   curiosidades: z.array(z.string()),
   puntosRecomendados: z.array(z.string()),

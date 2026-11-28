@@ -135,7 +135,7 @@ export interface Horario {
   estacion: string;         // estación de penitencia (Catedral o San Marcos)
   carreraFin: string;       // salida de la cabeza de la carrera oficial
   recogidaCruz: string;     // recogida de la cruz de guía
-  encierro: string;         // entrada del último paso
+  recogida: string;         // entrada del último paso
   estimado?: boolean;       // true si la carrera no venía en los controles
 }
 
@@ -181,7 +181,7 @@ export interface CofradiaEnVivo {
   minuto: number;          // minutos desde la salida (negativo si no ha salido)
   progreso: number;        // 0..1
   minutosParaSalida: number;
-  minutosParaEncierro: number;
+  minutosParaRecogida: number;
   hitoActual: string | null;
   hitoSiguiente: string | null;
 }
@@ -287,7 +287,7 @@ Los siguientes objetos se han obtenido ejecutando los módulos reales del reposi
       "descripcion": "Palio negro de la Amargura, con manto de terciopelo y bordados en plata."
     }
   ],
-  "horario": { "salida": "01:30", "carreraInicio": "03:00", "carreraFin": "03:40", "encierro": "06:00" },
+  "horario": { "salida": "01:30", "carreraInicio": "03:00", "carreraFin": "03:40", "recogida": "06:00" },
   "recorrido": {
     "hitos": [
       { "nombre": "Iglesia de San Lucas",    "lat": 36.685027, "lon": -6.142802, "minuto": 0 },
@@ -312,7 +312,7 @@ Los siguientes objetos se han obtenido ejecutando los módulos reales del reposi
   "historia": "Es la cofradía del silencio y la madrugada…",
   "curiosidades": [
     "La hermandad pide silencio absoluto a su paso y no lleva banda, solo tambor destemplado.",
-    "El encierro en San Lucas, al amanecer, reúne a los vecinos del barrio en la plaza."
+    "La recogida en San Lucas, al amanecer, reúne a los vecinos del barrio en la plaza."
   ],
   "puntosRecomendados": ["r-belen", "r-arroyo"],
   "emblema": "🌑"
@@ -400,11 +400,11 @@ Los **cortes dinámicos** no están declarados en `CORTES`: se generan en tiempo
       "progreso": 0.412,
       "hitoSiguiente": "Calle Larga",
       "minutosParaSalida": 0,
-      "minutosParaEncierro": 290,
-      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "encierro": "02:00" },
+      "minutosParaRecogida": 290,
+      "horario": { "salida": "20:30", "carreraInicio": "22:15", "carreraFin": "23:00", "recogida": "02:00" },
       "ventana": {
         "salida": "2027-03-27T19:30:00.000Z",
-        "encierro": "2027-03-28T01:00:00.000Z"
+        "recogida": "2027-03-28T01:00:00.000Z"
       }
     }
   ]
@@ -421,13 +421,13 @@ Las reglas marcadas como **aplicada** están garantizadas por el código actual.
 
 | # | Regla | Dónde se aplica | Estado |
 |---|---|---|---|
-| R1 | `salida < salidaUltimoPaso`, `carreraInicio < estacion <= carreraFin < recogidaCruz < encierro`, admitiendo que el encierro cruce medianoche | `getVentana()` (`horario.ts`) y `scripts/datos/validate.mjs` | Aplicada y validada |
+| R1 | `salida < salidaUltimoPaso`, `carreraInicio < estacion <= carreraFin < recogidaCruz < recogida`, admitiendo que la recogida cruce medianoche | `getVentana()` (`horario.ts`) y `scripts/datos/validate.mjs` | Aplicada y validada |
 | R2 | Una cofradía no puede estar más de una jornada en la calle: la duración total nunca supera las 24 h | `getVentana()` | Pendiente de validación |
-| R3 | `duracionTotalMin === encierro − salida` | `construirRecorrido()` toma la duración del horario | Aplicada |
+| R3 | `duracionTotalMin === recogida − salida` | `construirRecorrido()` toma la duración del horario | Aplicada |
 | R4 | Los hitos tienen `minuto` monótono creciente, el primero vale 0 y el último `duracionTotalMin` | `construirRecorrido()` + test | Aplicada |
 | R5 | El reparto de tiempo entre hitos es proporcional a la distancia, mínimo 1 min por tramo | `repartirMinutos()` | Aplicada |
 | R6 | La carrera oficial va de **Plaza Aladro** a la **Catedral**, con paso por la **Plaza de la Asunción** | `scripts/datos/generate.mjs` (`aladro-cruz`, `asuncion-cruz`, `catedral-cruz`, `fueraCatedral-cruz`) y `CARRERA_OFICIAL` en `streets.ts` | Aplicada y validada |
-| R7 | Un cortejo corta el tramo de calle que ocupa, con `MARGEN_CORTE_MIN` minutos de margen antes de la cabeza y después de la cola (10 por defecto; editable en `/admin/ajustes`, con `NEXT_PUBLIC_CORTE_MARGEN_MIN` como respaldo), desde ese mismo margen antes de salir hasta el encierro | `getCortesActivos()` (`streets.ts`), `src/lib/config/cortes.ts`, `src/lib/db/ajustes.ts` | Aplicada |
+| R7 | Un cortejo corta el tramo de calle que ocupa, con `MARGEN_CORTE_MIN` minutos de margen antes de la cabeza y después de la cola (10 por defecto; editable en `/admin/ajustes`, con `NEXT_PUBLIC_CORTE_MARGEN_MIN` como respaldo), desde ese mismo margen antes de salir hasta la recogida | `getCortesActivos()` (`streets.ts`), `src/lib/config/cortes.ts`, `src/lib/db/ajustes.ts` | Aplicada |
 | R8 | La cola del cortejo tarda el `TIEMPO DE PASO` oficial (cruz → último paso); si falta, `max(6, round(nazarenos / 40) + 4)` | `duracionCortejoMin()` (`horario.ts`) | Aplicada |
 | R9 | `nazarenos < hermanos` | Datos actuales; ningún validador lo impone | Pendiente |
 | R10 | `temploId` debe ser un `POINTS.id` que represente el templo | Datos actuales; ninguna validación | Resuelto en la integración: un `Punto` por templo (`p-templo-*`), §12 |
@@ -522,7 +522,7 @@ export const horarioSchema = z.object({
   salida: hhmm,
   carreraInicio: hhmm,
   carreraFin: hhmm,
-  encierro: hhmm,
+  recogida: hhmm,
 });
 
 export const hitoSchema = latLngSchema.extend({
@@ -718,7 +718,7 @@ Queda deuda menor (D4–D8, D10) que no rompe la demo, pero conviene cerrar con 
 | **Cortejo** | Conjunto ordenado de nazarenos y pasos de una cofradía. Su longitud temporal la estima `duracionCortejoMin`. |
 | **Hito** | Punto del itinerario con un minuto de paso asociado (`HitoRecorrido`). Es la unidad de interpolación del simulador. |
 | **Estación de penitencia** | Detención del paso ante la Catedral durante la carrera oficial. |
-| **Encierro** | Entrada del cortejo en su templo al final del recorrido. |
+| **Recogida** | Entrada del cortejo en su templo al final del recorrido. |
 | **Madrugada** | Franja de la noche del Jueves al Viernes Santo. En el modelo es un `DayId` propio que comparte fecha con `viernes-santo` (se distingue por la hora: antes de las 07:00 es madrugada). |
 | **Corte fijo** | Corte de calle declarado a mano con ventana horaria (la carrera oficial). |
 | **Corte dinámico** | Tramo de recorrido ocupado por el cortejo, con un margen configurable antes de la cabeza y después de la cola. |

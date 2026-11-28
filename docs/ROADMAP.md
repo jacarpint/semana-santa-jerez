@@ -160,7 +160,7 @@ gantt
 | 2.4 | **`RemotePositionProvider`** en el frontend con fallback al simulador | 1–2 sem | Cambiar `NEXT_PUBLIC_LIVE_POSITIONS_MODE=gps` no rompe ninguna vista |
 | 2.5 | **Trackers GPS** instalados en 3–6 pasos (piloto) | 1–2 sem (campo) | Cobertura de la carrera oficial de esas cofradías |
 | 2.6 | **Modo híbrido** con distintivo por cofradía (directo/estimado) | 1 sem | La UI distingue fuente y antigüedad del dato |
-| 2.7 | **Panel de hermandad** para marcar salida/retraso/encierro | 2 sem | Una hermandad del piloto lo usa en directo |
+| 2.7 | **Panel de hermandad** para marcar salida/retraso/recogida | 2 sem | Una hermandad del piloto lo usa en directo |
 | 2.8 | **Observabilidad** (métricas, alertas, Sentry) | 1 sem | Alertas de "cofradía sin señal" funcionando |
 | 2.9 | **Ensayo general** con los trackers y el Consejo | 1 sem | Simulacro completo en preproducción |
 | 2.10 | **Guía de contingencia** (qué hacer si falla el GPS en directo) | 3 días | Documento aprobado y probado |

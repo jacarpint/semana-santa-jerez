@@ -17,7 +17,7 @@ export interface RutaSpec {
   ida: string[];
   /** Carrera oficial: Plaza Aladro → Asunción → Catedral. */
   carrera: string[];
-  /** Catedral → templo (encierro). */
+  /** Catedral → templo (recogida). */
   vuelta: string[];
 }
 
@@ -46,7 +46,7 @@ export function construirRecorrido(spec: RutaSpec, horario: Horario): Recorrido 
 
   const tIda = minutosEntre(horario.salida, horario.carreraInicio);
   const tCarrera = minutosEntre(horario.carreraInicio, horario.carreraFin);
-  const tVuelta = minutosEntre(horario.carreraFin, horario.encierro);
+  const tVuelta = minutosEntre(horario.carreraFin, horario.recogida);
 
   const segmentosIda = sliceDistancias(distancias, 0, carreraStart);
   const segmentosCarrera = sliceDistancias(distancias, carreraStart, carreraEnd);

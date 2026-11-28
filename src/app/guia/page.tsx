@@ -108,7 +108,7 @@ const GLOSARIO: { termino: string; definicion: string }[] = [
       "Entrada del cortejo en la carrera oficial y visita a la Catedral. Es el momento culminante y el más solemne de la jornada.",
   },
   {
-    termino: "Salida y encierro",
+    termino: "Salida y recogida",
     definicion:
       "Los dos extremos del recorrido: cuando la cruz de guía abandona el templo y cuando el último paso vuelve a él.",
   },
