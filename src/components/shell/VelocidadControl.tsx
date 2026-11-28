@@ -38,7 +38,7 @@ export function VelocidadControl({
   const base = cn(
     "focus-ring inline-flex items-center justify-center gap-1.5 rounded-full border transition",
     compacto
-      ? "min-h-9 border border-white/10 bg-white/[0.03] px-2.5 text-[0.8125rem]"
+      ? "min-h-11 border border-white/10 bg-white/[0.03] px-2.5 text-[0.8125rem]"
       : "btn-outline min-h-11 text-[0.8125rem]",
   );
 

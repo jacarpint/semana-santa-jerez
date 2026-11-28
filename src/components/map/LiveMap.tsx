@@ -43,6 +43,7 @@ import {
   cortesGeoJSON,
   puntosGeoJSON,
   recorridosGeoJSON,
+  serviciosGeoJSON,
   templosGeoJSON,
   type CapasCortejo,
   type FeatureCollectionLineas,
@@ -72,6 +73,7 @@ interface DatosCapas {
   cortejo3d: FeatureCollectionPoligonos;
   cortes: FeatureCollectionLineas;
   puntos: FeatureCollectionPuntos;
+  servicios: FeatureCollectionPuntos;
   templos: FeatureCollectionPuntos;
   ubicacion: FeatureCollectionPuntos;
   capas: CapasVisibles;
@@ -86,6 +88,7 @@ const IDS = {
   cortejo3d: "cortejo-3d-src",
   cortes: "cortes-src",
   puntos: "puntos-src",
+  servicios: "servicios-src",
   templos: "templos-src",
   ubicacion: "ubicacion-src",
   edificios3d: "edificios-3d",
@@ -175,6 +178,7 @@ export interface LiveMapProps {
   vivos: CofradiaEnVivo[];
   cortes: CorteActivo[];
   puntos: PuntoMapa[];
+  servicios: Punto[];
   now: Date;
   seleccionadaId: string | null;
   onSeleccionarCofradia: (id: string | null) => void;
@@ -205,6 +209,7 @@ export default function LiveMap({
   vivos,
   cortes,
   puntos,
+  servicios,
   now,
   seleccionadaId,
   onSeleccionarCofradia,
@@ -231,6 +236,7 @@ export default function LiveMap({
   const [versionMapa, setVersionMapa] = useState(0);
   /** El estilo activo no trae huellas de edificio: hay que avisar al usuario. */
   const [sinEdificios, setSinEdificios] = useState(false);
+  const [sinModelos, setSinModelos] = useState(false);
   /** Ref para que la instalación de capas no dependa del estado de la vista. */
   const vista3dRef = useRef(vista3d);
   vista3dRef.current = vista3d;
@@ -305,6 +311,7 @@ export default function LiveMap({
     const extra = puntosGeoJSON([{ punto: puntoDestacado.punto, recomendado: sintetico }]);
     return { type: "FeatureCollection" as const, features: [...base.features, ...extra.features] };
   }, [puntos, puntoDestacado]);
+  const serviciosGeo = useMemo(() => serviciosGeoJSON(servicios), [servicios]);
   const templosGeo = useMemo(() => templosGeoJSON(cofradias), [cofradias]);
 
   const datosRef = useRef<DatosCapas>({
@@ -313,6 +320,7 @@ export default function LiveMap({
     cortejo3d,
     cortes: cortesGeo,
     puntos: puntosGeo,
+    servicios: serviciosGeo,
     templos: templosGeo,
     ubicacion: ubicacionGeo,
     capas,
@@ -323,6 +331,7 @@ export default function LiveMap({
     cortejo3d,
     cortes: cortesGeo,
     puntos: puntosGeo,
+    servicios: serviciosGeo,
     templos: templosGeo,
     ubicacion: ubicacionGeo,
     capas,
@@ -350,6 +359,7 @@ export default function LiveMap({
     anadirFuente(IDS.pasos, vaciaPuntos);
     anadirFuente(IDS.cortejo3d, vaciaPoligonos);
     anadirFuente(IDS.puntos, vaciaPuntos);
+    anadirFuente(IDS.servicios, vaciaPuntos);
     anadirFuente(IDS.ubicacion, vaciaPuntos);
 
     const capaLinea = (definicion: LineLayerSpecification) => {
@@ -567,6 +577,18 @@ export default function LiveMap({
         "circle-stroke-color": "#06040c",
       },
     });
+    capaCirculo({
+      id: "servicios-circulo",
+      type: "circle",
+      source: IDS.servicios,
+      paint: {
+        "circle-radius": 6,
+        "circle-color": "#38bdf8",
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#06202c",
+        "circle-opacity": 0.95,
+      },
+    });
 
     // "Estoy aquí": aro ancho y punto blanco con borde azul, siempre encima.
     capaCirculo({
@@ -744,6 +766,7 @@ export default function LiveMap({
       cortejo: ["cortejo-espina", "nazarenos-puntos", "cabeza-halo", "cabeza-circulo", "pasos-halo", "pasos-circulo"],
       cortes: ["cortes-fijos", "cortes-dinamicos", "cortes-hit"],
       puntos: ["puntos-halo", "puntos-circulo"],
+      servicios: ["servicios-circulo"],
       templos: ["templos-halo", "templos-circulo"],
     };
     const visible = datosRef.current.capas[clave] && !(clave === "cortejo" && vista3dRef.current);
@@ -773,9 +796,10 @@ export default function LiveMap({
       actualizarFuente(map, IDS.recorridos, datos.recorridos);
       actualizarFuente(map, IDS.cortes, datos.cortes);
       actualizarFuente(map, IDS.puntos, datos.puntos);
+      actualizarFuente(map, IDS.servicios, datos.servicios);
       actualizarFuente(map, IDS.templos, datos.templos);
       actualizarFuente(map, IDS.ubicacion, datos.ubicacion);
-      for (const clave of ["recorridos", "cortes", "puntos", "templos"] as const) {
+      for (const clave of ["recorridos", "cortes", "puntos", "servicios", "templos"] as const) {
         aplicarVisibilidad(map, clave);
       }
     },
@@ -818,6 +842,17 @@ export default function LiveMap({
         }
       }
 
+      if (capasAhora.servicios) {
+        const servicio = buscar("servicios-circulo");
+        if (servicio) {
+          popup
+            .setLngLat(event.lngLat)
+            .setHTML(htmlPuntoBasico(propsDe(servicio)))
+            .addTo(map);
+          return;
+        }
+      }
+
       if (capasAhora.cortes) {
         const corte = buscar("cortes-hit");
         if (corte) {
@@ -849,6 +884,7 @@ export default function LiveMap({
       const capasAhora = datosRef.current.capas;
       const candidatas: string[] = [];
       if (capasAhora.puntos) candidatas.push("puntos-circulo");
+      if (capasAhora.servicios) candidatas.push("servicios-circulo");
       if (capasAhora.cortes) candidatas.push("cortes-hit");
       if (capasAhora.recorridos) candidatas.push("recorridos-hit");
       if (capasAhora.cortejo) candidatas.push("cabeza-circulo");
@@ -898,7 +934,7 @@ export default function LiveMap({
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
     sincronizarEstaticos(map);
-  }, [recorridos, cortesGeo, puntosGeo, templosGeo, ubicacionGeo, capas, sincronizarEstaticos]);
+  }, [recorridos, cortesGeo, puntosGeo, serviciosGeo, templosGeo, ubicacionGeo, capas, sincronizarEstaticos]);
 
   // Ciudad en 3D: muestra la extrusión de edificios reales e inclina la cámara.
   useEffect(() => {
@@ -1075,9 +1111,11 @@ export default function LiveMap({
     visible: capas.cortejo,
     ahorro,
     onListo: () => {
+      setSinModelos(false);
       modelosListosRef.current = true;
       if (mapa && vista3dRef.current) aplicarVista3d(mapa, true);
     },
+    onError: () => setSinModelos(true),
   });
 
   /* ------------------------------------------------------------------ */
@@ -1106,6 +1144,16 @@ export default function LiveMap({
             className="surface-strong rounded-full border-amber-400/30 px-4 py-2.5 text-center text-sm text-amber-200 shadow-lg shadow-black/50"
           >
             Este mapa base no incluye edificios. Cambia a «Noche cofrade» u OpenFreeMap en «Capas».
+          </p>
+        </div>
+      )}
+      {sinModelos && vista3d && (
+        <div className="pointer-events-none absolute inset-x-3 bottom-20 z-10 flex justify-center lg:bottom-24">
+          <p
+            role="status"
+            className="surface-strong rounded-full border-amber-400/30 px-4 py-2 text-center text-xs text-amber-200 shadow-lg shadow-black/50"
+          >
+            Modelos 3D no disponibles: se muestra la vista simplificada.
           </p>
         </div>
       )}

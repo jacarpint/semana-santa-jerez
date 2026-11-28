@@ -57,7 +57,7 @@ export function TimeScrubber({
       aria-label={rutaCompleta ? "Ver solo la ruta pendiente" : "Ver la ruta completa"}
       title={rutaCompleta ? "Ruta completa: pulsar para ver solo lo pendiente" : "Ver la ruta completa"}
       className={cn(
-        "focus-ring grid h-9 w-9 shrink-0 place-items-center rounded-full border transition",
+        "focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full border transition",
         rutaCompleta
           ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
           : "border-white/15 bg-white/[0.04] text-cream/80 hover:text-cream",
@@ -71,7 +71,7 @@ export function TimeScrubber({
     <button
       type="button"
       onClick={() => advanceMinutes(siguiente.minutos)}
-      className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-gold-400/35 bg-gold-400/15 px-2.5 text-[0.8125rem] font-medium text-gold-200 transition hover:bg-gold-400/25"
+      className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold-400/35 bg-gold-400/15 px-2.5 text-[0.8125rem] font-medium text-gold-200 transition hover:bg-gold-400/25"
       title={siguiente.descripcion}
     >
       <FastForward className="h-3.5 w-3.5" aria-hidden />
@@ -96,7 +96,7 @@ export function TimeScrubber({
             onClick={() => setAbierta((valor) => !valor)}
             aria-expanded={abierta}
             aria-controls="tiempo-movil-detalle"
-            className="focus-ring flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-1 text-left"
+            className="focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-1 text-left"
           >
             <span className="min-w-0 flex-1">
               <span className="mb-0.5 flex items-center gap-1.5">
@@ -138,7 +138,7 @@ export function TimeScrubber({
                   onClick={() => elegirDia(opcion.id)}
                   aria-pressed={day === opcion.id}
                   className={cn(
-                    "focus-ring min-h-10 shrink-0 rounded-full border px-3 text-[0.8125rem] font-medium transition",
+                    "focus-ring min-h-11 shrink-0 rounded-full border px-3 text-[0.8125rem] font-medium transition",
                     day === opcion.id
                       ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
                       : "border-white/15 bg-white/[0.04] text-cream/85",
@@ -167,14 +167,14 @@ export function TimeScrubber({
               <button
                 type="button"
                 onClick={resetToNow}
-                className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90"
+                className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
               </button>
               <button
                 type="button"
                 onClick={() => advanceMinutes(-15)}
-                className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
+                className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
                 aria-label="Retroceder 15 minutos"
               >
                 −15
@@ -182,7 +182,7 @@ export function TimeScrubber({
               <button
                 type="button"
                 onClick={() => advanceMinutes(15)}
-                className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
+                className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
                 aria-label="Avanzar 15 minutos"
               >
                 +15
@@ -209,7 +209,7 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={openClockPanel}
-            className="focus-ring grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Abrir el reloj de la Semana Santa"
             title="Reloj y controles avanzados"
           >
@@ -223,7 +223,7 @@ export function TimeScrubber({
             id="dia-seguimiento"
             value={day}
             onChange={(evento) => elegirDia(evento.target.value as DayId)}
-            className="focus-ring min-h-10 min-w-0 max-w-[9.5rem] flex-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-sm text-cream/90 outline-none"
+            className="focus-ring min-h-11 min-w-0 max-w-[9.5rem] flex-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-sm text-cream/90 outline-none"
           >
             {DEMO_DAYS.map((opcion) => (
               <option key={opcion.id} value={opcion.id} className="bg-night-900 text-cream">
@@ -249,14 +249,14 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={resetToNow}
-            className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
           </button>
           <button
             type="button"
             onClick={() => advanceMinutes(-15)}
-            className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Retroceder 15 minutos"
           >
             −15
@@ -264,7 +264,7 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={() => advanceMinutes(15)}
-            className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Avanzar 15 minutos"
           >
             +15

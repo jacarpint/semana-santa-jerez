@@ -11,6 +11,7 @@ export interface CapasVisibles {
   cortes: boolean;
   puntos: boolean;
   templos: boolean;
+  servicios: boolean;
 }
 
 export const CAPAS_POR_DEFECTO: CapasVisibles = {
@@ -20,21 +21,23 @@ export const CAPAS_POR_DEFECTO: CapasVisibles = {
   cortes: false,
   puntos: true,
   templos: true,
+  servicios: true,
 };
 
 const FILAS: {
   clave: keyof CapasVisibles;
   etiqueta: string;
-  muestra: "linea" | "punto" | "corte" | "templo";
+  muestra: "linea" | "punto" | "corte" | "templo" | "servicio";
 }[] = [
   { clave: "cortejo", etiqueta: "Cortejos en la calle", muestra: "punto" },
   { clave: "recorridos", etiqueta: "Recorridos de hermandades", muestra: "linea" },
   { clave: "cortes", etiqueta: "Cortes de calle", muestra: "corte" },
   { clave: "puntos", etiqueta: "Puntos recomendados", muestra: "punto" },
   { clave: "templos", etiqueta: "Templos", muestra: "templo" },
+  { clave: "servicios", etiqueta: "Servicios y desfibriladores", muestra: "servicio" },
 ];
 
-function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "carrera" }) {
+function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "carrera" | "servicio" }) {
   if (tipo === "linea")
     return (
       <span
@@ -53,6 +56,8 @@ function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "car
     return <span className="h-1 w-5 rounded-full bg-gradient-to-r from-gold-400 to-wine" aria-hidden />;
   if (tipo === "templo")
     return <span className="h-2.5 w-2.5 rounded-full border border-plum-300 bg-plum-500" aria-hidden />;
+  if (tipo === "servicio")
+    return <span className="h-2.5 w-2.5 rounded-full border border-sky-300 bg-sky-500" aria-hidden />;
   return <span className="h-2 w-2 rounded-full bg-gold-300 shadow-[0_0_6px_1px_rgba(240,210,122,0.5)]" aria-hidden />;
 }
 

@@ -967,7 +967,14 @@ export const TEMPLOS_2026: Punto[] = ${JSON.stringify(templos.map(({ _slug, ...t
 `;
 fs.writeFileSync(path.join(OUT, "templos-2026.ts"), templosTs, "utf8");
 
-const serviciosTs = `${header}
+const headerServicios = `/* FICHERO GENERADO: no editar a mano.
+ * Fuente: mapa municipal de Semana Santa 2026 del Ayuntamiento de Jerez (KML).
+ * Las coordenadas se georreferencian con OpenStreetMap. Datos de 2026 aplicados
+ * al calendario de 2027: confirma cada año con el Ayuntamiento.
+ */
+`;
+
+const serviciosTs = `${headerServicios}
 import type { Punto } from "../types";
 
 /** Servicios del mapa municipal de Semana Santa 2026 (KML del Ayuntamiento de Jerez). */

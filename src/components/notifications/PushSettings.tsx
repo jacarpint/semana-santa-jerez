@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BellOff, BellRing, CheckCircle2, Loader2 } from "lucide-react";
 
@@ -86,6 +87,7 @@ async function obtenerRegistro(
 export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
   const [estado, setEstado] = useState<Estado>("loading");
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
   const [leadMinutes, setLeadMinutes] = useState(60);
   const [quietHours, setQuietHours] = useState("02:00-07:00");
   const [registro, setRegistro] = useState<ServiceWorkerRegistration | null>(null);
@@ -170,6 +172,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
 
   const activar = async () => {
     setMensaje(null);
+    setConfirmando(false);
     if (favoritos.length === 0) {
       setMensaje("Añade cofradías a Mi plan antes de activar los avisos.");
       return;
@@ -275,15 +278,42 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={activar}
-        disabled={estado === "error"}
-        className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.75rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
-      >
-        <BellRing className="h-3.5 w-3.5" aria-hidden />
-        Activar avisos push
-      </button>
+      {confirmando ? (
+        <div className="surface mb-2 rounded-xl px-3 py-2.5" role="group" aria-label="Consentimiento para avisos push">
+          <p className="text-[0.75rem] leading-relaxed text-cream/90">
+            Al activarlos, guardamos en nuestro servidor el identificador de tu navegador, las
+            hermandades de Mi plan, la antelación y la franja de no molestar. Puedes darte de baja
+            en un toque. Más detalles en la{" "}
+            <Link className="text-gold-300 underline" href="/privacidad">política de privacidad</Link>.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={activar}
+              className="focus-ring btn-primary min-h-11 flex-1 justify-center text-[0.75rem]"
+            >
+              Aceptar y activar
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmando(false)}
+              className="focus-ring btn-outline min-h-11 px-3 text-[0.75rem]"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirmando(true)}
+          disabled={estado === "error"}
+          className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.75rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
+        >
+          <BellRing className="h-3.5 w-3.5" aria-hidden />
+          Activar avisos push
+        </button>
+      )}
       <AjustesAvisos
         leadMinutes={leadMinutes}
         onLeadMinutes={setLeadMinutes}

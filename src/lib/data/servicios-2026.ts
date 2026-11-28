@@ -1,8 +1,7 @@
 /* FICHERO GENERADO: no editar a mano.
- * Fuente: "Horarios e Itinerarios de la Semana Santa de Jerez 2026" (Unión de Hermandades)
- * y "Horarios Sincronizados 2026". Los recorridos se georreferencian con OpenStreetMap.
- * Las calles intermedias se interpolan entre los controles horarios oficiales.
- * Datos de 2026 aplicados al calendario de 2027 (Semana Santa: 20-28 de marzo).
+ * Fuente: mapa municipal de Semana Santa 2026 del Ayuntamiento de Jerez (KML).
+ * Las coordenadas se georreferencian con OpenStreetMap. Datos de 2026 aplicados
+ * al calendario de 2027: confirma cada año con el Ayuntamiento.
  */
 
 import type { Punto } from "../types";

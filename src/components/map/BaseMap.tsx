@@ -195,6 +195,12 @@ const MAP_UI_CSS = `
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6));
   transition: opacity 160ms ease, filter 160ms ease;
 }
+/* Zona de toque de 44 px aunque la pastilla visible sea más pequeña. */
+.maplibregl-marker.cortejo-marker::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
 .maplibregl-marker.cortejo-marker::after {
   content: "";
   width: 6px;

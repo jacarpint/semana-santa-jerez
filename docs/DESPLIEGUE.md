@@ -90,6 +90,15 @@ mkdir -p backups
 docker compose exec -T carrera tar czf - -C /data . > backups/carrera-$(date +%F).tgz
 ```
 
+Automatízalo con un cron en el host y conserva al menos siete copias:
+
+```cron
+15 3 * * * cd /srv/carrera-oficial && /usr/bin/docker compose exec -T carrera tar czf - -C /data . > backups/carrera-$(date +\%F).tgz && find backups -name 'carrera-*.tgz' -mtime +7 -delete
+```
+
+Verifica `/api/salud` después de cada copia: en producción debe devolver `ok: true`
+y `configuracion.trustProxyHops >= 1`.
+
 ### Restauración
 
 ```bash

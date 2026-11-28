@@ -58,12 +58,20 @@ export interface ComprobacionPush {
   ultimaEjecucion: string | null;
 }
 
+export interface ComprobacionConfiguracion {
+  authSecret: boolean;
+  adminPasswordHash: boolean;
+  publishSecret: boolean;
+  trustProxyHops: number;
+}
+
 export interface EstadoSalud {
   ok: boolean;
   comprobadoEn: string;
   baseDeDatos: ComprobacionBaseDatos;
   temporada: ComprobacionTemporada;
   push: ComprobacionPush;
+  configuracion: ComprobacionConfiguracion;
   problemas: string[];
 }
 
@@ -203,6 +211,27 @@ function comprobarPush(): { estado: ComprobacionPush; problemas: string[] } {
   return { estado, problemas };
 }
 
+/** Configuración mínima que debe estar presente en un despliegue público. */
+function comprobarConfiguracion(): {
+  estado: ComprobacionConfiguracion;
+  problemas: string[];
+} {
+  const estado: ComprobacionConfiguracion = {
+    authSecret: Boolean(process.env.AUTH_SECRET),
+    adminPasswordHash: Boolean(process.env.ADMIN_PASSWORD_HASH),
+    publishSecret: Boolean(process.env.ADMIN_PUBLISH_SECRET),
+    trustProxyHops: Number(process.env.TRUST_PROXY_HOPS ?? 0),
+  };
+  const problemas: string[] = [];
+  if (process.env.NODE_ENV === "production") {
+    if (!estado.authSecret) problemas.push("Falta AUTH_SECRET");
+    if (!estado.adminPasswordHash) problemas.push("Falta ADMIN_PASSWORD_HASH");
+    if (!estado.publishSecret) problemas.push("Falta ADMIN_PUBLISH_SECRET (cron de publicación)");
+    if (estado.trustProxyHops < 1) problemas.push("TRUST_PROXY_HOPS debería ser >= 1 detrás de un proxy");
+  }
+  return { estado, problemas };
+}
+
 /** Ejecuta todas las comprobaciones sin lanzar: los fallos van en `problemas`. */
 export async function comprobarSalud(): Promise<EstadoSalud> {
   const [baseDatos, temporada, push] = await Promise.all([
@@ -210,11 +239,13 @@ export async function comprobarSalud(): Promise<EstadoSalud> {
     comprobarTemporada(),
     Promise.resolve(comprobarPush()),
   ]);
+  const configuracion = comprobarConfiguracion();
 
   const problemas = [
     ...baseDatos.problemas,
     ...temporada.problemas,
     ...push.problemas,
+    ...configuracion.problemas,
   ];
 
   return {
@@ -223,6 +254,7 @@ export async function comprobarSalud(): Promise<EstadoSalud> {
     baseDeDatos: baseDatos.estado,
     temporada: temporada.estado,
     push: push.estado,
+    configuracion: configuracion.estado,
     problemas,
   };
 }

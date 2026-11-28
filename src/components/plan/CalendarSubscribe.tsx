@@ -9,6 +9,7 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
   const [abierto, setAbierto] = useState(false);
   const [origen, setOrigen] = useState("");
   const [copiado, setCopiado] = useState(false);
+  const [errorCopiar, setErrorCopiar] = useState(false);
 
   useEffect(() => {
     setOrigen(window.location.origin);
@@ -31,6 +32,8 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
       setCopiado(true);
     } catch {
       setCopiado(false);
+      setErrorCopiar(true);
+      window.setTimeout(() => setErrorCopiar(false), 5000);
     }
   };
 
@@ -81,7 +84,11 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
               {copiado ? "Copiada" : "Copiar URL"}
             </button>
             <span className="text-small p-1" role="status" aria-live="polite">
-              {copiado ? "URL copiada al portapapeles" : ""}
+              {copiado
+                ? "URL copiada al portapapeles"
+                : errorCopiar
+                  ? "No se pudo copiar: selecciona la URL y cópiala manualmente."
+                  : ""}
             </span>
           </div>
           <p className="text-small mt-3">

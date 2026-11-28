@@ -8,6 +8,7 @@ import {
 import { resumirAgenda } from "@/lib/data/resumen";
 import { getDay } from "@/lib/demo-clock";
 import { getRecomendadosDelDia } from "@/lib/live/snapshot";
+import { SERVICIOS_2026 } from "@/lib/data/servicios-2026";
 import type { DayId } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -105,6 +106,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       version: info.version,
       cofradias,
       puntos: getRecomendadosDelDia(day, semana),
+      servicios: SERVICIOS_2026,
       agenda: semana.map(resumirAgenda),
     },
     { headers: cabeceras },

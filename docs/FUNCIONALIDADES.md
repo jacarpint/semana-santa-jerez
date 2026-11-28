@@ -4,7 +4,9 @@
 **Versión del documento:** 1.0
 **Fecha:** 20 de noviembre de 2026
 **Código de referencia:** prototipo `0.1.0`
-**Ámbito:** inventario de lo implementado y backlog priorizado de funcionalidades nuevas..
+**Ámbito:** inventario histórico y backlog priorizado. Algunas rutas citadas
+(`/llegar`, `/reportes`, `/3d/ar`) ya están retiradas y redirigen; consulta
+`next.config.ts` y `docs/DISENO.md` para el mapa de rutas vigente.
 
 ---
 

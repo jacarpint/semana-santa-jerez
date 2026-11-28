@@ -186,6 +186,7 @@ export function useModelos3D({
   visible,
   ahorro = false,
   onListo,
+  onError,
 }: {
   map: MapLibreMap | null;
   vivos: CofradiaEnVivo[];
@@ -196,6 +197,8 @@ export function useModelos3D({
   ahorro?: boolean;
   /** Avisa cuando los modelos están cargados (para retirar el respaldo extruido). */
   onListo?: () => void;
+  /** Avisa si los GLB no se han podido cargar, para informar al usuario. */
+  onError?: () => void;
 }) {
   const cortejosRef = useRef<CortejoInstancias[]>([]);
   /** Función publicada por el efecto de MapLibre para reconstruir al cambiar la hora. */
@@ -272,6 +275,7 @@ export function useModelos3D({
       .catch((error) => {
         // Sin modelos, el mapa sigue funcionando con la simbología plana.
         console.warn("[mapa] no se pudieron cargar los modelos 3D:", error);
+        onError?.();
       });
 
     /** Material de una prenda: `rol` decide si es túnica (mate) o capirote. */

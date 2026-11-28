@@ -76,6 +76,7 @@ interface MapaDia {
   fecha: string;
   cofradias: Cofradia[];
   puntos: PuntoMapa[];
+  servicios: Punto[];
   agenda: CofradiaAgenda[];
 }
 
@@ -145,6 +146,7 @@ function MapaContenido() {
     "inactiva" | "pidiendo" | "lista" | "denegada" | "error"
   >("inactiva");
   const [enlaceCopiado, setEnlaceCopiado] = useState(false);
+  const [errorCompartir, setErrorCompartir] = useState(false);
   const [intentoCarga, setIntentoCarga] = useState(0);
   const [puntoDestacado, setPuntoDestacado] = useState<{
     punto: Punto;
@@ -255,6 +257,7 @@ function MapaContenido() {
       vivos,
       cortes,
       puntos: datosMapa?.puntos ?? [],
+      servicios: datosMapa?.servicios ?? [],
       siguiente,
       enCarrera: vivos.filter((vivo) => vivo.estado === "en-carrera").length,
     }),
@@ -504,7 +507,8 @@ function MapaContenido() {
       setEnlaceCopiado(true);
       window.setTimeout(() => setEnlaceCopiado(false), 2600);
     } catch {
-      // El usuario canceló el diálogo de compartir o no hay portapapeles.
+      setErrorCompartir(true);
+      window.setTimeout(() => setErrorCompartir(false), 5000);
     }
   };
 
@@ -534,6 +538,7 @@ function MapaContenido() {
           vivos={snapshot.vivos.filter((vivo) => !ocultas.includes(vivo.cofradia.id))}
           cortes={cortes}
           puntos={snapshot.puntos}
+          servicios={snapshot.servicios}
           now={now}
           seleccionadaId={seleccionadaId}
           onSeleccionarCofradia={seleccionar}
@@ -672,14 +677,23 @@ function MapaContenido() {
 
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
-            <div className="pointer-events-none absolute bottom-[calc(14rem+env(safe-area-inset-bottom))] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
-              <p
+            <div className="pointer-events-auto absolute bottom-[calc(14rem+env(safe-area-inset-bottom))] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
+              <div
                 role="status"
                 aria-live="polite"
-                className="surface rounded-xl px-3 py-2 text-left text-sm leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur lg:text-right"
+                className="surface flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-left text-sm leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur lg:text-right"
               >
-                {estadoUbicacion[ubicacionEstado]}
-              </p>
+                <span className="min-w-0 flex-1">{estadoUbicacion[ubicacionEstado]}</span>
+                {(ubicacionEstado === "denegada" || ubicacionEstado === "error") && (
+                  <button
+                    type="button"
+                    onClick={pedirUbicacion}
+                    className="focus-ring min-h-11 rounded-lg border border-gold-400/40 px-2 text-xs font-medium text-gold-200"
+                  >
+                    Reintentar
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -805,6 +819,11 @@ function MapaContenido() {
                     {fmtHora(now)} · {day === "sabado-santo" ? "Sábado Santo" : getDay(day).nombreCorto}
                   </span>
                 </div>
+                {errorCompartir && (
+                  <p role="status" className="text-small text-amber-200">
+                    No se pudo copiar el enlace. Puedes copiarlo desde la barra del navegador.
+                  </p>
+                )}
                 <DemoNotice compact />
                 <details className="group">
                   <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-medium text-cream/90 transition hover:text-cream [&::-webkit-details-marker]:hidden">

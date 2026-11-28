@@ -8,7 +8,6 @@
       ],
       "numberOfRuns": 1,
       "settings": {
-        "preset": "mobile",
         "skipAudits": ["uses-http2", "redirects-http"]
       }
     },

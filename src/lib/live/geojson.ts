@@ -8,7 +8,7 @@
  */
 
 import type { Feature, FeatureCollection, LineString, Point, Polygon } from "geojson";
-import type { Cofradia, CofradiaEnVivo, LatLng, RutaPlan } from "@/lib/types";
+import type { Cofradia, CofradiaEnVivo, LatLng, Punto, RutaPlan } from "@/lib/types";
 import type { CorteActivo } from "@/lib/data/streets";
 import { getEdge, getNode } from "@/lib/data/streets";
 import { getNazarenoPositions, getPosicionesPasos, posicionEnMinuto } from "@/lib/simulator";
@@ -424,6 +424,22 @@ export function puntosGeoJSON(puntos: PuntoMapa[]): FeatureCollectionPuntos {
         aforo: recomendado.aforo,
         porque: recomendado.porque,
         consejo: recomendado.consejo,
+        descripcion: punto.descripcion,
+      }),
+    ),
+  };
+}
+
+/** Servicios municipales y desfibriladores del mapa del Ayuntamiento. */
+export function serviciosGeoJSON(puntos: Punto[]): FeatureCollectionPuntos {
+  return {
+    type: "FeatureCollection",
+    features: puntos.map((punto) =>
+      featurePunto(aCoordenada(punto), {
+        id: punto.id,
+        pointId: punto.id,
+        nombre: punto.nombre,
+        tipo: "servicio",
         descripcion: punto.descripcion,
       }),
     ),

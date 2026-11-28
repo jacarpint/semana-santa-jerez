@@ -26,12 +26,14 @@ export function RouteResult({
   modo,
   horaSalida,
   error,
+  onReintentar,
 }: {
   plan: RutaPlan | null;
   cargando: boolean;
   modo: ModoRuta;
   horaSalida: string;
   error?: string | null;
+  onReintentar?: () => void;
 }) {
   if (cargando) {
     return (
@@ -56,6 +58,13 @@ export function RouteResult({
         description={
           error ??
           "No hemos encontrado un camino practicable con los puntos elegidos. Prueba otro origen, otro destino o el modo peatonal."
+        }
+        action={
+          onReintentar ? (
+            <button type="button" onClick={onReintentar} className="btn-outline min-h-11 px-4">
+              Reintentar
+            </button>
+          ) : undefined
         }
       />
     );

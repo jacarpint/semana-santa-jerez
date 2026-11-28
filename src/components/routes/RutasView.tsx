@@ -62,6 +62,7 @@ export function RutasView() {
   const [plan, setPlan] = useState<RutaPlan | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
 
   // Enlaces desde rutas temáticas: /rutas?from=p-arenal&to=p-catedral&modo=peatonal
   useEffect(() => {
@@ -119,8 +120,11 @@ export function RutasView() {
         // Si la API no responde no inventamos una ruta: el resultado explica
         // que no se ha podido calcular.
         setPlan(null);
+        const servoNoDisponible = /HTTP 5\d\d/.test(String(cause));
         setError(
-          "No se ha podido contactar con el planificador. Comprueba tu conexión e inténtalo de nuevo.",
+          servoNoDisponible
+            ? "El planificador no está disponible ahora mismo. Inténtalo de nuevo en unos minutos; mientras tanto, sigue la señalización."
+            : "No se ha podido contactar con el planificador. Comprueba tu conexión e inténtalo de nuevo.",
         );
       } finally {
         setCargando(false);
@@ -130,7 +134,7 @@ export function RutasView() {
       controller.abort();
       window.clearTimeout(temporizador);
     };
-  }, [desde, hasta, modo, cuando]);
+  }, [desde, hasta, modo, cuando, intento]);
 
   const aplicarPunto = (punto: Punto) => {
     const extremo = extremoDePunto(punto);
@@ -403,6 +407,7 @@ export function RutasView() {
             modo={modo}
             horaSalida={horaSalida}
             error={error}
+            onReintentar={() => setIntento((valor) => valor + 1)}
           />
           <LlegarATiempo
             pasos={cargando ? [] : (plan?.cerca ?? [])}
