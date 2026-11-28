@@ -18,6 +18,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Compass,
   Crosshair,
   FastForward,
   LocateFixed,
@@ -25,6 +26,9 @@ import {
   Minus,
   Plus,
   Radio,
+  Rotate3d,
+  RotateCcw,
+  RotateCw,
   Route,
   Share2,
 } from "lucide-react";
@@ -505,12 +509,14 @@ function MapaContenido() {
             />
           </div>
 
-          {/* Controles de cámara */}
-          <div className="pointer-events-auto absolute bottom-[176px] left-2 z-20 flex flex-col gap-2 lg:bottom-24 lg:left-auto lg:right-6">
+          {/*
+            Controles de cámara en un único bloque: en móvil, rejilla 2×2 en la
+            esquina inferior izquierda; en escritorio, columna a la derecha.
+            Van juntos para que nunca se solapen en pantallas bajas.
+          */}
+          <div className="pointer-events-auto absolute bottom-[168px] right-2 z-20 grid grid-cols-2 gap-2 lg:bottom-24 lg:right-6 lg:flex lg:flex-col">
             <BotonMapa
-              etiqueta={
-                miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"
-              }
+              etiqueta={miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"}
               onClick={pedirUbicacion}
               activo={miUbicacion !== null}
             >
@@ -533,6 +539,22 @@ function MapaContenido() {
                 <Maximize2 className="h-4 w-4" aria-hidden />
               </BotonMapa>
             )}
+            <span className="col-span-2 h-px w-full bg-white/15 lg:my-1" aria-hidden />
+            <BotonMapa etiqueta="Girar la cámara a la izquierda" onClick={() => mapaRef.current?.girar(-25)}>
+              <RotateCcw className="h-4 w-4" aria-hidden />
+            </BotonMapa>
+            <BotonMapa etiqueta="Girar la cámara a la derecha" onClick={() => mapaRef.current?.girar(25)}>
+              <RotateCw className="h-4 w-4" aria-hidden />
+            </BotonMapa>
+            <BotonMapa etiqueta="Orientar el mapa al norte" onClick={() => mapaRef.current?.orientarAlNorte()}>
+              <Compass className="h-4 w-4" aria-hidden />
+            </BotonMapa>
+            <BotonMapa
+              etiqueta="Inclinar o poner el mapa plano"
+              onClick={() => mapaRef.current?.alternarInclinacion()}
+            >
+              <Rotate3d className="h-4 w-4" aria-hidden />
+            </BotonMapa>
           </div>
 
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
@@ -681,6 +703,12 @@ function MapaContenido() {
                     <p>
                       Las líneas muestran la ruta que queda por recorrer. Pulsa el icono de ruta del
                       reloj para ver el itinerario completo.
+                    </p>
+                    <p>
+                      En 3D cada nazareno marcha en dos filas, con los colores reales de su túnica y
+                      su capirote, y cada paso lleva su palio o su cruz. Con los botones de la
+                      derecha puedes girar la cámara, volver al norte e inclinar el mapa; también
+                      puedes arrastrar con dos dedos (o con el botón derecho) para orientarlo.
                     </p>
                     <p>
                       La posición se calcula con los horarios oficiales de 2026 aplicados a 2027: no es

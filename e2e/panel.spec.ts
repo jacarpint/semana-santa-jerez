@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@carrera-oficial.local";
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "admin";
@@ -119,6 +121,11 @@ test("la publicación en vivo exige autorización y el estado responde", async (
 });
 
 test("el panel importa un CSV parcial y lo exporta de vuelta", async ({ page }) => {
+  // `publish.ts` regenera `src/lib/data/cofradias.ts` al publicar en desarrollo:
+  // se guarda el original para dejarlo como estaba al terminar la prueba.
+  const rutaDataset = path.join(process.cwd(), "src", "lib", "data", "cofradias.ts");
+  const datasetOriginal = await fs.readFile(rutaDataset, "utf8");
+
   await entrar(page);
   await page.goto("/admin/importar");
 
@@ -152,5 +159,6 @@ test("el panel importa un CSV parcial y lo exporta de vuelta", async ({ page }) 
     await importar(90);
     await page.goto("/admin/cofradias/la-entrega");
     await expect(page.getByLabel("Nazarenos")).toHaveValue("90");
+    await fs.writeFile(rutaDataset, datasetOriginal, "utf8");
   }
 });

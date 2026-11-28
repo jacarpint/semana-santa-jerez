@@ -57,6 +57,12 @@ export interface LiveMapHandle {
   zoom: (delta: number) => void;
   encuadrarSeleccion: () => void;
   centrarEnCorte: (corte: CorteActivo) => void;
+  /** Gira la cámara alrededor del centro, en grados. */
+  girar: (grados: number) => void;
+  /** Vuelve a mirar al norte (rumbo 0). */
+  orientarAlNorte: () => void;
+  /** Alterna entre vista cenital y vista inclinada. */
+  alternarInclinacion: () => void;
 }
 
 interface DatosCapas {
@@ -963,7 +969,20 @@ export default function LiveMap({
       zoom(delta: number) {
         const map = mapaRef.current;
         if (!map) return;
-        map.easeTo({ zoom: Math.max(14, Math.min(19, map.getZoom() + delta)), duration: 280 });
+        map.easeTo({ zoom: Math.max(14, Math.min(21, map.getZoom() + delta)), duration: 280 });
+      },
+      girar(grados: number) {
+        const map = mapaRef.current;
+        if (!map) return;
+        map.easeTo({ bearing: map.getBearing() + grados, duration: 260 });
+      },
+      orientarAlNorte() {
+        mapaRef.current?.easeTo({ bearing: 0, duration: 320 });
+      },
+      alternarInclinacion() {
+        const map = mapaRef.current;
+        if (!map) return;
+        map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 55, duration: 420 });
       },
       encuadrarSeleccion() {
         const map = mapaRef.current;

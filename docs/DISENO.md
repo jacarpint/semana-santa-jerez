@@ -121,6 +121,16 @@ La vista 3D vive en `/mapa` y coloca el cortejo con modelos glTF reales desde
 Cada cortejo cuelga de un **ancla** que lleva la conversión metros → mercator una
 sola vez; dentro, cada figura se sitúa en metros con una traslación y un giro.
 
+Los nazarenos marchan en **dos filas paralelas** (1,3 m entre filas) y cada
+figura se pinta con **dos prendas**: el capirote (la parte alta del modelo, por
+encima del 70 % de su altura) y la túnica, cada una con el color documentado de
+la hermandad. Los pasos usan su palio o su cruz según el tipo real del paso.
+
+La cámara se puede orientar desde el propio mapa: girar ±25°, volver al norte e
+inclinar o poner el plano (además de arrastrar con dos dedos o con el botón
+derecho). En móvil los controles se agrupan en una rejilla 2×2 y en escritorio
+en una columna a la derecha.
+
 Tres cosas que no hay que romper:
 
 1. **Precisión.** La matriz de proyección de MapLibre tiene magnitudes de ~1e7 y

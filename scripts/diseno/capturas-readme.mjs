@@ -37,7 +37,7 @@ const CAPTURAS = [
     ruta: "/mapa?vista=3d&dia=sabado-santo&hora=21:10",
     contexto: escritorio,
     full: false,
-    camara: { lon: -6.13775, lat: 36.68555, zoom: 19.3, pitch: 40, bearing: 160 },
+    camara: { lon: -6.13769, lat: 36.68553, zoom: 20.2, pitch: 42, bearing: 250 },
   },
   { archivo: "05-ficha-cofradia.png", ruta: "/cofradias/la-soledad", contexto: escritorio, full: true },
   { archivo: "06-hermandades.png", ruta: "/cofradias", contexto: escritorio, full: true },
