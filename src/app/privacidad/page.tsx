@@ -22,7 +22,8 @@ export default function PrivacidadPage() {
           Antes de publicar: completa [RESPONSABLE], [EMAIL] y el plazo de conservación real de los avisos.
         </p>
         <p className="mt-4">
-          <strong className="text-cream">Responsable del tratamiento:</strong> [RESPONSABLE] · [EMAIL].
+          <strong className="text-cream">Responsable del tratamiento:</strong> [RESPONSABLE] ·{" "}
+          {process.env.CONTACT_EMAIL ?? "[EMAIL]"}.
         </p>
       </div>
 
@@ -52,7 +53,7 @@ export default function PrivacidadPage() {
       <section className="surface p-6 text-body">
         <h2 className="section-title mb-3">Tus derechos</h2>
         <p>
-          Puedes solicitar acceso, rectificación, supresión, limitación o portabilidad de tus datos, y oponerte a su tratamiento, escribiendo a [EMAIL]. Si la respuesta no te satisface, puedes acudir a la Agencia Española de Protección de Datos.
+          Puedes solicitar acceso, rectificación, supresión, limitación o portabilidad de tus datos, y oponerte a su tratamiento, escribiendo a {process.env.CONTACT_EMAIL ?? "[EMAIL]"}. Si la respuesta no te satisface, puedes acudir a la Agencia Española de Protección de Datos.
         </p>
       </section>
     </div>

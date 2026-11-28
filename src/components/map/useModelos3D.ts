@@ -28,6 +28,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { CofradiaEnVivo } from "@/lib/types";
 import { getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
+import { motivo, registrar } from "@/lib/log";
 
 const CAPA_ID = "modelos-3d-cortejos";
 
@@ -274,7 +275,7 @@ export function useModelos3D({
       })
       .catch((error) => {
         // Sin modelos, el mapa sigue funcionando con la simbología plana.
-        console.warn("[mapa] no se pudieron cargar los modelos 3D:", error);
+        registrar("mapa.modelos3d.error", "warn", { motivo: motivo(error) });
         onError?.();
       });
 

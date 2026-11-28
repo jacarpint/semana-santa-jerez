@@ -7,6 +7,7 @@ import {
   hashToken,
   normalizarLimiteToken,
 } from "@/lib/api/token-format";
+import { motivo, registrar } from "@/lib/log";
 
 export interface TokenResumen {
   id: string;
@@ -56,7 +57,7 @@ function asegurarVolcadoPeriodico(): void {
   if (temporizador) return;
   temporizador = setInterval(() => {
     void flushUsosTokens().catch((error) => {
-      console.warn("[tokens] no se pudieron volcar los usos:", error);
+      registrar("tokens.volcado_fallido", "warn", { motivo: motivo(error) });
     });
   }, INTERVALO_VOLCADO_MS);
   // No mantiene el proceso vivo solo por telemetría.
@@ -222,7 +223,7 @@ export async function registrarUso(id: string): Promise<void> {
   // vuelca en segundo plano sin bloquear la petición que lo ha disparado.
   if ((pendiente?.usos ?? 1) >= USOS_POR_VOLCADO) {
     void flushUsosTokens().catch((error) => {
-      console.warn("[tokens] no se pudieron volcar los usos:", error);
+      registrar("tokens.volcado_fallido", "warn", { motivo: motivo(error) });
     });
   }
 }

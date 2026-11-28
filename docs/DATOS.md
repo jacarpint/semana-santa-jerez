@@ -61,7 +61,7 @@ Snapshot del repositorio a 20/11/2026. Los números se obtienen de los módulos 
 | Cortes fijos declarados | 2 | `CORTES` |
 | Año de demostración | 2027 (Domingo de Ramos 21/03, Resurrección 28/03) | `DEMO_YEAR` en `src/lib/demo-clock.ts` |
 
-Los 23 pasos se reparten en 8 de tipo `cristo`, 4 `misterio` y 11 `palio`; el tipo `virgen` está definido en el modelo pero **no se usa** en el dataset actual.
+Los 79 pasos se reparten en 25 de tipo `cristo`, 22 `misterio` y 32 `palio`; el tipo `virgen` está definido en el modelo pero **no se usa** en el dataset actual.
 
 ---
 
@@ -677,9 +677,9 @@ Lista de afirmaciones que **no** deben aparecer en la web, en notas de prensa ni
 
 1. ❌ "Horarios oficiales de la Semana Santa de Jerez". Los horarios actuales son verosímiles, no oficiales.
 2. ❌ "Itinerarios oficiales". Los recorridos son aproximaciones sobre coordenadas reales, no los itinerarios aprobados.
-3. ❌ "Número de nazarenos/hermanos real". Las cifras son de ejemplo (4.420 nazarenos en total).
+3. ❌ "Número de nazarenos/hermanos real". Las cifras son de ejemplo (7.168 nazarenos y 16.078 hermanos en total).
 4. ❌ "Colaboración con el Consejo Local de Hermandades". No existe convenio.
-5. ❌ "Datos del Ayuntamiento de Jerez". Los cortes de tráfico son ficticios: solo se modela la carrera oficial.
+5. ❌ "Datos del Ayuntamiento de Jerez". Los servicios y zonas PMR proceden del KML municipal 2026, pero los cortes dinámicos son estimados y la carrera oficial se modela como corredor.
 6. ❌ "Los recorridos evitan todos los cortes reales". El grafo es parcial (45 nodos) y los cortes dinámicos se estiman con un radio de 130 m.
 7. ❌ "3D oficial de Jerez". La escena usa Google Photorealistic 3D Tiles (teselas de Google) y modelos propios; no es un levantamiento municipal.
 8. ❌ "Precisión GPS". En modo demo no hay GPS: las posiciones se interpolan entre hitos.

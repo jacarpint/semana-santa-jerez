@@ -6,6 +6,7 @@ import { getEstadoEnVivo } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
 import { DEMO_DAYS, dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
+import { registrar } from "@/lib/log";
 
 /**
  * API pública de posiciones (modo SIMULADO).
@@ -22,7 +23,7 @@ const DAY_IDS = new Set<string>(DEMO_DAYS.map((dia) => dia.id));
 
 /** Fallo del contrato: se registra el detalle y se responde 500 tipado. */
 function respuestaInvalida(detalle: string): NextResponse {
-  console.error(`[api/positions] respuesta_invalida: ${detalle}`);
+  registrar("api.positions.respuesta_invalida", "error", { detalle });
   return NextResponse.json(
     { error: "respuesta_invalida" },
     {

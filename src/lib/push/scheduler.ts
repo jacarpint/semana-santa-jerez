@@ -1,4 +1,5 @@
 import { enviarPendientes } from "./send";
+import { motivo, registrar } from "@/lib/log";
 
 let started = false;
 
@@ -12,7 +13,7 @@ export function iniciarScheduler(): void {
 
   const ejecutar = () => {
     void enviarPendientes().catch((error) => {
-      console.error("[push] error en el planificador:", error);
+      registrar("push.planificador.error", "error", { motivo: motivo(error) });
     });
   };
 

@@ -1,6 +1,7 @@
 import type { LatLng, ModoRuta, PasoRuta, RutaPlan } from "@/lib/types";
 import { distanceToSegmentM, pathLengthM } from "@/lib/geo";
 import type { MultiPolygonCoordinates } from "./closures";
+import { registrar } from "@/lib/log";
 
 interface ValhallaManeuver {
   instruction?: string;
@@ -164,7 +165,7 @@ export async function planificarRutaValhalla({
     if (!response.ok) {
       if (process.env.NODE_ENV !== "production") {
         const detalle = await response.text().catch(() => "");
-        console.warn("[valhalla] HTTP", response.status, detalle.slice(0, 200));
+        registrar("routing.valhalla.http_error", "warn", { status: response.status, detalle: detalle.slice(0, 200) });
       }
       return null;
     }

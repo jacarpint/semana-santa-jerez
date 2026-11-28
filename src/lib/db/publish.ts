@@ -12,6 +12,7 @@ import {
   normalizarControlesLegado,
   normalizarHorarioLegado,
 } from "@/lib/horario-legado";
+import { motivo, registrar } from "@/lib/log";
 
 const YEAR = 2027;
 
@@ -214,7 +215,7 @@ async function crearVersion({
     } catch (error) {
       // En un despliegue de solo lectura esto no debe impedir publicar: la app
       // ya lee el JSON. Solo avisamos por consola.
-      console.warn("No se pudo regenerar cofradias.ts:", error);
+      registrar("publicacion.regeneracion_ts_fallida", "warn", { motivo: motivo(error) });
       dataPath = null;
     }
   }

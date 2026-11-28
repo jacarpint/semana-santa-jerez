@@ -28,7 +28,7 @@ export default function AvisoLegalPage() {
           </div>
           <div>
             <dt className="label">Contacto</dt>
-            <dd>[EMAIL]</dd>
+            <dd>{process.env.CONTACT_EMAIL ?? "[EMAIL]"}</dd>
           </div>
           <div>
             <dt className="label">Alojamiento</dt>

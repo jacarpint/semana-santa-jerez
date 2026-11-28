@@ -7,6 +7,7 @@ import { cortesConTrazado } from "@/lib/data/streets";
 import { getAjustes } from "@/lib/db/ajustes";
 import { dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
+import { registrar } from "@/lib/log";
 
 /**
  * API pública de cortes de calle (simulados).
@@ -28,7 +29,7 @@ const DAY_IDS = new Set<string>([
 
 /** Fallo del contrato: se registra el detalle y se responde 500 tipado. */
 function respuestaInvalida(detalle: string): NextResponse {
-  console.error(`[api/closures] respuesta_invalida: ${detalle}`);
+  registrar("api.closures.respuesta_invalida", "error", { detalle });
   return NextResponse.json(
     { error: "respuesta_invalida" },
     {

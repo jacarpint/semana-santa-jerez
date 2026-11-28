@@ -315,7 +315,7 @@ export default async function GuiaPage() {
               icono: Bus,
               titulo: "Bus y taxi",
               texto:
-                "Los autobuses urbanos y la parada del Arenal acercan al centro; los taxis dejan en el perímetro.",
+                "No publicamos líneas ni horarios verificados para 2027: consúltalos en el Ayuntamiento de Jerez. Los taxis suelen dejar en el perímetro de la carrera oficial.",
             },
             {
               icono: TrainFront,

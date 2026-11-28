@@ -3,6 +3,7 @@ import { comprobarAccesoApi } from "@/lib/api/acceso";
 import { CofradiaDetalleSchema, CofradiasListadoSchema, validarRespuesta } from "@/lib/api/contracts";
 import { getCofradiaRuntime, getCofradiasRuntime, getRuntimeInfo } from "@/lib/data/runtime";
 import { getHorasDePaso } from "@/lib/simulator";
+import { registrar } from "@/lib/log";
 
 /**
  * API pública de hermandades.
@@ -22,7 +23,7 @@ const HEADERS = {
  * servir una forma distinta a la documentada.
  */
 function respuestaInvalida(contexto: string, detalle: string): NextResponse {
-  console.error(`[api/cofradias] respuesta_invalida (${contexto}): ${detalle}`);
+  registrar("api.cofradias.respuesta_invalida", "error", { contexto, detalle });
   return NextResponse.json({ error: "respuesta_invalida" }, { status: 500, headers: HEADERS });
 }
 

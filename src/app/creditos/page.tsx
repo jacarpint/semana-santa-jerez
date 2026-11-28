@@ -27,7 +27,15 @@ export default function CreditosPage() {
           Las fotografías se han reducido y convertido a WebP para que la aplicación funcione sin conexión y cargue rápido en el móvil. Esa conversión técnica no cambia su licencia. Pulsa en el nombre del autor para ver la ficha original en Wikimedia Commons, y en la licencia para leer sus términos.
         </p>
         <p className="mt-3">
-          Si eres autor de alguna imagen y prefieres que no se use, escríbenos y la retiramos. Los escudos y nombres de las hermandades siguen siendo provisionales y no implican ninguna relación con esta aplicación ciudadana.
+          Si eres autor de alguna imagen y prefieres que no se use, escríbenos a{" "}
+          {process.env.CONTACT_EMAIL ? (
+            <a className="text-gold-300 underline" href={`mailto:${process.env.CONTACT_EMAIL}`}>
+              {process.env.CONTACT_EMAIL}
+            </a>
+          ) : (
+            "la dirección de contacto indicada en el aviso legal"
+          )}{" "}
+          y la retiramos. Los escudos son blasones generados y los nombres de las hermandades se muestran con fines informativos, sin implicar relación ni autorización.
         </p>
       </div>
 

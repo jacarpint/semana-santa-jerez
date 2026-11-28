@@ -51,7 +51,8 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
     titulo: "Holy Week in Jerez, in brief",
     intro:
       "Jerez de la Frontera celebrates Holy Week with 46 brotherhoods, 79 floats and a route that turns the city centre into a river of candles. This short guide helps you understand what is happening and how to move around. Detailed schedules, the live map and the route planner are in Spanish, with simple names and symbols.",
-    fechas: "Holy Week 2027: 20–28 March · Palm Sunday to Easter Sunday",
+    fechas:
+      "Holy Week 2027: 20–28 March · 10 days including Saturday of Passion, Palm Sunday to Easter Sunday",
     bloques: [
       {
         titulo: "The carrera oficial",
@@ -134,7 +135,8 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
     titulo: "La Semaine Sainte à Jerez, en bref",
     intro:
       "Jerez de la Frontera célèbre la Semaine Sainte avec 46 confréries, 79 chars et un parcours qui transforme le centre-ville en un fleuve de cierges. Ce guide court vous aide à comprendre ce qui se passe et à vous déplacer. Les horaires détaillés, la carte en direct et le planificateur d’itinéraires sont en espagnol, avec des noms et des symboles simples.",
-    fechas: "Semaine Sainte 2027 : 20–28 mars · des Rameaux à Pâques",
+    fechas:
+      "Semaine Sainte 2027 : 20–28 mars · 10 journées dont le samedi de la Passion, des Rameaux à Pâques",
     bloques: [
       {
         titulo: "La carrera oficial",

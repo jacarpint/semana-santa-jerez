@@ -4,6 +4,7 @@ import { getNotificaciones } from "@/lib/notifications/engine";
 import { getWeather } from "@/lib/weather";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { ipDe, permitir } from "@/lib/rate-limit";
+import { registrar } from "@/lib/log";
 
 export const runtime = "nodejs";
 
@@ -66,7 +67,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!validado.ok) {
     // El motor es puro y el contrato está fijado: un fallo aquí es un bug, no
     // una petición mal formada. Se responde 500 y se deja rastro con la ruta.
-    console.error(`[api/notificaciones] respuesta_invalida: ${validado.detalle}`);
+    registrar("api.notificaciones.respuesta_invalida", "error", { detalle: validado.detalle });
     return NextResponse.json(
       { error: "respuesta_invalida" },
       { status: 500, headers: { "Cache-Control": "no-store" } },
