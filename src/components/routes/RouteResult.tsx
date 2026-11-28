@@ -35,15 +35,15 @@ export function RouteResult({
 }) {
   if (cargando) {
     return (
-      <section className="card space-y-3 p-5" aria-busy="true" aria-label="Calculando la ruta">
+      <section className="card space-y-4 p-5 sm:p-6" aria-busy="true" aria-label="Calculando la ruta">
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-8 w-2/3" />
-        <div className="grid grid-cols-3 gap-2 pt-1">
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
+        <Skeleton className="h-9 w-2/3" />
+        <div className="grid grid-cols-3 gap-3 pt-2">
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
         </div>
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-28 w-full" />
       </section>
     );
   }
@@ -63,16 +63,16 @@ export function RouteResult({
 
   return (
     <section className="card overflow-hidden p-0" aria-label="Resultado de la ruta">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/[0.07] px-5 py-4">
+      <div className="hairline flex flex-wrap items-start justify-between gap-4 px-5 py-5 sm:px-6">
         <div>
           <p className="eyebrow">Ruta calculada</p>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 font-display text-xl leading-tight text-cream">
+          <p className="display mt-1 flex flex-wrap items-center gap-2 text-2xl leading-tight text-cream sm:text-3xl">
             <span className="capitalize">Salida {horaSalida}</span>
-            <ArrowRight className="h-4 w-4 text-gold-300" aria-hidden />
+            <ArrowRight className="h-5 w-5 text-gold-300" aria-hidden />
             <span>{modo === "silla-ruedas" ? "Ruta accesible" : "A pie"}</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge tone={plan.proveedor === "local" ? "outline" : "green"}>
             {plan.proveedor === "ors"
               ? "ORS · callejero real"
@@ -87,29 +87,29 @@ export function RouteResult({
         </div>
       </div>
 
-      <dl className="grid grid-cols-3 gap-2 px-5 pt-4">
+      <dl className="grid gap-3 px-5 pt-5 sm:grid-cols-3 sm:px-6">
         {[
           { label: "Distancia", valor: fmtDistancia(plan.distanciaM), icono: Footprints },
           { label: "Duración", valor: fmtMinutos(plan.minutos), icono: Timer },
           { label: "Modo", valor: modo === "silla-ruedas" ? "Silla" : "Peatón", icono: modo === "silla-ruedas" ? Accessibility : PersonStanding },
-        ].map((dato) => {
+        ].map((dato, indice) => {
           const Icono = dato.icono;
           return (
-            <div key={dato.label} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5">
-              <dt className="flex items-center gap-1 text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-cream/40">
-                <Icono className="h-3 w-3" aria-hidden />
+            <div key={dato.label} className={cn("stat-tile p-5", indice === 2 && "flex flex-col justify-center")}>
+              <dt className="label flex items-center gap-2">
+                <Icono className="h-4 w-4 text-gold-300" aria-hidden />
                 {dato.label}
               </dt>
-              <dd className="mt-1 font-display text-xl tabular-nums text-cream">{dato.valor}</dd>
+              <dd className={cn("mt-2 font-sans font-semibold tabular-nums text-gold-200", indice === 2 ? "text-xl" : "text-3xl sm:text-4xl")}>{dato.valor}</dd>
             </div>
           );
         })}
       </dl>
 
       {plan.cruzaCortes && (
-        <div className="mx-5 mt-4 flex items-start gap-2.5 rounded-xl border border-red-400/25 bg-red-400/[0.07] px-3 py-2.5">
-          <CircleX className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden />
-          <p className="text-xs leading-relaxed text-cream/70">
+        <div className="mx-5 mt-5 flex items-start gap-3 rounded-2xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3.5 sm:mx-6">
+          <CircleX className="mt-0.5 h-5 w-5 shrink-0 text-red-300" aria-hidden />
+          <p className="text-body">
             <span className="font-semibold text-red-200">Sin alternativa limpia.</span> La ruta cruza una
             calle cortada en el momento de salida: extrema la precaución y sigue las indicaciones de la
             Policía Local.
@@ -118,7 +118,7 @@ export function RouteResult({
       )}
 
       {plan.avisos.length > 0 && (
-        <ul className="mx-5 mt-3 space-y-1.5">
+        <ul className="mx-5 mt-4 space-y-2 sm:mx-6">
           {plan.avisos
             .filter((aviso) => !(plan.cruzaCortes && aviso.includes("No hay alternativa")))
             .map((aviso) => {
@@ -127,14 +127,16 @@ export function RouteResult({
                 <li
                   key={aviso}
                   className={cn(
-                    "flex items-start gap-2 rounded-xl px-2.5 py-1.5 text-[0.6875rem] leading-relaxed",
-                    esAvisoFuerte ? "bg-orange-400/[0.07] text-cream/60" : "bg-white/[0.03] text-cream/55",
+                    "flex items-start gap-3 rounded-xl px-4 py-3 text-body",
+                    esAvisoFuerte
+                      ? "border border-orange-400/25 bg-orange-400/[0.07]"
+                      : "border border-white/[0.07] bg-white/[0.03]",
                   )}
                 >
                   {esAvisoFuerte ? (
-                    <Construction className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-300" aria-hidden />
+                    <Construction className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" aria-hidden />
                   ) : (
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
                   )}
                   {aviso}
                 </li>
@@ -144,24 +146,22 @@ export function RouteResult({
       )}
 
       {plan.pasos && plan.pasos.length > 0 && (
-        <div className="px-5 pt-4">
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-cream/40">
-            Indicaciones
-          </p>
-          <ol className="mt-2 space-y-1.5">
+        <div className="px-5 pt-6 sm:px-6">
+          <p className="label">Indicaciones</p>
+          <ol className="mt-3 space-y-2">
             {plan.pasos.slice(0, 8).map((paso, indice) => (
               <li
                 key={`${paso.instruccion}-${indice}`}
-                className="flex items-start gap-2 rounded-xl bg-white/[0.03] px-2.5 py-1.5 text-[0.6875rem] leading-relaxed text-cream/60"
+                className="flex items-start gap-3 rounded-xl bg-white/[0.03] px-4 py-3 text-body"
               >
-                <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-gold-400/15 text-[0.5625rem] font-semibold text-gold-200">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold-400/15 text-xs font-semibold text-gold-200">
                   {indice + 1}
                 </span>
                 <span className="min-w-0 flex-1">
                   {paso.instruccion}
-                  {paso.calle ? <span className="text-cream/35"> · {paso.calle}</span> : null}
+                  {paso.calle ? <span className="text-cream/90"> · {paso.calle}</span> : null}
                 </span>
-                <span className="shrink-0 tabular-nums text-cream/35">
+                <span className="shrink-0 tabular-nums text-cream/90">
                   {fmtDistancia(paso.distanciaM)}
                 </span>
               </li>
@@ -170,23 +170,21 @@ export function RouteResult({
         </div>
       )}
 
-      <div className="px-5 pb-5 pt-4">
-        <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-cream/40">
-          Pasa por {plan.calles.length} {plan.calles.length === 1 ? "calle" : "calles"}
-        </p>
-        <ol className="mt-2 flex flex-wrap gap-1.5">
+      <div className="px-5 pb-6 pt-6 sm:px-6">
+        <p className="label">Pasa por {plan.calles.length} {plan.calles.length === 1 ? "calle" : "calles"}</p>
+        <ol className="mt-3 flex flex-wrap gap-2">
           {plan.calles.map((calle, indice) => (
             <li key={`${calle}-${indice}`}>
-              <span className="chip max-w-full bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-normal text-cream/65">
-                <span className="tabular-nums text-cream/35">{indice + 1}.</span>
+              <span className="chip max-w-full bg-white/[0.04] px-3 py-1.5 text-sm font-normal text-cream/85">
+                <span className="tabular-nums text-cream/90">{indice + 1}.</span>
                 <span className="truncate">{calle}</span>
               </span>
             </li>
           ))}
         </ol>
 
-        <p className="mt-4 flex items-center gap-1.5 text-[0.625rem] leading-relaxed text-cream/30">
-          <RouteIcon className="h-3 w-3 shrink-0" aria-hidden />
+        <p className="text-small mt-5 flex items-start gap-2">
+          <RouteIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
           Calculado a las {horaSalida} con los cortes previstos. Tiempos estimados a paso normal entre la
           multitud; los horarios base son del programa oficial 2026.
         </p>
@@ -204,20 +202,20 @@ export function RouteModelCard({
   margenCorteMin?: number;
 }) {
   return (
-    <section className={cn("card p-5", className)} aria-label="Cómo se calculan los cortes">
+    <section className={cn("card p-5 sm:p-6", className)} aria-label="Cómo se calculan los cortes">
       <p className="eyebrow">Cómo se calcula</p>
-      <h2 className="mt-1 font-display text-lg text-cream">Dos tipos de corte, una sola ruta segura</h2>
-      <ul className="mt-3 space-y-2.5 text-[0.7188rem] leading-relaxed text-cream/55">
-        <li className="flex items-start gap-2.5">
-          <Construction className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden />
+      <h2 className="display mt-2 text-2xl text-cream">Dos tipos de corte, una sola ruta segura</h2>
+      <ul className="mt-5 space-y-4 text-body">
+        <li className="flex items-start gap-3">
+          <Construction className="mt-0.5 h-5 w-5 shrink-0 text-red-300" aria-hidden />
           <span>
             <span className="font-medium text-cream/85">Cortes fijos.</span> La carrera oficial (Plaza
             Aladro–Catedral) queda cortada toda la jornada, pero se puede cruzar por los pasos de
             peatones habilitados.
           </span>
         </li>
-        <li className="flex items-start gap-2.5">
-          <Siren className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" aria-hidden />
+        <li className="flex items-start gap-3">
+          <Siren className="mt-0.5 h-5 w-5 shrink-0 text-orange-300" aria-hidden />
           <span>
             <span className="font-medium text-cream/85">Cortes dinámicos.</span> Cada cortejo corta
             solo el tramo que ocupa: desde {margenCorteMin} min antes de que llegue su cabeza hasta{" "}
@@ -225,16 +223,16 @@ export function RouteModelCard({
             se desplaza.
           </span>
         </li>
-        <li className="flex items-start gap-2.5">
-          <Accessibility className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
+        <li className="flex items-start gap-3">
+          <Accessibility className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
           <span>
             <span className="font-medium text-cream/85">Silla de ruedas.</span> ORS usa su perfil
             <em> wheelchair</em> y Valhalla el modo silla: ambos evitan escalones, bordillos altos y
             pendientes fuertes. Si no hay alternativa, se avisa en el resultado.
           </span>
         </li>
-        <li className="flex items-start gap-2.5">
-          <RouteIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+        <li className="flex items-start gap-3">
+          <RouteIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" aria-hidden />
           <span>
             <span className="font-medium text-cream/85">Motor real.</span> Con <code>ORS_API_KEY</code> se
             usa ORS; sin clave se usa el servicio público de <strong>Valhalla</strong>. Ambos siguen el

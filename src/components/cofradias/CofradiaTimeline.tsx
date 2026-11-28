@@ -89,7 +89,7 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
   return (
     <div className="space-y-5">
       {cofradia.horario.estimado && (
-        <Badge tone="gold" className="text-[0.625rem]">
+        <Badge tone="gold" className="text-[0.75rem]">
           Carrera oficial estimada: el programa no publica estos controles
         </Badge>
       )}
@@ -110,18 +110,18 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
               />
             </span>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <p className="font-display text-2xl font-semibold leading-none tabular-nums text-gold-200">
+              <p className="font-sans text-2xl font-semibold leading-none tabular-nums text-gold-200">
                 {hito.hora}
               </p>
               <h3 className="text-sm font-semibold text-cream">{hito.titulo}</h3>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-cream/50">{hito.detalle}</p>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/80">{hito.detalle}</p>
           </li>
         ))}
       </ol>
 
       <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-        <p className="text-xs leading-relaxed text-cream/55">
+        <p className="text-[0.8125rem] leading-relaxed text-cream/80">
           El cortejo completo tarda alrededor de{" "}
           <span className="font-semibold text-gold-200">{fmtMinutos(duracionCortejo)}</span> en
           pasar de la cruz de guía al último paso por un mismo punto. La salida y la recogida
@@ -134,16 +134,16 @@ export function CofradiaTimeline({ cofradia }: { cofradia: Cofradia }) {
             { label: "Vuelta al templo", valor: fmtMinutos(vuelta) },
           ].map((tramo) => (
             <div key={tramo.label} className="rounded-xl bg-night-950/50 px-2 py-2">
-              <dt className="text-[0.5625rem] uppercase tracking-[0.14em] text-cream/35">
+              <dt className="text-[0.75rem] uppercase tracking-[0.14em] text-cream/90">
                 {tramo.label}
               </dt>
-              <dd className="mt-0.5 text-xs font-medium tabular-nums text-cream/80">
+              <dd className="mt-0.5 text-[0.8125rem] font-medium tabular-nums text-cream/80">
                 {tramo.valor}
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-[0.625rem] leading-relaxed text-cream/60">
+        <p className="mt-3 text-[0.75rem] leading-relaxed text-cream/85">
           Duración total en la calle: {fmtMinutos(total)}.
         </p>
       </div>

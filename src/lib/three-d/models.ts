@@ -34,22 +34,32 @@ const AUTOR_DEMO = "Equipo Carrera Oficial · Jerez";
 
 /**
  * Modelos de MakerWorld incorporados con autorización expresa de sus autores.
- * Los GLB son versiones decimadas de los STL originales, generadas con
- * `scripts/3d/convertir-modelos.py` desde los archivos de `public/models/`.
+ * La figura del nazareno es una versión decimada del STL original, generada con
+ * `scripts/3d/convertir-modelos.py`. Los pasos se modelan a escala real con
+ * `scripts/3d/generar-pasos.py`, porque el ZIP del paso solo traía la caja del
+ * anda (sin imagen, palio ni candelería).
  */
-export const MODELO_PASO_MAKERWORLD: ModeloPaso = {
-  url: "/models/paso-lite.glb",
-  escala: 1,
-  autor: "PP3D (MakerWorld)",
-  licencia: "Uso autorizado por el autor",
-  demo: true,
-};
-
 export const MODELO_NAZARENO_MAKERWORLD: ModeloPaso = {
   url: "/models/nazareno-lite.glb",
   escala: 1,
   autor: "Chris Raider (MakerWorld)",
   licencia: "Uso autorizado por el autor",
+  demo: true,
+};
+
+export const MODELO_PASO_PALIO: ModeloPaso = {
+  url: "/models/paso-palio.glb",
+  escala: 1,
+  autor: AUTOR_DEMO,
+  licencia: "CC0-1.0",
+  demo: true,
+};
+
+export const MODELO_PASO_CRISTO_PROPIO: ModeloPaso = {
+  url: "/models/paso-cristo.glb",
+  escala: 1,
+  autor: AUTOR_DEMO,
+  licencia: "CC0-1.0",
   demo: true,
 };
 

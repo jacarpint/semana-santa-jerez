@@ -73,7 +73,7 @@ describe("búsqueda global", () => {
   });
 
   it("encuentra páginas por título y palabras clave", () => {
-    expect(buscarPaginas("pasaporte")[0].pagina.href).toBe("/pasaporte");
+    expect(buscarPaginas("programa")[0].pagina.href).toBe("/programa");
     expect(buscarPaginas("silla de ruedas").some((r) => r.pagina.href === "/rutas")).toBe(true);
     expect(buscarPaginas("xyz-no-existe")).toEqual([]);
   });

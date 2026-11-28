@@ -7,12 +7,8 @@ import {
   Church,
   Compass,
   Eye,
-  Footprints,
   Landmark,
-  Lightbulb,
   MapPinned,
-  MapPin,
-  Sparkles,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -66,7 +62,7 @@ const TIPO_LABEL: Record<TipoPunto, string> = {
 };
 
 const FILTROS: { id: FiltroAforo; label: string }[] = [
-  { id: "todos", label: "Todos los puntos" },
+  { id: "todos", label: "Todos" },
   { id: "bajo", label: "Aforo bajo" },
   { id: "medio", label: "Aforo medio" },
   { id: "alto", label: "Aforo alto" },
@@ -84,7 +80,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="scroll-x" role="group" aria-label="Filtrar puntos por aforo">
+        <div className="scroll-x gap-1.5" role="group" aria-label="Filtrar puntos por aforo">
           {FILTROS.map((filtro) => (
             <button
               key={filtro.id}
@@ -92,92 +88,52 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               onClick={() => setAforo(filtro.id)}
               aria-pressed={aforo === filtro.id}
               className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs transition",
+                "shrink-0 rounded-full border px-3 py-1.5 text-[0.8125rem] transition",
                 aforo === filtro.id
                   ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                  : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+                  : "border-white/10 bg-white/[0.03] text-cream/80 hover:text-cream",
               )}
             >
               {filtro.label}
             </button>
           ))}
         </div>
-        <p className="text-[0.6875rem] text-cream/45" aria-live="polite">
-          {filtrados.length} {filtrados.length === 1 ? "punto" : "puntos"} para ver el paso
+        <p className="text-[0.8125rem] text-cream/60" aria-live="polite">
+          {filtrados.length} {filtrados.length === 1 ? "punto" : "puntos"}
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {filtrados.map(({ recomendado, punto, cofradias }) => {
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {filtrados.map(({ recomendado, punto }) => {
           const aforoInfo = AFORO_INFO[recomendado.aforo];
           const Icono = TIPO_ICONO[punto.tipo];
           return (
-            <article
-              key={recomendado.id}
-              className="card flex flex-col gap-3 p-5"
-            >
-              <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-gold-300 ring-1 ring-white/10">
-                  <Icono className="h-5 w-5" aria-hidden />
+            <article key={recomendado.id} className="card flex flex-col p-4">
+              <div className="flex items-start gap-2.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-400/10 text-gold-300 ring-1 ring-inset ring-gold-400/15">
+                  <Icono className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-xl leading-tight text-cream">
+                  <h3 className="font-display text-lg leading-tight text-cream">
                     {punto.nombre}
                   </h3>
-                  <p className="mt-0.5 text-[0.6875rem] uppercase tracking-[0.14em] text-cream/35">
+                  <p className="mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-cream/55">
                     {TIPO_LABEL[punto.tipo]}
                   </p>
                 </div>
-                <Badge tone={aforoInfo.tone} className="shrink-0">
+                <Badge tone={aforoInfo.tone} className="shrink-0 px-2 py-0.5 text-[0.6875rem]">
                   {aforoInfo.label}
                 </Badge>
               </div>
 
-              <p className="text-sm leading-relaxed text-cream/55">{punto.descripcion}</p>
+              <p className="mt-2.5 line-clamp-3 text-[0.8125rem] leading-relaxed text-cream/75">
+                {recomendado.porque}
+              </p>
 
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-gold-300/80">
-                  <Sparkles className="h-3 w-3" aria-hidden />
-                  Por qué merece la pena
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-cream/60">{recomendado.porque}</p>
-              </div>
-
-              <div className="rounded-xl border border-gold-400/15 bg-gold-400/[0.05] p-3">
-                <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-gold-200/90">
-                  <Lightbulb className="h-3 w-3" aria-hidden />
-                  Consejo de calle
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-cream/60">{recomendado.consejo}</p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 text-[0.6875rem] text-cream/35">
-                  <Footprints className="h-3 w-3" aria-hidden />
-                  Pasan:
-                </span>
-                {cofradias.map((cofradia) => (
-                  <Link
-                    key={cofradia.slug}
-                    href={`/cofradias/${cofradia.slug}`}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[0.6875rem] text-cream/60 transition hover:border-gold-400/30 hover:text-gold-200"
-                  >
-                    {cofradia.nombreCorto}
-                  </Link>
-                ))}
-                {cofradias.length === 0 && (
-                  <span className="text-[0.6875rem] text-cream/35">varias hermandades</span>
-                )}
-              </div>
-
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-                <p className="flex items-center gap-1 text-[0.6875rem] text-cream/40">
-                  <MapPin className="h-3 w-3" aria-hidden />
-                  {aforoInfo.description}
-                </p>
+              <div className="mt-auto flex items-center justify-end gap-2 border-t border-white/[0.06] pt-3">
                 <Link
                   href={`/mapa?point=${punto.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-gold-300/85 transition hover:text-gold-200"
+                  className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
                 >
                   <MapPinned className="h-3.5 w-3.5" aria-hidden />
                   Ver en el mapa

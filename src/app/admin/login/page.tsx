@@ -19,47 +19,43 @@ export default async function AdminLoginPage({ searchParams }: PageProps) {
       : null;
 
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Card className="p-6">
+    <div className="mx-auto max-w-md py-10">
+      <Card className="p-6 sm:p-8">
         <p className="eyebrow flex items-center gap-2">
           <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
           Administración
         </p>
-        <h1 className="mt-2 font-display text-3xl text-cream">Acceso al panel</h1>
-        <p className="mt-2 text-sm leading-relaxed text-cream/55">
+        <h1 className="mt-3 font-display text-4xl leading-tight text-cream">Acceso al panel</h1>
+        <p className="mt-3 text-body">
           Un único administrador puede editar horarios, controles, cortejo e itinerario y publicar
           una nueva versión.
         </p>
 
-        <form action={loginAction} className="mt-6 space-y-4">
+        <form action={loginAction} className="mt-8 space-y-5">
           <label className="block">
-            <span className="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-              Email
-            </span>
+            <span className="label mb-2 block">Email</span>
             <input
               type="email"
               name="email"
               autoComplete="username"
               defaultValue={process.env.ADMIN_EMAIL ?? "admin@carrera-oficial.local"}
               required
-              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-cream outline-none focus:border-gold-400/50"
+              className="field"
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-              Contraseña
-            </span>
+            <span className="label mb-2 block">Contraseña</span>
             <input
               type="password"
               name="password"
               autoComplete="current-password"
               required
-              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-cream outline-none focus:border-gold-400/50"
+              className="field"
             />
           </label>
 
           {error && (
-            <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-200">
+            <p className="surface border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">
               Email o contraseña incorrectos.
             </p>
           )}
@@ -70,9 +66,9 @@ export default async function AdminLoginPage({ searchParams }: PageProps) {
         </form>
 
         {devHint && (
-          <p className="mt-4 rounded-xl border border-gold-400/20 bg-gold-400/[0.06] px-3 py-2 text-[0.6875rem] leading-relaxed text-cream/55">
+          <p className="surface mt-6 border-gold-400/20 bg-gold-400/[0.06] px-4 py-3 text-sm leading-relaxed text-cream/75">
             Modo desarrollo: no hay <code>ADMIN_PASSWORD_HASH</code>. La contraseña por defecto es{" "}
-            <strong className="text-gold-200">{devHint}</strong>. Configura las variables antes de
+            <strong className="font-semibold text-gold-200">{devHint}</strong>. Configura las variables antes de
             desplegar.
           </p>
         )}

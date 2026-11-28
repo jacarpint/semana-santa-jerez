@@ -195,7 +195,7 @@ export function FichaBolsillo({
               <dt className="text-[10pt] font-semibold uppercase tracking-[0.08em] text-night-950/65">
                 {dato.etiqueta}
               </dt>
-              <dd className="mt-0.5 font-display text-[15pt] font-semibold leading-none tabular-nums text-night-950">
+              <dd className="mt-0.5 font-sans text-[15pt] font-semibold leading-none tabular-nums text-night-950">
                 {dato.hora}
               </dd>
             </div>

@@ -132,7 +132,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   // tabIndex, algunos navegadores no lo transfieren y el
                   // siguiente Tab vuelve a la cabecera.
                   tabIndex={-1}
-                  className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-24 focus:outline-none sm:px-6 lg:px-8 lg:pb-16"
+                  className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-[5.25rem] focus:outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-28"
                 >
                   <OfflineNotice />
                   {children}

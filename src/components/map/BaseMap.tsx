@@ -282,7 +282,9 @@ export default function BaseMap({
   center,
   zoom,
   minZoom = 13,
-  maxZoom = 19,
+  // Hasta 21: hace falta acercarse para ver los modelos del cortejo en la vista
+  // 3D. MapLibre sobrescala las teselas vectoriales sin pedir niveles extra.
+  maxZoom = 21,
   styleIndex,
   onStyleFallback,
   onStyleReady,
@@ -491,7 +493,7 @@ export default function BaseMap({
       >
         {errorInicio && (
           <div className="grid h-full w-full place-items-center bg-night-900 p-6 text-center">
-            <p className="max-w-sm text-sm leading-relaxed text-cream/70">{errorInicio}</p>
+            <p className="max-w-sm text-sm leading-relaxed text-cream/90">{errorInicio}</p>
           </div>
         )}
       </div>

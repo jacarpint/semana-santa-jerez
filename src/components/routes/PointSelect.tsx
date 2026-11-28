@@ -60,8 +60,8 @@ export function PointSelect({
 
   return (
     <div className="relative" ref={contenedorRef}>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <label htmlFor={`${idLista}-buscador`} className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={`${idLista}-buscador`} className="label flex items-center gap-2">
           {icono}
           {etiqueta}
         </label>
@@ -70,41 +70,41 @@ export function PointSelect({
           onClick={onElegirEnMapa}
           aria-pressed={eligiendoEnMapa}
           className={cn(
-            "focus-ring inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.625rem] font-medium transition",
+            "focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition",
             eligiendoEnMapa
               ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-              : "border-white/10 bg-white/[0.03] text-cream/50 hover:text-cream",
+              : "border-white/15 bg-white/[0.04] text-cream/90 hover:text-cream",
           )}
         >
-          <MapPin className="h-3 w-3" aria-hidden />
+          <MapPin className="h-4 w-4" aria-hidden />
           {eligiendoEnMapa ? "Toca el mapa…" : "Elegir en el mapa"}
         </button>
       </div>
 
       {valor ? (
-        <div className="flex items-center gap-2 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-3 py-2">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold-400/20 text-gold-200">
-            <MapPin className="h-3.5 w-3.5" aria-hidden />
+        <div className="mb-2 flex items-center gap-3 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-3 py-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-400/20 text-gold-200">
+            <MapPin className="h-4 w-4" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-cream">{valor.nombre}</p>
-            <p className="text-[0.625rem] text-cream/40">
+            <p className="truncate text-base font-medium text-cream">{valor.nombre}</p>
+            <p className="text-small">
               {valor.tipo === "catalogo" ? "Punto del catálogo" : valor.referencia ? `Junto a ${valor.referencia}` : "Punto elegido en el mapa"}
             </p>
           </div>
           <button
             type="button"
             onClick={onLimpiar}
-            className="focus-ring rounded-full p-1 text-cream/40 transition hover:bg-white/10 hover:text-cream"
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/90 transition hover:bg-white/10 hover:text-cream"
             aria-label={`Quitar el ${etiqueta.toLowerCase()}`}
           >
-            <X className="h-3.5 w-3.5" aria-hidden />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
       ) : null}
 
       <div className="relative mt-1.5">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cream/35" aria-hidden />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-300" aria-hidden />
         <input
           id={`${idLista}-buscador`}
           type="text"
@@ -125,7 +125,7 @@ export function PointSelect({
             if (event.key === "Escape") setAbierto(false);
           }}
           placeholder={valor ? "Cambiar por otro punto…" : "Buscar plaza, templo, servicio…"}
-          className="field pl-9 text-sm"
+          className="field pl-11 text-base"
           role="combobox"
           aria-expanded={abierto}
           aria-controls={idLista}
@@ -138,10 +138,10 @@ export function PointSelect({
             id={idLista}
             role="listbox"
             aria-label={`Resultados de ${etiqueta.toLowerCase()}`}
-            className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-y-auto rounded-2xl border border-white/12 bg-night-900/98 p-1.5 shadow-2xl shadow-black/60 backdrop-blur-xl"
+            className="surface-strong absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto p-2 shadow-2xl shadow-black/60"
           >
             {filtrados.length === 0 ? (
-              <li className="px-3 py-3 text-xs text-cream/45">No hay puntos que coincidan. Prueba con otra palabra.</li>
+              <li className="text-small px-3 py-3">No hay puntos que coincidan. Prueba con otra palabra.</li>
             ) : (
               filtrados.map((punto) => (
                 <li key={punto.id} role="option" aria-selected={false}>
@@ -153,15 +153,15 @@ export function PointSelect({
                       setConsulta("");
                       setAbierto(false);
                     }}
-                    className="focus-ring block w-full rounded-xl px-2.5 py-2 text-left transition hover:bg-white/[0.06]"
+                    className="focus-ring block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06]"
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm text-cream/90">{punto.nombre}</span>
-                      <span className="shrink-0 rounded-full border border-white/10 px-1.5 py-0.5 text-[0.5625rem] uppercase tracking-wide text-cream/40">
+                      <span className="truncate text-base text-cream/90">{punto.nombre}</span>
+                      <span className="chip shrink-0 text-xs uppercase tracking-wide text-cream/90">
                         {TIPO_ETIQUETA[punto.tipo]}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[0.6875rem] text-cream/40">{punto.descripcion}</span>
+                    <span className="text-small mt-0.5 block truncate">{punto.descripcion}</span>
                   </button>
                 </li>
               ))

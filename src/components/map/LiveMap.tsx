@@ -220,6 +220,8 @@ export default function LiveMap({
   /** Ref para que la instalación de capas no dependa del estado de la vista. */
   const vista3dRef = useRef(vista3d);
   vista3dRef.current = vista3d;
+  /** Los modelos GLB ya están cargados y sustituyen a las huellas extruidas. */
+  const modelosListosRef = useRef(false);
 
   const onSeleccionarRef = useRef(onSeleccionarCofradia);
   onSeleccionarRef.current = onSeleccionarCofradia;
@@ -496,7 +498,7 @@ export default function LiveMap({
         type: "fill-extrusion",
         source: IDS.cortejo3d,
         minzoom: 14.5,
-        layout: { visibility: vista3dRef.current ? "visible" : "none" },
+        layout: { visibility: "none" },
         paint: {
           "fill-extrusion-height": ["coalesce", ["get", "altura"], 1.8],
           "fill-extrusion-base": ["coalesce", ["get", "base"], 0],
@@ -653,8 +655,14 @@ export default function LiveMap({
     if (map.getLayer(IDS.edificios3d)) {
       map.setLayoutProperty(IDS.edificios3d, "visibility", activa ? "visible" : "none");
     }
+    // En 3D los nazarenos y los pasos son modelos reales (capa `modelos-3d-cortejos`).
+    // Las huellas extruidas se quedan solo como respaldo hasta que cargan los GLB.
     if (map.getLayer(CORTEJO_3D_LAYER)) {
-      map.setLayoutProperty(CORTEJO_3D_LAYER, "visibility", activa ? "visible" : "none");
+      map.setLayoutProperty(
+        CORTEJO_3D_LAYER,
+        "visibility",
+        activa && !modelosListosRef.current ? "visible" : "none",
+      );
     }
     // En 3D la línea del itinerario no debe tapar las figuras del cortejo.
     if (map.getLayer("recorridos-linea")) {
@@ -1007,6 +1015,10 @@ export default function LiveMap({
     now,
     activo: vista3d,
     visible: capas.cortejo,
+    onListo: () => {
+      modelosListosRef.current = true;
+      if (mapa && vista3dRef.current) aplicarVista3d(mapa, true);
+    },
   });
 
   /* ------------------------------------------------------------------ */
@@ -1020,7 +1032,8 @@ export default function LiveMap({
         center={CENTRO_JEREZ}
         zoom={ZOOM_INICIAL}
         minZoom={14}
-        maxZoom={19}
+        // Hasta 21 para poder acercarse a ver los modelos del cortejo en 3D.
+        maxZoom={21}
         styleIndex={estiloIndex}
         onStyleFallback={onCambiarEstilo}
         onStyleReady={alEstiloListo}
@@ -1031,7 +1044,7 @@ export default function LiveMap({
         <div className="pointer-events-none absolute inset-x-3 bottom-28 z-10 flex justify-center lg:bottom-10">
           <p
             role="status"
-            className="rounded-full border border-amber-400/30 bg-night-900/95 px-3 py-1.5 text-center text-[0.6875rem] text-amber-200 shadow-lg shadow-black/40"
+            className="surface-strong rounded-full border-amber-400/30 px-4 py-2.5 text-center text-sm text-amber-200 shadow-lg shadow-black/50"
           >
             Este mapa base no incluye edificios. Cambia a «Noche cofrade» u OpenFreeMap en «Capas».
           </p>

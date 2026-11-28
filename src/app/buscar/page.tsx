@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Church, Search as SearchIcon, Sparkles } from "lucide-react";
-import { Badge, Card, EmptyState } from "@/components/ui";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge, Card, EmptyState, HeroFoto } from "@/components/ui";
 import { getDay } from "@/lib/demo-clock";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { resumirCofradias } from "@/lib/data/resumen";
@@ -24,7 +23,7 @@ const SUGERENCIAS = [
   "La Angustias",
   "Madrugada",
   "Catedral",
-  "Pasaporte",
+  "Programa",
   "Accesible",
   "Arenal",
 ];
@@ -41,19 +40,21 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-8">
-      <PageHeader
+      <HeroFoto
+        fotoId="cirios"
         eyebrow="Buscar en la app"
-        title={consulta ? `Resultados para «${consulta}»` : "¿Qué estás buscando?"}
-        description="Busca por nombre de hermandad, templo, paso, día o página. No hace falta poner tildes."
+        titulo={consulta ? `Resultados para «${consulta}»` : "¿Qué estás buscando?"}
+        descripcion="Busca por nombre de hermandad, templo, paso, día o página. No hace falta poner tildes."
+        compacta
       />
 
-      <form action="/buscar" method="get" role="search" className="flex flex-wrap gap-2">
+      <form action="/buscar" method="get" role="search" className="surface-strong flex flex-wrap gap-3 p-4 sm:p-5">
         <label htmlFor="q" className="sr-only">
           Buscar hermandades o páginas
         </label>
         <div className="relative min-w-[16rem] flex-1">
           <SearchIcon
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/40"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/90"
             aria-hidden
           />
           <input
@@ -62,7 +63,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             type="search"
             defaultValue={consulta}
             maxLength={80}
-            placeholder="Ej.: Angustias, Catedral, Pasaporte…"
+            placeholder="Ej.: Angustias, Catedral, Madrugada…"
             className="field pl-11 text-base"
           />
         </div>
@@ -100,19 +101,19 @@ export default async function BuscarPage({ searchParams }: PageProps) {
           <div className="grid gap-3 sm:grid-cols-3">
             <Card className="p-4">
               <p className="eyebrow">Hermandades</p>
-              <p className="mt-1 text-sm leading-relaxed text-cream/60">
+              <p className="mt-1 text-body text-cream/90">
                 Por nombre, templo, día o nombre de un paso.
               </p>
             </Card>
             <Card className="p-4">
               <p className="eyebrow">Páginas</p>
-              <p className="mt-1 text-sm leading-relaxed text-cream/60">
+              <p className="mt-1 text-body text-cream/90">
                 Mapa, plan, rutas, accesibilidad, API y mucho más.
               </p>
             </Card>
             <Card className="p-4">
               <p className="eyebrow">Sin tildes</p>
-              <p className="mt-1 text-sm leading-relaxed text-cream/60">
+              <p className="mt-1 text-body text-cream/90">
                 «coronacion» encuentra La Coronación.
               </p>
             </Card>
@@ -131,13 +132,13 @@ export default async function BuscarPage({ searchParams }: PageProps) {
         />
       ) : (
         <div className="space-y-8">
-          <p className="text-sm text-cream/55" role="status">
+          <p className="text-sm text-cream/80" role="status">
             {total} {total === 1 ? "resultado" : "resultados"}
           </p>
 
           {cofradias.length > 0 && (
             <section aria-labelledby="resultados-hermandades" className="space-y-3">
-              <h2 id="resultados-hermandades" className="font-display text-2xl text-cream">
+              <h2 id="resultados-hermandades" className="section-title">
                 Hermandades
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -157,16 +158,16 @@ export default async function BuscarPage({ searchParams }: PageProps) {
                           </span>
                           <Badge tone="outline">{getDay(cofradia.dia).nombreCorto}</Badge>
                         </span>
-                        <span className="mt-0.5 block text-xs text-cream/50">
+                        <span className="mt-0.5 block text-[0.8125rem] text-cream/80">
                           {cofradia.templo}
                         </span>
                         {cofradia.pasosNombres.length > 0 && (
-                          <span className="mt-1 block truncate text-[0.6875rem] text-cream/40">
+                          <span className="mt-1 block truncate text-[0.8125rem] text-cream/90">
                             {cofradia.pasosNombres.join(" · ")}
                           </span>
                         )}
                       </span>
-                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-cream/30" aria-hidden />
+                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-cream/85" aria-hidden />
                     </Link>
                   </li>
                 ))}
@@ -176,7 +177,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
           {paginas.length > 0 && (
             <section aria-labelledby="resultados-paginas" className="space-y-3">
-              <h2 id="resultados-paginas" className="font-display text-2xl text-cream">
+              <h2 id="resultados-paginas" className="section-title">
                 Páginas
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -193,11 +194,11 @@ export default async function BuscarPage({ searchParams }: PageProps) {
                         <span className="block font-display text-lg text-cream">
                           {pagina.titulo}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-cream/50">
+                        <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-cream/80">
                           {pagina.descripcion}
                         </span>
                       </span>
-                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-cream/30" aria-hidden />
+                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-cream/85" aria-hidden />
                     </Link>
                   </li>
                 ))}

@@ -50,35 +50,35 @@ export function CofradiaLegend({
         aria-expanded={abierta}
         aria-controls="leyenda-cofradias"
         className={cn(
-          "focus-ring flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-[0.6875rem] font-medium shadow-lg shadow-black/40 backdrop-blur transition",
+          "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-lg shadow-black/40 backdrop-blur transition",
           abierta
             ? "border-gold-400/50 bg-night-900/95 text-gold-200"
-            : "border-white/10 bg-night-900/90 text-cream/75 hover:text-cream",
+            : "border-white/15 bg-night-900/95 text-cream/90 hover:text-cream",
         )}
       >
-        <ListFilter className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+        <ListFilter className="h-4 w-4 text-gold-300" aria-hidden />
         Leyenda
-        <span className="tabular-nums text-cream/60">{cofradias.length}</span>
+        <span className="tabular-nums text-cream/85">{cofradias.length}</span>
         <ChevronDown className={cn("h-3 w-3 transition", abierta && "rotate-180")} aria-hidden />
       </button>
 
       {abierta && (
         <div
           id="leyenda-cofradias"
-          className="mt-2 max-h-[min(46dvh,280px)] w-52 overflow-y-auto rounded-2xl border border-white/10 bg-night-900/95 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl"
+          className="surface-strong mt-2 max-h-[min(46dvh,300px)] w-60 overflow-y-auto rounded-2xl p-2.5 shadow-2xl shadow-black/60"
         >
-          <div className="mb-1 flex items-center justify-between px-1 py-0.5">
+          <div className="mb-2 flex items-center justify-between px-1 py-1">
             <p className="eyebrow">Cofradías del día</p>
             <button
               type="button"
               onClick={() => setAbierta(false)}
-              className="focus-ring rounded-full p-1 text-cream/50 transition hover:text-cream"
+              className="focus-ring grid h-10 w-10 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
               aria-label="Cerrar la leyenda"
             >
-              <X className="h-3.5 w-3.5" aria-hidden />
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {cofradias.map((cofradia) => {
               const visible = !ocultas.includes(cofradia.id);
               return (
@@ -88,21 +88,21 @@ export function CofradiaLegend({
                     onClick={() => onToggle(cofradia.id)}
                     aria-pressed={visible}
                     className={cn(
-                      "focus-ring flex min-h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left transition hover:bg-white/5",
-                      visible ? "text-cream" : "text-cream/40",
+                      "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]",
+                      visible ? "text-cream" : "text-cream/70",
                     )}
                   >
                     <span
                       className={cn(
-                        "h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/10",
+                        "h-3 w-3 shrink-0 rounded-full ring-2 ring-white/10",
                         !visible && "opacity-30",
                       )}
                       style={{ backgroundColor: colorRutaMapa(cofradia) }}
                       aria-hidden
                     />
-                    <span className="min-w-0 flex-1 truncate text-xs">{cofradia.nombreCorto}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm">{cofradia.nombreCorto}</span>
                     {visible ? (
-                      <Eye className="h-3.5 w-3.5 shrink-0 text-gold-300/80" aria-hidden />
+                      <Eye className="h-3.5 w-3.5 shrink-0 text-gold-300/95" aria-hidden />
                     ) : (
                       <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     )}

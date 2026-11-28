@@ -35,18 +35,18 @@ export function CofradiaQuickCard({
 }) {
   const { cofradia, estado } = vivo;
   const enLaCalle = estado !== "antes" && estado !== "recogida";
-  const accion = "focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-2 text-[0.6875rem] text-cream/80 transition hover:border-gold-400/40";
+  const accion = "focus-ring inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2 text-sm text-cream/90 transition hover:border-gold-400/45";
 
   return (
     <article
       className={cn(
-        "shrink-0 overflow-hidden rounded-xl border border-white/12 bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-transparent",
+        "surface-strong shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent",
         className,
       )}
     >
-      <header className="flex items-center gap-2 p-2.5 pb-2">
+      <header className="flex items-center gap-3 p-4 pb-3">
         <span
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl"
           style={{
             backgroundColor: `${cofradia.colores.tunica}30`,
             border: `1px solid ${cofradia.colores.acento}77`,
@@ -56,8 +56,8 @@ export function CofradiaQuickCard({
           {cofradia.emblema}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-lg leading-tight text-cream">{cofradia.nombreCorto}</h2>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.625rem] text-cream/70">
+          <h2 className="truncate font-display text-xl leading-tight text-cream">{cofradia.nombreCorto}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-cream/90">
             <StatusDot estado={estado} />
             <span className="tabular-nums">{getCuentaAtras(vivo)}</span>
           </div>
@@ -65,40 +65,40 @@ export function CofradiaQuickCard({
         <button
           type="button"
           onClick={onCerrar}
-          className="focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-full text-cream/50 transition hover:bg-white/5 hover:text-cream"
+          className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
           aria-label="Quitar la selección de la cofradía"
         >
-          <X className="h-3.5 w-3.5" aria-hidden />
+          <X className="h-4 w-4" aria-hidden />
         </button>
       </header>
 
-      <div className="px-2.5">
+      <div className="px-4">
         <Progress
           value={vivo.progreso}
           label={`Progreso de ${cofradia.nombreCorto}`}
           tone={estado === "en-carrera" ? "gold" : "plum"}
         />
-        <p className="mt-1 text-[0.625rem] text-cream/60">
+        <p className="text-small mt-2">
           {Math.round(vivo.progreso * 100)} % del recorrido
           {vivo.posicion ? " · posición simulada" : ""}
         </p>
       </div>
 
-      <dl className="mt-2 grid grid-cols-4 gap-1 px-2.5">
+      <dl className="mt-4 grid grid-cols-4 gap-1.5 px-4">
         {[
           { label: "Cruz", valor: cofradia.horario.salida },
           { label: "Último", valor: cofradia.horario.salidaUltimoPaso },
           { label: "Recogida", valor: cofradia.horario.recogidaCruz },
           { label: "Encierro", valor: cofradia.horario.encierro },
         ].map((dato) => (
-          <div key={dato.label} className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-1.5 py-1">
-            <dt className="truncate text-[0.5625rem] uppercase tracking-[0.06em] text-cream/55">{dato.label}</dt>
-            <dd className="mt-0.5 font-display text-sm tabular-nums leading-none text-cream">{dato.valor}</dd>
+          <div key={dato.label} className="stat-tile px-2 py-2">
+            <dt className="label truncate text-[0.65rem]">{dato.label}</dt>
+            <dd className="mt-1 font-sans text-base tabular-nums leading-none text-cream">{dato.valor}</dd>
           </div>
         ))}
       </dl>
 
-      <ul className="mt-2 space-y-1 px-2.5 text-[0.6875rem] leading-snug text-cream/70">
+      <ul className="text-body mt-4 space-y-2 px-4">
         <li className="flex items-center gap-1.5">
           <Church className="h-3.5 w-3.5 shrink-0 text-plum-300" aria-hidden />
           <span className="truncate">{cofradia.templo}</span>
@@ -116,14 +116,14 @@ export function CofradiaQuickCard({
         </li>
       </ul>
 
-      <div className="mt-2 border-t border-white/[0.06] p-2">
+      <div className="hairline mt-4 p-4">
         <button
           type="button"
           onClick={onSeguir}
           aria-pressed={siguiendo}
           disabled={!vivo.posicion}
           className={cn(
-            "focus-ring inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40",
+            "focus-ring inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40",
             siguiendo
               ? "bg-gold-400 text-night-950 hover:bg-gold-300"
               : "border border-gold-400/40 bg-gold-400/10 text-gold-100 hover:bg-gold-400/20",
@@ -132,15 +132,15 @@ export function CofradiaQuickCard({
           <Compass className="h-3.5 w-3.5" aria-hidden />
           {siguiendo ? "Siguiendo la cruz de guía" : "Seguir la cruz de guía"}
         </button>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+        <div className="mt-2 grid grid-cols-3 gap-2">
           <button type="button" onClick={onVerRecorrido} className={accion}>
-            <Route className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden /> Recorrido
+            <Route className="h-4 w-4 shrink-0 text-gold-300" aria-hidden /> Recorrido
           </button>
           <Link href={`/3d?cofradia=${cofradia.slug}`} className={accion}>
-            <Boxes className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden /> 3D
+            <Boxes className="h-4 w-4 shrink-0 text-gold-300" aria-hidden /> 3D
           </Link>
           <Link href={`/cofradias/${cofradia.slug}`} className={accion}>
-            Ficha <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            Ficha <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </div>

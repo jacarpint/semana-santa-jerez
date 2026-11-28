@@ -84,14 +84,14 @@ export function getCuentaAtras(vivo: CofradiaEnVivo): string {
 /** Orden de días para agrupar listados. */
 export const TONO_STYLES: Record<TonoEstado, { chip: string; dot: string; text: string }> = {
   pendiente: {
-    chip: "bg-white/5 text-cream/70 ring-white/10",
+    chip: "bg-white/[0.07] text-cream/75 ring-white/15",
     dot: "bg-cream/40",
-    text: "text-cream/70",
+    text: "text-cream/75",
   },
   activa: {
-    chip: "bg-gold-400/15 text-gold-300 ring-gold-400/30",
+    chip: "bg-gold-400/15 text-gold-200 ring-gold-400/30",
     dot: "bg-gold-400",
-    text: "text-gold-300",
+    text: "text-gold-200",
   },
   carrera: {
     chip: "bg-wine/25 text-red-200 ring-red-400/30",
@@ -99,8 +99,8 @@ export const TONO_STYLES: Record<TonoEstado, { chip: string; dot: string; text: 
     text: "text-red-200",
   },
   finalizada: {
-    chip: "bg-white/5 text-cream/40 ring-white/5",
-    dot: "bg-cream/20",
-    text: "text-cream/40",
+    chip: "bg-white/[0.06] text-cream/70 ring-white/15",
+    dot: "bg-cream/40",
+    text: "text-cream/70",
   },
 };

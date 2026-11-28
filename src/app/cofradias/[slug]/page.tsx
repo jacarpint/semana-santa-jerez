@@ -120,17 +120,17 @@ export default async function CofradiaPage({ params }: PageProps) {
                       <Badge tone={TONO_PASO[paso.tipo]}>
                         {TIPO_PASO[paso.tipo].label}
                       </Badge>
-                      <span className="text-[0.6875rem] text-cream/40">
+                      <span className="text-[0.8125rem] text-cream/90">
                         {paso.autor}{paso.año > 0 ? ` · ${paso.año}` : ""}
                       </span>
                     </div>
                     <h3 className="mt-2 font-display text-xl font-semibold leading-tight text-cream">
                       {paso.nombre}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-cream/55">
+                    <p className="mt-2 text-sm leading-relaxed text-cream/80">
                       {paso.descripcion}
                     </p>
-                    <p className="mt-3 text-[0.6875rem] leading-relaxed text-cream/35">
+                    <p className="mt-3 text-[0.8125rem] leading-relaxed text-cream/90">
                       {TIPO_PASO[paso.tipo].descripcion}
                     </p>
                   </div>
@@ -150,8 +150,8 @@ export default async function CofradiaPage({ params }: PageProps) {
             <h2 className="mt-2 font-display text-2xl text-cream">
               {cofradia.nombreCorto}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-cream/60">{cofradia.historia}</p>
-            <p className="mt-3 border-t border-white/[0.06] pt-3 text-[0.6875rem] leading-relaxed text-cream/40">
+            <p className="mt-2 text-sm leading-relaxed text-cream/85">{cofradia.historia}</p>
+            <p className="mt-3 border-t border-white/[0.06] pt-3 text-[0.8125rem] leading-relaxed text-cream/90">
               Sede canónica: {cofradia.templo}. El templo aparece en el mapa como punto de interés.
             </p>
           </Card>
@@ -175,7 +175,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                     style={{ backgroundColor: cofradia.colores.acento }}
                     aria-hidden
                   />
-                  <p className="text-sm leading-relaxed text-cream/60">{curiosidad}</p>
+                  <p className="text-sm leading-relaxed text-cream/85">{curiosidad}</p>
                 </li>
               ))}
             </ul>
@@ -186,8 +186,8 @@ export default async function CofradiaPage({ params }: PageProps) {
               <Compass className="h-3.5 w-3.5" aria-hidden />
               Dónde verla
             </p>
-            <ul className="mt-3 space-y-3">
-              {recomendados.map((recomendado) => {
+            <ul className="mt-3 space-y-2.5">
+              {recomendados.slice(0, 4).map((recomendado) => {
                 const punto = getPoint(recomendado.pointId);
                 const aforo = AFORO_INFO[recomendado.aforo];
                 return (
@@ -197,19 +197,19 @@ export default async function CofradiaPage({ params }: PageProps) {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="flex items-center gap-1.5 text-sm font-medium text-cream">
-                        <MapPin className="h-3.5 w-3.5 text-gold-300/70" aria-hidden />
+                        <MapPin className="h-3.5 w-3.5 text-gold-300/90" aria-hidden />
                         {punto.nombre}
                       </p>
-                      <Badge tone={aforo.tone} className="py-0 text-[0.625rem]">
+                      <Badge tone={aforo.tone} className="py-0 text-[0.6875rem]">
                         {aforo.label}
                       </Badge>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-cream/55">
+                    <p className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-cream/70">
                       {recomendado.porque}
                     </p>
                     <Link
                       href={`/mapa?point=${punto.id}`}
-                      className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300/85 transition hover:text-gold-200"
+                      className="mt-1.5 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-gold-300/95 transition hover:text-gold-200"
                     >
                       Ver en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
                     </Link>
@@ -217,48 +217,27 @@ export default async function CofradiaPage({ params }: PageProps) {
                 );
               })}
               {recomendados.length === 0 && (
-                <li className="text-sm text-cream/50">
+                <li className="text-sm text-cream/70">
                   Esta hermandad aún no tiene puntos recomendados en la demostración.
                 </li>
               )}
             </ul>
             <Link
               href="/guia#puntos"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-gold-300 transition hover:text-gold-200"
+              className="mt-4 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
             >
               Ver todos los puntos recomendados <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </section>
 
-          <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-cream/70">
-              <MapPinned className="h-3.5 w-3.5 text-gold-300/70" aria-hidden />
-              Templo de salida
-            </p>
-            <p className="mt-1 text-sm text-cream">{cofradia.templo}</p>
-            <p className="mt-1 text-xs leading-relaxed text-cream/45">
-              La cruz de guía sale de aquí a las {cofradia.horario.salida} y el último paso lo
-              hace a las {cofradia.horario.salidaUltimoPaso}. La cruz regresa a las{" "}
-              {cofradia.horario.recogidaCruz} y el último paso entra a las{" "}
-              {cofradia.horario.encierro}. En el mapa puedes seguir el recorrido completo.
-            </p>
-            <Link
-              href={`/mapa?cofradia=${cofradia.slug}`}
-              className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300/85 transition hover:text-gold-200"
-            >
-              Ver el recorrido en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
-            </Link>
-          </section>
-
           <section className="rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-gold-200">
+            <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-gold-200">
               <Lightbulb className="h-3.5 w-3.5" aria-hidden />
               Consejo de calle
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-cream/60">
-              El cortejo tarda varios minutos en pasar completo. Si quieres ver los dos pasos con
-              calma, colócate en un punto amplio y espera a que pase la cola: el final del cortejo
-              suele ir menos apretado y se ve mejor.
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/80">
+              El cortejo tarda varios minutos en pasar completo. Colócate en un punto amplio y espera
+              a que pase la cola: el final suele ir menos apretado y se ve mejor.
             </p>
           </section>
         </aside>
@@ -288,12 +267,12 @@ export default async function CofradiaPage({ params }: PageProps) {
                   <span className="block truncate font-display text-lg text-cream group-hover:text-gold-200">
                     {otra.nombreCorto}
                   </span>
-                  <span className="block truncate text-xs text-cream/45">
+                  <span className="block truncate text-[0.8125rem] text-cream/90">
                     {otra.templo} · {otra.horario.salida}
                   </span>
                 </span>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0 text-cream/30 transition group-hover:text-gold-300"
+                  className="h-4 w-4 shrink-0 text-cream/85 transition group-hover:text-gold-300"
                   aria-hidden
                 />
               </Link>
@@ -305,7 +284,7 @@ export default async function CofradiaPage({ params }: PageProps) {
       <div className="space-y-4">
         <DemoNotice />
         <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-cream/55">
+          <p className="text-sm text-cream/80">
             ¿Quieres seguir la procesión sobre el mapa y calcular cómo llegar sin cortes?
           </p>
           <div className="flex flex-wrap gap-2">

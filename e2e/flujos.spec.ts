@@ -51,12 +51,15 @@ test("el modo calle se activa y persiste", async ({ page }) => {
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-ahorro", "1");
-  await expect(
-    page.getByRole("button", { name: /Modo calle activo/ }),
-  ).toBeVisible();
+
+  // La preferencia sigue puesta y se puede volver a apagar desde el reloj.
+  await page.getByRole("button", { name: /Abrir el reloj de la Semana Santa/ }).click();
+  await expect(dialogo.getByRole("switch", { name: "Modo calle" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
 
   // Limpieza para no dejar la preferencia fijada.
-  await page.getByRole("button", { name: /Abrir el reloj de la Semana Santa/ }).click();
   await dialogo.getByRole("switch", { name: "Modo calle" }).click();
   expect(await page.evaluate(() => localStorage.getItem("carrera-oficial:ahorro:v1"))).toBe("auto");
 });
@@ -115,34 +118,27 @@ test("el planificador calcula la ruta y respeta el modo silla de ruedas", async 
   await expect(resultado.getByText("Ruta accesible")).toBeVisible();
 });
 
-test("el menú «Herramientas» de escritorio abre funciones secundarias agrupadas", async ({ page }) => {
+test("el menú «Más» de escritorio abre las secciones secundarias agrupadas", async ({ page }) => {
   await page.goto("/");
-  const menu = page.locator("header nav").getByRole("button", { name: "Herramientas" });
+  const menu = page.locator("header nav").getByRole("button", { name: "Más" });
   await menu.click();
-  const desplegable = page.locator("#nav-mas-escritorio");
-  await expect(desplegable.getByRole("link", { name: "Mi calle" })).toBeVisible();
-  await expect(desplegable.getByRole("link", { name: "Carteles y QR" })).toBeVisible();
-  await expect(desplegable.getByRole("link", { name: "Texto grande y contraste" })).toBeVisible();
-  await desplegable.getByRole("link", { name: "Mi calle" }).click();
-  await expect(page).toHaveURL(/\/calle$/);
+  const desplegable = page.locator("#menu-mas");
+  await expect(desplegable.getByRole("link", { name: "Rutas sin cortes" })).toBeVisible();
+  await expect(desplegable.getByRole("link", { name: "Guía práctica" })).toBeVisible();
+  await expect(desplegable.getByRole("link", { name: "Créditos y licencias" })).toBeVisible();
+  await desplegable.getByRole("link", { name: "Rutas sin cortes" }).click();
+  await expect(page).toHaveURL(/\/rutas$/);
 });
 
-test("el menú «Herramientas» móvil da acceso al modo calle, al reloj y a la accesibilidad", async ({ page }) => {
+test("el menú «Más» móvil lleva a accesibilidad y abre el reloj", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Herramientas" }).click();
-  const hoja = page.locator("#nav-mas-movil");
+  await page.getByRole("button", { name: "Más secciones" }).click();
+  const hoja = page.locator("#menu-mas-movil");
   await expect(hoja.getByRole("link", { name: "Accesibilidad" })).toBeVisible();
-  await expect(hoja.getByRole("switch", { name: "Modo calle" })).toBeVisible();
-  await hoja.getByRole("button", { name: "Reloj" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Reloj de la Semana Santa" }),
-  ).toBeVisible();
-});
-
-test("el modo kiosco permite ajustar el día y la hora", async ({ page }) => {
-  await page.goto("/kiosco");
-  await page.getByRole("button", { name: "Ajustar día y hora" }).click();
+  await expect(hoja.getByRole("link", { name: "Programa de mano" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Abrir el reloj/i }).first().click();
   await expect(
     page.getByRole("dialog", { name: "Reloj de la Semana Santa" }),
   ).toBeVisible();

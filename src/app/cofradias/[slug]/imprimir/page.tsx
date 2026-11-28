@@ -66,7 +66,7 @@ export default async function FichaImprimiblePage({ params }: PageProps) {
 
       <FichaBolsillo cofradia={cofradia} fechaImpresion={fechaImpresion} />
 
-      <p className="no-print text-center text-[0.6875rem] text-cream/40">
+      <p className="no-print text-center text-[0.8125rem] text-cream/90">
         La ficha está pensada para una sola hoja A4. Para guardar en PDF, elige «Guardar como PDF»
         en el diálogo de impresión.
       </p>

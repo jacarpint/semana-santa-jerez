@@ -38,11 +38,11 @@ test("pulsar la etiqueta de un cortejo abre su ficha", async ({ page }) => {
 test("el mapa permite alternar entre ruta pendiente y ruta completa", async ({ page }) => {
   await page.goto("/mapa");
 
-  const completa = page.getByRole("button", { name: "Pendiente: ver la ruta completa" });
+  const completa = page.getByRole("button", { name: "Ver la ruta completa" });
   await expect(completa).toHaveAttribute("aria-pressed", "false");
   await completa.click();
   await expect(
-    page.getByRole("button", { name: "Completa: ver solo la ruta pendiente" }),
+    page.getByRole("button", { name: "Ver solo la ruta pendiente" }),
   ).toHaveAttribute("aria-pressed", "true");
 });
 

@@ -1,0 +1,145 @@
+# Diseño · Noche de cirios editorial
+
+Guía visual y de implementación del rediseño aplicado a todas las rutas de Carrera Oficial. Se puede leer desde la propia app en `/docs/DISENO.md`.
+
+## Principios
+
+1. **Legible en la calle.** Cuerpo de texto ≥ 15 px en móvil, secundario ≥ 14 px, etiquetas ≥ 12 px. Ningún texto importante por debajo del 70 % de opacidad sobre el fondo oscuro. Todos los botones y enlaces táctiles tienen al menos 44 px de alto.
+2. **Una acción principal por pantalla.** El resto de acciones son secundarias o se agrupan en `Herramientas`.
+3. **Fotografía con sentido.** La imagen acompaña y da contexto; nunca sustituye a un dato. Siempre lleva crédito visible y se identifica como ilustración.
+4. **Datos por encima de la decoración.** El degradado de las fotos existe para que el texto se lea, no al revés.
+5. **Coherencia.** Se cambia el sistema, no cada página: los mismos tokens, componentes y ritmo en las ~40 rutas, incluido el panel de administración.
+
+## Tokens
+
+Definidos en `src/app/globals.css` bajo `@theme`:
+
+| Grupo | Tokens | Uso |
+|---|---|---|
+| Fondo | `night-950` … `night-600` | Superficies nocturnas cálidas (`#090610` → `#312248`) |
+| Acento | `plum-*`, `wine` | Identidad cofrade y estados |
+| Oro | `gold-500` … `gold-200` | Acciones, eyebrow, datos protagonistas |
+| Texto | `cream` | Crema de papel (`#f8f2e8`) |
+| Tipografía | `font-display` (Cormorant Garamond), `font-sans` (Manrope) | Títulos editoriales / texto de interfaz |
+| Radio | `radius-4xl` | Tarjetas grandes y heroes |
+
+No se han cambiado los nombres de los tokens: cambiaron los valores. Los componentes heredan el nuevo aspecto sin reescribir su lógica.
+
+## Componentes compartidos
+
+| Clase / componente | Para qué |
+|---|---|
+| `.card`, `.card-hover`, `.surface`, `.surface-strong`, `.glass` | Superficies y agrupaciones |
+| `.stat-tile` | Cifras compactas |
+| `.eyebrow`, `.label`, `.display`, `.section-title` | Jerarquía tipográfica |
+| `.text-lead`, `.text-body`, `.text-small`, `.text-muted` | Texto de lectura |
+| `.btn-primary`, `.btn-outline`, `.btn-ghost` | Acciones (mínimo 44 px) |
+| `.chip`, `.field`, `.focus-ring` | Controles |
+| `.photo-frame`, `.photo-hero`, `.photo-credit` | Fotografía con degradado de lectura |
+| `HeroFoto` (`src/components/ui/HeroFoto.tsx`) | Cabecera de página con foto, título, descripción y una acción principal |
+| `FotoEditorial`, `CreditoFoto` (`src/components/ui/Foto.tsx`) | Imagen optimizada con blur-up y atribución |
+
+`HeroFoto` usa `next/image` con `fill`, `sizes="100vw"`, `placeholder="blur"` y prioridad. Todas las fotos son locales (`public/fotos`), así que funcionan sin red y no dependen de claves ni de hotlinking.
+
+## Fotografía y licencias
+
+- Origen: **Wikimedia Commons**, licencias **CC BY-SA 4.0 / 3.0** verificadas archivo por archivo mediante la API de Commons.
+- Autoría mayoritaria: **El Pantera**; una imagen de **PEPE GADEIRAS**.
+- Proceso reproducible: `node scripts/diseno/descargar-fotos.mjs` descarga las miniaturas, comprueba la licencia, convierte a WebP (máx. 1600 px, calidad 80), genera el blur placeholder y reescribe `src/lib/data/fotos.ts`.
+- Manifiesto: `src/lib/data/fotos.ts` contiene `src`, `alt`, `autor`, `licencia`, `licenciaUrl`, `pagina` y `blurDataURL` de cada foto.
+- Atribución: visible en cada imagen y centralizada en **`/creditos`**, enlazada desde el pie. La conversión a WebP es una modificación técnica y no cambia la licencia.
+- Uso: las fotos son **ilustraciones de ambiente de la Semana Santa de Jerez**. No documentan horarios, recorridos ni resultados de 2027 y no implican relación con las hermandades.
+
+Si se retira una foto, hay que quitarla de la selección en `scripts/diseno/descargar-fotos.mjs`, volver a ejecutar el script y regenerar `/creditos` (que lee el manifiesto automáticamente).
+
+## Accesibilidad y preferencias
+
+- `prefers-reduced-motion` y el modo ahorro (`data-ahorro="1"`) desactivan animaciones y fondos decorativos.
+- Texto grande (`data-texto="grande"`) y alto contraste (`data-contraste="1"`) se aplican antes del primer pintado desde `src/lib/display-prefs.ts`. En alto contraste, cualquier texto atenuado pasa a blanco o a oro claro.
+- Objetivo: WCAG 2.2 AA. Verificación con axe en E2E y Lighthouse en móvil y escritorio.
+
+## Arquitectura de información
+
+La app se organiza en **cuatro destinos y un menú**. Todo lo que no ayuda a seguir
+la Semana Santa en la calle vive en `Más` (una sola entrada, agrupada por
+intención) o en el pie.
+
+| Nivel | Rutas | Para qué |
+|---|---|---|
+| Navegación principal | `/`, `/mapa`, `/cofradias`, `/plan` | Ver qué pasa, dónde, quién sale y guardar tu semana |
+| Buscador | `/buscar` (`Ctrl/Cmd+K`) | Llegar a una hermandad o a una página en dos toques |
+| Menú «Más» | `/rutas`, `/programa`, `/guia`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, entender la calle, leer en otro idioma |
+| Pie | `/api`, `/creditos`, navegación secundaria | Datos abiertos y transparencia |
+| Panel | `/admin/*` | Edición y publicación (no es público) |
+
+Reglas que se derivan de esto:
+
+1. **La barra inferior solo existe en móvil.** En escritorio la cabecera ya ofrece
+   los mismos cuatro destinos; duplicarlos era ruido.
+2. **Un héroe compacto por página.** `HeroFoto` con `compacta` en todas las
+   páginas interiores: el contenido empieza a la vista en un móvil de 390 px.
+3. **Las cifras van en Manrope.** La serif editorial (Cormorant) confunde los
+   dígitos a tamaños grandes (`1` se lee como `I`, `0` como `O`): cualquier dato
+   numérico usa `.kpi` o `font-sans tabular-nums`.
+4. **Nada por debajo del 70 % de opacidad si es información.** Los textos
+   atenuados son solo decorativos o de apoyo.
+5. **Las funciones retiradas dejan redirección permanente** (`next.config.ts`)
+   para no romper enlaces compartidos, QR impresos ni marcadores.
+
+### Rutas retiradas
+
+`/pasaporte`, `/qr`, `/kiosco`, `/3d`, `/3d/ar`, `/calle`, `/cerca`,
+`/reportes`, `/familia`, `/facil`, `/llegar`, `/kml` y `/docs/*` se retiraron en
+la simplificación. Sus enlaces siguen funcionando con redirección 308 a la
+sección equivalente (plan, programa, mapa, buscar, guía, accesible o API).
+
+## Verificación visual
+
+Con la app arrancada (`npm run dev` o `npm start`):
+
+```bash
+node scripts/diseno/captura.mjs --full / /cofradias   # capturas rápidas (escritorio y móvil)
+node scripts/diseno/auditar-todo.mjs                  # barrido de todas las rutas + errores de consola
+node scripts/diseno/captura-estados.mjs               # menús abiertos, reloj y 404
+node scripts/diseno/capturas-readme.mjs               # regenera docs/capturas para el README
+```
+
+Las capturas quedan en `.tmp/vista` y `.tmp/auditoria`. El informe JSON del
+barrido recoge código de estado, tiempo y errores de JavaScript de cada ruta.
+
+## Modelos 3D del mapa
+
+La vista 3D vive en `/mapa` y coloca el cortejo con modelos glTF reales desde
+`src/components/map/useModelos3D.ts`:
+
+| Pieza | Archivo | Escala | Notas |
+|---|---|---|---|
+| Nazareno | `public/models/nazareno-lite.glb` | 2,55 m | STL de MakerWorld decimado (14 999 caras) y fusionado en una geometría |
+| Paso de palio | `public/models/paso-palio.glb` | 3,72 m | Anda, varales, candelería, imagen con manto y resplandor, techo y bambalinas |
+| Paso de Cristo | `public/models/paso-cristo.glb` | 3,76 m | Cruz, potencia, imagen y candeleros |
+
+Cada cortejo cuelga de un **ancla** que lleva la conversión metros → mercator una
+sola vez; dentro, cada figura se sitúa en metros con una traslación y un giro.
+
+Tres cosas que no hay que romper:
+
+1. **Precisión.** La matriz de proyección de MapLibre tiene magnitudes de ~1e7 y
+   las coordenadas mercator de ~0,5. Si la GPU las multiplica en float32 la
+   geometría sale deformada (figuras planas y estiradas). Cada ancla se
+   precalcula en JavaScript como `proyección × ancla` (float64) y la cámara se
+   deja en identidad. Con `InstancedMesh` el problema reaparece: por eso los
+   nazarenos se clonan en lugar de instanciarse.
+2. **Ejes.** El glTF es Y arriba y el mercator Z arriba: dentro del ancla se
+   gira 90° sobre X.
+3. **Geometría.** El GLB del nazareno llega en varias mallas y el STL no es
+   watertight: hay que fusionar (`mergeGeometries`) y usar `DoubleSide`.
+
+Los modelos se regeneran con `python scripts/3d/convertir-modelos.py`.
+
+## Cómo extender el sistema
+
+1. Usa los componentes/clases de arriba en lugar de crear estilos nuevos.
+2. Si hace falta una foto nueva, añádela al script de descarga con su licencia verificada y regenera el manifiesto.
+3. Mantén una sola acción principal y el crédito de la foto visible.
+4. Comprueba el resultado en 390 px y 1440 px, con texto grande y con alto contraste.
+5. Antes de cerrar: `npm run typecheck`, `npm test`, `npm run build`, E2E y Lighthouse.

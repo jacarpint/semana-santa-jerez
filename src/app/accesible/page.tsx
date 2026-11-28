@@ -9,8 +9,7 @@ import {
   SquareParking,
   Toilet,
 } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge, Card, HeroFoto } from "@/components/ui";
 import { AjustesLectura } from "@/components/shell/AjustesLectura";
 import {
   ASEOS_ADAPTADOS,
@@ -32,7 +31,7 @@ function EnlaceMapa({ punto }: { punto: Punto }) {
   return (
     <Link
       href={`/mapa?point=${punto.id}`}
-      className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gold-300 transition hover:text-gold-200"
+      className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
     >
       <MapPinned className="h-3 w-3" aria-hidden />
       Ver en el mapa
@@ -57,7 +56,7 @@ function TarjetaPunto({
         </span>
         <div className="min-w-0">
           <p className="font-display text-lg leading-snug text-cream">{punto.nombre}</p>
-          <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-cream/55">
+          <p className="mt-0.5 text-body text-cream/90">
             {detalle ?? punto.descripcion.replace(/^[^·]+·\s*/, "")}
           </p>
         </div>
@@ -72,37 +71,38 @@ function TarjetaPunto({
 export default function AccesiblePage() {
   return (
     <div className="space-y-10">
-      <PageHeader
-        eyebrow="Accesibilidad · Semana Santa de Jerez"
-        title="Semana Santa accesible"
-        description="Zonas reservadas para personas con movilidad reducida, aparcamientos adaptados, aseos con cabina PMR y pasos de peatones para cruzar la carrera oficial. Datos del mapa municipal de 2026: confirma siempre la ubicación y disponibilidad con el Ayuntamiento."
-        actions={
+      <HeroFoto
+        fotoId="consuelo"
+        eyebrow="Accesibilidad · Jerez"
+        titulo="Semana Santa accesible"
+        descripcion="Zonas reservadas para personas con movilidad reducida, aparcamientos adaptados, aseos con cabina PMR y pasos de peatones para cruzar la carrera oficial. Datos del mapa municipal de 2026: confirma siempre la ubicación y disponibilidad con el Ayuntamiento."
+        compacta
+        acciones={
           <>
-            <Badge tone="gold">Datos municipales 2026</Badge>
-            <Link href="/rutas?modo=silla-ruedas" className="btn-outline">
+            <Link href="/rutas?modo=silla-ruedas" className="btn-primary">
               <RouteIcon className="h-4 w-4" aria-hidden />
               Planificador en silla
             </Link>
+            <Badge tone="outline">Datos municipales 2026</Badge>
           </>
         }
       />
 
-      {/* Un solo punto de entrada para las cuatro formas de hacer la semana más cómoda. */}
-      <nav aria-label="Opciones de accesibilidad" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Un solo punto de entrada para las formas de hacer la semana más cómoda. */}
+      <nav aria-label="Opciones de accesibilidad" className="grid gap-2 sm:grid-cols-3">
         {[
           { href: "#ajustes-lectura", label: "Ajustes de lectura", texto: "Texto grande y alto contraste." },
-          { href: "/facil", label: "Lectura fácil", texto: "Explicación con frases cortas y voz." },
-          { href: "/familia", label: "Guía para peques", texto: "Consejos y juego para ir con niños." },
           { href: "/rutas?modo=silla-ruedas", label: "Ruta en silla", texto: "Itinerarios sin escalones." },
+          { href: "/guia", label: "Guía práctica", texto: "Consejos, puntos y glosario." },
         ].map((opcion) => (
           <Link key={opcion.href} href={opcion.href} className="card card-hover p-4">
-            <span className="block font-display text-lg text-cream">{opcion.label}</span>
-            <span className="mt-1 block text-xs leading-relaxed text-cream/50">{opcion.texto}</span>
+            <span className="block display text-lg text-cream">{opcion.label}</span>
+            <span className="mt-1 block text-body">{opcion.texto}</span>
           </Link>
         ))}
       </nav>
 
-      <div className="flex items-start gap-2 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-100">
+      <div className="flex items-start gap-2 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-[0.8125rem] leading-relaxed text-amber-100">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <span>
           Son puntos de referencia del mapa municipal de 2026, no una reserva ni una plaza
@@ -113,32 +113,25 @@ export default function AccesiblePage() {
 
       <section aria-labelledby="ajustes-lectura" className="space-y-3">
         <div>
-          <h2 id="ajustes-lectura" className="font-display text-2xl text-cream">
+          <h2 id="ajustes-lectura" className="section-title">
             Ajustes de lectura
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/60">
+          <p className="mt-1 max-w-3xl text-body text-cream/90">
             Aumenta el texto o sube el contraste en toda la app. Se guarda en este dispositivo y
-            también está disponible desde «Herramientas».
+            también está disponible desde el reloj, en la cabecera.
           </p>
         </div>
         <div className="max-w-2xl">
           <AjustesLectura />
-          <p className="mt-3 text-sm text-cream/65">
-            Si prefieres una explicación con frases cortas, entra en{" "}
-            <Link href="/facil" className="font-medium text-gold-300 underline underline-offset-2">
-              la guía en lectura fácil
-            </Link>
-            .
-          </p>
         </div>
       </section>
 
       <section aria-labelledby="zonas-pmr" className="space-y-4">
         <div>
-          <h2 id="zonas-pmr" className="font-display text-2xl text-cream">
+          <h2 id="zonas-pmr" className="section-title">
             Zonas reservadas PMR
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/55">
+          <p className="mt-1 max-w-3xl text-body text-cream/90">
             Espacios reservados para personas con movilidad reducida. Si vas a usarlos, lleva tu
             tarjeta y respeta la señalización; no son plazas de uso general.
           </p>
@@ -152,12 +145,12 @@ export default function AccesiblePage() {
 
       <section aria-labelledby="aparcamientos" className="space-y-4">
         <div>
-          <h2 id="aparcamientos" className="font-display text-2xl text-cream">
+          <h2 id="aparcamientos" className="section-title">
             Aparcamientos adaptados
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/55">
+          <p className="mt-1 max-w-3xl text-body text-cream/90">
             Plazas de estacionamiento reservadas en el entorno del centro. El mapa municipal de 2026
-            recoge <strong className="text-cream/80">{TOTAL_PLAZAS_ESTACIONAMIENTO} plazas</strong>{" "}
+            recoge <strong className="stat-tile inline-block px-3 py-1 font-display text-lg text-cream">{TOTAL_PLAZAS_ESTACIONAMIENTO} plazas</strong>{" "}
             repartidas en varias calles y plazas, además de una zona para vehículos colectivos.
           </p>
         </div>
@@ -178,10 +171,10 @@ export default function AccesiblePage() {
 
       <section aria-labelledby="aseos" className="space-y-4">
         <div>
-          <h2 id="aseos" className="font-display text-2xl text-cream">
+          <h2 id="aseos" className="section-title">
             Aseos con cabina adaptada
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/55">
+          <p className="mt-1 max-w-3xl text-body text-cream/90">
             Aseos públicos del dispositivo municipal que incluyen cabina PMR. No son baños
             permanentes: pueden retirarse o cambiar de sitio según el día.
           </p>
@@ -195,10 +188,10 @@ export default function AccesiblePage() {
 
       <section aria-labelledby="pasos" className="space-y-4">
         <div>
-          <h2 id="pasos" className="font-display text-2xl text-cream">
+          <h2 id="pasos" className="section-title">
             Pasos de peatones para cruzar la carrera oficial
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/55">
+          <p className="mt-1 max-w-3xl text-body text-cream/90">
             La carrera oficial permanece cortada durante toda la jornada. Cruza solo por estos
             pasos habilitados y espera la indicación de los agentes o del personal de la
             hermandad.
@@ -213,7 +206,7 @@ export default function AccesiblePage() {
                 </span>
                 <div>
                   <p className="font-display text-lg leading-snug text-cream">{punto.nombre}</p>
-                  <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-cream/55">
+                  <p className="mt-0.5 text-body text-cream/90">
                     {punto.descripcion.replace(/^paso de peatones\s*·?\s*/i, "")}
                   </p>
                 </div>
@@ -233,13 +226,13 @@ export default function AccesiblePage() {
           </span>
           <div>
             <p className="font-display text-lg text-cream">Rutas sin escalones</p>
-            <p className="mt-1 max-w-xl text-xs leading-relaxed text-cream/60">
+            <p className="mt-1 max-w-xl text-[0.8125rem] leading-relaxed text-cream/85">
               El planificador usa el perfil de silla de ruedas de ORS o Valhalla y evita
               escalones, bordillos altos y pendientes fuertes cuando hay alternativa.
             </p>
           </div>
         </div>
-        <Link href="/rutas?modo=silla-ruedas" className="btn-primary text-xs">
+        <Link href="/rutas?modo=silla-ruedas" className="btn-primary text-[0.8125rem]">
           <RouteIcon className="h-3.5 w-3.5" aria-hidden />
           Calcular ruta accesible
         </Link>

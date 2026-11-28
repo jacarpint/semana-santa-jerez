@@ -24,9 +24,9 @@ export function ClosureList({
 
   if (cortes.length === 0) {
     return (
-      <div className={cn("rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-4", className)}>
-        <p className="text-sm font-medium text-emerald-200">Ningún corte activo ahora mismo</p>
-        <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/45">
+      <div className={cn("surface border-emerald-400/25 bg-emerald-400/[0.06] p-5", className)}>
+        <p className="text-base font-semibold text-emerald-200">Ningún corte activo ahora mismo</p>
+        <p className="text-body mt-2">
           Las calles están libres. Abre el reloj para ver los cortes de la próxima hora.
         </p>
         <BotonAbrirReloj className="mt-3" />
@@ -36,12 +36,12 @@ export function ClosureList({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <p className="text-[0.6875rem] text-cream/45">
+      <p className="text-small">
         {cortes.length} {cortes.length === 1 ? "calle cortada" : "cortes activos"} ·{" "}
         {dinamicos.length} por paso de cofradías
       </p>
 
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {[...fijos, ...dinamicos].map((corte) => {
           const esFijo = corte.fijo === true;
           return (
@@ -51,31 +51,31 @@ export function ClosureList({
                 onClick={() => onCentrar?.(corte)}
                 disabled={!onCentrar}
                 className={cn(
-                  "focus-ring w-full rounded-2xl border p-3 text-left transition",
+                  "focus-ring stat-tile min-h-16 w-full p-4 text-left transition",
                   esFijo
-                    ? "border-red-400/20 bg-red-400/[0.05]"
-                    : "border-orange-400/20 bg-orange-400/[0.05]",
-                  onCentrar && "hover:border-white/20 hover:bg-white/[0.06]",
+                    ? "border-red-400/25 bg-red-400/[0.06]"
+                    : "border-orange-400/25 bg-orange-400/[0.06]",
+                  onCentrar && "hover:border-white/30 hover:bg-white/[0.07]",
                 )}
                 aria-label={onCentrar ? `Centrar el mapa en ${corte.calle}` : undefined}
               >
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-3">
                   <span
                     className={cn(
-                      "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg",
+                      "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl",
                       esFijo ? "bg-red-400/15 text-red-300" : "bg-orange-400/15 text-orange-300",
                     )}
                     aria-hidden
                   >
-                    {esFijo ? <Construction className="h-3.5 w-3.5" /> : <Siren className="h-3.5 w-3.5" />}
+                    {esFijo ? <Construction className="h-4 w-4" /> : <Siren className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium leading-snug text-cream">{corte.calle}</span>
-                    <span className="mt-0.5 block text-[0.6875rem] leading-relaxed text-cream/45">{corte.motivo}</span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="block text-base font-semibold leading-snug text-cream">{corte.calle}</span>
+                    <span className="text-small mt-1 block">{corte.motivo}</span>
+                    <span className="mt-2 flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          "chip px-2 py-0.5 text-[0.625rem]",
+                          "chip text-xs",
                           esFijo
                             ? "bg-red-400/10 text-red-200 ring-red-400/25"
                             : "bg-orange-400/10 text-orange-200 ring-orange-400/25",
@@ -83,8 +83,8 @@ export function ClosureList({
                       >
                         {esFijo ? "Corte fijo" : corte.cofradiaNombre ?? "Paso de cofradía"}
                       </span>
-                      <span className="chip bg-white/[0.04] px-2 py-0.5 text-[0.625rem] text-cream/60">
-                        <TrafficCone className="h-3 w-3" aria-hidden />
+                      <span className="chip bg-white/[0.05] text-xs text-cream/90">
+                        <TrafficCone className="h-3.5 w-3.5" aria-hidden />
                         Reapertura ≈ {corte.hasta ?? corte.fin}
                       </span>
                     </span>

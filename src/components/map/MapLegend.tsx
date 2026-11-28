@@ -85,10 +85,10 @@ export function MapLegend({
             aria-pressed={vista3d}
             title={vista3d ? "Volver al mapa en 2D" : "Ver los edificios de Jerez en 3D"}
             className={cn(
-              "focus-ring flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium shadow-lg shadow-black/40 backdrop-blur transition",
+              "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-lg shadow-black/40 backdrop-blur transition",
               vista3d
                 ? "border-gold-400/50 bg-gold-400/20 text-gold-100"
-                : "border-white/10 bg-night-900/90 text-cream/80 hover:border-gold-400/30 hover:text-cream",
+                : "border-white/15 bg-night-900/95 text-cream/90 hover:border-gold-400/40 hover:text-cream",
             )}
           >
             <Box className="h-4 w-4" aria-hidden />
@@ -101,10 +101,10 @@ export function MapLegend({
           aria-expanded={abierta}
           aria-controls="mapa-capas-panel"
           className={cn(
-            "focus-ring flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg shadow-black/40 backdrop-blur transition",
+            "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-lg shadow-black/40 backdrop-blur transition",
             abierta
-              ? "border-gold-400/40 bg-gold-400/15 text-gold-200"
-              : "border-white/10 bg-night-900/90 text-cream/80 hover:border-gold-400/30 hover:text-cream",
+              ? "border-gold-400/45 bg-gold-400/15 text-gold-200"
+              : "border-white/15 bg-night-900/95 text-cream/90 hover:border-gold-400/40 hover:text-cream",
           )}
         >
           <Layers className="h-4 w-4" aria-hidden />
@@ -115,28 +115,28 @@ export function MapLegend({
       {abierta && (
         <div
           id="mapa-capas-panel"
-          className="w-[248px] rounded-2xl border border-white/10 bg-night-900/95 p-3 text-xs shadow-2xl shadow-black/50 backdrop-blur-xl"
+          className="surface-strong w-[272px] rounded-2xl p-4 text-sm shadow-2xl shadow-black/60"
         >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/45">Capas</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="eyebrow">Capas</p>
             <button
               type="button"
               onClick={() => setAbierta(false)}
-              className="focus-ring rounded-full p-1 text-cream/50 transition hover:bg-white/5 hover:text-cream"
+              className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
               aria-label="Cerrar el panel de capas"
             >
-              <X className="h-3.5 w-3.5" aria-hidden />
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
 
-          <p className="mt-2 rounded-lg bg-white/[0.03] px-2 py-2 text-[0.625rem] leading-relaxed text-cream/55">
-            <span className="font-semibold text-cream/75">Cómo leerlo. </span>
+          <p className="text-small surface mt-3 px-3 py-3">
+            <span className="font-semibold text-cream">Cómo leerlo. </span>
             Cada línea de color es una cofradía; la más brillante es la seleccionada. Los cortes
             no se dibujan en el mapa, pero sí se tienen en cuenta al planificar una ruta a pie o en
             silla de ruedas.
           </p>
 
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-3 space-y-1">
             {FILAS.map((fila) => {
               const activa = capas[fila.clave];
               return (
@@ -145,11 +145,11 @@ export function MapLegend({
                     type="button"
                     onClick={() => onToggle(fila.clave)}
                     aria-pressed={activa}
-                    className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-white/[0.05]"
+                    className="focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]"
                   >
                     <span
                       className={cn(
-                        "grid h-4 w-4 shrink-0 place-items-center rounded border text-[0.5625rem]",
+                        "grid h-5 w-5 shrink-0 place-items-center rounded border text-xs",
                         activa
                           ? "border-gold-400/60 bg-gold-400/20 text-gold-200"
                           : "border-white/20 bg-transparent text-transparent",
@@ -159,7 +159,7 @@ export function MapLegend({
                       ✓
                     </span>
                     <Muestra tipo={fila.muestra} />
-                    <span className={cn("flex-1", activa ? "text-cream/80" : "text-cream/35 line-through")}>
+                    <span className={cn("flex-1 text-sm", activa ? "text-cream/90" : "text-cream/70 line-through")}>
                       {fila.etiqueta}
                     </span>
                   </button>
@@ -168,10 +168,10 @@ export function MapLegend({
             })}
           </ul>
 
-          <div className="my-3 h-px w-full bg-white/10" />
+          <div className="divider my-4" />
 
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/45">Mapa base</p>
-          <div className="mt-2 grid grid-cols-2 gap-1" role="group" aria-label="Estilo del mapa base">
+          <p className="eyebrow">Mapa base</p>
+          <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Estilo del mapa base">
             {ESTILOS_MAPA.map((estilo, indice) => (
               <button
                 key={estilo.id}
@@ -179,26 +179,26 @@ export function MapLegend({
                 onClick={() => onEstilo(indice)}
                 aria-pressed={indice === estiloIndex}
                 className={cn(
-                  "focus-ring rounded-lg border px-1.5 py-1.5 text-[0.625rem] font-medium transition",
+                  "focus-ring min-h-11 rounded-xl border px-2 text-sm font-medium transition",
                   indice === estiloIndex
                     ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                    : "border-white/10 bg-white/[0.03] text-cream/55 hover:text-cream",
+                    : "border-white/15 bg-white/[0.04] text-cream/90 hover:text-cream",
                 )}
               >
                 {estilo.label}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[0.625rem] leading-relaxed text-cream/60">
+          <p className="text-small mt-3">
             Mapa base: {estiloActivo.label}. Si un estilo público no carga, la app cambia sola al
             siguiente.
           </p>
 
-          <div className="my-3 h-px w-full bg-white/10" />
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/45">
+          <div className="divider my-4" />
+          <p className="eyebrow">
             Vista 3D
           </p>
-          <p className="mt-1.5 text-[0.625rem] leading-relaxed text-cream/60">
+          <p className="text-small mt-2">
             {vista3d
               ? "Los edificios son las huellas reales de OpenStreetMap, extruidas a su altura. Inclina y gira el mapa para recorrer las calles."
               : "Pulsa «3D» para levantar el caserío real de Jerez sobre el mapa. Sin claves ni geometría inventada."}

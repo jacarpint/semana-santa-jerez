@@ -1,10 +1,20 @@
 import * as THREE from "three";
-import { factorEscalaModelo } from "./support";
+
+/**
+ * Proporción entre la altura real de un modelo y la altura a la que se quiere
+ * colocar en la escena (un paso, a tamaño creíble). Devuelve 1 si los datos no
+ * son válidos para no romper el render.
+ */
+export function factorEscalaModelo(alturaModeloM: number, alturaDeseadaM = 3.2): number {
+  if (!Number.isFinite(alturaModeloM) || alturaModeloM <= 0) return 1;
+  if (!Number.isFinite(alturaDeseadaM) || alturaDeseadaM <= 0) return 1;
+  return alturaDeseadaM / alturaModeloM;
+}
 
 /**
  * Normaliza un glTF de paso: lo escala a una altura real aproximada, lo centra
  * en horizontal y deja su base a y = 0. Devuelve un grupo listo para colocar
- * en el suelo de la AR o en la previsualización.
+ * en el suelo de la escena 3D.
  */
 export function prepararPaso(
   objeto: THREE.Object3D,
@@ -16,11 +26,7 @@ export function prepararPaso(
   const factor = factorEscalaModelo(tamano.y, alturaM);
 
   objeto.scale.setScalar(factor);
-  objeto.position.set(
-    -centro.x * factor,
-    -caja.min.y * factor,
-    -centro.z * factor,
-  );
+  objeto.position.set(-centro.x * factor, -caja.min.y * factor, -centro.z * factor);
 
   const plantilla = new THREE.Group();
   plantilla.add(objeto);

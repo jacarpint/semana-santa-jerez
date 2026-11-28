@@ -4,35 +4,175 @@
  * Modelos 3D reales sobre el mapa en vivo.
  *
  * MapLibre dibuja las calles con WebGL; esta capa personalizada comparte ese
- * contexto con three.js para colocar el nazareno en la cruz de guía y el paso
- * en su posición, con coordenadas mercator reales. Solo se instala en la vista
- * 3D y se retira al volver al plano 2D.
+ * contexto con three.js para colocar los nazarenos y los pasos del cortejo con
+ * coordenadas mercator reales. Solo se instala en la vista 3D.
+ *
+ * Tres detalles que costaron encontrar y conviene no romper:
+ *
+ * 1. Ejes: el mercator de MapLibre tiene +x al este, +y al sur y +z arriba, así
+ *    que un glTF con Y arriba se tumba 90° sobre X para quedar de pie.
+ * 2. Precisión: la matriz de proyección tiene magnitudes de ~1e7 y las
+ *    coordenadas mercator de ~0.5. Si la GPU multiplica ambas en float32, la
+ *    geometría sale deformada (figuras planas y estiradas). Por eso cada ancla
+ *    se precalcula en JavaScript —float64— como `proyección × ancla` y la
+ *    cámara se deja en identidad.
+ * 3. Geometría: el GLB del nazareno llega en varias mallas (cuerpo, capirote,
+ *    capa, farol y vela); hay que fusionarlas y usar `DoubleSide`, porque el
+ *    STL original no es watertight.
  */
 
 import { useEffect, useRef } from "react";
 import { MercatorCoordinate, type Map as MapLibreMap, type CustomLayerInterface } from "maplibre-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { CofradiaEnVivo } from "@/lib/types";
-import { getPosicionesPasos } from "@/lib/simulator";
-import { prepararPaso } from "@/lib/ar/modelo";
+import { getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
 
 const CAPA_ID = "modelos-3d-cortejos";
 
+/** Nazarenos dibujados con modelo por cortejo. */
+const NAZARENOS_POR_CORTEJO = 40;
+
+/** Filas en que marcha el cortejo y separación entre ellas, en metros. */
+const FILAS = 2;
+const SEPARACION_FILAS = 1.3;
+
+const ALTURA_NAZARENO = 2.55;
+
+type TipoPaso = "palio" | "cristo";
+
 interface Instancia {
-  tipo: "nazareno" | "paso";
   lon: number;
   lat: number;
-  /** Rumbo del cortejo en grados (0 = norte). */
   angulo: number;
-  color: string;
-  acento: string;
 }
 
-async function cargarModelo(url: string, alturaM: number): Promise<THREE.Object3D> {
-  const gltf = await new GLTFLoader().loadAsync(url);
-  const { plantilla } = prepararPaso(gltf.scene, alturaM);
-  return plantilla;
+interface CortejoInstancias {
+  tunica: string;
+  capirote: string;
+  acento: string;
+  nazarenos: Instancia[];
+  pasos: (Instancia & { tipo: TipoPaso })[];
+}
+
+interface Modelos {
+  nazareno: { tunica: THREE.BufferGeometry; capirote: THREE.BufferGeometry };
+  pasoPalio: THREE.Object3D;
+  pasoCristo: THREE.Object3D;
+}
+
+/**
+ * Convierte la escena glTF en una geometría única, en metros, con la base en
+ * y = 0. El modelo del nazareno llega en varias mallas (cuerpo, capirote, capa,
+ * farol, vela): hay que fusionarlas o solo se dibujaría la primera.
+ */
+function geometriaEnMetros(raiz: THREE.Object3D, alturaM: number): THREE.BufferGeometry {
+  raiz.updateMatrixWorld(true);
+  const partes: THREE.BufferGeometry[] = [];
+  raiz.traverse((objeto) => {
+    if (!(objeto instanceof THREE.Mesh)) return;
+    const geometria = objeto.geometry.clone();
+    geometria.applyMatrix4(objeto.matrixWorld);
+    for (const atributo of Object.keys(geometria.attributes)) {
+      if (atributo !== "position" && atributo !== "normal") geometria.deleteAttribute(atributo);
+    }
+    if (!geometria.getAttribute("normal")) geometria.computeVertexNormals();
+    partes.push(geometria);
+  });
+  if (partes.length === 0) throw new Error("El glTF no tiene mallas");
+
+  const fusionada = partes.length === 1 ? partes[0] : mergeGeometries(partes, false);
+  if (!fusionada) throw new Error("No se han podido fusionar las mallas del glTF");
+
+  const caja = new THREE.Box3().setFromBufferAttribute(
+    fusionada.getAttribute("position") as THREE.BufferAttribute,
+  );
+  const tam = caja.getSize(new THREE.Vector3());
+  const centro = caja.getCenter(new THREE.Vector3());
+  const factor = alturaM / Math.max(tam.y, 1e-6);
+
+  fusionada.applyMatrix4(
+    new THREE.Matrix4()
+      .makeTranslation(-centro.x, -caja.min.y, -centro.z)
+      .premultiply(new THREE.Matrix4().makeScale(factor, factor, factor)),
+  );
+  fusionada.computeVertexNormals();
+  fusionada.computeBoundingSphere();
+  return fusionada;
+}
+
+/**
+ * Separa la figura en dos prendas por altura: el capirote es la parte alta del
+ * modelo (por encima de la nuca) y el resto es túnica y capa. Permite pintar
+ * cada prenda con su color real de hermandad sin trocear el STL a mano.
+ */
+function dividirPorAltura(
+  geometria: THREE.BufferGeometry,
+  corte: number,
+): { baja: THREE.BufferGeometry; alta: THREE.BufferGeometry } {
+  const sinIndices = geometria.index ? geometria.toNonIndexed() : geometria;
+  const posiciones = sinIndices.getAttribute("position") as THREE.BufferAttribute;
+  const normales = sinIndices.getAttribute("normal") as THREE.BufferAttribute | undefined;
+
+  const baja: number[] = [];
+  const alta: number[] = [];
+  const normalesBaja: number[] = [];
+  const normalesAlta: number[] = [];
+
+  for (let i = 0; i < posiciones.count; i += 3) {
+    const y = (posiciones.getY(i) + posiciones.getY(i + 1) + posiciones.getY(i + 2)) / 3;
+    const destino = y >= corte ? alta : baja;
+    const destinoNormal = y >= corte ? normalesAlta : normalesBaja;
+    for (let v = 0; v < 3; v++) {
+      destino.push(posiciones.getX(i + v), posiciones.getY(i + v), posiciones.getZ(i + v));
+      if (normales) destinoNormal.push(normales.getX(i + v), normales.getY(i + v), normales.getZ(i + v));
+    }
+  }
+
+  const construir = (valores: number[], valoresNormales: number[]) => {
+    const resultado = new THREE.BufferGeometry();
+    resultado.setAttribute("position", new THREE.Float32BufferAttribute(valores, 3));
+    if (valoresNormales.length > 0) {
+      resultado.setAttribute("normal", new THREE.Float32BufferAttribute(valoresNormales, 3));
+    } else {
+      resultado.computeVertexNormals();
+    }
+    resultado.computeBoundingSphere();
+    return resultado;
+  };
+
+  return { baja: construir(baja, normalesBaja), alta: construir(alta, normalesAlta) };
+}
+
+/** Copia teñida: la tela toma el color de la hermandad y el oro, su acento. */
+function tenido(modelo: THREE.Object3D, tunica: string, acento: string): THREE.Object3D {
+  const copia = modelo.clone(true);
+  const colorTela = new THREE.Color(tunica);
+  const colorAcento = new THREE.Color(acento);
+  copia.traverse((objeto) => {
+    if (!(objeto instanceof THREE.Mesh)) return;
+    const materiales = Array.isArray(objeto.material) ? objeto.material : [objeto.material];
+    const aplicados = materiales.map((material) => {
+      const original = material as THREE.MeshStandardMaterial;
+      const nuevo = original.clone();
+      nuevo.side = THREE.DoubleSide;
+      const nombre = (original.name ?? "").toLowerCase();
+      if (nombre.includes("tela")) {
+        nuevo.color.copy(colorTela).lerp(new THREE.Color(0xffffff), 0.32);
+        nuevo.emissive = colorTela.clone().multiplyScalar(0.28);
+      } else if (nombre.includes("llama")) {
+        nuevo.emissive = new THREE.Color(0xffc46b);
+        nuevo.emissiveIntensity = 1.4;
+        nuevo.toneMapped = false;
+      } else if (nombre.includes("oro")) {
+        nuevo.emissive = colorAcento.clone().multiplyScalar(0.1);
+      }
+      return nuevo;
+    });
+    objeto.material = Array.isArray(objeto.material) ? aplicados : aplicados[0];
+  });
+  return copia;
 }
 
 export function useModelos3D({
@@ -41,38 +181,34 @@ export function useModelos3D({
   now,
   activo,
   visible,
+  onListo,
 }: {
   map: MapLibreMap | null;
   vivos: CofradiaEnVivo[];
   now: Date;
   activo: boolean;
   visible: boolean;
+  /** Avisa cuando los modelos están cargados (para retirar el respaldo extruido). */
+  onListo?: () => void;
 }) {
-  const instanciasRef = useRef<Instancia[]>([]);
+  const cortejosRef = useRef<CortejoInstancias[]>([]);
 
-  instanciasRef.current = vivos.flatMap((vivo) => {
-    const instancias: Instancia[] = [];
-    if (vivo.posicion) {
-      instancias.push({
-        tipo: "nazareno",
-        lon: vivo.posicion.lon,
-        lat: vivo.posicion.lat,
-        angulo: 0,
-        color: vivo.cofradia.colores.tunica,
-        acento: vivo.cofradia.colores.acento,
-      });
-    }
-    for (const paso of getPosicionesPasos(vivo.cofradia, now)) {
-      instancias.push({
-        tipo: "paso",
+  cortejosRef.current = vivos.map((vivo) => {
+    const tipos = new Map(vivo.cofradia.pasos.map((paso) => [paso.id, paso.tipo]));
+    return {
+      tunica: vivo.cofradia.colores.tunica,
+      capirote: vivo.cofradia.colores.capirote,
+      acento: vivo.cofradia.colores.acento,
+      nazarenos: getNazarenoPositions(vivo.cofradia, now, NAZARENOS_POR_CORTEJO).map(
+        (posicion) => ({ lon: posicion.lon, lat: posicion.lat, angulo: posicion.angulo }),
+      ),
+      pasos: getPosicionesPasos(vivo.cofradia, now).map((paso) => ({
         lon: paso.lon,
         lat: paso.lat,
         angulo: paso.angulo,
-        color: vivo.cofradia.colores.acento,
-        acento: vivo.cofradia.colores.acento,
-      });
-    }
-    return instancias;
+        tipo: ((tipos.get(paso.pasoId) ?? "palio") === "palio" ? "palio" : "cristo") as TipoPaso,
+      })),
+    };
   });
 
   useEffect(() => {
@@ -83,75 +219,181 @@ export function useModelos3D({
       escena: new THREE.Scene(),
       camara: new THREE.Camera(),
       renderer: null as THREE.WebGLRenderer | null,
-      grupos: {
-        nazareno: null as THREE.Object3D | null,
-        paso: null as THREE.Object3D | null,
-      },
+      modelos: null as Modelos | null,
       grupo: new THREE.Group(),
+      materialesTela: new Map<string, THREE.MeshStandardMaterial>(),
+      figurasPaso: new Map<string, THREE.Object3D>(),
+      /** Anclas con su matriz mercator; la proyección se aplica cada fotograma. */
+      anclas: [] as { grupo: THREE.Group; base: THREE.Matrix4 }[],
     };
 
     equipo.escena.add(equipo.grupo);
-    equipo.escena.add(new THREE.HemisphereLight(0xf6e4bd, 0x1a1024, 2.2));
-    const direccional = new THREE.DirectionalLight(0xffe6a8, 1.4);
-    direccional.position.set(0, 1, 0.4);
+    // Luz cálida de calle, contenida: con intensidades altas la túnica de cada
+    // hermandad se quemaba hacia el crema y todas parecían iguales.
+    equipo.escena.add(new THREE.HemisphereLight(0xf6e4bd, 0x1a1024, 1.7));
+    const direccional = new THREE.DirectionalLight(0xffe6a8, 0.85);
+    direccional.position.set(0.6, 1, 0.4);
     equipo.escena.add(direccional);
+    equipo.escena.add(new THREE.AmbientLight(0x6a5878, 0.8));
 
+    const cargador = new GLTFLoader();
     Promise.all([
-      cargarModelo("/models/nazareno-lite.glb", 2.6),
-      cargarModelo("/models/paso-lite.glb", 3.8),
+      cargador.loadAsync("/models/nazareno-lite.glb"),
+      cargador.loadAsync("/models/paso-palio.glb"),
+      cargador.loadAsync("/models/paso-cristo.glb"),
     ])
-      .then(([nazareno, paso]) => {
+      .then(([nazareno, palio, cristo]) => {
         if (cancelado) return;
-        equipo.grupos.nazareno = nazareno;
-        equipo.grupos.paso = paso;
+        const cuerpo = geometriaEnMetros(nazareno.scene, ALTURA_NAZARENO);
+        const prendas = dividirPorAltura(cuerpo, ALTURA_NAZARENO * 0.7);
+        equipo.modelos = {
+          nazareno: { tunica: prendas.baja, capirote: prendas.alta },
+          pasoPalio: palio.scene,
+          pasoCristo: cristo.scene,
+        };
+        onListo?.();
       })
-      .catch(() => {
-        // Sin modelos, el mapa sigue funcionando con las huellas procedurales.
+      .catch((error) => {
+        // Sin modelos, el mapa sigue funcionando con la simbología plana.
+        console.warn("[mapa] no se pudieron cargar los modelos 3D:", error);
       });
 
+    /** Material de una prenda: `rol` decide si es túnica (mate) o capirote. */
+    const materialPrenda = (colorHex: string, rol: "tunica" | "capirote") => {
+      const clave = `${rol}|${colorHex}`;
+      const cacheado = equipo.materialesTela.get(clave);
+      if (cacheado) return cacheado;
+      const color = new THREE.Color(colorHex).lerp(new THREE.Color(0xfdf6e8), 0.18);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        // Un poco de emisión: sobre el asfalto nocturno las túnicas oscuras
+        // (morado, negro) desaparecían por completo.
+        emissive: color.clone().multiplyScalar(rol === "tunica" ? 0.22 : 0.32),
+        roughness: rol === "tunica" ? 0.86 : 0.7,
+        metalness: 0.02,
+        // El STL no es watertight: con `FrontSide` se pierden caras y la figura
+        // se ve a trozos.
+        side: THREE.DoubleSide,
+      });
+      equipo.materialesTela.set(clave, material);
+      return material;
+    };
+
+    const figuraPaso = (tipo: TipoPaso, tunica: string, acento: string, modelos: Modelos) => {
+      const clave = `${tipo}|${tunica}|${acento}`;
+      const cacheada = equipo.figurasPaso.get(clave);
+      if (cacheada) return cacheada;
+      const figura = tenido(tipo === "palio" ? modelos.pasoPalio : modelos.pasoCristo, tunica, acento);
+      figura.traverse((objeto) => {
+        if (objeto instanceof THREE.Mesh) objeto.frustumCulled = false;
+      });
+      equipo.figurasPaso.set(clave, figura);
+      return figura;
+    };
+
     let ultimaClave = "";
-    const reconstruir = (lista: Instancia[]) => {
-      // No marcar la clave como construida hasta que los GLB estén listos:
-      // llegan de forma asíncrona después del primer render del mapa.
-      if (!equipo.grupos.nazareno || !equipo.grupos.paso) return;
-      const clave = lista
-        .map((entrada) => `${entrada.tipo}:${entrada.lon.toFixed(6)}:${entrada.lat.toFixed(6)}:${Math.round(entrada.angulo)}:${entrada.color}`)
-        .join("|");
+    const reconstruir = (cortejos: CortejoInstancias[]) => {
+      const modelos = equipo.modelos;
+      if (!modelos) return;
+      const clave = cortejos
+        .map(
+          (cortejo) =>
+            `${cortejo.tunica}:${cortejo.capirote}:${cortejo.acento}:` +
+            `${cortejo.nazarenos.map((n) => `${n.lon.toFixed(5)},${n.lat.toFixed(5)},${Math.round(n.angulo)}`).join(";")}|` +
+            cortejo.pasos
+              .map((p) => `${p.tipo},${p.lon.toFixed(5)},${p.lat.toFixed(5)},${Math.round(p.angulo)}`)
+              .join(";"),
+        )
+        .join("||");
       if (clave === ultimaClave) return;
       ultimaClave = clave;
-      equipo.grupo.clear();
-      for (const instancia of lista) {
-        const plantilla = (instancia.tipo === "nazareno" ? equipo.grupos.nazareno : equipo.grupos.paso).clone(true);
-        // Teñimos cada copia (material propio) con el color de la cofradía.
-        const tono = new THREE.Color(instancia.color);
-        const brillo = new THREE.Color(instancia.acento);
-        plantilla.traverse((objeto) => {
-          if (!(objeto instanceof THREE.Mesh)) return;
-          const material = objeto.material as THREE.MeshStandardMaterial;
-          if (!material?.clone) return;
-          const copia = material.clone();
-          if (copia.color) copia.color.lerp(tono, 0.7);
-          if (copia.emissive) {
-            copia.emissive.copy(brillo).multiplyScalar(0.25);
-            copia.emissiveIntensity = 0.9;
+
+      for (const hijo of [...equipo.grupo.children]) {
+        equipo.grupo.remove(hijo);
+        if (hijo instanceof THREE.InstancedMesh) hijo.dispose();
+      }
+      equipo.anclas.length = 0;
+
+      for (const cortejo of cortejos) {
+        const todas = [...cortejo.nazarenos, ...cortejo.pasos];
+        if (todas.length === 0) continue;
+
+        // Ancla del cortejo: lleva la conversión metros → mercator UNA sola vez.
+        // Dentro del ancla las coordenadas son metros puros (x este, y arriba,
+        // z norte), así que cada figura solo necesita una traslación y un giro.
+        const lat0 = todas.reduce((total, p) => total + p.lat, 0) / todas.length;
+        const lon0 = todas.reduce((total, p) => total + p.lon, 0) / todas.length;
+        const centro = MercatorCoordinate.fromLngLat([lon0, lat0], 0);
+        const metros = centro.meterInMercatorCoordinateUnits();
+
+        const ancla = new THREE.Group();
+        ancla.matrixAutoUpdate = false;
+        const baseAncla = new THREE.Matrix4()
+          .makeTranslation(centro.x, centro.y, centro.z)
+          .scale(new THREE.Vector3(metros, metros, metros))
+          .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+        equipo.grupo.add(ancla);
+        equipo.anclas.push({ grupo: ancla, base: baseAncla });
+
+        const dentro = (lon: number, lat: number) => {
+          const punto = MercatorCoordinate.fromLngLat([lon, lat], 0);
+          return {
+            x: (punto.x - centro.x) / metros,
+            // El mercator de MapLibre crece hacia el sur; dentro del ancla el
+            // eje Z apunta al norte.
+            z: -(punto.y - centro.y) / metros,
+          };
+        };
+
+        // Nazarenos en dos filas paralelas: cada posición se duplica a ambos
+        // lados del eje del cortejo, a media separación de filas.
+        if (cortejo.nazarenos.length > 0 && modelos.nazareno) {
+          const total = cortejo.nazarenos.length * FILAS;
+          const tunica = new THREE.InstancedMesh(
+            modelos.nazareno.tunica,
+            materialPrenda(cortejo.tunica, "tunica"),
+            total,
+          );
+          const capirote = new THREE.InstancedMesh(
+            modelos.nazareno.capirote,
+            materialPrenda(cortejo.capirote, "capirote"),
+            total,
+          );
+          const matriz = new THREE.Matrix4();
+          const giro = new THREE.Matrix4();
+          let indice = 0;
+          for (const nazareno of cortejo.nazarenos) {
+            const { x, z } = dentro(nazareno.lon, nazareno.lat);
+            const rad = (nazareno.angulo * Math.PI) / 180;
+            // Perpendicular al rumbo: reparte izquierda y derecha.
+            const lateralX = Math.cos(rad);
+            const lateralZ = -Math.sin(rad);
+            for (let fila = 0; fila < FILAS; fila++) {
+              const lado = (fila === 0 ? -1 : 1) * (SEPARACION_FILAS / 2);
+              giro.makeRotationY(rad);
+              matriz
+                .makeTranslation(x + lateralX * lado, 0, z + lateralZ * lado)
+                .multiply(giro);
+              tunica.setMatrixAt(indice, matriz);
+              capirote.setMatrixAt(indice, matriz);
+              indice += 1;
+            }
           }
-          objeto.material = copia;
-          objeto.castShadow = true;
-        });
-        const mercator = MercatorCoordinate.fromLngLat([instancia.lon, instancia.lat], 0);
-        const escala = mercator.meterInMercatorCoordinateUnits();
-        // MapLibre usa +x este, -y norte, +z arriba: el modelo Y-up de three.js
-        // hay que girarlo +90° sobre X para que quede sobre el suelo.
-        const giroZ = new THREE.Matrix4().makeRotationZ((-instancia.angulo * Math.PI) / 180);
-        const giroX = new THREE.Matrix4().makeRotationX(Math.PI / 2);
-        plantilla.applyMatrix4(
-          new THREE.Matrix4()
-            .makeTranslation(mercator.x, mercator.y, mercator.z)
-            .multiply(giroZ)
-            .multiply(giroX)
-            .scale(new THREE.Vector3(escala, escala, escala)),
-        );
-        equipo.grupo.add(plantilla);
+          tunica.instanceMatrix.needsUpdate = true;
+          capirote.instanceMatrix.needsUpdate = true;
+          tunica.frustumCulled = false;
+          capirote.frustumCulled = false;
+          ancla.add(tunica, capirote);
+        }
+
+        for (const paso of cortejo.pasos) {
+          const plantilla = figuraPaso(paso.tipo, cortejo.tunica, cortejo.acento, modelos);
+          const { x, z } = dentro(paso.lon, paso.lat);
+          const figura = plantilla.clone(true);
+          figura.position.set(x, 0, z);
+          figura.rotation.y = (paso.angulo * Math.PI) / 180;
+          ancla.add(figura);
+        }
       }
     };
 
@@ -172,9 +414,21 @@ export function useModelos3D({
         };
         const matriz = datos.defaultProjectionData?.mainMatrix ?? datos.matrix;
         if (!matriz) return;
-        equipo.camara.projectionMatrix.fromArray(matriz);
+
+        reconstruir(cortejosRef.current);
+
+        // La matriz de MapLibre tiene magnitudes de ~1e7 y las coordenadas
+        // mercator de ~0.5: multiplicarlas en la GPU (float32) deforma la
+        // geometría. Se precalcula `proyección × ancla` en JavaScript (float64)
+        // y se deja la cámara en identidad: el producto ya está en clip space
+        // con magnitudes pequeñas y bien condicionadas.
+        const proyeccion = new THREE.Matrix4().fromArray(matriz);
+        equipo.camara.projectionMatrix.identity();
         equipo.camara.matrixWorldInverse.identity();
-        reconstruir(instanciasRef.current);
+        for (const ancla of equipo.anclas) {
+          ancla.grupo.matrix.multiplyMatrices(proyeccion, ancla.base);
+        }
+
         equipo.renderer.resetState();
         equipo.renderer.render(equipo.escena, equipo.camara);
         map.triggerRepaint();
@@ -203,6 +457,9 @@ export function useModelos3D({
       map.off("load", instalar);
       if (map.getLayer(CAPA_ID)) map.removeLayer(CAPA_ID);
       equipo.grupo.clear();
+      for (const material of equipo.materialesTela.values()) material.dispose();
+      equipo.materialesTela.clear();
+      equipo.figurasPaso.clear();
     };
   }, [map, activo, visible]);
 }

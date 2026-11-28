@@ -28,14 +28,14 @@ function AjustesAvisos({
   quietHours: string;
   onQuietHours: (value: string) => void;
 }) {
-  const boton = "focus-ring rounded-lg border px-2 py-1 text-[0.625rem] transition";
+  const boton = "focus-ring rounded-lg border px-2 py-1 text-[0.75rem] transition";
   const activo = "border-gold-400/50 bg-gold-400/15 text-gold-200";
-  const inactivo = "border-white/10 bg-white/[0.03] text-cream/55 hover:text-cream";
+  const inactivo = "border-white/10 bg-white/[0.03] text-cream/80 hover:text-cream";
 
   return (
     <div className="mt-2 space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[0.625rem] text-cream/40">Avisar antes</span>
+        <span className="text-[0.75rem] text-cream/90">Avisar antes</span>
         <div className="flex gap-1" role="group" aria-label="Antelación del aviso">
           {[30, 60, 90].map((minutos) => (
             <button
@@ -51,7 +51,7 @@ function AjustesAvisos({
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[0.625rem] text-cream/40">No molestar</span>
+        <span className="text-[0.75rem] text-cream/90">No molestar</span>
         <div className="flex gap-1" role="group" aria-label="Franja de no molestar">
           <button
             type="button"
@@ -220,7 +220,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
 
   if (estado === "loading") {
     return (
-      <p className="flex items-center gap-1.5 text-[0.625rem] text-cream/35">
+      <p className="flex items-center gap-1.5 text-[0.75rem] text-cream/90">
         <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
         Comprobando avisos push…
       </p>
@@ -229,7 +229,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
 
   if (estado === "unsupported") {
     return (
-      <p className="text-[0.625rem] leading-relaxed text-cream/30">
+      <p className="text-[0.75rem] leading-relaxed text-cream/85">
         {mensaje ?? "Este navegador no soporta avisos push."}
       </p>
     );
@@ -237,7 +237,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
 
   if (estado === "denied") {
     return (
-      <p className="text-[0.625rem] leading-relaxed text-cream/30">
+      <p className="text-[0.75rem] leading-relaxed text-cream/85">
         Notificaciones bloqueadas. Actívalas en los ajustes del navegador para recibir avisos con la
         app cerrada.
       </p>
@@ -247,22 +247,22 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
   if (estado === "subscribed") {
     return (
       <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-2.5 py-2">
-        <p className="flex items-center gap-1.5 text-[0.625rem] font-medium text-emerald-200">
+        <p className="flex items-center gap-1.5 text-[0.75rem] font-medium text-emerald-200">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
           Avisos push activos
         </p>
-        <p className="mt-0.5 text-[0.625rem] leading-relaxed text-cream/40">
+        <p className="mt-0.5 text-[0.75rem] leading-relaxed text-cream/90">
           Se envían aunque la app esté cerrada. En iOS tienes que instalar la PWA.
         </p>
         <button
           type="button"
           onClick={desactivar}
-          className="mt-1.5 inline-flex items-center gap-1 text-[0.625rem] text-cream/45 underline-offset-2 hover:text-cream hover:underline"
+          className="mt-1.5 inline-flex items-center gap-1 text-[0.75rem] text-cream/90 underline-offset-2 hover:text-cream hover:underline"
         >
           <BellOff className="h-3 w-3" aria-hidden />
           Desactivar
         </button>
-        {mensaje && <p className="mt-1 text-[0.625rem] leading-relaxed text-cream/40">{mensaje}</p>}
+        {mensaje && <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/90">{mensaje}</p>}
         <AjustesAvisos
           leadMinutes={leadMinutes}
           onLeadMinutes={setLeadMinutes}
@@ -279,7 +279,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
         type="button"
         onClick={activar}
         disabled={estado === "error"}
-        className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.625rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
+        className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.75rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
       >
         <BellRing className="h-3.5 w-3.5" aria-hidden />
         Activar avisos push
@@ -290,10 +290,10 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
         quietHours={quietHours}
         onQuietHours={setQuietHours}
       />
-      <p className="mt-1 text-[0.625rem] leading-relaxed text-cream/30">
+      <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/85">
         Recíbelos con la app cerrada. En iOS, instala primero la PWA en la pantalla de inicio.
       </p>
-      {mensaje && <p className="mt-1 text-[0.625rem] leading-relaxed text-cream/40">{mensaje}</p>}
+      {mensaje && <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/90">{mensaje}</p>}
     </div>
   );
 }

@@ -52,25 +52,25 @@ export function LiveFeed({
 
   if (vivos.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-        <p className="flex items-center gap-2 text-sm text-cream/80">
-          <CalendarClock className="h-4 w-4 text-gold-300" aria-hidden />
+      <div className="surface p-5">
+        <p className="flex items-center gap-2 text-base font-medium text-cream/90">
+          <CalendarClock className="h-5 w-5 text-gold-300" aria-hidden />
           No hay cortejos en la calle
         </p>
         {siguiente ? (
           <>
-            <p className="mt-2 font-display text-xl leading-tight text-gold-200">{siguiente.descripcion}</p>
-            <p className="mt-1 text-xs text-cream/60">
+            <p className="display mt-3 text-2xl leading-tight text-gold-200">{siguiente.descripcion}</p>
+            <p className="text-small mt-2">
               {siguiente.minutos <= 1 ? "Ahora mismo" : `Dentro de ${siguiente.minutos} min`} ·{" "}
               {fmtHora(siguiente.hora)}
             </p>
           </>
         ) : (
-          <p className="mt-1 text-xs text-cream/60">
+          <p className="text-small mt-2">
             Abre el reloj (arriba a la derecha) para recorrer la semana.
           </p>
         )}
-        <p className="mt-3 text-xs leading-relaxed text-cream/60">
+        <p className="text-body mt-4">
           Usa el control de tiempo para avanzar hasta la siguiente salida: el mapa y esta lista se
           actualizan al instante.
         </p>
@@ -79,11 +79,11 @@ export function LiveFeed({
           <button
             type="button"
             onClick={onIrASalida}
-            className="focus-ring mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-gold-400/30 bg-gold-400/10 px-3 py-1.5 text-xs font-medium text-gold-200 transition hover:bg-gold-400/20"
+            className="focus-ring mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/35 bg-gold-400/10 px-5 text-sm font-medium text-gold-200 transition hover:border-gold-400/60 hover:bg-gold-400/20"
           >
-            <Footprints className="h-3.5 w-3.5" aria-hidden />
+            <Footprints className="h-4 w-4" aria-hidden />
             Ir al próximo hito ({siguiente.minutos} min)
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
         ) : null}
       </div>
@@ -99,13 +99,13 @@ export function LiveFeed({
             onClick={() => setSoloCerca((valor) => !valor)}
             aria-pressed={soloCerca}
             className={cn(
-              "focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition",
+              "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition",
               soloCerca
-                ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
-                : "border-white/10 bg-white/[0.03] text-cream/75 hover:text-cream",
+                ? "border-gold-400/45 bg-gold-400/15 text-gold-200"
+                : "border-white/15 bg-white/[0.05] text-cream/90 hover:text-cream",
             )}
           >
-            <MapPinned className="h-3.5 w-3.5" aria-hidden />
+            <MapPinned className="h-4 w-4" aria-hidden />
             Cerca de mí
           </button>
         </li>
@@ -120,15 +120,15 @@ export function LiveFeed({
               onClick={() => onSeleccionar(vivo.cofradia.id)}
               aria-pressed={activo}
               className={cn(
-                "focus-ring w-full rounded-2xl border p-3.5 text-left transition",
+                "focus-ring stat-tile min-h-20 w-full p-4 text-left transition",
                 activo
-                  ? "border-gold-400/45 bg-gold-400/[0.08]"
-                  : "border-white/[0.07] bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]",
+                  ? "border-gold-400/50 bg-gold-400/[0.10]"
+                  : "hover:border-white/25 hover:bg-white/[0.06]",
               )}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl"
                   style={{
                     backgroundColor: `${vivo.cofradia.colores.tunica}2b`,
                     border: `1px solid ${vivo.cofradia.colores.acento}66`,
@@ -139,20 +139,20 @@ export function LiveFeed({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-cream">{vivo.cofradia.nombreCorto}</span>
-                    <span className="shrink-0 text-xs font-semibold tabular-nums text-gold-200">
+                    <span className="text-base font-semibold text-cream">{vivo.cofradia.nombreCorto}</span>
+                    <span className="shrink-0 text-sm font-semibold tabular-nums text-gold-200">
                       {Math.round(vivo.progreso * 100)} %
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-cream/70">
+                  <div className="text-small mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <StatusDot estado={vivo.estado} />
                     <span className="min-w-0 flex-1 truncate">
                       {vivo.hitoSiguiente ? `Hacia ${vivo.hitoSiguiente}` : "Camino del templo"}
                     </span>
-                    <span className="shrink-0 tabular-nums text-cream/60">{getCuentaAtras(vivo)}</span>
+                    <span className="shrink-0 tabular-nums text-cream/85">{getCuentaAtras(vivo)}</span>
                   </div>
                   {distancia !== null && (
-                    <p className="mt-1 text-[0.6875rem] font-medium tabular-nums text-gold-200/90">
+                    <p className="mt-2 text-sm font-medium tabular-nums text-gold-200">
                       {Math.round(distancia)} m de ti
                     </p>
                   )}
@@ -173,9 +173,9 @@ export function LiveFeed({
         <li className="pt-1">
           <Link
             href="/cofradias"
-            className="inline-flex min-h-9 items-center gap-1 text-xs font-medium text-gold-300 transition hover:text-gold-200"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold-300 transition hover:text-gold-200"
           >
-            <Footprints className="h-3.5 w-3.5" aria-hidden />
+            <Footprints className="h-4 w-4" aria-hidden />
             Ver todas las hermandades <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </li>

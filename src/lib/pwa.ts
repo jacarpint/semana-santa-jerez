@@ -6,4 +6,4 @@
  * Nombre de la caché compartida con el service worker (`public/sw.js`).
  * Si cambias uno, cambia el otro: un test lo verifica.
  */
-export const PWA_CACHE = "carrera-oficial-v9";
+export const PWA_CACHE = "carrera-oficial-v11";

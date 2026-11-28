@@ -8,7 +8,6 @@ import { getEstadoResumen, getProximoHito } from "@/lib/simulator";
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
 import type { CofradiaAgenda } from "@/lib/types";
 import { Badge, Progress } from "@/components/ui";
-import { cn } from "@/lib/cn";
 
 /**
  * Panel "Ahora en la calle": el corazón de la portada. Usa el reloj de la app
@@ -33,8 +32,11 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
   }, [cofradias, now, day]);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-night-850 via-night-900 to-night-850 p-5 sm:p-6">
-      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-plum-500/20 blur-3xl" aria-hidden />
+    <section className="card relative overflow-hidden p-5 sm:p-6">
+      <div
+        className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-plum-500/20 blur-3xl"
+        aria-hidden
+      />
 
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -42,14 +44,16 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
             <Radio className="h-3.5 w-3.5" aria-hidden />
             Ahora en la calle
           </p>
-          <p className="mt-1 font-display text-2xl text-cream">{label}</p>
+          <p className="mt-2 font-display text-2xl leading-tight text-cream sm:text-3xl">
+            {label}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Modo demo" : "En directo"}</Badge>
           <button
             type="button"
             onClick={() => advanceMinutes(30)}
-            className="focus-ring rounded-full border border-white/10 p-2 text-cream/50 transition hover:text-cream"
+            className="focus-ring grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Avanzar 30 minutos en la simulación"
             title="Avanzar 30 minutos"
           >
@@ -58,7 +62,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
           <button
             type="button"
             onClick={() => setSimulated({})}
-            className="focus-ring rounded-full border border-white/10 p-2 text-cream/50 transition hover:text-cream"
+            className="focus-ring grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Volver al modo simulación"
             title="Volver a la simulación"
           >
@@ -68,27 +72,43 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
       </div>
 
       {activas.length > 0 ? (
-        <ul className="relative mt-5 space-y-3">
+        <ul className="relative mt-5 space-y-2.5">
           {activas.slice(0, 3).map((vivo) => (
-            <li key={vivo.cofradia.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-              <div className="flex items-center gap-3">
+            <li
+              key={vivo.cofradia.id}
+              className="surface p-4 transition hover:border-gold-400/25"
+            >
+              <div className="flex items-center gap-3.5">
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-base"
-                  style={{ backgroundColor: `${vivo.cofradia.colores.tunica}22`, border: `1px solid ${vivo.cofradia.colores.acento}55` }}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg"
+                  style={{
+                    backgroundColor: `${vivo.cofradia.colores.tunica}22`,
+                    border: `1px solid ${vivo.cofradia.colores.acento}55`,
+                  }}
                   aria-hidden
                 >
                   {vivo.cofradia.emblema}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <Link href={`/cofradias/${vivo.cofradia.slug}`} className="truncate font-medium text-cream hover:text-gold-200">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/cofradias/${vivo.cofradia.slug}`}
+                      className="focus-ring rounded font-display text-lg leading-tight text-cream transition hover:text-gold-200 sm:text-xl"
+                    >
                       {vivo.cofradia.nombreCorto}
                     </Link>
-                    <Badge tone={vivo.estado === "en-carrera" ? "wine" : "gold"} className="shrink-0">
-                      {vivo.estado === "en-carrera" ? "En carrera" : vivo.estado === "volviendo" ? "Volviendo" : "En la calle"}
+                    <Badge
+                      tone={vivo.estado === "en-carrera" ? "wine" : "gold"}
+                      className="shrink-0 px-2 py-0.5 text-[0.6875rem]"
+                    >
+                      {vivo.estado === "en-carrera"
+                        ? "En carrera"
+                        : vivo.estado === "volviendo"
+                          ? "Volviendo"
+                          : "En la calle"}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-cream/45">
+                  <p className="mt-1 text-[0.8125rem] leading-snug text-cream/70">
                     {vivo.hitoSiguiente ? `Hacia ${vivo.hitoSiguiente}` : "Camino del templo"} ·{" "}
                     {vivo.estado === "volviendo"
                       ? `encierra en ${fmtMinutos(vivo.minutosParaEncierro)}`
@@ -105,39 +125,40 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
           ))}
         </ul>
       ) : (
-        <div className="relative mt-5 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
+        <div className="surface relative mt-5 p-5 text-center sm:p-6">
           {proximo ? (
             <>
-              <p className="flex items-center gap-2 text-sm text-cream/70">
-                <CalendarClock className="h-4 w-4 text-gold-300" aria-hidden />
+              <p className="eyebrow flex items-center justify-center gap-2">
+                <CalendarClock className="h-3.5 w-3.5" aria-hidden />
                 Próximo hito · {proximo.cofradia.nombreCorto}
               </p>
-              <p className="mt-1 font-display text-3xl text-gold-200">{proximo.descripcion}</p>
-              <p className="mt-1 text-sm text-cream/50">
-                {fmtRelativo(proximo.minutos)} · {proximo.hora.getHours().toString().padStart(2, "0")}:
+              <p className="mt-2.5 font-display text-2xl leading-tight text-gold-200 sm:text-3xl">
+                {proximo.descripcion}
+              </p>
+              <p className="mt-2 text-sm text-cream/70">
+                {fmtRelativo(proximo.minutos)} ·{" "}
+                {proximo.hora.getHours().toString().padStart(2, "0")}:
                 {proximo.hora.getMinutes().toString().padStart(2, "0")}
               </p>
             </>
           ) : (
-            <p className="text-sm text-cream/55">
+            <p className="text-body">
               No hay cofradías en la calle en este momento. Mueve el reloj para recorrer la semana.
             </p>
           )}
         </div>
       )}
 
-      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-cream/40">
+      <div className="hairline relative mt-5 flex flex-wrap items-center justify-between gap-3 pt-4">
+        <p className="text-[0.8125rem] text-cream/70">
           {activas.length > 0
             ? `${activas.length} ${activas.length === 1 ? "cofradía" : "cofradías"} en la calle ahora mismo`
             : `${delDia.size} cofradías este día`}
         </p>
-        <Link href="/mapa" className="inline-flex items-center gap-1 text-sm font-medium text-gold-300 transition hover:text-gold-200">
+        <Link href="/mapa" className="btn-primary">
           Abrir el mapa en vivo <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
     </section>
   );
 }
-
-export { cn };

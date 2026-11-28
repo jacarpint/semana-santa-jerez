@@ -6,12 +6,12 @@ import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clo
 import type { DayId } from "@/lib/types";
 import { Badge } from "@/components/ui";
 import { openClockPanel } from "@/components/shell/ClockBar";
-import { VelocidadControl } from "@/components/shell/VelocidadControl";
 import { cn } from "@/lib/cn";
 
 /**
  * Línea de tiempo compacta del mapa. Cabe en una franja estrecha para que no
- * tape el mapa ni se solape con el panel de la izquierda.
+ * tape el mapa: día, hora y saltos. Los controles de demostración (velocidad,
+ * viaje fino) viven en el panel del reloj.
  */
 export function TimeScrubber({
   className,
@@ -40,37 +40,54 @@ export function TimeScrubber({
   return (
     <section
       className={cn(
-        "pointer-events-auto rounded-xl border border-white/10 bg-night-900/92 px-3 py-2 shadow-2xl shadow-black/40 backdrop-blur-xl",
+        "surface-strong pointer-events-auto rounded-2xl px-3.5 py-3 shadow-2xl shadow-black/50",
         className,
       )}
       aria-label="Línea de tiempo del seguimiento en vivo"
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Radio className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
-          <span className="truncate text-xs font-medium text-cream">
-            {dia.nombre} <span className="ml-1 tabular-nums text-gold-200">{clock}</span>
-          </span>
-          <Badge tone={enDirecto ? "green" : mode === "simulado" ? "gold" : "plum"}>{etiquetaModo}</Badge>
-        </div>
+      <div className="flex items-center gap-2">
+        <Radio className="h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-cream">
+          {dia.nombre} <span className="ml-1 text-base tabular-nums text-gold-200">{clock}</span>
+        </span>
+        <Badge tone={enDirecto ? "green" : mode === "simulado" ? "gold" : "plum"} className="shrink-0 px-2 py-0.5 text-[0.6875rem]">
+          {etiquetaModo}
+        </Badge>
+        {onRutaCompleta && (
+          <button
+            type="button"
+            onClick={() => onRutaCompleta(!rutaCompleta)}
+            aria-pressed={rutaCompleta}
+            aria-label={rutaCompleta ? "Ver solo la ruta pendiente" : "Ver la ruta completa"}
+            title={rutaCompleta ? "Ruta completa: pulsar para ver solo lo pendiente" : "Ver la ruta completa"}
+            className={cn(
+              "focus-ring grid h-9 w-9 shrink-0 place-items-center rounded-full border transition",
+              rutaCompleta
+                ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                : "border-white/15 bg-white/[0.04] text-cream/80 hover:text-cream",
+            )}
+          >
+            <Route className="h-4 w-4" aria-hidden />
+          </button>
+        )}
         <button
           type="button"
           onClick={openClockPanel}
-          className="focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 text-cream/60 transition hover:text-cream"
-          aria-label="Ajustes avanzados del reloj"
-          title="Ajustes avanzados del reloj"
+          className="focus-ring grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+          aria-label="Abrir el reloj de la Semana Santa"
+          title="Reloj y controles avanzados"
         >
           <Settings2 className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
-      <div className="mt-1.5 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2">
         <label className="sr-only" htmlFor="dia-seguimiento">Día de la Semana Santa</label>
         <select
           id="dia-seguimiento"
           value={day}
           onChange={(evento) => elegirDia(evento.target.value as DayId)}
-          className="focus-ring h-9 min-w-0 max-w-[9.5rem] flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-xs text-cream/80 outline-none"
+          className="focus-ring min-h-10 min-w-0 max-w-[9.5rem] flex-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-sm text-cream/90 outline-none"
         >
           {DEMO_DAYS.map((opcion) => (
             <option key={opcion.id} value={opcion.id} className="bg-night-900 text-cream">
@@ -87,23 +104,23 @@ export function TimeScrubber({
           onChange={(evento) => setSimulated({ time: timeFromMinutes(Number(evento.target.value)) })}
           aria-label="Hora del seguimiento"
           aria-valuetext={`${dia.nombre}, ${clock}`}
-          className="h-2 min-w-0 flex-1 cursor-pointer accent-[#d4af37]"
+          className="h-3 min-w-0 flex-1 cursor-pointer accent-[#d4af37]"
         />
-        {!compacto && <span className="w-8 shrink-0 text-right text-[0.625rem] tabular-nums text-cream/50">24 h</span>}
+        {!compacto && <span className="w-9 shrink-0 text-right text-xs tabular-nums text-cream/70">24 h</span>}
       </div>
 
-      <div className="mt-1.5 flex flex-wrap items-center gap-1" role="group" aria-label="Saltos de tiempo">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Saltos de tiempo">
         <button
           type="button"
           onClick={resetToNow}
-          className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[0.6875rem] text-cream/75 transition hover:text-cream"
+          className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
         </button>
         <button
           type="button"
           onClick={() => advanceMinutes(-15)}
-          className="focus-ring h-9 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[0.6875rem] tabular-nums text-cream/75 transition hover:text-cream"
+          className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
           aria-label="Retroceder 15 minutos"
         >
           −15
@@ -111,7 +128,7 @@ export function TimeScrubber({
         <button
           type="button"
           onClick={() => advanceMinutes(15)}
-          className="focus-ring h-9 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-[0.6875rem] tabular-nums text-cream/75 transition hover:text-cream"
+          className="focus-ring min-h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
           aria-label="Avanzar 15 minutos"
         >
           +15
@@ -120,33 +137,13 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={() => advanceMinutes(siguiente.minutos)}
-            className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-gold-400/30 bg-gold-400/10 px-2 text-[0.6875rem] font-medium text-gold-200 transition hover:bg-gold-400/20"
+            className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-gold-400/35 bg-gold-400/15 px-2.5 text-[0.8125rem] font-medium text-gold-200 transition hover:bg-gold-400/25"
             title={siguiente.descripcion}
           >
             <FastForward className="h-3.5 w-3.5" aria-hidden />
             Hito · {siguiente.minutos} min
           </button>
         )}
-      </div>
-
-      <div className="mt-1.5 flex items-center gap-2 border-t border-white/[0.06] pt-1.5" role="group" aria-label="Velocidad y trazado">
-        <VelocidadControl compacto />
-        <button
-          type="button"
-          onClick={() => onRutaCompleta?.(!rutaCompleta)}
-          aria-pressed={rutaCompleta}
-          aria-label={rutaCompleta ? "Completa: ver solo la ruta pendiente" : "Pendiente: ver la ruta completa"}
-          title={rutaCompleta ? "Completa: ver solo la ruta pendiente" : "Pendiente: ver la ruta completa"}
-          className={cn(
-            "focus-ring inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-[0.6875rem] transition",
-            rutaCompleta
-              ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-              : "border-white/10 text-cream/65 hover:text-cream",
-          )}
-        >
-          <Route className="h-3.5 w-3.5" aria-hidden />
-          {rutaCompleta ? "Completa" : "Pendiente"}
-        </button>
       </div>
     </section>
   );

@@ -17,7 +17,7 @@ export function PrintButton({
     <button
       type="button"
       onClick={() => window.print()}
-      className={`btn-outline text-xs no-print ${className}`}
+      className={`btn-primary no-print ${className}`}
     >
       <Printer className="h-3.5 w-3.5" aria-hidden />
       {etiqueta}

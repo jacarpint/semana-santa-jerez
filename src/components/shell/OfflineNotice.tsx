@@ -27,11 +27,11 @@ export function OfflineNotice() {
   return (
     <div
       role="status"
-      className="mb-4 flex items-start gap-2 rounded-2xl border border-orange-400/25 bg-orange-400/[0.08] px-4 py-3 text-xs leading-relaxed text-orange-100"
+      className="surface mb-5 flex items-start gap-3 border-orange-400/25 bg-orange-400/[0.07] px-5 py-4"
     >
-      <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <p>
-        <strong>Sin conexión.</strong> Estás viendo la agenda y los recorridos guardados. El mapa en
+      <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-orange-200" aria-hidden />
+      <p className="text-sm leading-[1.7] text-orange-100">
+        <strong className="font-semibold text-orange-50">Sin conexión.</strong> Estás viendo la agenda y los recorridos guardados. El mapa en
         directo, las rutas nuevas y la previsión del tiempo pueden estar desactualizados.
       </p>
     </div>

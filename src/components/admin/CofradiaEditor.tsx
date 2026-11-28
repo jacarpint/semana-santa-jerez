@@ -16,9 +16,8 @@ import { Badge, Card } from "@/components/ui";
 import { saveCofradiaAction } from "@/app/admin/actions";
 import type { Cofradia, ControlHorario, Paso, TipoControlHorario } from "@/lib/types";
 
-const INPUT =
-  "w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-cream outline-none focus:border-gold-400/50";
-const LABEL = "mb-1 block text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-cream/40";
+const INPUT = "field text-sm";
+const LABEL = "label mb-2 block";
 
 const minutos = (hora: string): number => {
   const [h, m] = hora.split(":").map(Number);
@@ -138,29 +137,27 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <Link href="/admin" className="inline-flex items-center gap-1 text-xs text-cream/45 hover:text-cream">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          <Link href="/admin" className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3 text-sm text-cream/75 transition hover:text-gold-200">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
             Volver al panel
           </Link>
-          <h1 className="mt-2 font-display text-3xl text-cream">{data.nombreCorto}</h1>
-          <p className="mt-1 text-sm text-cream/50">
-            {data.templo} · {data.nombre}
-          </p>
+          <h1 className="display mt-3 text-4xl text-cream sm:text-5xl">{data.nombreCorto}</h1>
+          <p className="mt-2 text-body">{data.templo} · {data.nombre}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/admin/cofradias/${data.slug}/recorrido`} className="btn-outline text-xs">
-            <MapPinned className="h-3.5 w-3.5" aria-hidden />
+          <Link href={`/admin/cofradias/${data.slug}/recorrido`} className="btn-outline">
+            <MapPinned className="h-4 w-4" aria-hidden />
             Editar trazado
           </Link>
-          <Link href={`/cofradias/${data.slug}`} className="btn-outline text-xs" target="_blank">
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          <Link href={`/cofradias/${data.slug}`} className="btn-outline" target="_blank">
+            <ExternalLink className="h-4 w-4" aria-hidden />
             Ver ficha
           </Link>
-          <button type="button" onClick={guardar} disabled={pending} className="btn-primary text-xs">
-            <Save className="h-3.5 w-3.5" aria-hidden />
+          <button type="button" onClick={guardar} disabled={pending} className="btn-primary">
+            <Save className="h-4 w-4" aria-hidden />
             {pending ? "Guardando…" : "Guardar cambios"}
           </button>
         </div>
@@ -170,26 +167,26 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
         <p
           className={
             error
-              ? "rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-200"
-              : "rounded-xl border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-2 text-xs text-emerald-100"
+              ? "surface border-red-400/30 bg-red-400/[0.08] px-5 py-4 text-sm text-red-200"
+              : "surface border-emerald-400/25 bg-emerald-400/[0.07] px-5 py-4 text-sm text-emerald-100"
           }
         >
           {error ?? message}
         </p>
       )}
 
-      <Card className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow">Horario</p>
-            <p className="mt-0.5 font-display text-xl text-cream">Cruz de guía y último paso</p>
+            <p className="display mt-2 text-2xl text-cream">Cruz de guía y último paso</p>
           </div>
           <Badge tone={data.horario.estimado ? "wine" : "green"}>
             {data.horario.estimado ? "Carrera estimada" : "Controles oficiales"}
           </Badge>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(
             [
               ["salida", "Salida de la cruz"],
@@ -214,52 +211,52 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
           ))}
         </div>
 
-        <label className="mt-4 flex items-center gap-2 text-xs text-cream/60">
+        <label className="mt-6 flex min-h-11 items-center gap-3 text-sm text-cream/80">
           <input
             type="checkbox"
             checked={data.horario.estimado === true}
             onChange={(event) => updateHorario("estimado", event.target.checked)}
-            className="h-4 w-4 accent-[#d4af37]"
+            className="h-4 w-4 shrink-0 accent-[#d4af37]"
           />
           La carrera oficial es estimada (faltan controles oficiales)
         </label>
       </Card>
 
-      <Card className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow">Controles</p>
-            <p className="mt-0.5 font-display text-xl text-cream">Cabeza y cola en cada punto</p>
+            <p className="display mt-2 text-2xl text-cream">Cabeza y cola en cada punto</p>
           </div>
-          <button type="button" onClick={addControl} className="btn-outline text-xs">
-            <Plus className="h-3.5 w-3.5" aria-hidden />
+          <button type="button" onClick={addControl} className="btn-outline">
+            <Plus className="h-4 w-4" aria-hidden />
             Añadir control
           </button>
         </div>
 
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="text-[0.625rem] uppercase tracking-[0.12em] text-cream/35">
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="label">
               <tr>
-                <th className="px-1 py-2">Nombre</th>
-                <th className="px-1 py-2">Tipo</th>
-                <th className="px-1 py-2">Cruz</th>
-                <th className="px-1 py-2">Último paso</th>
-                <th className="px-1 py-2">Min. desde salida</th>
-                <th className="px-1 py-2" />
+                <th className="px-2 py-3 font-semibold">Nombre</th>
+                <th className="px-2 py-3 font-semibold">Tipo</th>
+                <th className="px-2 py-3 font-semibold">Cruz</th>
+                <th className="px-2 py-3 font-semibold">Último paso</th>
+                <th className="px-2 py-3 font-semibold">Min. desde salida</th>
+                <th className="px-2 py-3" />
               </tr>
             </thead>
             <tbody>
               {data.controles.map((control, index) => (
-                <tr key={control.id} className="border-t border-white/[0.05]">
-                  <td className="px-1 py-1.5">
+                <tr key={control.id} className="border-t border-white/[0.07] transition hover:bg-white/[0.02]">
+                  <td className="px-2 py-2">
                     <input
                       value={control.nombre}
                       onChange={(event) => updateControl(index, { nombre: event.target.value })}
                       className={INPUT}
                     />
                   </td>
-                  <td className="px-1 py-1.5">
+                  <td className="px-2 py-2">
                     <select
                       value={control.tipo}
                       onChange={(event) =>
@@ -274,7 +271,7 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
                       ))}
                     </select>
                   </td>
-                  <td className="px-1 py-1.5">
+                  <td className="px-2 py-2">
                     <input
                       type="time"
                       value={control.horaCabeza}
@@ -284,7 +281,7 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
                       className={INPUT}
                     />
                   </td>
-                  <td className="px-1 py-1.5">
+                  <td className="px-2 py-2">
                     <input
                       type="time"
                       value={control.horaCola ?? ""}
@@ -294,17 +291,17 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
                       className={INPUT}
                     />
                   </td>
-                  <td className="px-1 py-1.5 tabular-nums text-cream/45">
+                  <td className="stat-tile px-3 py-2 tabular-nums text-cream">
                     {control.minutoCabeza - minutos(data.horario.salida)}
                   </td>
-                  <td className="px-1 py-1.5 text-right">
+                  <td className="px-2 py-2 text-right">
                     <button
                       type="button"
                       onClick={() => removeControl(index)}
-                      className="rounded-lg p-1.5 text-cream/35 hover:bg-white/5 hover:text-red-200"
+                      className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/75 transition hover:bg-red-400/10 hover:text-red-200"
                       aria-label={`Eliminar control ${control.nombre}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
                   </td>
                 </tr>
@@ -312,16 +309,16 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[0.625rem] leading-relaxed text-cream/35">
+        <p className="text-small mt-4">
           La hora de la cruz es la de la cabeza; la del último paso es la de la cola. Los minutos se
           recalculan al cambiar la hora de salida.
         </p>
       </Card>
 
-      <Card className="p-4 sm:p-5">
+      <Card className="p-5 sm:p-6">
         <p className="eyebrow">Cortejo</p>
-        <p className="mt-0.5 font-display text-xl text-cream">Nazarenos y pasos</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <p className="display mt-2 text-2xl text-cream">Nazarenos y pasos</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <label>
             <span className={LABEL}>Nazarenos</span>
             <input
@@ -354,11 +351,11 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
           </label>
         </div>
 
-        <div className="mt-4 space-y-2">
+        <div className="mt-6 space-y-2">
           {data.pasos.map((paso, index) => (
             <div
               key={paso.id}
-              className="grid gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2 sm:grid-cols-[1fr_8rem_1fr_auto]"
+              className="surface grid gap-2 p-3 sm:grid-cols-[1fr_8rem_1fr_auto]"
             >
               <input
                 value={paso.nombre}
@@ -389,46 +386,46 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
                   type="button"
                   onClick={() => moverPaso(index, -1)}
                   disabled={index === 0}
-                  className="rounded-lg p-1.5 text-cream/35 hover:bg-white/5 hover:text-cream disabled:opacity-30"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/75 transition hover:bg-white/[0.06] hover:text-cream disabled:opacity-30"
                   aria-label="Subir paso"
                 >
-                  <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowUp className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={() => moverPaso(index, 1)}
                   disabled={index === data.pasos.length - 1}
-                  className="rounded-lg p-1.5 text-cream/35 hover:bg-white/5 hover:text-cream disabled:opacity-30"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/75 transition hover:bg-white/[0.06] hover:text-cream disabled:opacity-30"
                   aria-label="Bajar paso"
                 >
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowDown className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={() => removePaso(index)}
-                  className="rounded-lg p-1.5 text-cream/35 hover:bg-white/5 hover:text-red-200"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/75 transition hover:bg-red-400/10 hover:text-red-200"
                   aria-label="Eliminar paso"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
               </div>
             </div>
           ))}
-          <button type="button" onClick={addPaso} className="btn-outline text-xs">
-            <Plus className="h-3.5 w-3.5" aria-hidden />
+          <button type="button" onClick={addPaso} className="btn-outline">
+            <Plus className="h-4 w-4" aria-hidden />
             Añadir paso
           </button>
         </div>
-        <p className="mt-2 text-[0.625rem] leading-relaxed text-cream/35">
+        <p className="text-small mt-4">
           El orden importa: la cruz de guía abre el cortejo y el último paso lo cierra. El último
           paso se pinta en la cola.
         </p>
       </Card>
 
-      <Card className="p-4 sm:p-5">
+      <Card className="p-5 sm:p-6">
         <p className="eyebrow">Itinerario oficial</p>
-        <p className="mt-0.5 font-display text-xl text-cream">Calles y plazas publicadas</p>
-        <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/40">
+        <p className="display mt-2 text-2xl text-cream">Calles y plazas publicadas</p>
+        <p className="mt-2 text-body">
           Una calle por línea, en orden. Se muestra en la ficha pública y se conserva separado del
           trazado georreferenciado.
         </p>
@@ -444,13 +441,13 @@ export function CofradiaEditor({ cofradia }: { cofradia: Cofradia }) {
             }))
           }
           rows={12}
-          className="mt-3 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs leading-relaxed text-cream outline-none focus:border-gold-400/50"
+          className="field mt-4 font-mono text-sm leading-relaxed"
         />
       </Card>
 
       <div className="flex justify-end">
-        <button type="button" onClick={guardar} disabled={pending} className="btn-primary text-xs">
-          <Save className="h-3.5 w-3.5" aria-hidden />
+        <button type="button" onClick={guardar} disabled={pending} className="btn-primary">
+          <Save className="h-4 w-4" aria-hidden />
           {pending ? "Guardando…" : "Guardar cambios"}
         </button>
       </div>

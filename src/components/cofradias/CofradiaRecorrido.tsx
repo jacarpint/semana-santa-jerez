@@ -33,23 +33,23 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
         <Badge tone="outline">{fmtMinutos(duracionCortejo)} de cortejo</Badge>
         <Badge tone="plum">{calles.length} calles y plazas</Badge>
         {cofradia.horario.estimado && (
-          <Badge tone="wine" className="text-[0.625rem]">
+          <Badge tone="wine" className="text-[0.75rem]">
             Carrera oficial estimada
           </Badge>
         )}
       </div>
 
       <div>
-        <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-cream/40">
+        <p className="text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-cream/90">
           Itinerario oficial
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {calles.map((calle, indice) => (
             <li
               key={`${calle}-${indice}`}
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.6875rem] text-cream/60"
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.8125rem] text-cream/85"
             >
-              <MapPin className="h-3 w-3 text-gold-300/60" aria-hidden />
+              <MapPin className="h-3 w-3 text-gold-300/90" aria-hidden />
               {calle}
             </li>
           ))}
@@ -58,18 +58,18 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
 
       {controles.length > 0 && (
         <div className="rounded-2xl border border-gold-400/15 bg-gold-400/[0.04] p-3">
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-gold-200/80">
+          <p className="text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-gold-200">
             Controles oficiales · cruz de guía / último paso
           </p>
           <ul className="mt-2 divide-y divide-white/[0.05]">
             {controles.map((control) => (
-              <li key={control.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5 text-xs">
-                <span className="min-w-0 flex-1 text-cream/70">{control.nombre}</span>
+              <li key={control.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5 text-[0.8125rem]">
+                <span className="min-w-0 flex-1 text-cream/90">{control.nombre}</span>
                 <span className="font-semibold tabular-nums text-gold-200">
                   {control.horaCabeza}
                 </span>
                 {control.horaCola && (
-                  <span className="tabular-nums text-cream/40">
+                  <span className="tabular-nums text-cream/90">
                     · último paso {control.horaCola}
                   </span>
                 )}
@@ -80,8 +80,8 @@ export function CofradiaRecorrido({ cofradia }: { cofradia: Cofradia }) {
       )}
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-start gap-2 text-xs leading-relaxed text-cream/55">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-300/70" aria-hidden />
+        <p className="flex items-start gap-2 text-[0.8125rem] leading-relaxed text-cream/80">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-300/90" aria-hidden />
           Itinerario oficial de 2026 y geometría KML publicada por el Diario de Jerez. El cortejo
           se cierra con el último paso: la recogida de la cruz no es el final del cortejo.
         </p>

@@ -12,10 +12,10 @@ Los archivos STL originales están en `public/models/` y se usan con **autorizac
 
 | Modelo | Autor | Fuente | Uso en la app |
 |---|---|---|---|
-| Nazareno multipartes | Chris Raider | MakerWorld 2240911 | GLB `nazareno-lite.glb`, disponible para el visor 3D/AR |
-| Paso de Semana Santa | PP3D | MakerWorld 2678002 | GLB `paso-lite.glb`, usado en `/3d/ar` |
+| Nazareno penitente | Chris Raider | MakerWorld 2240911 | GLB `nazareno-lite.glb` (14 999 caras), usado en la vista 3D del mapa |
+| Paso de Semana Santa | PP3D | MakerWorld 2678002 | Solo se aprovechó como referencia: el ZIP traía una única pieza (la caja del anda), así que los pasos se modelan a escala real (`paso-palio.glb`, `paso-cristo.glb`) |
 
-Las licencias originales de MakerWorld (*Standard Digital File License* y *MakerWorld Exclusive License*) prohíben alojar o derivar los archivos fuera de la plataforma; la autorización del autor permite su uso en este proyecto. Los GLB son versiones decimadas generadas con `python scripts/3d/convertir-modelos.py` (de ~650.000–1.600.000 caras a 5.000–24.000), con materiales asignados por el proyecto. No se redistribuyen los STL originales como contenido de la web: solo los GLB optimizados.
+Las licencias originales de MakerWorld (*Standard Digital File License* y *MakerWorld Exclusive License*) prohíben alojar o derivar los archivos fuera de la plataforma; la autorización del autor permite su uso en este proyecto. El GLB del nazareno es una versión decimada generada con `python scripts/3d/convertir-modelos.py` (de 972 953 caras a 14 999), con materiales asignados por el proyecto. Los pasos se modelan con `python scripts/3d/generar-pasos.py` a partir de primitivas (CC0). No se redistribuyen los STL originales como contenido de la web: solo los GLB optimizados.
 
 ---
 
@@ -48,7 +48,7 @@ También cubre el prototipo de **AR** (WebXR), que reutiliza el mismo modelo del
 
 El modelo de demostración **no representa ningún paso real**. Se usa para validar el pipeline técnico y debe sustituirse antes de asociarlo a una hermandad.
 
-En la vista 3D del mapa, nazarenos y pasos se dibujan como huellas `fill-extrusion` nativas de MapLibre (`src/lib/live/geojson.ts`), coloreadas con los colores documentados de cada cofradía (`src/lib/data/colores-reales.json`, con fuente y confianza). Los glTF mejorados siguen usándose en el visor AR. **No se incrustan fotografías ni escudos de terceros**: las imágenes de pasos se usan solo como referencia para la geometría esquemática. Dos hermandades (`las-almas`, `la-caridad`) no tienen fuente fiable y conservan el color aproximado, marcado como `sinFuente` en el fichero.
+En la vista 3D del mapa, nazarenos y pasos se dibujan con modelos glTF reales colocados por `src/components/map/useModelos3D.ts`: el nazareno decimado de MakerWorld en una `InstancedMesh` por hermandad y los pasos `paso-palio.glb` / `paso-cristo.glb` según el tipo. Las huellas `fill-extrusion` de `src/lib/live/geojson.ts` quedan solo como respaldo mientras cargan los modelos. **No se incrustan fotografías ni escudos de terceros**: las imágenes de pasos se usan solo como referencia para la geometría esquemática. Dos hermandades (`las-almas`, `la-caridad`) no tienen fuente fiable y conservan el color aproximado, marcado como `sinFuente` en el fichero.
 
 ---
 

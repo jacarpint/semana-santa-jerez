@@ -36,10 +36,10 @@ export function VelocidadControl({
   };
 
   const base = cn(
-    "focus-ring inline-flex items-center justify-center gap-1 rounded-full border transition",
+    "focus-ring inline-flex items-center justify-center gap-1.5 rounded-full border transition",
     compacto
-      ? "px-2 py-1 text-[0.6875rem]"
-      : "btn-outline px-3 py-1.5 text-xs",
+      ? "min-h-9 border border-white/10 bg-white/[0.03] px-2.5 text-[0.8125rem]"
+      : "btn-outline min-h-11 text-[0.8125rem]",
   );
 
   return (
@@ -53,7 +53,7 @@ export function VelocidadControl({
           base,
           reproduciendo
             ? "border-gold-400/45 bg-gold-400/15 text-gold-200"
-            : "border-white/10 bg-white/[0.03] text-cream/70 hover:text-cream",
+            : "text-cream/85 hover:text-cream",
         )}
       >
         {reproduciendo ? (
@@ -73,7 +73,7 @@ export function VelocidadControl({
           "font-semibold tabular-nums",
           reproduciendo
             ? "border-gold-400/45 bg-gold-400/15 text-gold-200"
-            : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+            : "text-cream/80 hover:text-cream",
         )}
       >
         x{velocidad === 0 ? 1 : velocidad}

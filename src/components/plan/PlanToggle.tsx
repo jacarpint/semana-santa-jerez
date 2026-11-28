@@ -35,7 +35,7 @@ export function PlanToggle({
       title={guardada ? "Quitar de mi plan" : "Añadir a mi plan"}
       className={cn(
         "focus-ring inline-flex items-center justify-center gap-2 rounded-full border text-sm font-medium transition",
-        compacto ? "px-3 py-1.5 text-xs" : "px-4 py-2.5",
+        compacto ? "min-h-11 px-4 text-sm" : "min-h-11 px-5",
         guardada
           ? "border-gold-400/50 bg-gold-400/15 text-gold-200 hover:bg-gold-400/20"
           : "border-white/15 bg-white/[0.04] text-cream hover:border-gold-400/40 hover:bg-white/[0.07]",

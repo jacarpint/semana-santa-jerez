@@ -14,9 +14,9 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "px-3 py-1.5 text-xs",
-  md: "",
-  lg: "px-6 py-3 text-base",
+  sm: "min-h-11 px-4 text-[0.8125rem]",
+  md: "min-h-11",
+  lg: "min-h-12 px-7 text-base",
 };
 
 interface BaseProps {

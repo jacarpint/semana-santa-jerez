@@ -11,8 +11,7 @@ import {
   Route as RouteIcon,
   Utensils,
 } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge, Card, HeroFoto } from "@/components/ui";
 import { getPoint, getPuntoRecomendado } from "@/lib/data/places";
 import {
   MOMENTOS,
@@ -59,11 +58,13 @@ export default function RutasTematicasPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader
+      <HeroFoto
+        fotoId="paso-dorado"
         eyebrow="Rutas a pie · Semana Santa de Jerez"
-        title="Cinco formas de recorrer la Semana Santa"
-        description="Rutas editoriales para locales y visitantes: la carrera oficial de principio a fin, los barrios con solera, el tapeo entre pasos, la fotografía y la madrugada. Cada parada enlaza con el mapa y con el planificador sin cortes."
-        actions={
+        titulo="Cinco formas de recorrer la Semana Santa"
+        descripcion="Rutas editoriales para locales y visitantes: la carrera oficial de principio a fin, los barrios con solera, el tapeo entre pasos, la fotografía y la madrugada. Cada parada enlaza con el mapa y con el planificador sin cortes."
+        compacta
+        acciones={
           <>
             <Link href="/rutas" className="btn-primary">
               <RouteIcon className="h-4 w-4" aria-hidden />
@@ -79,10 +80,10 @@ export default function RutasTematicasPage() {
 
       <section aria-labelledby="rutas" className="space-y-6">
         <div>
-          <h2 id="rutas" className="font-display text-2xl text-cream">
+          <h2 id="rutas" className="section-title">
             Elige tu ruta
           </h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/55">
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/80">
             Son recorridos orientativos, pensados para hacer a pie y sin prisa. Los tiempos y
             distancias incluyen las paradas, pero no el tiempo de espera para ver pasar un cortejo.
           </p>
@@ -98,15 +99,15 @@ export default function RutasTematicasPage() {
                 <div className="border-b border-white/[0.07] p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={TONOS[ruta.tema]}>{TEMAS[ruta.tema]}</Badge>
-                    <span className="inline-flex items-center gap-1 text-[0.6875rem] text-cream/60">
+                    <span className="inline-flex items-center gap-1 text-[0.8125rem] text-cream/85">
                       <Clock3 className="h-3.5 w-3.5" aria-hidden />
                       {fmtMinutos(ruta.duracionMin)}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[0.6875rem] text-cream/60">
+                    <span className="inline-flex items-center gap-1 text-[0.8125rem] text-cream/85">
                       <Footprints className="h-3.5 w-3.5" aria-hidden />
                       {ruta.distanciaKm.toLocaleString("es-ES", { maximumFractionDigits: 1 })} km
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[0.6875rem] text-cream/60">
+                    <span className="inline-flex items-center gap-1 text-[0.8125rem] text-cream/85">
                       <Moon className="h-3.5 w-3.5" aria-hidden />
                       {MOMENTOS[ruta.momento]}
                     </span>
@@ -119,22 +120,22 @@ export default function RutasTematicasPage() {
                     <Icono className="h-5 w-5 text-gold-300" aria-hidden />
                     {ruta.nombre}
                   </h3>
-                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-cream/65">
+                  <p className="mt-1 max-w-3xl text-body text-cream/90">
                     {ruta.resumen}
                   </p>
-                  <p className="mt-2 max-w-3xl text-xs leading-relaxed text-cream/55">
+                  <p className="mt-2 max-w-3xl text-body text-cream/90">
                     {ruta.descripcion}
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href={`/rutas?from=${primera.punto.id}&to=${ultima.punto.id}&modo=peatonal`}
-                      className="btn-outline text-xs"
+                      className="btn-outline text-[0.8125rem]"
                     >
                       <RouteIcon className="h-3.5 w-3.5" aria-hidden />
                       Calcular la ruta completa
                     </Link>
-                    <Link href="/rutas" className="btn-ghost text-xs">
+                    <Link href="/rutas" className="btn-ghost text-[0.8125rem]">
                       Abrir el planificador
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
@@ -148,7 +149,7 @@ export default function RutasTematicasPage() {
                       <li key={parada.recomendadoId} className="p-5">
                         <div className="flex gap-3">
                           <span
-                            className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-gold-400/10 text-xs font-semibold text-gold-200"
+                            className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-gold-400/10 text-[0.8125rem] font-semibold text-gold-200"
                             aria-hidden
                           >
                             {indice + 1}
@@ -158,24 +159,24 @@ export default function RutasTematicasPage() {
                               <p className="font-display text-lg text-cream">
                                 {parada.punto.nombre}
                               </p>
-                              <span className="text-[0.625rem] uppercase tracking-[0.12em] text-cream/50">
+                              <span className="text-[0.75rem] uppercase tracking-[0.12em] text-cream/80">
                                 Aforo {parada.recomendado.aforo}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs leading-relaxed text-cream/65">
+                            <p className="mt-1 text-body text-cream/90">
                               {parada.recomendado.porque}
                             </p>
-                            <p className="mt-1 text-xs leading-relaxed text-cream/55">
+                            <p className="mt-1 text-body text-cream/90">
                               {parada.nota}
                             </p>
-                            <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/50">
+                            <p className="mt-1 text-body text-cream/90">
                               {parada.recomendado.consejo}
                             </p>
 
                             <div className="mt-2 flex flex-wrap gap-2">
                               <Link
                                 href={`/mapa?point=${parada.punto.id}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.6875rem] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/30 hover:text-cream"
                               >
                                 <MapPinned className="h-3 w-3" aria-hidden />
                                 Ver en el mapa
@@ -183,7 +184,7 @@ export default function RutasTematicasPage() {
                               {siguiente && (
                                 <Link
                                   href={`/rutas?from=${parada.punto.id}&to=${siguiente.punto.id}&modo=peatonal`}
-                                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.6875rem] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/30 hover:text-cream"
                                 >
                                   <RouteIcon className="h-3 w-3" aria-hidden />
                                   Tramo hasta {siguiente.punto.nombre}
@@ -198,7 +199,7 @@ export default function RutasTematicasPage() {
                 </ol>
 
                 <div className="border-t border-gold-400/15 bg-gold-400/[0.04] px-5 py-3">
-                  <p className="text-xs leading-relaxed text-gold-100/80">
+                  <p className="text-[0.8125rem] leading-relaxed text-gold-100/80">
                     <span className="font-semibold text-gold-200">Consejo.</span> {ruta.consejo}
                   </p>
                 </div>
@@ -210,7 +211,7 @@ export default function RutasTematicasPage() {
 
       <Card className="p-5">
         <h2 className="font-display text-xl text-cream">Cómo usar estas rutas</h2>
-        <ul className="mt-2 space-y-2 text-xs leading-relaxed text-cream/60">
+        <ul className="mt-2 space-y-2 text-body text-cream/90">
           <li>
             Las paradas están enlazadas al mapa en vivo, pero la ruta no se dibuja de una vez: cada
             tramo se calcula con el planificador para esquivar los cortes de esa hora.

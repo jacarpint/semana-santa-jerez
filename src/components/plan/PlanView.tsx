@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Check,
   ChevronDown,
+  Church,
   ClipboardCopy,
   Clock3,
   Download,
@@ -18,16 +19,15 @@ import {
   Route,
   Share2,
   Sparkles,
-  Stamp,
   Trash2,
   X,
 } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
 import {
   Badge,
   Card,
   DemoNotice,
   EmptyState,
+  HeroFoto,
   Progress,
   SectionTitle,
   Skeleton,
@@ -338,41 +338,43 @@ export function PlanView({
 
   return (
     <div className="space-y-10">
-      <PageHeader
+      <HeroFoto
+        fotoId="consuelo"
         eyebrow="Mi plan · guardado en este dispositivo"
-        title="Tu Semana Santa, a tu manera"
-        description="Guarda las hermandades que no te quieres perder y consulta tu semana ordenada por días y horas, con una cuenta atrás para cada salida. Sin cuentas ni registro: el plan vive solo en tu navegador."
-        actions={
-          <Link href="/pasaporte" className="btn-outline text-xs">
-            <Stamp className="h-3.5 w-3.5" aria-hidden />
-            Pasaporte cofrade
+        titulo="Tu Semana Santa, a tu manera"
+        descripcion="Guarda las hermandades que no te quieres perder y consulta tu semana ordenada por días y horas, con una cuenta atrás para cada salida. Sin cuentas ni registro: el plan vive solo en tu navegador."
+        compacta
+        acciones={
+          <Link href="/cofradias" className="btn-primary">
+            <Church className="h-4 w-4" aria-hidden />
+            Elegir hermandades
           </Link>
         }
       />
 
       {montado && enlace && (
-        <Card as="section" className="border-gold-400/25 bg-gold-400/[0.05]">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <Card as="section" className="border-gold-400/25 bg-gold-400/[0.05] p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
               <p className="eyebrow flex items-center gap-2">
-                <Link2 className="h-3.5 w-3.5" aria-hidden />
+                <Link2 className="h-4 w-4" aria-hidden />
                 Plan compartido
               </p>
-              <h2 className="mt-1 font-display text-xl text-cream">
+              <h2 className="display mt-2 text-2xl text-cream">
                 {enlace.slugs.length}{" "}
                 {enlace.slugs.length === 1 ? "hermandad en este enlace" : "hermandades en este enlace"}
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-cream/55">
+              <p className="text-body mt-2">
                 {nombresEnlace}. Añádelas a tu plan cuando quieras: el enlace no modifica nada
                 hasta que lo confirmes.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={aceptarEnlace} className="btn-primary text-xs">
-                <Heart className="h-3.5 w-3.5" aria-hidden />
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" onClick={aceptarEnlace} className="btn-primary">
+                <Heart className="h-4 w-4" aria-hidden />
                 Añadir a mi plan
               </button>
-              <button type="button" onClick={descartarEnlace} className="btn-ghost text-xs">
+              <button type="button" onClick={descartarEnlace} className="btn-ghost">
                 Descartar
               </button>
             </div>
@@ -409,15 +411,15 @@ export function PlanView({
             }
           />
 
-          <section className="card p-5">
+          <section className="card p-5 sm:p-6">
             <p className="eyebrow">Para empezar</p>
-            <h2 className="mt-1 font-display text-2xl text-cream">
+            <h2 className="display mt-2 text-3xl text-cream">
               Cuatro clásicos de la semana
             </h2>
-            <p className="mt-1 text-sm text-cream/50">
+            <p className="text-body mt-2">
               Añádelos con un toque y luego decide qué más quieres ver.
             </p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {SUGERENCIAS.map((slug) => cofradias.find((cofradia) => cofradia.slug === slug))
                 .filter((cofradia): cofradia is CofradiaResumen => Boolean(cofradia))
                 .map((cofradia) => {
@@ -425,15 +427,15 @@ export function PlanView({
                   return (
                     <li
                       key={cofradia.id}
-                      className="flex flex-col gap-2 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3"
+                      className="stat-tile card-hover flex flex-col gap-4 p-4"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         <CofradiaEmblema cofradia={cofradia} tamano="sm" />
                         <div className="min-w-0">
-                          <p className="truncate font-display text-base text-cream">
+                          <p className="truncate font-display text-lg text-cream">
                             {cofradia.nombreCorto}
                           </p>
-                          <p className="truncate text-[0.6875rem] text-cream/40">
+                          <p className="text-small truncate">
                             {dia.nombre} · {cofradia.horario.salida}
                           </p>
                         </div>
@@ -447,9 +449,9 @@ export function PlanView({
                             texto: `${cofradia.nombreCorto} añadida a tu plan`,
                           });
                         }}
-                        className="btn-outline mt-auto w-full px-3 py-1.5 text-xs"
+                        className="btn-outline mt-auto w-full px-3"
                       >
-                        <Heart className="h-3.5 w-3.5" aria-hidden />
+                        <Heart className="h-4 w-4" aria-hidden />
                         Añadir al plan
                       </button>
                     </li>
@@ -461,36 +463,30 @@ export function PlanView({
       ) : (
         <div className="space-y-10">
           {/* Resumen y acciones */}
-          <section className="space-y-4">
+          <section className="space-y-5">
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="card px-4 py-3">
-                <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/40">
-                  Cofradías
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-cream">
+              <div className="stat-tile p-5">
+                <dt className="label">Cofradías</dt>
+                <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums text-gold-200 sm:text-4xl">
                   {favoritas.length}
                 </dd>
-                <dd className="text-[0.6875rem] text-cream/35">
+                <dd className="text-small mt-1">
                   {favoritas.length === 1 ? "hermandad guardada" : "hermandades guardadas"}
                 </dd>
               </div>
-              <div className="card px-4 py-3">
-                <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/40">
-                  Días
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-cream">
+              <div className="stat-tile p-5">
+                <dt className="label">Días</dt>
+                <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums text-gold-200 sm:text-4xl">
                   {porDia.length}
                 </dd>
-                <dd className="text-[0.6875rem] text-cream/35">jornadas con plan</dd>
+                <dd className="text-small mt-1">jornadas con plan</dd>
               </div>
-              <div className="card col-span-2 px-4 py-3">
-                <dt className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-cream/40">
-                  Próxima cita
-                </dt>
-                <dd className="mt-1 truncate font-display text-xl font-semibold text-cream">
+              <div className="stat-tile col-span-2 p-5">
+                <dt className="label">Próxima cita</dt>
+                <dd className="mt-2 truncate font-display text-2xl font-semibold text-cream sm:text-3xl">
                   {proxima ? proxima.cofradia.nombreCorto : "Toda la semana por delante"}
                 </dd>
-                <dd className="text-[0.6875rem] text-cream/35">
+                <dd className="text-small mt-1">
                   {proxima
                     ? `${proxima.hito.etiqueta} · ${fmtRelativo(proxima.hito.minutos)}`
                     : "El reloj ya ha pasado por todas tus cofradías"}
@@ -498,34 +494,36 @@ export function PlanView({
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={compartir} className="btn-primary">
-                <Share2 className="h-4 w-4" aria-hidden />
-                Compartir mi plan
-              </button>
-              <a
-                href={`/api/calendario?cofradias=${favoritas.map((cofradia) => cofradia.slug).join(",")}`}
-                download="mi-plan-semana-santa-jerez.ics"
-                className="btn-outline"
-              >
-                <CalendarDays className="h-4 w-4" aria-hidden />
-                Calendario
-              </a>
-              <button type="button" onClick={copiarEnlace} className="btn-outline">
-                <Link2 className="h-4 w-4" aria-hidden />
-                Copiar enlace
-              </button>
+            <div className="surface-strong flex flex-wrap items-center gap-3 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={compartir} className="btn-primary">
+                  <Share2 className="h-4 w-4" aria-hidden />
+                  Compartir mi plan
+                </button>
+                <a
+                  href={`/api/calendario?cofradias=${favoritas.map((cofradia) => cofradia.slug).join(",")}`}
+                  download="mi-plan-semana-santa-jerez.ics"
+                  className="btn-outline"
+                >
+                  <CalendarDays className="h-4 w-4" aria-hidden />
+                  Calendario
+                </a>
+                <button type="button" onClick={copiarEnlace} className="btn-outline">
+                  <Link2 className="h-4 w-4" aria-hidden />
+                  Copiar enlace
+                </button>
+              </div>
 
               <details className="group ml-auto">
-                <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-3 py-2 text-xs text-cream/60 transition hover:text-cream [&::-webkit-details-marker]:hidden">
+                <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full px-4 text-sm text-cream/90 transition hover:text-cream [&::-webkit-details-marker]:hidden">
                   Más opciones
-                  <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" aria-hidden />
+                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
                 </summary>
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-2">
+                <div className="surface mt-2 flex flex-wrap items-center gap-3 p-3">
                   <button
                     type="button"
                     onClick={() => copiar(planComoTexto(favoritas, dias), "Plan en texto")}
-                    className="btn-outline text-xs"
+                    className="btn-outline"
                   >
                     <ClipboardCopy className="h-4 w-4" aria-hidden />
                     Copiar texto
@@ -534,7 +532,7 @@ export function PlanView({
                     type="button"
                     onClick={guardarOffline}
                     disabled={favoritas.length === 0}
-                    className="btn-outline text-xs"
+                    className="btn-outline"
                   >
                     <Download className="h-4 w-4" aria-hidden />
                     Guardar offline
@@ -544,7 +542,7 @@ export function PlanView({
                       <button
                         type="button"
                         onClick={vaciar}
-                        className="inline-flex items-center gap-2 rounded-full border border-red-400/40 bg-red-400/10 px-4 py-2 text-xs font-medium text-red-200 transition hover:bg-red-400/20"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-red-400/40 bg-red-400/10 px-4 text-sm font-medium text-red-200 transition hover:bg-red-400/20"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden />
                         Confirmar vaciado
@@ -552,7 +550,7 @@ export function PlanView({
                       <button
                         type="button"
                         onClick={() => setConfirmarVaciado(false)}
-                        className="btn-ghost text-xs"
+                        className="btn-ghost"
                       >
                         Cancelar
                       </button>
@@ -561,7 +559,7 @@ export function PlanView({
                     <button
                       type="button"
                       onClick={() => setConfirmarVaciado(true)}
-                      className="btn-ghost text-xs text-red-200/70 hover:text-red-200"
+                      className="btn-ghost text-red-200/80 hover:text-red-200"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
                       Vaciar plan
@@ -575,8 +573,8 @@ export function PlanView({
               className={
                 aviso
                   ? aviso.tono === "ok"
-                    ? "flex items-center gap-1.5 text-xs text-emerald-300"
-                    : "flex items-center gap-1.5 text-xs text-red-300"
+                    ? "flex items-center gap-2 text-sm text-emerald-300"
+                    : "flex items-center gap-2 text-sm text-red-300"
                   : "sr-only"
               }
               role="status"
@@ -586,10 +584,10 @@ export function PlanView({
               {aviso?.texto ?? ""}
             </p>
 
-            <p className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-cream/40">
-              <Clock3 className="h-3.5 w-3.5" aria-hidden />
+            <p className="text-small flex flex-wrap items-center gap-2">
+              <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
               {isDemo ? "Reloj de demostración" : "Reloj en directo"} · {label}
-              <span className="text-cream/25">
+              <span>
                 · Cambia la hora desde el panel de tiempo para ver las cuentas atrás.
               </span>
             </p>
@@ -606,7 +604,7 @@ export function PlanView({
               title="Tus hermandades, día a día"
               description="Ordenadas por hora de salida. Cada tarjeta te dice qué está pasando y cuánto falta para el siguiente hito."
             />
-            <div className="mt-5 space-y-8">
+            <div className="mt-6 space-y-10">
               {porDia.map((grupo) => {
                 const siguiente = proximosDelDia(grupo.cofradias);
                 return (
@@ -615,36 +613,36 @@ export function PlanView({
                     aria-labelledby={`plan-${grupo.dayId}`}
                     className="scroll-mt-24"
                   >
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-4">
                       <span
-                        className="h-9 w-1.5 rounded-full"
+                        className="h-12 w-1.5 rounded-full"
                         style={{ backgroundColor: grupo.info.color }}
                         aria-hidden
                       />
                       <div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-3">
                           <h3
                             id={`plan-${grupo.dayId}`}
-                            className="font-display text-xl text-cream sm:text-2xl"
+                            className="display text-3xl text-cream sm:text-4xl"
                           >
                             {grupo.info.nombre}
                           </h3>
                           <Badge tone="outline">{fechaCorta(grupo.info.fecha)}</Badge>
                           {siguiente && (
                             <Badge tone="gold">
-                              <CalendarClock className="h-3 w-3" aria-hidden />
+                              <CalendarClock className="h-4 w-4" aria-hidden />
                               {fmtRelativo(siguiente.minutos)}
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-cream/45">
+                        <p className="text-small mt-1">
                           {grupo.cofradias.length}{" "}
                           {grupo.cofradias.length === 1 ? "hermandad" : "hermandades"} en tu plan
                         </p>
                       </div>
                     </div>
 
-                    <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+                    <ul className="mt-5 grid gap-4 lg:grid-cols-2">
                       {grupo.cofradias.map((cofradia) => {
                         const status = getCofradiaStatus(cofradia, now);
                         const vivo = getEstadoResumen(cofradia, now);
@@ -654,30 +652,30 @@ export function PlanView({
                           vivo.estado === "en-carrera" ||
                           vivo.estado === "volviendo";
                         return (
-                          <li key={cofradia.id} className="card p-4">
-                            <div className="flex items-start gap-3">
+                          <li key={cofradia.id} className="card card-hover p-5">
+                            <div className="flex items-start gap-4">
                               <CofradiaEmblema cofradia={cofradia} tamano="sm" />
                               <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                   <Link
                                     href={`/cofradias/${cofradia.slug}`}
-                                    className="font-display text-lg leading-tight text-cream transition hover:text-gold-200"
+                                    className="font-display text-xl leading-tight text-cream transition hover:text-gold-200"
                                   >
                                     {cofradia.nombreCorto}
                                   </Link>
                                   <StatusChip
                                     status={status}
-                                    className="py-0.5 text-[0.625rem]"
+                                    className="py-0.5 text-xs"
                                   />
                                 </div>
-                                <p className="mt-0.5 truncate text-xs text-cream/45">
+                                <p className="text-small mt-1 truncate">
                                   {cofradia.templo}
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => quitarDelPlan(cofradia.slug)}
-                                className="focus-ring rounded-full p-1.5 text-cream/35 transition hover:bg-white/5 hover:text-red-200"
+                                className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-red-200"
                                 aria-label={`Quitar ${cofradia.nombreCorto} de mi plan`}
                                 title="Quitar del plan"
                               >
@@ -685,9 +683,9 @@ export function PlanView({
                               </button>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-cream/45">
-                              <span className="inline-flex items-center gap-1">
-                                <Clock3 className="h-3 w-3" aria-hidden />
+                            <div className="surface mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm text-cream/90">
+                              <span className="inline-flex items-center gap-1.5">
+                                <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
                                 Cruz {cofradia.horario.salida}
                               </span>
                               <span aria-hidden>·</span>
@@ -701,22 +699,22 @@ export function PlanView({
                               </span>
                             </div>
 
-                            <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2">
+                            <div className="surface mt-4 px-4 py-3">
                               {hito ? (
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-[0.6875rem] text-cream/60">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <p className="text-sm text-cream/90">
                                     {hito.etiqueta} ·{" "}
                                     <span className="tabular-nums text-gold-200">
                                       {String(hito.hora.getHours()).padStart(2, "0")}:
                                       {String(hito.hora.getMinutes()).padStart(2, "0")}
                                     </span>
                                   </p>
-                                  <p className="text-[0.6875rem] font-medium text-gold-300">
+                                  <p className="text-sm font-semibold text-gold-300">
                                     {fmtRelativo(hito.minutos)}
                                   </p>
                                 </div>
                               ) : (
-                                <p className="text-[0.6875rem] text-cream/45">
+                                <p className="text-small">
                                   Esta cofradía ya ha completado su recorrido según el reloj.
                                 </p>
                               )}
@@ -730,18 +728,18 @@ export function PlanView({
                               )}
                             </div>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-3 text-[0.6875rem]">
+                            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
                               <Link
                                 href={`/cofradias/${cofradia.slug}`}
-                                className="inline-flex items-center gap-1 font-medium text-gold-300/85 transition hover:text-gold-200"
+                                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-gold-300 transition hover:text-gold-200"
                               >
-                                Ver ficha <ArrowRight className="h-3 w-3" aria-hidden />
+                                Ver ficha <ArrowRight className="h-4 w-4" aria-hidden />
                               </Link>
                               <Link
                                 href={`/mapa?cofradia=${cofradia.slug}`}
-                                className="inline-flex items-center gap-1 text-cream/45 transition hover:text-cream"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-cream/90 transition hover:text-cream"
                               >
-                                <MapPinned className="h-3 w-3" aria-hidden />
+                                <MapPinned className="h-4 w-4" aria-hidden />
                                 En el mapa
                               </Link>
                             </div>
@@ -762,20 +760,26 @@ export function PlanView({
               title="Cómo moverte entre tus cofradías"
               description="Una propuesta de recorrido para cada jornada, con el paseo estimado entre templos, el margen tras cada salida y aviso cuando no llegas."
             />
-            <div className="mt-5 grid gap-4 lg:grid-cols-2">
+            <div className="mt-6 grid gap-5 lg:grid-cols-2">
               {porDia.map((grupo) => {
                 const primera = grupo.cofradias[0];
                 const ultima = grupo.cofradias[grupo.cofradias.length - 1];
                 const { tramos } = grupo.itinerario;
                 const resumenTramos = resumirItinerario(grupo.itinerario);
                 return (
-                  <Card as="article" key={grupo.dayId}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-xl text-cream">{grupo.info.nombre}</h3>
+                  <Card as="article" key={grupo.dayId} className="card-hover p-5 sm:p-6">
+                    <div
+                      className={
+                        resumenTramos.imposibles > 0
+                          ? "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-400/25 bg-red-400/[0.06] px-4 py-3"
+                          : "flex flex-wrap items-center justify-between gap-3"
+                      }
+                    >
+                      <h3 className="display text-2xl text-cream">{grupo.info.nombre}</h3>
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="outline">{fechaCorta(grupo.info.fecha)}</Badge>
                         {resumenTramos.imposibles > 0 && (
-                          <Badge tone="wine">
+                          <Badge tone="wine" className="text-sm">
                             {resumenTramos.imposibles}{" "}
                             {resumenTramos.imposibles === 1 ? "tramo no llega" : "tramos no llegan"}
                           </Badge>
@@ -783,34 +787,32 @@ export function PlanView({
                       </div>
                     </div>
 
-                    <ol className="mt-3 space-y-2">
+                    <ol className="mt-5 space-y-3">
                       {grupo.cofradias.map((cofradia, indice) => (
-                        <li key={cofradia.id} className="flex items-start gap-2.5">
-                          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold-400/15 text-[0.625rem] font-semibold text-gold-200">
+                        <li key={cofradia.id} className="flex items-start gap-3">
+                          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-400/15 text-sm font-semibold text-gold-200">
                             {indice + 1}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm text-cream/80">
-                              <span className="tabular-nums text-gold-200/90">
+                            <p className="truncate text-base text-cream/90">
+                              <span className="tabular-nums text-gold-200">
                                 {cofradia.horario.salida}
                               </span>{" "}
                               · {cofradia.nombreCorto}
                             </p>
-                            <p className="truncate text-[0.6875rem] text-cream/40">
-                              {cofradia.templo}
-                            </p>
+                            <p className="text-small truncate">{cofradia.templo}</p>
                           </div>
                         </li>
                       ))}
                     </ol>
 
                     {tramos.length > 0 && (
-                      <div className="mt-4">
-                        <p className="flex flex-wrap items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-                          <Footprints className="h-3 w-3" aria-hidden />
+                      <div className="mt-6 hairline pt-5">
+                        <p className="label flex flex-wrap items-center gap-2">
+                          <Footprints className="h-4 w-4 text-gold-300" aria-hidden />
                           Tramos a pie
                         </p>
-                        <ul className="mt-2 space-y-2">
+                        <ul className="mt-4 space-y-3">
                           {tramos.map((tramo) => {
                             const tono: "green" | "gold" | "wine" | "outline" =
                               tramo.veredicto === "holgado"
@@ -831,37 +833,37 @@ export function PlanView({
                             return (
                               <li
                                 key={`${tramo.desde.slug}-${tramo.hasta.slug}`}
-                                className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"
+                                className="stat-tile px-4 py-4"
                               >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-[0.7188rem] text-cream/70">
-                                    <span className="font-medium text-cream/90">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <p className="text-base text-cream/90">
+                                    <span className="font-semibold text-cream">
                                       {tramo.desde.nombreCorto}
                                     </span>{" "}
                                     →{" "}
-                                    <span className="font-medium text-cream/90">
+                                    <span className="font-semibold text-cream">
                                       {tramo.hasta.nombreCorto}
                                     </span>
                                   </p>
-                                  <Badge tone={tono}>
+                                  <Badge tone={tono} className="text-sm">
                                     {etiquetaVeredicto(tramo.veredicto)}
                                   </Badge>
                                 </div>
                                 {tramo.veredicto === "sin-datos" ? (
-                                  <p className="mt-1 text-[0.6563rem] text-cream/40">
+                                  <p className="text-small mt-2">
                                     Falta la ubicación del templo para estimar el paseo.
                                   </p>
                                 ) : (
-                                  <p className="mt-1 text-[0.6563rem] leading-relaxed text-cream/45">
+                                  <p className="text-small mt-2">
                                     {kilometros} km · ~{tramo.paseoMin} min a pie ·{" "}
                                     {tramo.disponibleMin} min entre salidas ·{" "}
                                     <span
                                       className={
                                         margen >= 10
-                                          ? "text-emerald-200"
+                                          ? "font-semibold text-emerald-200"
                                           : margen >= 0
-                                            ? "text-gold-200"
-                                            : "text-red-200"
+                                            ? "font-semibold text-gold-200"
+                                            : "font-semibold text-red-200"
                                       }
                                     >
                                       {margen >= 0 ? "+" : "−"}
@@ -871,9 +873,9 @@ export function PlanView({
                                 )}
                                 <Link
                                   href={`/rutas?from=${tramo.desde.temploId}&to=${tramo.hasta.temploId}&modo=peatonal`}
-                                  className="mt-1.5 inline-flex items-center gap-1 text-[0.6563rem] font-medium text-gold-300/85 transition hover:text-gold-200"
+                                  className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold-300 transition hover:text-gold-200"
                                 >
-                                  <Route className="h-3 w-3" aria-hidden />
+                                  <Route className="h-4 w-4" aria-hidden />
                                   Calcular ruta real
                                 </Link>
                               </li>
@@ -883,22 +885,22 @@ export function PlanView({
                       </div>
                     )}
 
-                    <p className="mt-3 text-xs leading-relaxed text-cream/50">
+                    <p className="text-body mt-5">
                       {grupo.cofradias.length === 1
                         ? `Dedícale la jornada a ${primera.nombreCorto}: la cruz de guía sale de ${primera.templo} a las ${primera.horario.salida} y el último paso encierra a las ${primera.horario.encierro}.`
                         : `Empieza con la cruz de ${primera.nombreCorto} a las ${primera.horario.salida} y cierra con el último paso de ${ultima.nombreCorto} hacia las ${ultima.horario.encierro}. Calcula el paseo entre templos y guarda margen por los cortes de calle.`}
                     </p>
 
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Link href="/rutas" className="btn-outline px-4 py-2 text-xs">
-                        <Route className="h-3.5 w-3.5" aria-hidden />
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Link href="/rutas" className="btn-outline">
+                        <Route className="h-4 w-4" aria-hidden />
                         Planificar ruta
                       </Link>
                       <Link
                         href={`/mapa?cofradia=${primera.slug}`}
-                        className="btn-ghost px-3 py-2 text-xs"
+                        className="btn-ghost"
                       >
-                        <MapPinned className="h-3.5 w-3.5" aria-hidden />
+                        <MapPinned className="h-4 w-4" aria-hidden />
                         Abrir el mapa
                       </Link>
                     </div>
@@ -906,9 +908,9 @@ export function PlanView({
                 );
               })}
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-cream/50">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-300/70" aria-hidden />
+            <div className="surface mt-5 flex flex-wrap items-center justify-between gap-4 p-5">
+              <p className="text-body flex items-start gap-3">
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" aria-hidden />
                 Los recorridos y horarios son datos de demostración. Los tramos a pie son una
                 estimación prudente (línea recta × 1,3 a 4,2 km/h) y no incluyen esperas ni cortes:
                 abre la ruta real el mismo día para el cálculo con calles.

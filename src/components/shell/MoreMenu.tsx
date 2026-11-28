@@ -4,16 +4,54 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Accessibility, ChevronDown, Clock3, X } from "lucide-react";
+import { ChevronDown, MoreHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { openClockPanel } from "./ClockBar";
-import { ModoCalleFila } from "./ModoCalleControl";
 import { HERRAMIENTAS } from "./nav-mas";
 
-/** Botón «Herramientas» de la cabecera de escritorio. */
+/** Enlaces secundarios en una sola lista, para recorrerlos de un vistazo. */
+function Enlaces({ alNavegar, compacto = false }: { alNavegar: () => void; compacto?: boolean }) {
+  return (
+    <div className={cn(compacto ? "space-y-1" : "space-y-4")}>
+      {HERRAMIENTAS.map((grupo) => (
+        <section key={grupo.titulo}>
+          <p className={cn("label", compacto ? "px-1 pb-1" : "px-1 pb-2")}>{grupo.titulo}</p>
+          <ul className={cn(compacto ? "space-y-1" : "grid grid-cols-2 gap-2")}>
+            {grupo.enlaces.map(({ href, label, descripcion, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={alNavegar}
+                  className={cn(
+                    "focus-ring group flex items-start gap-3 rounded-xl border border-transparent px-2.5 py-2.5 transition",
+                    "hover:border-white/10 hover:bg-white/[0.05]",
+                  )}
+                >
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gold-400/10 text-gold-300 ring-1 ring-inset ring-gold-400/15 transition group-hover:bg-gold-400/15 group-hover:text-gold-200">
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug text-cream">{label}</span>
+                    <span className="mt-0.5 block text-[0.8125rem] leading-snug text-cream/70">
+                      {descripcion}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Menú «Más» de la cabecera de escritorio. */
 export function TopMoreMenu() {
   const [abierto, setAbierto] = useState(false);
   const contenedor = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+
+  useEffect(() => setAbierto(false), [pathname]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -37,73 +75,31 @@ export function TopMoreMenu() {
         type="button"
         onClick={() => setAbierto((valor) => !valor)}
         aria-expanded={abierto}
-        aria-controls="nav-mas-escritorio"
+        aria-controls="menu-mas"
         className={cn(
-          "flex items-center gap-1 rounded-full px-3.5 py-2 text-sm transition",
-          abierto ? "bg-white/[0.07] text-cream" : "text-cream/60 hover:bg-white/5 hover:text-cream",
+          "focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition",
+          abierto
+            ? "bg-gold-400/10 text-gold-200 ring-1 ring-inset ring-gold-400/25"
+            : "text-cream/80 hover:bg-white/[0.06] hover:text-cream",
         )}
       >
-        Herramientas
+        Más
         <ChevronDown className={cn("h-3.5 w-3.5 transition", abierto && "rotate-180")} aria-hidden />
       </button>
 
       {abierto && (
         <div
-          id="nav-mas-escritorio"
-          className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-white/10 bg-night-900/97 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl"
+          id="menu-mas"
+          className="surface-strong absolute right-0 top-full z-50 mt-3 w-[30rem] p-3 shadow-2xl shadow-black/70 rise-in"
         >
-          <p className="px-2 py-1 text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-cream/40">
-            Herramientas
-          </p>
-          <div className="max-h-[60dvh] overflow-y-auto">
-            {HERRAMIENTAS.map((grupo) => (
-              <div key={grupo.titulo} className="mb-1 last:mb-0">
-                <p className="px-2 pt-1.5 text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-gold-300/60">
-                  {grupo.titulo}
-                </p>
-                <ul>
-                  {grupo.enlaces.map(({ href, label, icon: Icon }) => (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        onClick={() => setAbierto(false)}
-                        className="focus-ring flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm text-cream/70 transition hover:bg-white/[0.05] hover:text-cream"
-                      >
-                        <Icon className="h-4 w-4 shrink-0 text-gold-300/80" aria-hidden />
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <Link
-            href="/accesible#ajustes-lectura"
-            onClick={() => setAbierto(false)}
-            className="focus-ring mt-1 flex w-full items-center gap-2.5 rounded-xl border-t border-white/10 px-2 py-2 text-left text-sm text-cream/70 transition hover:bg-white/[0.05] hover:text-cream"
-          >
-            <Accessibility className="h-4 w-4 shrink-0 text-gold-300/80" aria-hidden />
-            Texto grande y contraste
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setAbierto(false);
-              openClockPanel();
-            }}
-            className="focus-ring flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left text-sm text-cream/70 transition hover:bg-white/[0.05] hover:text-cream"
-          >
-            <Clock3 className="h-4 w-4 shrink-0 text-gold-300/80" aria-hidden />
-            Reloj
-          </button>
+          <Enlaces alNavegar={() => setAbierto(false)} />
         </div>
       )}
     </div>
   );
 }
 
-/** Celda «Herramientas» de la navegación inferior, con hoja agrupada. */
+/** Celda «Más» de la navegación inferior, con hoja agrupada. */
 export function BottomMoreMenu() {
   const [abierto, setAbierto] = useState(false);
   const [montado, setMontado] = useState(false);
@@ -115,89 +111,87 @@ export function BottomMoreMenu() {
     setAbierto(false);
   }, [pathname]);
 
+  // Mientras la hoja está abierta, Escape la cierra y el fondo no se desplaza.
+  useEffect(() => {
+    if (!abierto) return;
+    const cerrarEsc = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setAbierto(false);
+    };
+    document.addEventListener("keydown", cerrarEsc);
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", cerrarEsc);
+      document.body.style.overflow = anterior;
+    };
+  }, [abierto]);
+
   return (
     <>
       <button
         type="button"
         onClick={() => setAbierto((valor) => !valor)}
         aria-expanded={abierto}
-        aria-controls="nav-mas-movil"
-        aria-label="Herramientas"
+        aria-controls="menu-mas-movil"
+        aria-label="Más secciones"
         className={cn(
-          "flex flex-col items-center gap-1 px-1 py-2.5 text-[0.625rem] font-medium transition",
-          abierto ? "text-gold-300" : "text-cream/50 active:text-cream",
+          "focus-ring relative flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 text-[0.7rem] font-semibold tracking-wide transition",
+          abierto
+            ? "bg-gold-400/[0.12] text-gold-200 ring-1 ring-inset ring-gold-400/25"
+            : "text-cream/75 active:bg-white/[0.05] active:text-cream",
         )}
       >
-        <span className={cn("grid h-5 w-5 place-items-center rounded-lg border transition", abierto ? "border-gold-400/50" : "border-white/20")}>
-          <span className="text-[0.625rem] leading-none" aria-hidden>
-            ···
-          </span>
+        <span
+          className={cn(
+            "absolute inset-x-3 top-0 h-0.5 rounded-full transition",
+            abierto ? "bg-gold-300" : "bg-transparent",
+          )}
+          aria-hidden
+        />
+        <span
+          className={cn(
+            "grid h-6 w-6 place-items-center rounded-lg border transition",
+            abierto ? "border-gold-400/50 bg-gold-400/10" : "border-white/20",
+          )}
+        >
+          <MoreHorizontal className="h-4 w-4" aria-hidden />
         </span>
-        Herramientas
+        Más
       </button>
 
       {abierto && montado && createPortal(
-        <div
-          id="nav-mas-movil"
-          className="safe-bottom fixed inset-x-0 bottom-[3.75rem] z-[130] max-h-[68dvh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-night-900/97 px-4 py-4 shadow-2xl shadow-black/70 backdrop-blur-xl"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <p className="font-display text-lg text-cream">Herramientas</p>
-            <button
-              type="button"
-              onClick={() => setAbierto(false)}
-              aria-label="Cerrar el menú"
-              className="focus-ring rounded-full p-2 text-cream/50 transition hover:text-cream"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          </div>
-          <div className="space-y-3">
-            {HERRAMIENTAS.map((grupo) => (
-              <div key={grupo.titulo}>
-                <p className="mb-1 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-gold-300/70">
-                  {grupo.titulo}
-                </p>
-                <ul className="grid grid-cols-2 gap-1.5">
-                  {grupo.enlaces.map(({ href, label, icon: Icon }) => (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        onClick={() => setAbierto(false)}
-                        className="focus-ring flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2 text-xs text-cream/75 transition hover:border-gold-400/30 hover:text-cream"
-                      >
-                        <Icon className="h-4 w-4 shrink-0 text-gold-300/80" aria-hidden />
-                        <span className="min-w-0 leading-tight">{label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+        <>
+          <button
+            type="button"
+            aria-label="Cerrar el menú"
+            onClick={() => setAbierto(false)}
+            className="fixed inset-0 z-[125] cursor-default bg-night-950/70 backdrop-blur-sm"
+          />
+          <div
+            id="menu-mas-movil"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Más secciones"
+            className="safe-bottom fixed inset-x-0 bottom-0 z-[130] max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] border border-b-0 border-white/15 bg-night-900/97 px-5 pb-10 pt-3 shadow-2xl shadow-black/80 backdrop-blur-xl rise-in"
+          >
+            <span className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Más secciones</p>
+                <p className="mt-1 font-display text-2xl text-cream">Todo lo demás, a mano</p>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => setAbierto(false)}
+                aria-label="Cerrar el menú"
+                className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
+              >
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+            <Enlaces alNavegar={() => setAbierto(false)} compacto />
           </div>
-          <div className="mt-3 space-y-2">
-            <ModoCalleFila />
-            <Link
-              href="/accesible#ajustes-lectura"
-              onClick={() => setAbierto(false)}
-              className="focus-ring flex w-full items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2 text-left text-xs text-cream/75 transition hover:text-cream"
-            >
-              <Accessibility className="h-4 w-4 shrink-0 text-gold-300/80" aria-hidden />
-              Texto grande y contraste
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setAbierto(false);
-                openClockPanel();
-              }}
-              className="focus-ring flex w-full items-center gap-2 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-2.5 py-2 text-left text-xs text-gold-100 transition hover:bg-gold-400/[0.14]"
-            >
-              <Clock3 className="h-4 w-4 shrink-0" aria-hidden />
-              Reloj
-            </button>
-          </div>
-        </div>,
+        </>,
         document.body,
       )}
     </>

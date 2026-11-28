@@ -57,7 +57,7 @@ const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
   ssr: false,
   loading: () => (
     <div className="absolute inset-0 grid place-items-center bg-night-900">
-      <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-cream/60">
+      <div className="surface flex items-center gap-3 rounded-full px-5 py-3 text-sm text-cream/90">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
         Preparando el mapa en vivo…
       </div>
@@ -90,17 +90,17 @@ function CargandoMapa({
 }) {
   return (
     <section className="fixed inset-0 z-10 grid place-items-center bg-night-900" aria-label="Cargando el mapa en vivo">
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-sm text-cream/60">
+      <div className="surface-strong flex flex-col items-center gap-4 px-6 py-5 text-base text-cream/90">
         <div className="flex items-center gap-3">
           {!error && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
           )}
           {error
             ? "No se han podido cargar los recorridos. Comprueba tu conexión."
             : "Preparando el seguimiento en vivo…"}
         </div>
         {error && onReintentar && (
-          <button type="button" onClick={onReintentar} className="btn-outline min-h-10 px-4 py-2 text-xs">
+          <button type="button" onClick={onReintentar} className="btn-outline px-5">
             Reintentar
           </button>
         )}
@@ -467,7 +467,7 @@ function MapaContenido() {
           {/* Control de tiempo: arriba en móvil, arriba a la izquierda en escritorio */}
           <div
             className={cn(
-              "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
+              "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-3 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
               hojaAbierta && "max-lg:inset-x-3",
             )}
           >
@@ -487,7 +487,7 @@ function MapaContenido() {
           </div>
 
           {/* Esquina superior derecha: vista 3D, capas y leyenda. */}
-          <div className="absolute right-2 top-[410px] z-40 flex flex-col items-end gap-2 lg:right-6 lg:top-20">
+          <div className="absolute right-2 top-[286px] z-40 flex flex-col items-end gap-3 lg:right-6 lg:top-20">
             <div className="pointer-events-auto">
               <MapLegend
                 capas={capas}
@@ -506,7 +506,7 @@ function MapaContenido() {
           </div>
 
           {/* Controles de cámara */}
-          <div className="pointer-events-auto absolute right-2 bottom-[172px] z-20 flex flex-col gap-1.5 lg:right-6 lg:bottom-24">
+          <div className="pointer-events-auto absolute bottom-[176px] left-2 z-20 flex flex-col gap-2 lg:bottom-24 lg:left-auto lg:right-6">
             <BotonMapa
               etiqueta={
                 miUbicacion ? "Volver a mi ubicación" : "Centrar el mapa en mi ubicación"
@@ -541,7 +541,7 @@ function MapaContenido() {
               <p
                 role="status"
                 aria-live="polite"
-                className="rounded-xl border border-white/10 bg-night-900/90 px-2.5 py-1.5 text-left text-[0.625rem] leading-snug text-cream/70 shadow-lg shadow-black/40 backdrop-blur lg:text-right"
+                className="surface rounded-xl px-3 py-2 text-left text-sm leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur lg:text-right"
               >
                 {estadoUbicacion[ubicacionEstado]}
               </p>
@@ -551,9 +551,9 @@ function MapaContenido() {
           {/* Panel lateral / hoja inferior */}
           <aside
             className={cn(
-              "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-night-900/95 shadow-2xl shadow-black/60 backdrop-blur-xl transition-transform duration-300 ease-out",
+              "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-[1.75rem] border border-white/15 bg-night-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-transform duration-300 ease-out",
               "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-[62dvh]",
-              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[410px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-3xl lg:transition-none",
+              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[310px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
               hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.75rem)] lg:translate-y-0",
             )}
             aria-label="Panel de seguimiento en vivo"
@@ -566,25 +566,25 @@ function MapaContenido() {
               aria-controls="panel-vivo"
               className="focus-ring w-full shrink-0 text-left lg:hidden"
             >
-              <span className="mx-auto mt-1.5 block h-1 w-10 rounded-full bg-white/20" aria-hidden />
-              <span className="flex items-center gap-3 px-4 pb-2.5 pt-2">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-200">
-                  <Radio className="h-4 w-4" aria-hidden />
+              <span className="mx-auto mt-2 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
+              <span className="flex items-center gap-3 px-5 pb-3 pt-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-200">
+                  <Radio className="h-5 w-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-cream">
+                  <span className="block truncate text-base font-semibold text-cream">
                     {cofradiaSeleccionada
                       ? cofradiaSeleccionada.nombreCorto
                       : `${snapshot.vivos.length} ${snapshot.vivos.length === 1 ? "cofradía" : "cofradías"} en la calle`}
                   </span>
-                  <span className="mt-0.5 block truncate text-[0.6875rem] text-cream/60">
+                  <span className="mt-1 block truncate text-sm text-cream/85">
                     {snapshot.siguiente
                       ? `Siguiente: ${snapshot.siguiente.descripcion} · ${fmtHora(snapshot.siguiente.hora)}`
                       : "Mueve el reloj para ver la próxima salida"}
                   </span>
                 </span>
                 <ChevronUp
-                  className={cn("h-4 w-4 shrink-0 text-cream/50 transition", hojaAbierta && "rotate-180")}
+                  className={cn("h-5 w-5 shrink-0 text-gold-300 transition", hojaAbierta && "rotate-180")}
                   aria-hidden
                 />
               </span>
@@ -594,14 +594,14 @@ function MapaContenido() {
             <div
               id="panel-vivo"
               className={cn(
-                "flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.06] px-3 pb-3 pt-3 lg:border-t-0",
+                "flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.08] px-4 pb-4 pt-4 lg:border-t-0",
                 !hojaAbierta && "hidden lg:flex",
               )}
             >
-              <div className="mb-2 hidden items-center justify-between gap-2 px-1 lg:flex">
+              <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">
                 <div>
                   <p className="eyebrow">Panel en vivo</p>
-                  <p className="font-display text-base leading-tight text-cream">{label}</p>
+                  <p className="display mt-1 text-xl leading-tight text-cream">{label}</p>
                 </div>
                 <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
               </div>
@@ -609,7 +609,7 @@ function MapaContenido() {
               <button
                 type="button"
                 onClick={() => setHojaAbierta(false)}
-                className="focus-ring ml-auto mb-2 rounded-xl p-2 text-cream/50 transition hover:text-cream sm:inline-flex lg:hidden"
+                className="focus-ring ml-auto mb-3 grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream sm:inline-flex lg:hidden"
                 aria-label="Cerrar el panel"
               >
                 <ChevronDown className="h-4 w-4" aria-hidden />
@@ -624,67 +624,65 @@ function MapaContenido() {
                   onCerrar={() => seleccionar(null)}
                 />
               ) : (
-                <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-                  <p className="min-w-0 flex-1 text-xs leading-snug text-cream/70">
+                <div className="surface flex shrink-0 flex-wrap items-center gap-3 px-4 py-4">
+                  <p className="min-w-0 flex-1 text-sm leading-snug text-cream/90">
                     Toca una etiqueta del mapa para ver su ficha.
                   </p>
-                  <Link href="/cofradias" className="focus-ring shrink-0 text-[0.6875rem] text-gold-300 hover:text-gold-200">
-                    Hermandades <ArrowRight className="inline h-3 w-3" aria-hidden />
+                  <Link href="/cofradias" className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-gold-300 hover:text-gold-200">
+                    Hermandades <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>
               )}
 
               {snapshot.siguiente && (
-                <section className="mt-2 flex shrink-0 items-center gap-2 rounded-xl border border-gold-400/20 bg-gold-400/[0.05] px-3 py-2.5" aria-label="Próximo hito">
+                <section className="mt-3 flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-4 py-3.5" aria-label="Próximo hito">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-gold-300/80">
-                      Próximo hito
-                    </span>
-                    <span className="block truncate text-xs text-cream">
+                    <span className="eyebrow block truncate text-xs">Próximo hito</span>
+                    <span className="mt-1 block text-sm text-cream">
                       {snapshot.siguiente.descripcion} · {fmtHora(snapshot.siguiente.hora)} (en {fmtMinutos(snapshot.siguiente.minutos)})
                     </span>
                   </span>
                   <button
                     type="button"
                     onClick={() => advanceMinutes(Math.max(1, snapshot.siguiente!.minutos))}
-                    className="focus-ring inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-gold-400/30 bg-gold-400/10 px-2 text-[0.6875rem] text-gold-200 transition hover:bg-gold-400/20"
+                    className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/15 px-4 text-sm font-medium text-gold-200 transition hover:bg-gold-400/25"
                   >
-                    <FastForward className="h-3.5 w-3.5" aria-hidden /> Ir
+                    <FastForward className="h-4 w-4" aria-hidden /> Ir
                   </button>
                 </section>
               )}
 
-              <div className="shrink-0 space-y-2 border-t border-white/[0.06] px-3 py-3">
-                <div className="flex items-center justify-between gap-2">
+              <div className="hairline mt-4 shrink-0 space-y-3 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={compartirMomento}
-                    className="focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[0.6875rem] font-medium text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+                    className="focus-ring btn-outline px-5"
                   >
                     {enlaceCopiado ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden />
+                      <Check className="h-4 w-4 text-emerald-300" aria-hidden />
                     ) : (
-                      <Share2 className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                      <Share2 className="h-4 w-4 text-gold-300" aria-hidden />
                     )}
                     {enlaceCopiado ? "Enlace copiado" : "Compartir este momento"}
                   </button>
-                  <span className="text-[0.625rem] tabular-nums text-cream/60">
+                  <span className="text-sm tabular-nums text-cream/90">
                     {fmtHora(now)} · {day === "sabado-santo" ? "Sábado Santo" : getDay(day).nombreCorto}
                   </span>
                 </div>
                 <DemoNotice compact />
                 <details className="group">
-                  <summary className="focus-ring inline-flex min-h-7 cursor-pointer list-none items-center gap-1.5 rounded-lg text-xs text-cream/60 transition hover:text-cream [&::-webkit-details-marker]:hidden">
-                    <Route className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                  <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-medium text-cream/90 transition hover:text-cream [&::-webkit-details-marker]:hidden">
+                    <Route className="h-4 w-4 text-gold-300" aria-hidden />
                     Cómo leer el mapa y estos datos
-                    <ChevronDown className="h-3 w-3 transition group-open:rotate-180" aria-hidden />
+                    <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
                   </summary>
-                  <div className="space-y-1.5 pt-2 text-xs leading-relaxed text-cream/70">
+                  <div className="text-body mt-2 space-y-3">
                     <p>
                       Las líneas muestran la ruta que queda por recorrer. Pulsa el icono de ruta del
                       reloj para ver el itinerario completo.
                     </p>
-                    <p className="text-cream/60">
+                    <p>
                       La posición se calcula con los horarios oficiales de 2026 aplicados a 2027: no es
                       GPS.
                       {snapshot.siguiente
@@ -732,7 +730,7 @@ function BotonMapa({
       aria-pressed={activo || undefined}
       title={etiqueta}
       className={cn(
-        "focus-ring grid h-9 w-9 place-items-center rounded-xl border border-white/12 bg-night-900/90 text-cream/80 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/40 hover:text-cream",
+        "focus-ring grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-night-900/95 text-cream/90 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/50 hover:text-cream",
         activo && "border-sky-400/60 text-sky-200 hover:border-sky-300/70",
       )}
     >

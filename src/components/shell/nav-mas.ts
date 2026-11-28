@@ -3,23 +3,15 @@ import {
   Accessibility,
   BookOpen,
   CalendarDays,
-  Code2,
-  Compass,
-  Construction,
-  House,
   Languages,
-  MapPinned,
-  MonitorPlay,
-  Navigation,
-  QrCode,
   Route,
-  Stamp,
-  Users,
+  ScrollText,
 } from "lucide-react";
 
 export interface EnlaceHerramienta {
   href: string;
   label: string;
+  descripcion: string;
   icon: LucideIcon;
 }
 
@@ -29,50 +21,71 @@ export interface GrupoHerramientas {
 }
 
 /**
- * Funciones secundarias, agrupadas por intención. No son enlaces "perdidos":
- * cada grupo responde a una necesidad concreta fuera del núcleo (en vivo,
- * hermandades y mi plan).
+ * Navegación secundaria. Todo lo que no es seguir la Semana Santa en directo
+ * vive aquí, en un único menú y agrupado por intención: planificar la salida,
+ * entender la calle y leer la app en otro idioma.
  */
 export const HERRAMIENTAS: GrupoHerramientas[] = [
   {
     titulo: "Para moverte",
     enlaces: [
-      { href: "/rutas", label: "Rutas sin cortes", icon: Route },
-      { href: "/llegar", label: "Cómo llegar", icon: Navigation },
+      {
+        href: "/rutas",
+        label: "Rutas sin cortes",
+        descripcion: "Ir andando sin topar con los cortejos",
+        icon: Route,
+      },
+      {
+        href: "/programa",
+        label: "Programa de mano",
+        descripcion: "Horarios de toda la semana",
+        icon: CalendarDays,
+      },
     ],
   },
   {
-    titulo: "En la calle",
+    titulo: "Para entenderla",
     enlaces: [
-      { href: "/cerca", label: "Cerca de mí", icon: MapPinned },
-      { href: "/calle", label: "Mi calle", icon: House },
-      { href: "/reportes", label: "Avisos de la calle", icon: Construction },
+      {
+        href: "/guia",
+        label: "Guía práctica",
+        descripcion: "Dónde colocarte y qué saber",
+        icon: BookOpen,
+      },
+      {
+        href: "/accesible",
+        label: "Accesibilidad",
+        descripcion: "Zonas PMR y lectura cómoda",
+        icon: Accessibility,
+      },
     ],
   },
   {
-    titulo: "Ayuda y accesibilidad",
+    titulo: "Si vienes de fuera",
     enlaces: [
-      { href: "/guia", label: "Guía práctica", icon: BookOpen },
-      { href: "/accesible", label: "Accesibilidad", icon: Accessibility },
-      { href: "/facil", label: "Lectura fácil", icon: Compass },
-      { href: "/familia", label: "Guía para peques", icon: Users },
+      {
+        href: "/en",
+        label: "English guide",
+        descripcion: "Holy Week in Jerez",
+        icon: Languages,
+      },
+      {
+        href: "/fr",
+        label: "Guide français",
+        descripcion: "La Semaine Sainte à Jerez",
+        icon: Languages,
+      },
     ],
   },
   {
-    titulo: "Comparte y guarda",
+    titulo: "Transparencia",
     enlaces: [
-      { href: "/qr", label: "Carteles y QR", icon: QrCode },
-      { href: "/pasaporte", label: "Pasaporte cofrade", icon: Stamp },
-      { href: "/programa", label: "Programa imprimible", icon: CalendarDays },
-    ],
-  },
-  {
-    titulo: "Datos e idiomas",
-    enlaces: [
-      { href: "/api", label: "API y datos abiertos", icon: Code2 },
-      { href: "/en", label: "English guide", icon: Languages },
-      { href: "/fr", label: "Guide français", icon: Languages },
-      { href: "/kiosco", label: "Modo kiosco", icon: MonitorPlay },
+      {
+        href: "/creditos",
+        label: "Créditos y licencias",
+        descripcion: "Fotos, autoría y fuentes",
+        icon: ScrollText,
+      },
     ],
   },
 ] as const;

@@ -11,11 +11,11 @@ export function BotonAbrirReloj({ className }: { className?: string }) {
       type="button"
       onClick={openClockPanel}
       className={cn(
-        "focus-ring inline-flex items-center gap-1.5 rounded-full border border-gold-400/30 bg-gold-400/10 px-3 py-1.5 text-[0.6875rem] font-medium text-gold-200 transition hover:bg-gold-400/20",
+        "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-gold-400/30 bg-gold-400/[0.08] px-5 text-sm font-semibold text-gold-200 transition hover:border-gold-400/55 hover:bg-gold-400/[0.16]",
         className,
       )}
     >
-      <Clock3 className="h-3.5 w-3.5" aria-hidden />
+      <Clock3 className="h-4 w-4" aria-hidden />
       Abrir el reloj
     </button>
   );

@@ -319,7 +319,7 @@ export default function RouteMap({
       {/* Aviso de modo selección */}
       {modoSeleccion && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center">
-          <p className="rounded-full border border-gold-400/40 bg-night-900/95 px-3 py-1.5 text-[0.6875rem] font-medium text-gold-200 shadow-lg shadow-black/40">
+          <p className="rounded-full border border-gold-400/40 bg-night-900/95 px-3 py-1.5 text-[0.8125rem] font-medium text-gold-200 shadow-lg shadow-black/40">
             Toca el mapa para fijar el {modoSeleccion === "origen" ? "origen" : "destino"}
           </p>
         </div>
@@ -328,7 +328,7 @@ export default function RouteMap({
       {/* Cargando ruta */}
       {cargando && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center">
-          <p className="flex items-center gap-2 rounded-full border border-white/10 bg-night-900/95 px-3 py-1.5 text-[0.6875rem] text-cream/70 shadow-lg shadow-black/40">
+          <p className="flex items-center gap-2 rounded-full border border-white/10 bg-night-900/95 px-3 py-1.5 text-[0.8125rem] text-cream/90 shadow-lg shadow-black/40">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
             Calculando ruta real…
           </p>
@@ -337,8 +337,8 @@ export default function RouteMap({
 
       {/* Leyenda del modelo */}
       <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-col items-start gap-1.5">
-        <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900 px-2.5 py-2 text-[0.625rem] text-cream/75 shadow-lg shadow-black/40">
-          <p className="mb-1 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-cream/65">Leyenda</p>
+        <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900 px-2.5 py-2 text-[0.75rem] text-cream/90 shadow-lg shadow-black/40">
+          <p className="mb-1 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-cream/85">Leyenda</p>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
             <li className="flex items-center gap-1.5">
               <span className="h-0.5 w-4 rounded-full bg-gold-300" aria-hidden />{" "}
@@ -365,7 +365,7 @@ export default function RouteMap({
         <button
           type="button"
           onClick={() => setEstiloIndex((indice) => (indice + 1) % ESTILOS_MAPA.length)}
-          className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.625rem] text-cream/60 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
+          className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
         >
           Mapa base: {estilo.label}
         </button>

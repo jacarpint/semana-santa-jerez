@@ -41,8 +41,28 @@ const nextConfig: NextConfig = {
   turbopack: {},
   // Los documentos de /docs se sirven en /docs/<fichero>.md; hay que incluirlos
   // en el trazado de ficheros para que estén disponibles en despliegues.
-  outputFileTracingIncludes: {
-    "/docs/[file]": ["./docs/**/*.md"],
+  /**
+   * Rutas retiradas en la simplificación de la app. Se mantienen como
+   * redirecciones permanentes para no romper enlaces compartidos, QR impresos
+   * ni marcadores antiguos.
+   */
+  async redirects() {
+    return [
+      { source: "/pasaporte", destination: "/plan", permanent: true },
+      { source: "/qr", destination: "/programa", permanent: true },
+      { source: "/kiosco", destination: "/mapa", permanent: true },
+      { source: "/3d", destination: "/mapa", permanent: true },
+      { source: "/3d/ar", destination: "/mapa", permanent: true },
+      { source: "/calle", destination: "/buscar", permanent: true },
+      { source: "/cerca", destination: "/mapa", permanent: true },
+      { source: "/reportes", destination: "/mapa", permanent: true },
+      { source: "/familia", destination: "/guia", permanent: true },
+      { source: "/facil", destination: "/accesible", permanent: true },
+      { source: "/llegar", destination: "/guia", permanent: true },
+      { source: "/kml", destination: "/api", permanent: true },
+      { source: "/docs", destination: "/api", permanent: true },
+      { source: "/docs/:path*", destination: "/api", permanent: true },
+    ];
   },
   async headers() {
     return [

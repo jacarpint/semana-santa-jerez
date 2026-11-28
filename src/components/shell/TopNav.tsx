@@ -7,7 +7,6 @@ import { cn } from "@/lib/cn";
 import { ClockBarChip } from "./ClockBar";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TopMoreMenu } from "./MoreMenu";
-import { ModoCalleBoton } from "./ModoCalleControl";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Inicio", icon: "home" },
@@ -16,29 +15,49 @@ export const NAV_ITEMS = [
   { href: "/plan", label: "Mi plan", icon: "star" },
 ] as const;
 
+/** Marca propia: cirio encendido, sin dependencias ni emoji. */
+function CandleMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path
+        d="M12 1.8c1.85 2.05 2.78 3.5 2.78 4.85a2.78 2.78 0 0 1-5.56 0C9.22 5.3 10.15 3.85 12 1.8Z"
+        fill="currentColor"
+      />
+      <path
+        d="M9.1 9.4h5.8v10a1.6 1.6 0 0 1-1.6 1.6h-2.6a1.6 1.6 0 0 1-1.6-1.6v-10Z"
+        fill="currentColor"
+        opacity="0.55"
+      />
+      <path d="M12 11.4v6.2" stroke="#0e0918" strokeWidth="1" strokeLinecap="round" opacity="0.45" />
+    </svg>
+  );
+}
+
 export function TopNav() {
   const pathname = usePathname();
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] glass">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-3">
-          <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-b from-plum-500 to-night-800 ring-1 ring-white/10">
-            <span className="text-base" aria-hidden>
-              🕯️
-            </span>
+    <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] glass">
+      <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:gap-4 lg:px-8">
+        <Link
+          href="/"
+          aria-label="Carrera Oficial Semana Santa · Jerez"
+          className="focus-ring group flex shrink-0 items-center gap-3 rounded-xl"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-gold-400/25 bg-gradient-to-b from-plum-500/70 to-night-800 text-gold-200 shadow-[0_10px_30px_-16px_rgba(224,188,108,0.8)] transition group-hover:border-gold-400/50">
+            <CandleMark className="h-5 w-5" />
           </span>
-          <span className="hidden flex-col leading-none sm:flex">
-            <span className="font-display text-lg font-semibold tracking-wide text-cream">
-              Carrera Oficial
+          <span className="hidden flex-col leading-none md:flex">
+            <span className="font-display text-lg font-semibold tracking-wide text-cream xl:text-xl">
+              Carrera Oficial{" "}
             </span>
-            <span className="mt-0.5 text-[0.625rem] uppercase tracking-[0.24em] text-gold-300/70">
+            <span className="mt-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-gold-300/90">
               Semana Santa · Jerez
             </span>
           </span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Principal">
+        <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Principal">
           {NAV_ITEMS.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -47,30 +66,36 @@ export function TopNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3.5 py-2 text-sm transition",
+                  "focus-ring relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition xl:px-4",
                   active
-                    ? "bg-white/[0.07] text-cream"
-                    : "text-cream/60 hover:bg-white/5 hover:text-cream",
+                    ? "bg-gold-400/10 text-gold-200 ring-1 ring-inset ring-gold-400/25"
+                    : "text-cream/80 hover:bg-white/[0.06] hover:text-cream",
                 )}
               >
                 {item.label}
+                <span
+                  className={cn(
+                    "absolute inset-x-3.5 -bottom-[1px] h-0.5 rounded-full transition",
+                    active ? "bg-gold-300" : "bg-transparent",
+                  )}
+                  aria-hidden
+                />
               </Link>
             );
           })}
           <TopMoreMenu />
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
           <Link
             href="/buscar"
             aria-label="Buscar en la app"
             title="Buscar (Ctrl+K)"
-            className="focus-ring grid h-9 w-9 place-items-center rounded-full text-cream/60 transition hover:bg-white/5 hover:text-cream"
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
           >
-            <Search className="h-4 w-4" aria-hidden />
+            <Search className="h-[1.125rem] w-[1.125rem]" aria-hidden />
           </Link>
           <NotificationBell />
-          <ModoCalleBoton />
           <ClockBarChip />
         </div>
       </div>

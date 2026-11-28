@@ -76,7 +76,8 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
       { href: "/cofradias", label: "Brotherhoods and schedules" },
       { href: "/rutas", label: "Route planner without closures" },
       { href: "/accesible", label: "Accessible Holy Week" },
-      { href: "/familia", label: "Holy Week for families" },
+      { href: "/guia", label: "Practical guide (ES)" },
+      { href: "/programa", label: "Programme of the week" },
     ],
     aviso:
       "Schedules are based on the official 2026 programme applied to the 2027 calendar. Always check the official programme and local announcements on the day.",
@@ -127,7 +128,8 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
       { href: "/cofradias", label: "Confréries et horaires" },
       { href: "/rutas", label: "Itinéraires sans fermetures" },
       { href: "/accesible", label: "Semaine Sainte accessible" },
-      { href: "/familia", label: "Semaine Sainte en famille" },
+      { href: "/guia", label: "Guide pratique (ES)" },
+      { href: "/programa", label: "Programme de la semaine" },
     ],
     aviso:
       "Les horaires sont basés sur le programme officiel 2026 appliqué au calendrier 2027. Vérifiez toujours le programme officiel et les annonces locales le jour même.",

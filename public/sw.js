@@ -3,7 +3,7 @@
  *
  * - Navegaciones: red primero, con caché de respaldo (la app sigue abriendo
  *   aunque la cobertura falle en plena calle).
- * - Estáticos y assets de Cesium/MapLibre: caché primero.
+ * - Estáticos, fotografía editorial y assets de Cesium/MapLibre: caché primero.
  *
  * Las APIs de posiciones/avisos no se cachean para no mostrar datos antiguos.
  * Sí se guardan la geometría del mapa, la configuración y la última meteo.
@@ -13,7 +13,7 @@
  * (hay un test que lo comprueba): el plan guarda fichas en esta misma caché y
  * la activación del worker borra cualquier caché distinta.
  */
-const CACHE = "carrera-oficial-v9";
+const CACHE = "carrera-oficial-v11";
 /**
  * Páginas que se precargan al instalar la PWA. La agenda y el plan funcionan
  * sin red; el mapa y el 3D necesitan conexión para las teselas.
@@ -24,7 +24,11 @@ const APP_SHELL = [
   "/cofradias",
   "/rutas",
   "/guia",
-  "/kiosco",
+  "/accesible",
+  "/creditos",
+  "/fotos/cirios.webp",
+  "/fotos/nazarenos.webp",
+  "/fotos/paso-dorado.webp",
   "/manifest.webmanifest",
   "/icon.svg",
 ];
@@ -195,6 +199,9 @@ self.addEventListener("fetch", (event) => {
 
   const isStatic =
     url.pathname.startsWith("/cesium/") ||
+    url.pathname.startsWith("/fotos/") ||
+    // Next.js sirve las fotos optimizadas desde /_next/image?url=...
+    url.pathname.startsWith("/_next/image") ||
     /\.(svg|png|jpg|jpeg|webp|woff2?)$/.test(url.pathname);
 
   if (!isStatic) return;

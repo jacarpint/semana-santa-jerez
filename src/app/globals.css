@@ -1,305 +1,389 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------------ */
-/* Tokens de diseño: noche cofrade, oro de cirio y morado nazareno.          */
-/* ------------------------------------------------------------------------ */
-@theme {
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+ /* Noche de cirios editorial.                                               */
+ /* Fondo cálido de cirio, oro de metal pulido, crema de papel y mucho       */
+ /* aire. Los tokens conservan sus nombres para no romper los componentes    */
+ /* existentes: cambia el valor, no la API.                                   */
+ /* ------------------------------------------------------------------------ */
+ @theme {
+   --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
+   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-night-950: #06040c;
-  --color-night-900: #0a0612;
-  --color-night-850: #0e0917;
-  --color-night-800: #130b1f;
-  --color-night-700: #1c1230;
-  --color-night-600: #271842;
+   --color-night-950: #090610;
+   --color-night-900: #0e0918;
+   --color-night-850: #130d21;
+   --color-night-800: #1a122c;
+   --color-night-700: #241837;
+   --color-night-600: #312248;
 
-  --color-plum-600: #46206b;
-  --color-plum-500: #5b2a86;
-  --color-plum-400: #7b3fb0;
-  --color-plum-300: #a56ad6;
+   --color-plum-600: #4b236f;
+   --color-plum-500: #622f8f;
+   --color-plum-400: #894fb8;
+   --color-plum-300: #b67cdb;
 
-  --color-gold-500: #b8912f;
-  --color-gold-400: #d4af37;
-  --color-gold-300: #f0d27a;
-  --color-gold-200: #f7e6b3;
+   --color-gold-500: #c49a45;
+   --color-gold-400: #e0bc6c;
+   --color-gold-300: #f2d995;
+   --color-gold-200: #faecc9;
 
-  --color-cream: #f5efe2;
-  --color-wine: #6d1f2c;
+   --color-cream: #f8f2e8;
+   --color-wine: #7c2734;
 
-  --radius-4xl: 2rem;
-}
+   --radius-4xl: 2rem;
+ }
 
-@layer base {
-  html {
-    color-scheme: dark;
-    scroll-behavior: smooth;
-  }
+ @layer base {
+   html {
+     color-scheme: dark;
+     scroll-behavior: smooth;
+   }
 
-  body {
-    background-color: var(--color-night-950);
-    color: var(--color-cream);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
+   body {
+     background-color: var(--color-night-950);
+     color: var(--color-cream);
+     font-family: var(--font-sans);
+     font-size: 1rem;
+     line-height: 1.6;
+     -webkit-font-smoothing: antialiased;
+     text-rendering: optimizeLegibility;
+   }
 
-  ::selection {
-    background-color: color-mix(in srgb, var(--color-gold-400) 35%, transparent);
-    color: var(--color-cream);
-  }
+   h1, h2, h3 {
+     text-wrap: balance;
+   }
 
-  :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-gold-300) 80%, transparent);
-    outline-offset: 2px;
-  }
+   ::selection {
+     background-color: color-mix(in srgb, var(--color-gold-400) 38%, transparent);
+     color: #160d05;
+   }
 
-  /* Barra de desplazamiento discreta */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-plum-400) 50%, transparent) transparent;
-  }
-  *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  *::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-plum-400) 40%, transparent);
-    border-radius: 9999px;
-    border: 2px solid var(--color-night-950);
-  }
-}
+   :focus-visible {
+     outline: 2px solid var(--color-gold-300);
+     outline-offset: 3px;
+     border-radius: 4px;
+   }
 
-@utility text-balance {
-  text-wrap: balance;
-}
+   /* Barra de desplazamiento discreta y cálida */
+   * {
+     scrollbar-width: thin;
+     scrollbar-color: color-mix(in srgb, var(--color-gold-500) 45%, transparent) transparent;
+   }
+   *::-webkit-scrollbar {
+     width: 10px;
+     height: 10px;
+   }
+   *::-webkit-scrollbar-thumb {
+     background: color-mix(in srgb, var(--color-gold-500) 38%, transparent);
+     border-radius: 9999px;
+     border: 2px solid var(--color-night-950);
+   }
+ }
 
-@layer components {
-  .card {
-    @apply rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.02] shadow-[0_18px_40px_-32px_rgba(0,0,0,0.9)];
-  }
+ @utility text-balance {
+   text-wrap: balance;
+ }
 
-  .card-hover {
-    @apply transition duration-300 hover:border-gold-400/35 hover:from-white/[0.08] hover:to-white/[0.04];
-  }
+ @layer components {
+   /* --- Superficies ---------------------------------------------------- */
+   .card {
+     @apply rounded-[1.5rem] border border-white/[0.09] bg-gradient-to-br from-white/[0.055] to-white/[0.02] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.95)];
+   }
 
-  .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-300/80;
-  }
+   .card-hover {
+     @apply transition duration-300 hover:-translate-y-0.5 hover:border-gold-400/40 hover:from-white/[0.09] hover:to-white/[0.04] hover:shadow-[0_30px_70px_-40px_rgba(0,0,0,1)];
+   }
 
-  .display {
-    @apply font-display font-medium tracking-tight;
-  }
+   .surface {
+     @apply rounded-2xl border border-white/[0.08] bg-white/[0.035];
+   }
 
-  .text-muted {
-    @apply text-cream/60;
-  }
+   .surface-strong {
+     @apply rounded-3xl border border-white/10 bg-night-900/80 backdrop-blur-xl;
+   }
 
-  .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-white/10;
-  }
+   .glass {
+     @apply border-white/[0.08] bg-night-950/85 backdrop-blur-xl;
+   }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-night-950 shadow-[0_10px_30px_-14px_rgba(212,175,55,0.75)] transition hover:bg-gold-300 hover:shadow-[0_12px_34px_-12px_rgba(240,210,122,0.85)] disabled:cursor-not-allowed disabled:opacity-50;
-  }
+   /* --- Texto ---------------------------------------------------------- */
+   .eyebrow {
+     @apply text-xs font-semibold uppercase tracking-[0.22em] text-gold-300;
+   }
 
-  .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-cream transition hover:border-gold-400/40 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50;
-  }
+   .label {
+     @apply text-xs font-semibold uppercase tracking-[0.16em] text-cream/70;
+   }
 
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-cream/70 transition hover:bg-white/5 hover:text-cream;
-  }
+   .display {
+     @apply font-display font-medium tracking-[-0.02em];
+   }
 
-  .divider {
-    @apply h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent;
-  }
+   .display-title {
+     @apply font-display font-medium tracking-[-0.02em] text-4xl leading-[1.05] text-cream sm:text-5xl lg:text-6xl;
+   }
 
-  .glass {
-    @apply bg-night-900/80 backdrop-blur-xl;
-  }
+   .section-title {
+     @apply font-display font-medium tracking-[-0.02em] text-3xl leading-tight text-cream sm:text-4xl;
+   }
 
-  .map-shell {
-    @apply relative overflow-hidden rounded-3xl border border-white/10 bg-night-850;
-  }
+   .text-lead {
+     @apply text-base leading-[1.7] text-cream/80 sm:text-lg;
+   }
 
-  .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
-  }
+   .text-body {
+     @apply text-sm leading-[1.7] text-cream/75 sm:text-[0.9375rem];
+   }
 
-  .field {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-cream outline-none transition placeholder:text-cream/30 focus:border-gold-400/50 focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
-  }
+   .text-small {
+     @apply text-sm leading-relaxed text-cream/70;
+   }
 
-  .scroll-x {
-    @apply flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
-  }
-}
+   .text-muted {
+     @apply text-cream/75;
+   }
 
-@layer utilities {
-  .bg-aurora {
-    background-image:
-      radial-gradient(60% 50% at 15% 0%, color-mix(in srgb, var(--color-plum-500) 30%, transparent), transparent 70%),
-      radial-gradient(45% 40% at 85% 10%, color-mix(in srgb, var(--color-gold-500) 14%, transparent), transparent 70%),
-      radial-gradient(50% 40% at 50% 100%, color-mix(in srgb, var(--color-plum-600) 18%, transparent), transparent 70%);
-  }
+   /* --- Botones y controles -------------------------------------------- */
+   .btn-primary {
+     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-2.5 text-sm font-semibold text-night-950 shadow-[0_12px_32px_-16px_rgba(224,188,108,0.9)] transition duration-200 hover:-translate-y-0.5 hover:bg-gold-300 hover:shadow-[0_16px_40px_-16px_rgba(242,217,149,0.95)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+   }
 
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-  }
+   .btn-outline {
+     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-cream transition duration-200 hover:border-gold-400/50 hover:bg-white/[0.08] disabled:pointer-events-none disabled:opacity-50;
+   }
 
-  .text-shadow-glow {
-    text-shadow: 0 0 40px color-mix(in srgb, var(--color-gold-400) 25%, transparent);
-  }
+   .btn-ghost {
+     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-cream/80 transition hover:bg-white/[0.06] hover:text-cream;
+   }
 
-  .mask-fade-b {
-    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-  }
+   .chip {
+     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-white/10;
+   }
 
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
+   .field {
+     @apply min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-cream outline-none transition placeholder:text-cream/40 focus:border-gold-400/60 focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
+   }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+   .focus-ring {
+     @apply outline-none focus-visible:ring-2 focus-visible:ring-gold-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
+   }
 
-/*
- * Modo ahorro de batería: sin animaciones, sin transiciones y sin el fondo
- * decorativo. El reloj también espacia sus actualizaciones (ver save-mode.tsx).
- */
-html[data-ahorro="1"] *,
-html[data-ahorro="1"] *::before,
-html[data-ahorro="1"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
+   /* --- Fotografía editorial ------------------------------------------- */
+   .photo-frame {
+     @apply relative isolate overflow-hidden rounded-[1.5rem] border border-white/10 bg-night-800;
+   }
 
-html[data-ahorro="1"] .bg-aurora {
-  background-image: none;
-}
+   .photo-frame::after {
+     content: "";
+     position: absolute;
+     inset: 0;
+     pointer-events: none;
+     background: linear-gradient(to top, rgba(9, 6, 16, 0.92) 0%, rgba(9, 6, 16, 0.35) 42%, rgba(9, 6, 16, 0.05) 75%);
+   }
 
-/*
- * Ajustes de lectura.
- *
- * - Texto grande: escala la raíz (Tailwind usa rem en casi todo).
- * - Alto contraste: redefine los tokens de color y sube la opacidad de los
- *   textos secundarios, además de solidificar tarjetas y cristales.
- */
-html[data-texto="grande"] {
-  font-size: 118.75%;
-}
+   .photo-hero {
+     @apply relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-night-800;
+   }
 
-html[data-contraste="1"] {
-  --color-night-950: #000000;
-  --color-night-900: #050505;
-  --color-night-850: #080808;
-  --color-night-800: #0d0d0d;
-  --color-cream: #ffffff;
-  --color-gold-200: #fff6cc;
-  --color-gold-300: #ffe28a;
-  --color-gold-400: #ffd24a;
-}
+   .photo-hero::after {
+     content: "";
+     position: absolute;
+     inset: 0;
+     pointer-events: none;
+     background:
+       linear-gradient(to top, rgba(9, 6, 16, 0.96) 0%, rgba(9, 6, 16, 0.66) 38%, rgba(9, 6, 16, 0.12) 78%),
+       linear-gradient(to right, rgba(9, 6, 16, 0.78) 0%, rgba(9, 6, 16, 0.16) 68%);
+   }
 
-html[data-contraste="1"] .card {
-  background-color: #0a0a0a;
-  background-image: none;
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: none;
-}
+   .photo-caption {
+     @apply relative z-10 text-xs leading-relaxed text-cream/70;
+   }
 
-html[data-contraste="1"] .glass {
-  background-color: #000000;
-  backdrop-filter: none;
-}
+   .photo-credit {
+     @apply relative z-10 text-[0.7rem] text-cream/55 underline decoration-cream/25 underline-offset-2 transition hover:text-gold-200;
+   }
 
-html[data-contraste="1"] .btn-outline,
-html[data-contraste="1"] .chip {
-  border-color: rgba(255, 255, 255, 0.45);
-}
+   /* --- Estructura ----------------------------------------------------- */
+   .divider {
+     @apply h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent;
+   }
 
-html[data-contraste="1"] :where(
-  .text-cream\/35,
-  .text-cream\/40,
-  .text-cream\/45,
-  .text-cream\/50,
-  .text-cream\/55
-) {
-  color: rgba(255, 255, 255, 0.82);
-}
+   .hairline {
+     @apply border-t border-white/[0.08];
+   }
 
-html[data-contraste="1"] :where(
-  .text-cream\/60,
-  .text-cream\/65,
-  .text-cream\/70,
-  .text-cream\/75
-) {
-  color: rgba(255, 255, 255, 0.92);
-}
+   .stat-tile {
+     @apply rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5;
+   }
 
-html[data-contraste="1"] :where(
-  .text-gold-300\/70,
-  .text-gold-300\/80,
-  .text-gold-300\/85,
-  .text-gold-200\/80
-) {
-  color: #ffe28a;
-}
+   /* Cifra protagonista. En Manrope: los dígitos de la serif editorial se
+      confunden con letras a tamaños grandes (1 → I, 0 → O). */
+   .kpi {
+     @apply font-sans font-semibold tabular-nums leading-none tracking-tight text-cream;
+   }
 
-html[data-contraste="1"] :focus-visible {
-  outline-width: 3px;
-  outline-color: #ffe28a;
-}
+   /* Enlace en línea dentro de un párrafo. */
+   .link-inline {
+     @apply font-medium text-gold-300 underline decoration-gold-400/35 underline-offset-2 transition hover:text-gold-200 hover:decoration-gold-300/70;
+   }
 
-/*
- * Programa imprimible: blanco, sin shell y sin sombras. El componente
- * `.programa` ya usa fondo blanco, así que solo hay que limpiar el marco.
- */
-@media print {
-  @page {
-    margin: 12mm;
-  }
+   .scroll-x {
+     @apply flex snap-x gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+   }
 
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
+   .safe-bottom {
+     padding-bottom: env(safe-area-inset-bottom);
+   }
+ }
 
-  .no-print {
-    display: none !important;
-  }
+ @layer utilities {
+   .bg-aurora {
+     background-image:
+       radial-gradient(62% 48% at 12% -4%, color-mix(in srgb, var(--color-plum-500) 26%, transparent), transparent 70%),
+       radial-gradient(46% 40% at 88% 6%, color-mix(in srgb, var(--color-gold-500) 13%, transparent), transparent 72%),
+       radial-gradient(55% 45% at 50% 102%, color-mix(in srgb, var(--color-wine) 13%, transparent), transparent 72%);
+   }
 
-  main {
-    max-width: none !important;
-    padding: 0 !important;
-  }
+   .bg-grid {
+     background-image:
+       linear-gradient(to right, rgba(250, 236, 201, 0.035) 1px, transparent 1px),
+       linear-gradient(to bottom, rgba(250, 236, 201, 0.035) 1px, transparent 1px);
+     background-size: 48px 48px;
+   }
 
-  .programa {
-    max-width: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
+   .text-shadow-glow {
+     text-shadow: 0 0 48px color-mix(in srgb, var(--color-gold-400) 32%, transparent);
+   }
 
-  .programa a {
-    color: inherit !important;
-    text-decoration: none !important;
-  }
+   .mask-fade-b {
+     mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+   }
 
-  .break-before-page {
-    break-before: page;
-  }
-}
+   .rise-in {
+     animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+   }
+ }
+
+ @keyframes rise-in {
+   from { opacity: 0; transform: translateY(12px); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+   *::after {
+     animation-duration: 0.01ms !important;
+     animation-iteration-count: 1 !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+   }
+ }
+
+ /*
+  * Modo ahorro de batería: sin animaciones ni fondo decorativo.
+  */
+ html[data-ahorro="1"] *,
+ html[data-ahorro="1"] *::before,
+ html[data-ahorro="1"] *::after {
+   animation-duration: 0.01ms !important;
+   animation-iteration-count: 1 !important;
+   transition-duration: 0.01ms !important;
+   scroll-behavior: auto !important;
+ }
+
+ html[data-ahorro="1"] .bg-aurora {
+   background-image: none;
+ }
+
+ /*
+  * Ajustes de lectura: texto grande y alto contraste.
+  */
+ html[data-texto="grande"] {
+   font-size: 118.75%;
+ }
+
+ html[data-contraste="1"] {
+   --color-night-950: #000000;
+   --color-night-900: #050505;
+   --color-night-850: #080808;
+   --color-night-800: #0d0d0d;
+   --color-cream: #ffffff;
+   --color-gold-200: #fff6cc;
+   --color-gold-300: #ffe28a;
+   --color-gold-400: #ffd24a;
+ }
+
+ html[data-contraste="1"] .card,
+ html[data-contraste="1"] .surface {
+   background-color: #0b0b0b;
+   background-image: none;
+   border-color: rgba(255, 255, 255, 0.42);
+   box-shadow: none;
+ }
+
+ html[data-contraste="1"] .glass,
+ html[data-contraste="1"] .surface-strong {
+   background-color: #000000;
+   backdrop-filter: none;
+ }
+
+ html[data-contraste="1"] .btn-outline,
+ html[data-contraste="1"] .chip,
+ html[data-contraste="1"] .field {
+   border-color: rgba(255, 255, 255, 0.5);
+ }
+
+ /* En alto contraste, cualquier texto atenuado pasa a blanco o a oro claro. */
+ html[data-contraste="1"] [class*="text-cream/"] {
+   color: #ffffff;
+ }
+
+ html[data-contraste="1"] [class*="text-gold-300/"],
+ html[data-contraste="1"] [class*="text-gold-200/"] {
+   color: #ffe28a;
+ }
+
+ html[data-contraste="1"] :focus-visible {
+   outline-width: 3px;
+   outline-color: #ffe28a;
+ }
+
+ /*
+  * Programa imprimible: blanco, sin shell y sin sombras.
+  */
+ @media print {
+   @page {
+     margin: 12mm;
+   }
+
+   body {
+     background: #ffffff !important;
+     color: #000000 !important;
+   }
+
+   .no-print {
+     display: none !important;
+   }
+
+   main {
+     max-width: none !important;
+     padding: 0 !important;
+   }
+
+   .programa {
+     max-width: none !important;
+     border-radius: 0 !important;
+     box-shadow: none !important;
+     padding: 0 !important;
+   }
+
+   .programa a {
+     color: inherit !important;
+     text-decoration: none !important;
+   }
+
+   .break-before-page {
+     break-before: page;
+   }
+ }

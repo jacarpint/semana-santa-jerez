@@ -82,15 +82,15 @@ export function CofradiasExplorer({
   return (
     <div className="space-y-6">
       {/* Filtros */}
-      <div className="sticky top-16 z-20 -mx-4 border-y border-white/[0.07] bg-night-950/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="sticky top-[4.25rem] z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:top-[4.5rem] lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <label htmlFor="buscar-cofradia" className="sr-only">
                 Buscar hermandad por nombre, templo o paso
               </label>
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/35"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cream/60"
                 aria-hidden
               />
               <input
@@ -106,7 +106,7 @@ export function CofradiasExplorer({
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/40 transition hover:text-cream"
+                  className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/70 transition hover:text-cream"
                   aria-label="Borrar la búsqueda"
                 >
                   <X className="h-4 w-4" aria-hidden />
@@ -119,33 +119,34 @@ export function CofradiasExplorer({
               onClick={() => setSoloCalle((valor) => !valor)}
               aria-pressed={soloCalle}
               className={cn(
-                "focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition",
+                "focus-ring inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-[0.8125rem] font-medium transition",
                 soloCalle
                   ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                  : "border-white/10 bg-white/[0.04] text-cream/65 hover:border-gold-400/30 hover:text-cream",
+                  : "border-white/10 bg-white/[0.04] text-cream/80 hover:border-gold-400/30 hover:text-cream",
               )}
             >
               <Radio className={cn("h-3.5 w-3.5", soloCalle && "animate-pulse")} aria-hidden />
-              Solo en la calle ahora
-              <Badge tone={soloCalle ? "gold" : "outline"} className="px-2 py-0 text-[0.625rem]">
+              <span className="hidden sm:inline">Solo en la calle</span>
+              <span className="sm:hidden">En la calle</span>
+              <Badge tone={soloCalle ? "gold" : "outline"} className="px-1.5 py-0 text-[0.6875rem]">
                 {enLaCalle.size}
               </Badge>
             </button>
           </div>
 
-          <div className="scroll-x items-center">
+          <div className="scroll-x items-center gap-1.5">
             <button
               type="button"
               onClick={() => setDia("todos")}
               aria-pressed={dia === "todos"}
               className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs transition",
+                "shrink-0 rounded-full border px-3 py-1.5 text-[0.8125rem] transition",
                 dia === "todos"
                   ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                  : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+                  : "border-white/10 bg-white/[0.03] text-cream/80 hover:text-cream",
               )}
             >
-              Todos los días
+              Todos
             </button>
             {dias.map((dayId) => {
               const info = getDay(dayId);
@@ -157,10 +158,10 @@ export function CofradiasExplorer({
                   onClick={() => setDia(dayId)}
                   aria-pressed={dia === dayId}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition",
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.8125rem] transition",
                     dia === dayId
                       ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                      : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
+                      : "border-white/10 bg-white/[0.03] text-cream/80 hover:text-cream",
                   )}
                 >
                   <span
@@ -169,18 +170,16 @@ export function CofradiasExplorer({
                     aria-hidden
                   />
                   {info.nombreCorto}
-                  <span className="text-[0.625rem] opacity-60">{total}</span>
+                  <span className="text-[0.6875rem] opacity-55">{total}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-cream/45">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-cream/60">
             <p aria-live="polite">
-              {filtradas.length === 1
-                ? "1 hermandad"
-                : `${filtradas.length} hermandades`}
-              {hayFiltros ? " con los filtros aplicados" : " en la Semana Santa de 2027"}
+              {filtradas.length === 1 ? "1 hermandad" : `${filtradas.length} hermandades`}
+              {hayFiltros ? " con los filtros aplicados" : ""}
             </p>
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline">
@@ -190,7 +189,7 @@ export function CofradiasExplorer({
                 <button
                   type="button"
                   onClick={limpiarFiltros}
-                  className="focus-ring inline-flex items-center gap-1 rounded-full px-2 py-1 text-gold-300/80 transition hover:text-gold-200"
+                  className="focus-ring inline-flex items-center gap-1 rounded-full px-2 py-1 text-gold-300/95 transition hover:text-gold-200"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden />
                   Limpiar filtros
@@ -231,7 +230,7 @@ export function CofradiasExplorer({
                         {grupo.cofradias.length === 1 ? "hermandad" : "hermandades"}
                       </Badge>
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-cream/45">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-cream/90">
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5" aria-hidden />
                         {fechaCorta(grupo.info.fecha)}
@@ -245,7 +244,7 @@ export function CofradiasExplorer({
                         nazarenos
                       </span>
                     </p>
-                    <p className="mt-1 max-w-2xl text-xs leading-relaxed text-cream/40">
+                    <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-cream/90">
                       {grupo.info.descripcion}
                     </p>
                   </div>
@@ -253,7 +252,7 @@ export function CofradiasExplorer({
                 <a
                   href={`/api/calendario?dia=${grupo.dayId}`}
                   download={`semana-santa-jerez-${grupo.dayId}.ics`}
-                  className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.6875rem] text-cream/60 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.8125rem] text-cream/85 transition hover:border-gold-400/30 hover:text-cream"
                   aria-label={`Añadir el día: ${grupo.info.nombre} al calendario`}
                 >
                   <CalendarDays className="h-3.5 w-3.5" aria-hidden />

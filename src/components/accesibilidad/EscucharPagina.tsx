@@ -24,7 +24,7 @@ export function EscucharPagina() {
 
   if (!soportado) {
     return (
-      <p className="text-[0.6875rem] text-cream/50">
+      <p className="text-[0.8125rem] text-cream/80">
         Tu navegador no permite leer en voz alta. Puedes usar el lector de tu dispositivo.
       </p>
     );
@@ -58,7 +58,7 @@ export function EscucharPagina() {
         type="button"
         onClick={alternar}
         aria-pressed={leyendo}
-        className="btn-outline text-xs"
+        className="btn-primary"
       >
         {leyendo ? (
           <>
@@ -72,7 +72,7 @@ export function EscucharPagina() {
           </>
         )}
       </button>
-      <p className="text-[0.625rem] text-cream/45" role="status">
+      <p className="text-[0.75rem] text-cream/90" role="status">
         {leyendo ? "Leyendo en voz alta…" : "Voz del navegador, sin enviar datos."}
       </p>
     </div>

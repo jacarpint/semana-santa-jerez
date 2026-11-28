@@ -18,9 +18,9 @@ export default function RutasPage() {
     <Suspense
       fallback={
         <div className="grid min-h-[50vh] place-items-center">
-          <p className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-cream/60">
+          <p className="surface flex items-center gap-3 rounded-full px-5 py-3 text-sm text-cream/90">
             <span
-              className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent"
               aria-hidden
             />
             Preparando el planificador…

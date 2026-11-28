@@ -161,17 +161,17 @@ export function CercaDeMi({
   if (favoritos.length === 0) return null;
 
   return (
-    <section className="card p-4" aria-labelledby="cerca-titulo">
-      <div className="flex items-start justify-between gap-3">
+    <section className="card p-5 sm:p-6" aria-labelledby="cerca-titulo">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <p className="eyebrow flex items-center gap-2">
-            <Vibrate className="h-3.5 w-3.5" aria-hidden />
+            <Vibrate className="h-4 w-4" aria-hidden />
             Accesibilidad en la calle
           </p>
-          <h2 id="cerca-titulo" className="mt-1 font-display text-xl text-cream">
+          <h2 id="cerca-titulo" className="display mt-2 text-2xl text-cream">
             Cerca de mí
           </h2>
-          <p className="mt-1 max-w-xl text-xs leading-relaxed text-cream/55">
+          <p className="text-body mt-2 max-w-xl">
             Vibra y muestra un aviso cuando una cofradía de tu plan pasa a menos de{" "}
             {RADIO_CERCA_M} m. Solo funciona con la app abierta y la ubicación activa; la ubicación
             no sale de tu dispositivo.
@@ -185,33 +185,33 @@ export function CercaDeMi({
           onClick={alternar}
           disabled={!montado}
           className={cn(
-            "focus-ring relative mt-1 h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-60",
+            "focus-ring relative mt-1 h-8 w-14 shrink-0 rounded-full border transition disabled:opacity-60",
             activo ? "border-emerald-400/50 bg-emerald-400/25" : "border-white/15 bg-white/10",
           )}
         >
           <span
             className={cn(
-              "absolute top-1 h-4 w-4 rounded-full bg-cream transition-all",
-              activo ? "left-[22px]" : "left-1",
+              "absolute top-1 h-6 w-6 rounded-full bg-cream transition-all",
+              activo ? "left-[26px]" : "left-1",
             )}
           />
         </button>
       </div>
 
-      <p className="mt-2 flex items-center gap-1.5 text-[0.6875rem] text-cream/55" role="status">
-        <MapPin className="h-3 w-3" aria-hidden />
+      <p className="text-small mt-3 flex items-center gap-2" role="status">
+        <MapPin className="h-4 w-4 text-gold-300" aria-hidden />
         {estado}
       </p>
 
       {!vibra && activo && (
-        <p className="mt-1 text-[0.6875rem] text-cream/45">
+        <p className="text-small mt-1">
           Este dispositivo no permite vibrar; el aviso aparecerá en pantalla.
         </p>
       )}
 
       <div role="alert" aria-live="assertive">
         {alerta && (
-          <p className="mt-3 rounded-xl border border-gold-400/35 bg-gold-400/[0.08] px-3 py-2 text-sm text-gold-100">
+          <p className="mt-4 rounded-xl border border-gold-400/35 bg-gold-400/[0.08] px-4 py-3 text-sm text-gold-100">
             <strong>{alerta.nombre}</strong> está a {Math.round(alerta.distancia)} m. Mira hacia la
             calle.
           </p>

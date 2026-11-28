@@ -36,14 +36,14 @@ test("los ajustes de lectura se aplican, persisten y pasan axe", async ({ page }
   expect(auditoria.violations).toEqual([]);
 });
 
-test("los ajustes de lectura se alcanzan desde Herramientas", async ({ page }) => {
+test("los ajustes de lectura se alcanzan desde el menú «Más»", async ({ page }) => {
   await page.goto("/");
-  await page.locator("header nav").getByRole("button", { name: "Herramientas" }).click();
+  await page.locator("header nav").getByRole("button", { name: "Más" }).click();
   await page
-    .locator("#nav-mas-escritorio")
-    .getByRole("link", { name: "Texto grande y contraste" })
+    .locator("#menu-mas")
+    .getByRole("link", { name: "Accesibilidad" })
     .click();
-  await expect(page).toHaveURL(/accesible#ajustes-lectura/);
+  await expect(page).toHaveURL(/accesible/);
 
   const texto = page.getByRole("switch", { name: "Texto más grande" }).first();
   await expect(texto).toBeVisible();

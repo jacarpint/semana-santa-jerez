@@ -23,11 +23,11 @@ test("la búsqueda global encuentra hermandades y páginas sin tildes", async ({
   await expect(page.getByRole("link", { name: /La Coronación/ }).first()).toBeVisible();
 
   // Páginas de la app.
-  await page.goto("/buscar?q=pasaporte");
+  await page.goto("/buscar?q=programa");
   const paginas = page.getByRole("region", { name: "Páginas" });
-  await expect(paginas.getByRole("link", { name: /Pasaporte cofrade/ })).toHaveAttribute(
+  await expect(paginas.getByRole("link", { name: /Programa/ })).toHaveAttribute(
     "href",
-    "/pasaporte",
+    "/programa",
   );
 
   // Sin resultados.

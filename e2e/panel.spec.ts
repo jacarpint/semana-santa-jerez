@@ -77,11 +77,13 @@ test("la portada permite saltar al contenido con teclado", async ({ page }) => {
   await expect(page).toHaveURL(/#contenido$/);
 });
 
-test("el modo kiosco carga las próximas salidas", async ({ page }) => {
+test("las rutas retiradas redirigen a su sección equivalente", async ({ page }) => {
+  await page.goto("/pasaporte");
+  await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/kiosco");
-  await expect(page.getByRole("heading", { name: "Semana Santa en vivo" })).toBeVisible();
-  await expect(page.getByText("Próximas salidas")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Salir" })).toBeVisible();
+  await expect(page).toHaveURL(/\/mapa$/);
+  await page.goto("/llegar");
+  await expect(page).toHaveURL(/\/guia$/);
 });
 
 test("el plan se puede guardar para consultar sin conexión", async ({ page }) => {

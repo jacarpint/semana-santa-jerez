@@ -60,7 +60,7 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 |---|
 | ![Mapa móvil](docs/capturas/07-mapa-movil.png) |
 
-> Capturas reales del prototipo (Chrome headless, 20/11/2026). El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
+> Capturas reales del prototipo (Chrome headless, 28/11/2026), regeneradas con `node scripts/diseno/capturas-readme.mjs`. El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
 ## Funcionalidades clave
 
 | Funcionalidad | Estado |
@@ -79,44 +79,32 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Modo silla de ruedas con perfil `wheelchair` y avisos de accesibilidad | ✅ |
 | Riesgo de lluvia por cofradía, ventana seca y semáforo diario | ✅ |
 | Avisos in-app y Web Push por cofradía favorita | ✅ |
-| Avisos ciudadanos (`/reportes`): envío anónimo, moderación en el panel y publicación temporal | ✅ |
 | "Mi plan": guardar cofradías favoritas en el dispositivo, con tramos a pie, enlace para compartir y aviso si no llegas | ✅ |
-| Pasaporte cofrade (`/pasaporte`): sellos, progreso por día, logros, compartir y tarjeta PNG | ✅ |
 | Aviso «Cerca de mí»: vibración y aviso visual cuando una cofradía del plan pasa cerca | ✅ |
-| Radar de calle (`/cerca`): cofradías ordenadas por distancia y rumbo, con radio y sin enviar la ubicación | ✅ |
 | Semana Santa accesible (`/accesible`): zonas PMR, aparcamientos, aseos, pasos de peatones y ajustes de lectura | ✅ |
-| Lectura fácil (`/facil`): explicación con frases cortas y lectura en voz alta | ✅ |
 | Búsqueda global (`/buscar`, Ctrl/Cmd+K): hermandades por nombre, templo, día o paso y páginas de la app | ✅ |
-| «¿Qué pasa en mi calle?» (`/calle`): elige una calle del itinerario y ve qué cofradías pasan, con hora de cabeza y cola | ✅ |
 | Ficha de bolsillo imprimible por hermandad (`/cofradias/[slug]/imprimir`) con horario, itinerario, puntos y QR | ✅ |
-| Punto de encuentro familiar compartible (`/familia`): punto, hora y etiqueta en un enlace | ✅ |
-| Pasaporte con auto-sello por cercanía: detecta a menos de 120 m de una cofradía en la calle y pide confirmación | ✅ |
-| Carteles y códigos QR (`/qr`) para palcos, programas, bares y fichas de hermandad | ✅ |
 | Guías para visitantes en inglés (`/en`) y francés (`/fr`) | ✅ |
-| Cómo llegar y aparcar (`/llegar`): tiempos a pie, rutas, taxi y PMR | ✅ |
 | Programa de mano imprimible (`/programa`) con horarios por día y QR al mapa | ✅ |
 | Analítica anónima de avisos en el panel (`/admin/analitica`) | ✅ |
 | Auditoría del panel (`/admin/auditoria`) con filtros y detalle de cada cambio | ✅ |
 | Historial de publicaciones con comparación y restauración (`/admin/publicaciones`) | ✅ |
 | Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 10 días, y riesgo de lluvia por cofradía | ✅ |
 | PWA instalable con service worker y offline avanzado: agenda y recorridos guardables; cada build registra el SW con una versión nueva y avisa al usuario antes de recargar (nunca mezcla builds) | ✅ |
-| Navegación simplificada: cuatro destinos principales (Inicio, En vivo, Hermandades, Mi plan) y un único menú «Herramientas» agrupado por intención; pie reducido y reloj con dos acciones de calle | ✅ |
+| **Navegación enfocada**: cuatro destinos (Inicio, En vivo, Hermandades, Mi plan), buscador y un único menú «Más» con guía, rutas, programa, accesibilidad, idiomas y créditos. Barra inferior solo en móvil | ✅ |
+| **Poda de funcionalidades secundarias**: pasaporte, QR, kiosco, AR, radar, avisos, calle, familia, lectura fácil, cómo llegar y KML se retiraron con redirección permanente (ver `next.config.ts`); quedan 14 rutas públicas frente a 28 | ✅ |
 | Modo calle: un solo interruptor que mantiene la pantalla encendida, espacia el reloj y quita animaciones; el ahorro automático sigue activándose al 20 % | ✅ |
 | SEO técnico: metadata, Open Graph, `robots.txt`, `sitemap.xml`, 404 temática | ✅ |
 | API de posiciones simuladas, cortes, mapa por día, hermandades, clima, rutas, calendario, configuración, avisos y estado | ✅ |
 | API pública documentada: página `/api`, OpenAPI 3.1 y CORS abierto | ✅ |
 | Tokens de API para medios y hostelería (`/admin/tokens`) con límite propio, uso y revocación | ✅ |
-| Tests unitarios de calendario, simulador y rutas | ✅ |
-| Auditoría automática WCAG 2.2 AA con axe-core en 23 páginas, integrada en CI | ✅ |
+| Tests unitarios de calendario, simulador, rutas, búsqueda y API | ✅ |
+| Auditoría automática WCAG 2.2 AA con axe-core en las páginas públicas, integrada en CI | ✅ |
 | Mapa 2D en vivo con MapLibre (`/mapa`) | ✅ |
 | Guía práctica (`/guia`) y vista de "Mi plan" (`/plan`) | ✅ |
-| Guía familiar (`/familia`): quién es quién en el cortejo, juego y consejos con niños | ✅ |
 | Planificador de rutas interactivo con mapa y resultado (`/rutas`) | ✅ |
 | Cinco rutas temáticas a pie con paradas, consejos y enlaces al mapa y al planificador (`/rutas/tematicas`) | ✅ |
-| Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. `/3d` redirige a `/mapa?vista=3d` | ✅ |
-| Visor Cesium histórico retirado: la vista 3D vive en `/mapa?vista=3d`; la documentación técnica se conserva en `docs/GOOGLE-3D-TILES.md` y los modelos glTF siguen en la AR | ✅ legado |
-| Prototipo de AR WebXR (`/3d/ar`): coloca el paso en el suelo a tamaño real y previsualización 3D sin AR | ✅ |
-| Modo kiosco (`/kiosco`) con cofradías en la calle, próximas salidas y meteo | ✅ |
+| Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. En esa vista los nazarenos son el modelo real decimado de MakerWorld (instanciado por hermandad) y los pasos son maquetas a escala real (`paso-palio.glb`, `paso-cristo.glb`) teñidas con los colores de cada cofradía; el mapa permite acercarse hasta zoom 21 para verlos. `/3d` redirige a `/mapa?vista=3d` | ✅ |
 | Panel de administración con PGlite: edición de horarios, controles, cortejo, itinerario, trazado, ajustes de cortes, importación JSON/CSV y publicación versionada | ✅ MVP |
 | Exportación CSV editable para revisar censos y nombres en Excel | ✅ |
 | Publicación en vivo: los cambios del panel se sirven sin reconstruir la app (`latest.json`, `/api/estado`) | ✅ |
@@ -141,7 +129,7 @@ La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADE
 | [Zustand](https://zustand.docs.pmnd.rs/) | 5.1.0 | Declarado por el contrato; **no se usa** actualmente (ver deuda en la documentación) |
 
 Fuentes: Cormorant Garamond (títulos) y Manrope (texto), cargadas desde Google Fonts.
-Tema visual: "noche cofrade" — fondo nocturno violáceo, oro de cirio, morado nazareno y crema.
+Tema visual: **"Noche de cirios editorial"** — fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel, con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
 
 ---
 
@@ -261,19 +249,12 @@ npm run datos:seed-admin
 - **Meteo:** Open-Meteo con 10 días de previsión horaria. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027.
 - **Avisos:** campana in-app para las cofradías de "Mi plan" (salida, carrera, estación, encierro y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
 - **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
-- **Pasaporte cofrade:** `/pasaporte` guarda un sello por hermandad en el dispositivo, con progreso por día, pasos vistos, siete logros y opción de compartir texto o una **tarjeta PNG** generada con Canvas. También se sella desde la ficha de cada cofradía.
-- **Guía familiar:** `/familia` explica quién es quién en un cortejo, propone puntos tranquilos y ofrece un juego de verdadero o falso con explicaciones para jugar en casa o en clase.
-- **Avisos ciudadanos:** `/reportes` permite enviar cortes, incidencias, aglomeraciones o cofradías a la vista de forma anónima. El panel los revisa y los aprobados se publican durante seis horas; el formulario admite un punto del mapa o la ubicación del dispositivo.
 - **Cerca de mí:** desde Mi plan se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
-- **Radar de calle:** `/cerca` ordena todas las cofradías en la calle por distancia y rumbo desde tu ubicación (o desde la Plaza del Arenal), con radio de 500 m a toda la ciudad, siguiente hito y enlaces a ficha y mapa. Se actualiza cada 30 s y la ubicación se queda en el navegador.
 - **Tramos a pie de Mi plan:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
 - **Compartir el plan:** «Copiar enlace» (o Compartir en el móvil) genera `/plan?cofradias=…`. Quien lo abre ve las hermandades y decide si las añade; el enlace no modifica su plan ni guarda nada hasta confirmarlo. Los slugs desconocidos se ignoran.
 - **Semana Santa accesible:** `/accesible` reúne las zonas reservadas PMR, los aparcamientos adaptados, los aseos con cabina PMR y los pasos de peatones habilitados, con enlaces al mapa y al planificador en silla de ruedas. Son datos municipales de 2026 y se pide comprobarlos en la calle. Incluye **ajustes de lectura** (texto grande y alto contraste) que se guardan en el dispositivo y también están en el panel del reloj.
-- **Lectura fácil:** `/facil` explica la Semana Santa con frases cortas, un glosario, consejos para evitar agobios y qué hacer si te pierdes. Incluye un botón para **escuchar la página** con la voz del navegador, sin enviar el texto a ningún servidor.
 - **Búsqueda global:** `/buscar` encuentra hermandades por nombre, templo, día o paso y páginas por título o palabras clave. Ignora tildes («coronacion» encuentra La Coronación) y se abre con **Ctrl/Cmd+K** desde cualquier página.
-- **Carteles y QR:** `/qr` genera códigos SVG para el mapa en vivo, una ficha de hermandad, un punto, Mi plan o el pasaporte. Tema claro para imprimir y oscuro para pantalla, con descarga y copia de URL. Cada ficha incluye un acceso directo a su QR.
 - **Visitantes:** `/en` y `/fr` ofrecen una guía breve en inglés y francés con lo esencial (carrera oficial, saetas, madrugada, etiqueta, movilidad y accesibilidad) y enlaces a las herramientas detalladas, que siguen en español.
-- **Llegar y aparcar:** `/llegar` compara los aparcamientos de Alameda y Casinos con tiempos a pie al Arenal y la Catedral, precarga la ruta en el planificador, recuerda la parada de taxi, el tren y las plazas PMR. No hay ocupación en tiempo real: es una guía de llegada, no un parking.
 - **Programa de mano:** `/programa` genera un programa blanco por días con salida, carrera, encierro y pasos, un QR al mapa y un botón de impresión. El CSS `@media print` oculta la shell y separa cada día en una página; sirve para bares, hoteles y hermandades.
 - **Analítica de avisos:** `/admin/analitica` resume los avisos de los últimos siete días por tipo, estado, punto, hora y día, con tasa de aprobación. Son recuentos anónimos, sin nombres ni IP.
 - **Historial de versiones:** `/admin/publicaciones` lista cada publicación con fecha, autor, nota y número de hermandades. Permite comparar dos versiones campo a campo y **restaurar** una anterior creando una versión nueva (con auditoría), sin borrar el historial. Al restaurar, el borrador del panel también vuelve a ese contenido, para que una publicación posterior no recupere los cambios descartados.
@@ -464,6 +445,7 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 
 | Documento | Para qué |
 |---|---|
+| [docs/DISENO.md](docs/DISENO.md) | Sistema de diseño «Noche de cirios editorial», componentes, tokens y licencias de fotografía. |
 | [docs/PLAN-TECNICO.md](docs/PLAN-TECNICO.md) | Plan técnico completo: objetivos, personas, arquitectura, simulación, rutas, 3D, backend, riesgos y KPIs. **Empieza por aquí.** |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Diagramas de contexto, contenedores, flujos y decisiones técnicas. |
 | [docs/DATOS.md](docs/DATOS.md) | Modelo de datos, reglas de negocio, validación y licencias. |
@@ -476,7 +458,7 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción con Docker: secretos, volumen, backups, TLS y límites. |
 | [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentación ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
 
-Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` (route handler `src/app/docs/[file]/route.ts`, que solo sirve ficheros `.md` del directorio `docs/`). Las capturas reales del prototipo están en `docs/capturas/` y la presentación se regenera con `python presentacion/build_deck.py`.
+Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazareno) y `python scripts/3d/generar-pasos.py` (pasos). Los documentos viven en el directorio `docs/` del repositorio. Las capturas reales del prototipo están en `docs/capturas/` y la presentación se regenera con `python presentacion/build_deck.py`.
 
 ---
 
@@ -486,6 +468,7 @@ Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` 
 
 | Área | Estado |
 |---|---|
+| Rediseño «Noche de cirios editorial» | ✅ Sistema de diseño nuevo, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
 | Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (323 tests) |
 | Portada, hermandades, mapa en vivo, rutas, 3D, guía y plan | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
@@ -497,15 +480,10 @@ Los mismos documentos se pueden leer desde la propia app en `/docs/<nombre>.md` 
 | Lighthouse | ✅ Portada, mapa, rutas, programa y guía EN con 100 en accesibilidad, SEO y buenas prácticas; rendimiento 96–100 |
 | Seguridad de API | ✅ Límite por IP con proxy de confianza, validación de endpoints push (anti-SSRF), límite de cuerpo y zona horaria fija |
 | Ahorro de batería | ✅ Automático al 20 % o manual; reloj espaciado, sin animaciones y con la pestaña oculta en pausa |
-| Pasaporte cofrade | ✅ Sellos locales, progreso por día, pasos vistos, siete logros, compartir y tarjeta PNG; sincronización entre pestañas |
-| Guía familiar | ✅ Quién es quién en el cortejo, juego de verdadero/falso con explicaciones, puntos tranquilos y consejos |
-| Avisos ciudadanos | ✅ Formulario anónimo, límite por IP, cola de moderación en el panel, publicación 6 h y retirada |
 | Aviso de proximidad | ✅ «Cerca de mí» vibra y avisa cuando una cofradía del plan pasa a menos de 150 m; ubicación solo local |
 | Accesibilidad PMR | ✅ Zonas reservadas, 71 plazas adaptadas, aseos con cabina PMR y 7 pasos de peatones con enlaces al mapa |
 | Lectura fácil | ✅ Texto grande (118,75 %) y alto contraste persistidos en el dispositivo; disponibles en `/accesible` y en el reloj |
-| Carteles y QR | ✅ Generador de QR SVG para mapa, ficha, punto, plan o pasaporte, con temas claro/oscuro y descarga |
 | Internacional | ✅ Guías breves EN/FR con `hreflang`, etiqueta, saetas, madrugada, movilidad y accesibilidad |
-| Llegada | ✅ `/llegar` con aparcamientos, tiempos a pie, rutas precargadas, taxi, tren y enlace a plazas PMR |
 | Programa impreso | ✅ `/programa` en blanco, por días, con QR al mapa y CSS de impresión que oculta la shell |
 | Analítica de avisos | ✅ `/admin/analitica` con recuentos por tipo, estado, punto, hora y día; sin datos personales |
 | Versiones publicadas | ✅ `/admin/publicaciones` con diff por campo, restauración como versión nueva y borrador alineado; sin perder historial |
@@ -534,7 +512,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **El 3D** usa la ciudad real solo si configuras una fuente: con `NEXT_PUBLIC_CESIUM_ION_TOKEN` (gratis, sin tarjeta) intenta Google Photorealistic 3D Tiles y, si se agota la cuota, OSM Buildings; con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` usa la clave propia de Google. Sin nada de eso dibuja una escena estilizada (callejero OSM hasta su zoom máximo 19 + edificios esquemáticos). Ninguna de las tres es un levantamiento del Ayuntamiento. En `/mapa`, «Ciudad en 3D» extruye las huellas del mapa base: es la versión 2,5D tipo OSM Buildings, no fotogrametría.
 - **El mapa en vivo** permite compartir el «momento» (día y hora simulados) por enlace: `/mapa?dia=sabado-santo&hora=21:10`. La ubicación del usuario no sale del dispositivo salvo que la comparta con el formulario de avisos.
 - **No es un canal de emergencia.** Ante cualquier incidencia, llama al **112** o sigue las indicaciones de los servicios municipales.
-- **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Los emojis de las hermandades sustituyen provisionalmente a escudos e imágenes con derechos. Detalle en [docs/DATOS.md §10](docs/DATOS.md).
+- **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Las fotografías son ilustraciones de ambiente con licencia Creative Commons de Wikimedia Commons, acreditadas en `/creditos` y detalladas en [docs/DISENO.md](docs/DISENO.md). Los emblemas de las hermandades sustituyen provisionalmente a escudos con derechos. Detalle en [docs/DATOS.md §10](docs/DATOS.md).
 
 ---
 

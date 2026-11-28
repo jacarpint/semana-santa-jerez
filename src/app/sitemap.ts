@@ -7,7 +7,22 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const estaticas = ["", "/mapa", "/calle", "/cerca", "/cofradias", "/rutas", "/llegar", "/rutas/tematicas", "/3d/ar", "/guia", "/facil", "/familia", "/accesible", "/reportes", "/qr", "/programa", "/plan", "/pasaporte", "/kml", "/api", "/en", "/fr"].map((path) => ({
+  const estaticas = [
+    "",
+    "/mapa",
+    "/cofradias",
+    "/plan",
+    "/guia",
+    "/rutas",
+    "/rutas/tematicas",
+    "/programa",
+    "/accesible",
+    "/buscar",
+    "/api",
+    "/creditos",
+    "/en",
+    "/fr",
+  ].map((path) => ({
     url: `${BASE}${path}`,
     lastModified: now,
     changeFrequency: "weekly" as const,

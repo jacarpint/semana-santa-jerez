@@ -28,8 +28,7 @@ import {
   extremoDesdeCoordenada,
   type ExtremoRuta,
 } from "@/lib/live/endpoints";
-import { Badge, Card, DemoNotice } from "@/components/ui";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge, Card, DemoNotice, HeroFoto } from "@/components/ui";
 import { PointSelect } from "@/components/routes/PointSelect";
 import { RouteResult, RouteModelCard } from "@/components/routes/RouteResult";
 import { LlegarATiempo } from "@/components/routes/LlegarATiempo";
@@ -39,7 +38,7 @@ const RouteMap = dynamic(() => import("@/components/routes/RouteMap"), {
   ssr: false,
   loading: () => (
     <div className="grid h-full w-full place-items-center bg-night-900">
-      <p className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-cream/60">
+      <p className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[0.8125rem] text-cream/85">
         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
         Cargando el mapa…
       </p>
@@ -54,7 +53,7 @@ const PRESETS: { id: string; etiqueta: string; desde: string; hasta: string }[] 
 ];
 
 export function RutasView() {
-  const { now, clock, label, day, mode: clockMode, isDemo, advanceMinutes, resetToNow } = useSimClock();
+  const { now, clock, label, day, mode: clockMode, advanceMinutes, resetToNow } = useSimClock();
 
   const [desde, setDesde] = useState<ExtremoRuta | null>(() => extremoDePunto(getPoint("p-parking-alameda")));
   const [hasta, setHasta] = useState<ExtremoRuta | null>(() => extremoDePunto(getPoint("p-catedral")));
@@ -170,21 +169,20 @@ export function RutasView() {
   };
 
   return (
-    <div className="space-y-8">
-      <PageHeader
+    <div className="space-y-6">
+      <HeroFoto
+        fotoId="paso-dorado"
         eyebrow="Planificador de rutas"
-        title="Muévete sin cortes"
-        description="Calcula cómo llegar andando entre dos puntos del centro esquivando la carrera oficial y el paso de las cofradías. Funciona también en silla de ruedas y con la hora del reloj de la app."
-        actions={
+        titulo="Muévete sin cortes"
+        descripcion="Calcula cómo llegar andando entre dos puntos del centro esquivando la carrera oficial y el paso de las cofradías. Funciona también en silla de ruedas."
+        compacta
+        acciones={
           <>
-            <Badge tone={clockMode === "simulado" ? "gold" : isDemo ? "plum" : "green"}>
-              {clockMode === "simulado" ? "Simulación" : isDemo ? "Hora real aplicada al día demo" : "En directo"}
-            </Badge>
-            <Link href="/mapa" className="btn-outline text-xs">
+            <Link href="/mapa" className="btn-primary">
               <MapPinned className="h-4 w-4" aria-hidden />
               Mapa en vivo
             </Link>
-            <Link href="/rutas/tematicas" className="btn-outline text-xs">
+            <Link href="/rutas/tematicas" className="btn-outline">
               <Sparkles className="h-4 w-4" aria-hidden />
               Rutas temáticas
             </Link>
@@ -192,22 +190,46 @@ export function RutasView() {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-start">
+      {/* El mapa manda: primero se ve la ciudad, después se elige la ruta. */}
+      <div>
+        <div className="map-shell h-[320px] sm:h-[420px] lg:h-[500px]">
+          <RouteMap
+            ruta={plan}
+            desde={desde}
+            hasta={hasta}
+            cortes={cortes}
+            lugares={POINTS}
+            modo={modo}
+            cargando={cargando}
+            modoSeleccion={pickMode}
+            onElegirPunto={aplicarPunto}
+            onElegirCoordenada={aplicarCoordenada}
+          />
+        </div>
+        <p className="mt-3 flex items-start gap-2 px-1 text-[0.8125rem] leading-relaxed text-cream/65">
+          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+          La ruta se dibuja en dorado y los cortes activos a las {horaSalida}: rojo discontinuo para
+          los fijos y naranja para el paso de cofradías. Activa «Elegir en el mapa» para tocar un
+          punto directamente.
+        </p>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------------------ */}
         {/* Formulario                                                   */}
         {/* ------------------------------------------------------------ */}
-        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
-          <Card className="space-y-4 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
+        <div className="space-y-5">
+          <Card className="space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="eyebrow">Tu ruta</p>
-                <p className="mt-0.5 font-display text-lg text-cream">Origen y destino</p>
+                <h2 className="display mt-1 text-2xl text-cream">Origen y destino</h2>
               </div>
               <button
                 type="button"
                 onClick={intercambiar}
                 disabled={!desde && !hasta}
-                className="focus-ring grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/[0.04] text-cream/60 transition hover:border-gold-400/40 hover:text-cream disabled:opacity-40"
+                className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/[0.05] text-cream/90 transition hover:border-gold-400/50 hover:text-cream disabled:opacity-40"
                 aria-label="Intercambiar origen y destino"
                 title="Intercambiar origen y destino"
               >
@@ -215,83 +237,105 @@ export function RutasView() {
               </button>
             </div>
 
-            <PointSelect
-              etiqueta="Origen"
-              icono={<span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden />}
-              valor={desde}
-              puntos={POINTS}
-              onSeleccionar={elegirComoOrigen}
-              onLimpiar={() => setDesde(null)}
-              onElegirEnMapa={() => setPickMode((valor) => (valor === "origen" ? null : "origen"))}
-              eligiendoEnMapa={pickMode === "origen"}
-            />
-
-            <PointSelect
-              etiqueta="Destino"
-              icono={<span className="h-2 w-2 rounded-full bg-gold-300" aria-hidden />}
-              valor={hasta}
-              puntos={POINTS}
-              onSeleccionar={elegirComoDestino}
-              onLimpiar={() => setHasta(null)}
-              onElegirEnMapa={() => setPickMode((valor) => (valor === "destino" ? null : "destino"))}
-              eligiendoEnMapa={pickMode === "destino"}
-            />
-
-            <div>
-              <p className="mb-1.5 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-                <Accessibility className="h-3.5 w-3.5" aria-hidden />
-                Modo
-              </p>
-              <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Modo de la ruta">
-                {(
-                  [
-                    { id: "peatonal", etiqueta: "A pie", icono: Footprints },
-                    { id: "silla-ruedas", etiqueta: "Silla de ruedas", icono: Accessibility },
-                  ] as const
-                ).map((opcion) => {
-                  const Icono = opcion.icono;
-                  const activo = modo === opcion.id;
-                  return (
-                    <button
-                      key={opcion.id}
-                      type="button"
-                      onClick={() => setModo(opcion.id)}
-                      aria-pressed={activo}
-                      className={cn(
-                        "focus-ring flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-medium transition",
-                        activo
-                          ? "border-gold-400/45 bg-gold-400/12 text-gold-200"
-                          : "border-white/10 bg-white/[0.03] text-cream/60 hover:text-cream",
-                      )}
-                    >
-                      <Icono className="h-3.5 w-3.5" aria-hidden />
-                      {opcion.etiqueta}
-                    </button>
-                  );
-                })}
+            <div className="surface flex gap-3 p-4">
+              <span
+                className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-gold-400/10 text-xs font-semibold tabular-nums text-gold-200"
+                aria-hidden
+              >
+                1
+              </span>
+              <div className="min-w-0 flex-1">
+                <PointSelect
+                  etiqueta="Origen"
+                  icono={<span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden />}
+                  valor={desde}
+                  puntos={POINTS}
+                  onSeleccionar={elegirComoOrigen}
+                  onLimpiar={() => setDesde(null)}
+                  onElegirEnMapa={() => setPickMode((valor) => (valor === "origen" ? null : "origen"))}
+                  eligiendoEnMapa={pickMode === "origen"}
+                />
               </div>
-              <p className="mt-1.5 text-[0.625rem] leading-relaxed text-cream/60">
-                El modo accesible evita escalones y cuestas fuertes. Si no hay alternativa, se avisa en el
-                resultado.
-              </p>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Clock3 className="h-3.5 w-3.5 text-gold-300" aria-hidden />
-                <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-                  Hora de salida
-                </span>
-                <span className="font-display text-xl tabular-nums text-gold-200">{horaSalida}</span>
+            <div className="surface flex gap-3 p-4">
+              <span
+                className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-gold-400/10 text-xs font-semibold tabular-nums text-gold-200"
+                aria-hidden
+              >
+                2
+              </span>
+              <div className="min-w-0 flex-1">
+                <PointSelect
+                  etiqueta="Destino"
+                  icono={<span className="h-2 w-2 rounded-full bg-gold-300" aria-hidden />}
+                  valor={hasta}
+                  puntos={POINTS}
+                  onSeleccionar={elegirComoDestino}
+                  onLimpiar={() => setHasta(null)}
+                  onElegirEnMapa={() => setPickMode((valor) => (valor === "destino" ? null : "destino"))}
+                  eligiendoEnMapa={pickMode === "destino"}
+                />
+              </div>
+            </div>
+
+            <div className="surface flex gap-3 p-4">
+              <span
+                className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-gold-400/10 text-xs font-semibold tabular-nums text-gold-200"
+                aria-hidden
+              >
+                3
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="label flex items-center gap-1.5">
+                  <Accessibility className="h-4 w-4 text-gold-300" aria-hidden />
+                  Modo
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Modo de la ruta">
+                  {(
+                    [
+                      { id: "peatonal", etiqueta: "A pie", icono: Footprints },
+                      { id: "silla-ruedas", etiqueta: "Silla de ruedas", icono: Accessibility },
+                    ] as const
+                  ).map((opcion) => {
+                    const Icono = opcion.icono;
+                    const activo = modo === opcion.id;
+                    return (
+                      <button
+                        key={opcion.id}
+                        type="button"
+                        onClick={() => setModo(opcion.id)}
+                        aria-pressed={activo}
+                        className={cn(
+                          "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition",
+                          activo
+                            ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                            : "border-white/10 bg-white/[0.04] text-cream/90 hover:text-cream",
+                        )}
+                      >
+                        <Icono className="h-4 w-4" aria-hidden />
+                        {opcion.etiqueta}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="surface border-gold-400/20 p-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
+                <span className="label">Salida</span>
+                <span className="kpi text-2xl text-gold-200">{horaSalida}</span>
                 <Badge tone={clockMode === "simulado" ? "gold" : "green"} className="ml-auto">
                   {clockMode === "simulado" ? "Reloj simulado" : "Reloj de la app"}
                 </Badge>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={resetToNow}
-                  className="focus-ring rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
                   aria-label="Calcular la ruta para ahora mismo"
                 >
                   Ahora
@@ -299,7 +343,7 @@ export function RutasView() {
                 <button
                   type="button"
                   onClick={() => advanceMinutes(30)}
-                  className="focus-ring rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
                 >
                   +30 min
                   <span className="sr-only">Calcular la ruta dentro de 30 minutos</span>
@@ -307,16 +351,14 @@ export function RutasView() {
                 <button
                   type="button"
                   onClick={() => advanceMinutes(60)}
-                  className="focus-ring rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
                 >
                   +1 h
                   <span className="sr-only">Calcular la ruta dentro de una hora</span>
                 </button>
-                <span className="ml-auto self-center text-[0.625rem] text-cream/30">{label}</span>
               </div>
-              <p className="mt-2 text-[0.625rem] leading-relaxed text-cream/60">
-                Se reutiliza el reloj de la aplicación: la ruta se recalcula con los cortes previstos para
-                esa hora.
+              <p className="mt-2 text-[0.75rem] text-cream/55">
+                {label} · la ruta se recalcula con los cortes previstos para esa hora.
               </p>
             </div>
 
@@ -329,22 +371,22 @@ export function RutasView() {
             </p>
           </Card>
 
-          <Card className="p-4 sm:p-5">
-            <p className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/45">
-              <Sparkles className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+          <Card className="p-5">
+            <p className="label flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-gold-300" aria-hidden />
               Rutas frecuentes
             </p>
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-3 space-y-2">
               {PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => aplicarPreset(preset)}
-                  className="focus-ring flex w-full items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-left text-xs text-cream/70 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring surface flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm text-cream/85 transition hover:border-gold-400/40 hover:text-cream"
                 >
-                  <RouteIcon className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
+                  <RouteIcon className="h-4 w-4 shrink-0 text-gold-300" aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{preset.etiqueta}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-cream/30" aria-hidden />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-cream/60" aria-hidden />
                 </button>
               ))}
             </div>
@@ -352,35 +394,9 @@ export function RutasView() {
         </div>
 
         {/* ------------------------------------------------------------ */}
-        {/* Mapa                                                         */}
-        {/* ------------------------------------------------------------ */}
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24">
-          <div className="map-shell h-[360px] sm:h-[460px] lg:h-[calc(100dvh-11rem)]">
-            <RouteMap
-              ruta={plan}
-              desde={desde}
-              hasta={hasta}
-              cortes={cortes}
-              lugares={POINTS}
-              modo={modo}
-              cargando={cargando}
-              modoSeleccion={pickMode}
-              onElegirPunto={aplicarPunto}
-              onElegirCoordenada={aplicarCoordenada}
-            />
-          </div>
-          <p className="mt-2 flex items-start gap-1.5 px-1 text-[0.625rem] leading-relaxed text-cream/60">
-            <CalendarClock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
-            La ruta se dibuja en dorado y los cortes activos a las {horaSalida}: rojo discontinuo para los
-            fijos y naranja para el paso de cofradías. Toca un punto del mapa para elegirlo cuando actives
-            «Elegir en el mapa».
-          </p>
-        </div>
-
-        {/* ------------------------------------------------------------ */}
         {/* Resultado                                                    */}
         {/* ------------------------------------------------------------ */}
-        <div className="space-y-4 lg:col-start-1 lg:row-start-2">
+        <div className="space-y-4">
           <RouteResult
             plan={plan}
             cargando={cargando}

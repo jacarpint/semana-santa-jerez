@@ -47,16 +47,16 @@ export function EstadoEnVivoPanel({
           />
           {status.label}
         </span>
-        <span className="text-[0.6875rem] text-cream/40">
+        <span className="text-[0.8125rem] text-cream/90">
           {isDemo ? "Simulación" : "En directo"} · {label}
         </span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-cream/65">{status.descripcion}</p>
+      <p className="mt-2 text-sm leading-relaxed text-cream/85">{status.descripcion}</p>
 
       {enMarcha && (
         <div className="mt-3">
-          <div className="flex items-center justify-between gap-3 text-[0.6875rem] text-cream/45">
+          <div className="flex items-center justify-between gap-3 text-[0.8125rem] text-cream/90">
             <span className="truncate">
               {vivo.estado === "volviendo"
                 ? "De vuelta al templo"
@@ -78,7 +78,7 @@ export function EstadoEnVivoPanel({
       )}
 
       {!enMarcha && vivo.estado === "antes" && vivo.minutosParaSalida > 0 && (
-        <p className="mt-2 text-[0.6875rem] text-cream/40">
+        <p className="mt-2 text-[0.8125rem] text-cream/90">
           Cuenta atrás para la salida:{" "}
           <span className="tabular-nums text-gold-200">
             {fmtMinutos(vivo.minutosParaSalida)}

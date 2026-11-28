@@ -29,8 +29,7 @@ const IDS = {
   puntos: "admin-puntos-src",
 } as const;
 
-const INPUT =
-  "w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-cream outline-none focus:border-gold-400/50";
+const INPUT = "field text-sm";
 
 function rutaGeo(hitos: HitoRecorrido[]): FeatureCollection<LineString> {
   return {
@@ -299,30 +298,30 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
   const estilo = ESTILOS_MAPA[estiloIndex] ?? ESTILOS_MAPA[0];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link
             href={`/admin/cofradias/${cofradia.slug}`}
-            className="inline-flex items-center gap-1 text-xs text-cream/45 hover:text-cream"
+            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3 text-sm text-cream/75 transition hover:text-gold-200"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            <ArrowLeft className="h-4 w-4" aria-hidden />
             Volver a la ficha
           </Link>
-          <h1 className="mt-2 font-display text-3xl text-cream">Trazado de {cofradia.nombreCorto}</h1>
-          <p className="mt-1 text-sm text-cream/50">
+          <h1 className="display mt-3 text-4xl text-cream sm:text-5xl">Trazado de {cofradia.nombreCorto}</h1>
+          <p className="mt-2 text-body">
             Arrastra los puntos, añade o elimina hitos y ajusta los nombres. Los tiempos se editan en
             la ficha.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {dirty && <Badge tone="gold">Sin guardar</Badge>}
-          <button type="button" onClick={restablecer} className="btn-outline text-xs">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+          <button type="button" onClick={restablecer} className="btn-outline">
+            <RotateCcw className="h-4 w-4" aria-hidden />
             Deshacer
           </button>
-          <button type="button" onClick={guardar} disabled={pending} className="btn-primary text-xs">
-            <Save className="h-3.5 w-3.5" aria-hidden />
+          <button type="button" onClick={guardar} disabled={pending} className="btn-primary">
+            <Save className="h-4 w-4" aria-hidden />
             {pending ? "Guardando…" : "Guardar trazado"}
           </button>
         </div>
@@ -332,16 +331,16 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
         <p
           className={
             error
-              ? "rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-200"
-              : "rounded-xl border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-2 text-xs text-emerald-100"
+              ? "surface border-red-400/30 bg-red-400/[0.08] px-5 py-4 text-sm text-red-200"
+              : "surface border-emerald-400/25 bg-emerald-400/[0.07] px-5 py-4 text-sm text-emerald-100"
           }
         >
           {error ?? message}
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="map-shell relative h-[520px] lg:h-[calc(100dvh-14rem)]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="map-shell relative h-[520px] overflow-hidden rounded-[1.5rem] border border-white/10 lg:h-[calc(100dvh-14rem)]">
           <BaseMap
             className="absolute inset-0"
             center={[-6.1385, 36.6845]}
@@ -354,7 +353,7 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
             ariaLabel={`Editor de trazado de ${cofradia.nombreCorto}`}
           />
           <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-wrap items-center gap-2">
-            <span className="pointer-events-auto rounded-full border border-white/10 bg-night-900/90 px-3 py-1.5 text-[0.625rem] text-cream/60 shadow-lg">
+            <span className="surface-strong pointer-events-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm text-cream/80 shadow-lg">
               Mapa base: {estilo.label}
             </span>
             <button
@@ -363,9 +362,9 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                 const map = mapRef.current;
                 if (map) encuadrar(map);
               }}
-              className="pointer-events-auto rounded-full border border-white/10 bg-night-900/90 px-3 py-1.5 text-[0.625rem] text-cream/60 shadow-lg transition hover:text-cream"
+              className="surface-strong focus-ring pointer-events-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm text-cream/80 shadow-lg transition hover:text-cream"
             >
-              <Crosshair className="mr-1 inline h-3 w-3" aria-hidden />
+              <Crosshair className="mr-2 h-4 w-4" aria-hidden />
               Encuadrar
             </button>
             <button
@@ -373,28 +372,26 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
               onClick={() => setAddMode((value) => !value)}
               className={
                 addMode
-                  ? "pointer-events-auto rounded-full border border-gold-400/50 bg-gold-400/20 px-3 py-1.5 text-[0.625rem] text-gold-100 shadow-lg"
-                  : "pointer-events-auto rounded-full border border-white/10 bg-night-900/90 px-3 py-1.5 text-[0.625rem] text-cream/60 shadow-lg transition hover:text-cream"
+                  ? "focus-ring pointer-events-auto inline-flex min-h-11 items-center rounded-full border border-gold-400/50 bg-gold-400/20 px-4 text-sm font-semibold text-gold-200 shadow-lg"
+                  : "surface-strong focus-ring pointer-events-auto inline-flex min-h-11 items-center rounded-full px-4 text-sm text-cream/80 shadow-lg transition hover:text-cream"
               }
             >
-              <Plus className="mr-1 inline h-3 w-3" aria-hidden />
+              <Plus className="mr-2 h-4 w-4" aria-hidden />
               {addMode ? "Toca el mapa para añadir" : "Añadir punto"}
             </button>
           </div>
         </div>
 
-        <div className="space-y-3">
-          <Card className="p-3">
+        <div className="space-y-4">
+          <Card className="p-4">
             <p className="eyebrow flex items-center gap-2">
               <MapPin className="h-3.5 w-3.5" aria-hidden />
               Punto seleccionado
             </p>
             {seleccionado ? (
-              <div className="mt-2 space-y-2">
+              <div className="mt-4 space-y-3">
                 <label>
-                  <span className="mb-1 block text-[0.625rem] uppercase tracking-[0.12em] text-cream/40">
-                    Nombre
-                  </span>
+                  <span className="label mb-2 block">Nombre</span>
                   <input
                     value={seleccionado.nombre}
                     onChange={(event) =>
@@ -403,11 +400,9 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                     className={INPUT}
                   />
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <label>
-                    <span className="mb-1 block text-[0.625rem] uppercase tracking-[0.12em] text-cream/40">
-                      Minuto
-                    </span>
+                    <span className="label mb-2 block">Minuto</span>
                     <input
                       type="number"
                       min={0}
@@ -419,17 +414,13 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                     />
                   </label>
                   <label>
-                    <span className="mb-1 block text-[0.625rem] uppercase tracking-[0.12em] text-cream/40">
-                      Índice
-                    </span>
+                    <span className="label mb-2 block">Índice</span>
                     <input value={selected ?? ""} readOnly className={INPUT} />
                   </label>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <label>
-                    <span className="mb-1 block text-[0.625rem] uppercase tracking-[0.12em] text-cream/40">
-                      Lat
-                    </span>
+                    <span className="label mb-2 block">Lat</span>
                     <input
                       type="number"
                       step="0.00001"
@@ -441,9 +432,7 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                     />
                   </label>
                   <label>
-                    <span className="mb-1 block text-[0.625rem] uppercase tracking-[0.12em] text-cream/40">
-                      Lon
-                    </span>
+                    <span className="label mb-2 block">Lon</span>
                     <input
                       type="number"
                       step="0.00001"
@@ -458,25 +447,25 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                 <button
                   type="button"
                   onClick={eliminarSeleccionado}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-red-200/80 hover:bg-white/5 hover:text-red-100"
+                  className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-red-200 transition hover:bg-red-400/10 hover:text-red-100"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  <Trash2 className="h-4 w-4" aria-hidden />
                   Eliminar punto
                 </button>
               </div>
             ) : (
-              <p className="mt-2 text-xs leading-relaxed text-cream/40">
+              <p className="text-small mt-4">
                 Toca un punto del mapa o de la lista para editarlo. Arrastra un punto para moverlo.
               </p>
             )}
           </Card>
 
-          <Card className="p-3">
-            <div className="flex items-center justify-between">
+          <Card className="p-4">
+            <div className="flex items-center justify-between gap-3">
               <p className="eyebrow">Hitos del trazado</p>
               <Badge tone="outline">{hitos.length}</Badge>
             </div>
-            <ol className="mt-2 max-h-[26rem] space-y-1 overflow-y-auto pr-1">
+            <ol className="mt-3 max-h-[26rem] space-y-1 overflow-y-auto pr-1">
               {hitos.map((hito, index) => (
                 <li key={`${hito.nombre}-${index}`}>
                   <button
@@ -494,11 +483,11 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
                     }}
                     className={
                       index === selected
-                        ? "flex w-full items-center gap-2 rounded-lg bg-gold-400/15 px-2 py-1.5 text-left text-[0.6875rem] text-gold-100"
-                        : "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[0.6875rem] text-cream/55 hover:bg-white/[0.04] hover:text-cream"
+                        ? "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl bg-gold-400/15 px-3 py-2 text-left text-sm font-medium text-gold-200 ring-1 ring-inset ring-gold-400/25"
+                        : "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-cream/75 transition hover:bg-white/[0.05] hover:text-cream"
                     }
                   >
-                    <span className="w-9 shrink-0 text-right tabular-nums text-cream/35">
+                    <span className="stat-tile w-9 shrink-0 px-1 py-1 text-right tabular-nums">
                       {hito.minuto}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{hito.nombre}</span>
