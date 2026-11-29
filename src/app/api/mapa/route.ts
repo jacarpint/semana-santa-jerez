@@ -19,9 +19,12 @@ export const dynamic = "force-dynamic";
 /**
  * El contenido del mapa solo cambia cuando el panel publica una versión nueva.
  * Una caché corta en el navegador/CDN ahorra trabajo sin arriesgar datos
- * viejos: `stale-while-revalidate` permite revalidar en segundo plano.
+ * viejos. Sin `stale-while-revalidate`: el margen de cortes vive en la BD y un
+ * cuerpo viejo podía dibujar cortes con un margen distinto al del planificador
+ * durante hasta cinco minutos. El ETag incluye el margen, así que tras 30 s se
+ * revalida y llega el cuerpo nuevo si cambió.
  */
-const CACHE_CONTROL = "public, max-age=30, stale-while-revalidate=300";
+const CACHE_CONTROL = "public, max-age=30, must-revalidate";
 
 const DAYS = new Set<DayId>([
   "sabado-pasion",

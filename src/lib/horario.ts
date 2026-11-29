@@ -1,5 +1,11 @@
 import type { Cofradia } from "./types";
-import { dayDate, isoDate, minutesOfDay } from "./demo-clock";
+import {
+  JORNADA_CORTE,
+  dayDate,
+  instanteDeJornada,
+  isoDate,
+  minutesOfDay,
+} from "./demo-clock";
 
 /** Minutos que tarda en pasar el cortejo por un punto (cabeza → cola). */
 export function duracionCortejoMin(cofradia: Cofradia): number {
@@ -33,15 +39,18 @@ export interface VentanaCofradia {
  * madrugada del Jueves al Viernes Santo).
  */
 export function getVentana(cofradia: Pick<Cofradia, "dia" | "horario">): VentanaCofradia {
-  const base = dayDate(cofradia.dia);
-  const salidaMin = minutesOfDay(cofradia.horario.salida);
+  // Misma regla que `momentoDeJornada`: lo anterior al corte del día pertenece
+  // a la madrugada siguiente. Antes se comparaba con `salida`, lo que hacía
+  // que reloj y ventana pudieran discrepar.
+  const corte = minutesOfDay(JORNADA_CORTE[cofradia.dia]);
 
   /** Sitúa una hora del programa en la misma línea temporal que la salida. */
   const ajustar = (hora: string): number => {
     const v = minutesOfDay(hora);
-    return v < salidaMin ? v + 1440 : v;
+    return v < corte ? v + 1440 : v;
   };
 
+  const salidaMin = ajustar(cofradia.horario.salida);
   const salidaUltimoPasoMin = ajustar(cofradia.horario.salidaUltimoPaso);
   const carreraInicioMin = ajustar(cofradia.horario.carreraInicio);
   const estacionMin = ajustar(cofradia.horario.estacion);
@@ -49,9 +58,9 @@ export function getVentana(cofradia: Pick<Cofradia, "dia" | "horario">): Ventana
   const recogidaCruzMin = ajustar(cofradia.horario.recogidaCruz);
   const recogidaMin = ajustar(cofradia.horario.recogida);
 
-  const startOfDay = new Date(base);
-  startOfDay.setHours(0, 0, 0, 0);
-  const at = (minutes: number) => new Date(startOfDay.getTime() + minutes * 60_000);
+  // Construcción por componentes de calendario (DST-segura), compartida con
+  // el reloj para que ambos no puedan desviarse una hora.
+  const at = (minutes: number) => instanteDeJornada(cofradia.dia, minutes);
 
   return {
     salida: at(salidaMin),

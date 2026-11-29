@@ -3,6 +3,7 @@ import { COFRADIAS, COFRADIA_DAYS, getCofradia, getCofradiasByDay, getResumenSem
 import { getVentana, duracionCortejoMin } from "../horario";
 import { reservaPasosMin } from "../cortejo";
 import {
+  getCofradiasEnLaCalle,
   getEstadoEnVivo,
   getNazarenoPositions,
   getPosicionesPasos,
@@ -189,5 +190,48 @@ describe("simulador de posiciones", () => {
     const proximo = getProximoHito(COFRADIAS, new Date(2027, 2, 20, 10, 0));
     expect(proximo).not.toBeNull();
     expect(proximo!.cofradia.dia).toBe("sabado-pasion");
+  });
+});
+
+describe("coherencia del estado en vivo", () => {
+  it("mantiene el progreso al 100 % al recoger", () => {
+    const cofradia = getCofradia("la-borriquita")!;
+    const recogida = getVentana(cofradia).recogida;
+    const antes = new Date(recogida.getTime() - 60_000);
+    expect(getEstadoEnVivo(cofradia, antes).progreso).toBeGreaterThan(0.95);
+
+    const alRecoger = getEstadoEnVivo(cofradia, recogida);
+    expect(alRecoger.estado).toBe("recogida");
+    expect(alRecoger.progreso).toBe(1);
+    // Una vez recogida, el progreso no vuelve a cero.
+    expect(getEstadoEnVivo(cofradia, new Date(recogida.getTime() + 5 * 60_000)).progreso).toBe(1);
+  });
+
+  it("no rompe el mapa si una cofradía no tiene recorrido válido", () => {
+    const base = getCofradia("la-borriquita")!;
+    const sinHitos = { ...base, recorrido: { ...base.recorrido, hitos: [] } };
+    const cuando = fechaDe("la-borriquita", "18:00");
+
+    expect(() => getEstadoEnVivo(sinHitos, cuando)).not.toThrow();
+    expect(getEstadoEnVivo(sinHitos, cuando).posicion).toBeNull();
+    expect(getNazarenoPositions(sinHitos, cuando)).toEqual([]);
+    expect(getPosicionesPasos(sinHitos, cuando)).toEqual([]);
+  });
+
+  it("descarta recorridos desordenados en lugar de saltar al final", () => {
+    const base = getCofradia("la-borriquita")!;
+    const desordenada = {
+      ...base,
+      recorrido: {
+        ...base.recorrido,
+        hitos: base.recorrido.hitos.map((hito, indice) =>
+          indice === 2 ? { ...hito, minuto: 0 } : hito,
+        ),
+      },
+    };
+    const cuando = fechaDe("la-borriquita", "18:00");
+
+    expect(getEstadoEnVivo(desordenada, cuando).posicion).toBeNull();
+    expect(getCofradiasEnLaCalle([desordenada], cuando)).toEqual([]);
   });
 });

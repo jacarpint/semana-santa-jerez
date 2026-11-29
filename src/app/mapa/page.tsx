@@ -47,6 +47,7 @@ import type {
   PuntoRecomendado,
 } from "@/lib/types";
 import { getSnapshotDelMapa, type PuntoMapa } from "@/lib/live/snapshot";
+import { filtrarCortesPorOcultas } from "@/lib/cortes";
 import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { fmtHora, fmtMinutos } from "@/lib/format";
 import { Badge, DemoNotice } from "@/components/ui";
@@ -245,6 +246,13 @@ function MapaContenido() {
     [day, now, cofradiasDelDia, datosMapa, margenCorteMin],
   );
 
+  // Ocultar una cofradía en la leyenda también retira su corte dinámico.
+  // La carrera oficial (fija) se mantiene siempre.
+  const cortesVisibles = useMemo(
+    () => filtrarCortesPorOcultas(snapshot.cortes, ocultas),
+    [snapshot.cortes, ocultas],
+  );
+
   // Al cambiar de día, una cofradía seleccionada puede dejar de existir.
   useEffect(() => {
     dispatch({
@@ -383,7 +391,7 @@ function MapaContenido() {
     dispatch({ tipo: "setHoja", abierta: false });
   };
 
-  const totalCortes = snapshot.cortes.length;
+  const totalCortes = cortesVisibles.length;
 
   /** Cofradía en la calle más cercana al usuario (si ha compartido ubicación). */
   const cercana = useMemo(() => {
@@ -514,7 +522,7 @@ function MapaContenido() {
           className="absolute inset-0"
           cofradias={snapshot.cofradias.filter((cofradia) => !ocultas.includes(cofradia.id))}
           vivos={snapshot.vivos.filter((vivo) => !ocultas.includes(vivo.cofradia.id))}
-          cortes={snapshot.cortes}
+          cortes={cortesVisibles}
           puntos={snapshot.puntos}
           servicios={snapshot.servicios}
           now={now}

@@ -1,3 +1,8 @@
+// La app se sirve con TZ=Europe/Madrid (ver Dockerfile). Los tests deben
+// interpretar las horas de pared igual que producción; si no, el cambio de
+// hora del 28-mar-2027 pasa desapercibido.
+process.env.TZ = "Europe/Madrid";
+
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";

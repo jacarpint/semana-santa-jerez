@@ -20,6 +20,29 @@ type CofradiaBase = Pick<Cofradia, "dia" | "horario"> & {
   recorrido?: { duracionTotalMin: number };
 };
 
+/**
+ * Duración del itinerario: el único denominador para el progreso y para la
+ * interpolación. Antes la tarjeta podía usar `duracionRecorridoMin` y el
+ * marcador `recorrido.duracionTotalMin`, con porcentajes distintos.
+ */
+export function duracionItinerarioMin(cofradia: CofradiaBase): number {
+  return (
+    cofradia.duracionRecorridoMin ??
+    cofradia.recorrido?.duracionTotalMin ??
+    getVentana(cofradia).duracionTotalMin
+  );
+}
+
+/** El recorrido debe existir, tener al menos dos hitos y ser no decreciente. */
+export function recorridoValido(cofradia: Pick<Cofradia, "recorrido">): boolean {
+  const hitos = cofradia.recorrido?.hitos;
+  if (!hitos || hitos.length < 2) return false;
+  for (let i = 1; i < hitos.length; i++) {
+    if (hitos[i].minuto < hitos[i - 1].minuto) return false;
+  }
+  return true;
+}
+
 /** Además del estado, el próximo hito necesita el nombre para el texto. */
 type CofradiaConNombre = CofradiaBase & Pick<Cofradia, "nombreCorto">;
 
@@ -40,13 +63,17 @@ export interface PosicionRecorrido {
  * Posición del cortejo a los `minuto` minutos de la salida.
  * Interpola linealmente entre los hitos del recorrido.
  */
-export function posicionEnMinuto(cofradia: Cofradia, minuto: number): PosicionRecorrido {
+export function posicionEnMinuto(
+  cofradia: Cofradia,
+  minuto: number,
+  duracion = cofradia.recorrido.duracionTotalMin,
+): PosicionRecorrido {
   const hitos = cofradia.recorrido.hitos;
   if (hitos.length === 0) {
     throw new Error(`La cofradía ${cofradia.id} no tiene recorrido`);
   }
-  const duracion = Math.max(1, cofradia.recorrido.duracionTotalMin);
-  const progreso = clamp(minuto / duracion, 0, 1);
+  const total = Math.max(1, duracion);
+  const progreso = clamp(minuto / total, 0, 1);
 
   if (minuto <= hitos[0].minuto) {
     return {
@@ -158,13 +185,11 @@ export function getEstadoResumen(
   // Un único denominador: el del itinerario que usa `posicionEnMinuto`. Si se
   // editan horario y hitos por separado en el panel, ficha y mapa siguen
   // coincidiendo. Para datos antiguos sin esa duración se usa la del horario.
-  const duracionItinerario =
-    cofradia.duracionRecorridoMin ??
-    cofradia.recorrido?.duracionTotalMin ??
-    ventana.duracionTotalMin;
-  const progreso = salio
-    ? clamp(minuto / Math.max(1, duracionItinerario), 0, 1)
-    : 0;
+  const duracionItinerario = duracionItinerarioMin(cofradia);
+  // No se condiciona a `salio`: al recoger el cortejo ha recorrido el 100 %,
+  // no el 0 %. Antes la barra caía a cero justo al entrar en el templo.
+  const progreso =
+    minuto < 0 ? 0 : clamp(minuto / Math.max(1, duracionItinerario), 0, 1);
 
   // Los hitos visibles son los controles oficiales, no cada punto del trazado:
   // así el mapa no anuncia "Catedral" cuando el cortejo aún está en su barrio.
@@ -195,10 +220,20 @@ export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo 
   const ventana = getVentana(cofradia);
   const resumen = getEstadoResumen(cofradia, when, duracionCortejoMin(cofradia));
   const salio = resumen.minuto >= 0 && when < ventana.recogida;
-  const cabeza = salio ? posicionEnMinuto(cofradia, resumen.minuto) : null;
+  // Un recorrido vacío o desordenado no debe tumbar todo el mapa: se devuelve
+  // el estado sin posición y el snapshot filtra esa cofradía.
+  const puedePosicionar = salio && recorridoValido(cofradia);
+  const duracionItinerario = duracionItinerarioMin(cofradia);
+  const cabeza = puedePosicionar
+    ? posicionEnMinuto(cofradia, resumen.minuto, duracionItinerario)
+    : null;
   // La cola del cortejo llega `duracionCortejo` minutos después de la cabeza.
-  const colaPos = salio
-    ? posicionEnMinuto(cofradia, Math.max(0, resumen.minuto - duracionCortejoMin(cofradia)))
+  const colaPos = puedePosicionar
+    ? posicionEnMinuto(
+        cofradia,
+        Math.max(0, resumen.minuto - duracionCortejoMin(cofradia)),
+        duracionItinerario,
+      )
     : null;
 
   return {
@@ -217,6 +252,7 @@ export function estaEnLaCalle(estado: EstadoCofradia): boolean {
 /** Cofradías que en este momento tienen cortejo en la calle. */
 export function getCofradiasEnLaCalle(cofradias: Cofradia[], when: Date): CofradiaEnVivo[] {
   return cofradias
+    .filter(recorridoValido)
     .map((c) => getEstadoEnVivo(c, when))
     .filter((v) => estaEnLaCalle(v.estado))
     .sort((a, b) => b.progreso - a.progreso);
@@ -322,12 +358,14 @@ export function getNazarenoPositions(
   when: Date,
   max = 240,
 ): PosicionNazareno[] {
+  if (!recorridoValido(cofradia)) return [];
   const { estado, minuto } = getEstadoEnVivo(cofradia, when);
   if (estado === "antes" || estado === "recogida") return [];
   const total = Math.min(max, cofradia.nazarenos);
+  const duracion = duracionItinerarioMin(cofradia);
   const out: PosicionNazareno[] = [];
   offsetsNazarenos(cofradia, total).forEach((offset, i) => {
-    const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset));
+    const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset), duracion);
     out.push({ lat: p.lat, lon: p.lon, angulo: p.angulo, indice: i, offsetMin: offset });
   });
   return out;
@@ -345,11 +383,13 @@ export interface PosicionPaso {
 
 /** Posición de cada paso; el último cierra el cortejo. */
 export function getPosicionesPasos(cofradia: Cofradia, when: Date): PosicionPaso[] {
+  if (!recorridoValido(cofradia)) return [];
   const { estado, minuto } = getEstadoEnVivo(cofradia, when);
   if (estado === "antes" || estado === "recogida") return [];
+  const duracion = duracionItinerarioMin(cofradia);
   return cofradia.pasos.map((paso, i) => {
     const offset = offsetsPasos(cofradia)[i];
-    const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset));
+    const p = posicionEnMinuto(cofradia, Math.max(0, minuto - offset), duracion);
     return {
       pasoId: paso.id,
       nombre: paso.nombre,

@@ -17,6 +17,8 @@ import {
   timeFromMinutes,
   toHHMM,
 } from "../demo-clock";
+import { getVentana } from "../horario";
+import type { Cofradia } from "../types";
 
 describe("calendario litúrgico", () => {
   it("calcula correctamente el Domingo de Resurrección", () => {
@@ -82,6 +84,35 @@ describe("calendario litúrgico", () => {
     expect(jornadaDeMomento(new Date(2027, 2, 27, 21, 10))).toBe("sabado-santo");
   });
 
+  it("no desplaza la hora de pared en el cambio de horario", () => {
+    // El test solo protege de verdad si el entorno observa el cambio de hora;
+    // vitest.config.mts fija TZ=Europe/Madrid como en producción.
+    expect(new Date(2027, 0, 1).getTimezoneOffset()).not.toBe(
+      new Date(2027, 6, 1).getTimezoneOffset(),
+    );
+    // El 28-mar-2027 es Domingo de Resurrección y también el cambio a CEST:
+    // sumar minutos como milisegundos desde medianoche mostraba las 11:30.
+    const resurreccion = momentoDeJornada("domingo-resurreccion", "10:30");
+    expect(toHHMM(resurreccion)).toBe("10:30");
+    expect(resurreccion.getHours()).toBe(10);
+    expect(resurreccion.getMinutes()).toBe(30);
+    // Compartir y reabrir el mismo momento debe ser idempotente.
+    expect(
+      toHHMM(momentoDeJornada("domingo-resurreccion", toHHMM(resurreccion))),
+    ).toBe("10:30");
+  });
+
+  it("elige la jornada activa aunque la fecha civil ya haya cambiado", () => {
+    // La Madrugada sigue hasta las 11:30; el Viernes Santo empieza por la tarde.
+    expect(dayIdOfDate(new Date(2027, 2, 26, 7, 5))).toBe("madrugada");
+    expect(dayIdOfDate(new Date(2027, 2, 26, 11, 30))).toBe("madrugada");
+    expect(dayIdOfDate(new Date(2027, 2, 26, 12, 0))).toBe("viernes-santo");
+    // El Viernes Santo recoge pasada la medianoche: a las 02:00 del sábado
+    // sigue activo; a las 05:00 ya es Sábado Santo.
+    expect(dayIdOfDate(new Date(2027, 2, 27, 2, 0))).toBe("viernes-santo");
+    expect(dayIdOfDate(new Date(2027, 2, 27, 5, 0))).toBe("sabado-santo");
+  });
+
   it("calcula la cuenta atrás hasta el próximo Domingo de Ramos", () => {
     const desdeNoviembre = new Date(2026, 10, 20, 12, 0);
     expect(isoDate(nextSemanaSanta(desdeNoviembre).palmSunday)).toBe("2027-03-21");
@@ -103,5 +134,49 @@ describe("calendario litúrgico", () => {
     expect(timeFromMinutes(1410)).toBe("23:30");
     expect(timeFromMinutes(1500)).toBe("01:00");
     expect(toHHMM(new Date(2027, 2, 27, 9, 5))).toBe("09:05");
+  });
+});
+
+describe("ventana horaria de la cofradía", () => {
+  const horario: Cofradia["horario"] = {
+    salida: "21:10",
+    salidaUltimoPaso: "21:30",
+    carreraInicio: "22:15",
+    estacion: "23:00",
+    carreraFin: "23:30",
+    recogidaCruz: "00:10",
+    recogida: "00:20",
+  };
+
+  it("sitúa la recogida tras la medianoche dentro de la jornada", () => {
+    const cofradia: Pick<Cofradia, "dia" | "horario"> = {
+      dia: "sabado-santo",
+      horario,
+    };
+    const ventana = getVentana(cofradia);
+    expect(isoDate(ventana.salida)).toBe("2027-03-27");
+    expect(isoDate(ventana.recogida)).toBe("2027-03-28");
+    expect(toHHMM(ventana.recogida)).toBe("00:20");
+    expect(ventana.duracionTotalMin).toBe(190);
+  });
+
+  it("no desplaza la ventana en el Domingo de Resurrección", () => {
+    const cofradia: Pick<Cofradia, "dia" | "horario"> = {
+      dia: "domingo-resurreccion",
+      horario: {
+        ...horario,
+        salida: "10:30",
+        salidaUltimoPaso: "10:45",
+        carreraInicio: "11:30",
+        estacion: "12:30",
+        carreraFin: "13:00",
+        recogidaCruz: "14:10",
+        recogida: "14:30",
+      },
+    };
+    const ventana = getVentana(cofradia);
+    expect(toHHMM(ventana.salida)).toBe("10:30");
+    expect(toHHMM(ventana.recogida)).toBe("14:30");
+    expect(ventana.duracionTotalMin).toBe(240);
   });
 });

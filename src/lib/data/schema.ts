@@ -78,12 +78,27 @@ export const hitoSchema = z.object({
   minuto: z.number().int().nonnegative(),
 });
 
-export const recorridoSchema = z.object({
-  hitos: z.array(hitoSchema).min(2),
-  nombresCalles: z.array(z.string()).min(1),
-  callesOficiales: z.array(z.string()).min(1),
-  duracionTotalMin: z.number().int().positive(),
-});
+export const recorridoSchema = z
+  .object({
+    hitos: z.array(hitoSchema).min(2),
+    nombresCalles: z.array(z.string()).min(1),
+    callesOficiales: z.array(z.string()).min(1),
+    duracionTotalMin: z.number().int().positive(),
+  })
+  .refine(
+    (recorrido) => {
+      const { hitos, duracionTotalMin } = recorrido;
+      if (hitos[0]?.minuto !== 0) return false;
+      for (let i = 1; i < hitos.length; i++) {
+        if (hitos[i].minuto < hitos[i - 1].minuto) return false;
+      }
+      return hitos[hitos.length - 1]?.minuto === duracionTotalMin;
+    },
+    {
+      message:
+        "El recorrido debe empezar en el minuto 0, tener hitos crecientes y terminar en duracionTotalMin",
+    },
+  );
 
 export const pasoSchema = z.object({
   id: z.string().min(1),

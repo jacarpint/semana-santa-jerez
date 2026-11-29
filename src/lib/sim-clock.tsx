@@ -28,7 +28,6 @@ import {
   DEMO_INICIO as DEMO_START,
   DEMO_YEAR,
   clockLabel,
-  dayIdOfDate,
   enSemanaDemo as isInsideDemoWeek,
   isoDate,
   jornadaDeMomento,
@@ -105,6 +104,11 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ClockMode>("simulado");
   const [simulated, setSimulatedState] = useState<SimulatedState>(DEFAULT_SIMULATED);
   const [realNow, setRealNow] = useState<Date>(() => new Date());
+  // Jornada activa en modo real. Se conserva entre ticks para no perder la
+  // cofradía que recoge pasada la medianoche (jornadaDeMomento con contexto).
+  const [diaReal, setDiaReal] = useState<DayId>(() =>
+    jornadaDeMomento(new Date(), DEFAULT_SIMULATED.day),
+  );
   const [mounted, setMounted] = useState(false);
   const [velocidad, setVelocidad] = useState<VelocidadSim>(0);
   const { ahorro } = useSaveMode();
@@ -116,7 +120,11 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
     // evita recalcular el mapa entero cada segundo. En ahorro se espacia a 15 s
     // por si la pestaña lleva mucho tiempo abierta. La pestaña oculta no ticks.
     let id: number | undefined;
-    const tick = () => setRealNow(new Date());
+    const tick = () => {
+      const ahora = new Date();
+      setRealNow(ahora);
+      setDiaReal((prev) => jornadaDeMomento(ahora, prev));
+    };
     const start = () => {
       if (id !== undefined) return;
       id = window.setInterval(tick, ahorro ? 15_000 : 60_000);
@@ -179,7 +187,11 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
 
   const setMode = useCallback((next: ClockMode) => {
     setModeState(next);
-    if (next === "real") setRealNow(new Date());
+    if (next === "real") {
+      const ahora = new Date();
+      setRealNow(ahora);
+      setDiaReal((prev) => jornadaDeMomento(ahora, prev));
+    }
   }, []);
 
   const setSimulated = useCallback((patch: Partial<SimulatedState>) => {
@@ -240,7 +252,7 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       day:
         mode === "simulado" || !isInsideDemoWeek(realNow)
           ? simulated.day
-          : dayIdOfDate(realNow),
+          : diaReal,
       clock: toHHMM(effective),
       label: clockLabel(effective),
       simulatedDate,
@@ -251,7 +263,7 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       setVelocidad,
       resetToNow,
     };
-  }, [mounted, now, simulated, simulatedDate, mode, realNow, setMode, setSimulated, advanceMinutes, velocidad, resetToNow]);
+  }, [mounted, now, simulated, simulatedDate, mode, realNow, diaReal, setMode, setSimulated, advanceMinutes, velocidad, resetToNow]);
 
   return <SimClockContext.Provider value={value}>{children}</SimClockContext.Provider>;
 }

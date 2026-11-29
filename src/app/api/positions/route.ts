@@ -4,7 +4,7 @@ import { PosicionesSchema, validarRespuesta } from "@/lib/api/contracts";
 import { getCofradiasRuntime, getRuntimeInfo } from "@/lib/data/runtime";
 import { estaEnLaCalle, getEstadoEnVivo } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
-import { DEMO_DAYS, dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
+import { DEMO_DAYS, dayIdOfDate, momentoDeJornada, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
 import { registrar } from "@/lib/log";
 
@@ -49,10 +49,10 @@ function resolveMoment(
   if (!DAY_IDS.has(day)) return { error: `Día \`${day}\` no reconocido` };
   const time = searchParams.get("time") ?? "21:10";
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: "Hora `time` no válida (HH:MM)" };
-  const base = dayDate(day as DayId);
-  const [h, m] = time.split(":").map(Number);
-  base.setHours(h, m, 0, 0);
-  return { when: base, dayId: day as DayId };
+  // Misma regla que el reloj y el mapa: una hora anterior al corte de la
+  // jornada pertenece a la madrugada siguiente. Antes la API la situaba en el
+  // mismo día civil y podía devolver posiciones distintas a las del mapa.
+  return { when: momentoDeJornada(day as DayId, time), dayId: day as DayId };
 }
 
 export async function GET(request: Request) {

@@ -5,7 +5,7 @@ import { getCortesActivos } from "@/lib/cortes";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { cortesConTrazado } from "@/lib/data/streets";
 import { getAjustes } from "@/lib/db/ajustes";
-import { dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
+import { dayIdOfDate, momentoDeJornada, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
 import { registrar } from "@/lib/log";
 
@@ -46,7 +46,11 @@ function respuestaInvalida(detalle: string): NextResponse {
  * corresponda a `?at`), no un valor fijo: el cliente lo usa para casar los
  * cortes con la jornada que está viendo.
  */
-function resolveMoment(searchParams: URLSearchParams): { when: Date; dayId: DayId } {
+const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function resolveMoment(
+  searchParams: URLSearchParams,
+): { when: Date; dayId: DayId } | { error: string } {
   const at = searchParams.get("at");
   if (at) {
     const parsed = new Date(at);
@@ -54,11 +58,11 @@ function resolveMoment(searchParams: URLSearchParams): { when: Date; dayId: DayI
   }
   const day = searchParams.get("day");
   const time = searchParams.get("time") ?? "21:10";
+  if (!HORA_VALIDA.test(time)) return { error: "Hora `time` no válida (HH:MM)" };
   const dayId: DayId = day && DAY_IDS.has(day) ? (day as DayId) : "sabado-santo";
-  const base = dayDate(dayId);
-  const [h, m] = time.split(":").map(Number);
-  base.setHours(h || 0, m || 0, 0, 0);
-  return { when: base, dayId };
+  // Misma regla que el mapa: una hora anterior al corte pertenece a la
+  // madrugada siguiente y no al mismo día civil.
+  return { when: momentoDeJornada(dayId, time), dayId };
 }
 
 export async function GET(request: Request) {
@@ -66,7 +70,14 @@ export async function GET(request: Request) {
   if ("response" in acceso) return acceso.response;
 
   const { searchParams } = new URL(request.url);
-  const { when, dayId } = resolveMoment(searchParams);
+  const momento = resolveMoment(searchParams);
+  if ("error" in momento) {
+    return NextResponse.json(
+      { error: momento.error },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  const { when, dayId } = momento;
   const { margenCorteMin } = await getAjustes();
   const cofradias = await getCofradiasRuntime();
   const cortes = getCortesActivos(when, cofradias, margenCorteMin);

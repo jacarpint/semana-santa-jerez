@@ -128,6 +128,25 @@ export function getCortesActivos(
   return activos;
 }
 
+/**
+ * Cortes que siguen visibles al ocultar cofradías en la leyenda. La carrera
+ * oficial (fija) no pertenece a ninguna cofradía y se mantiene; un corte
+ * dinámico desaparece cuando su única cofradía está oculta.
+ */
+export function filtrarCortesPorOcultas(
+  cortes: readonly CorteActivo[],
+  ocultas: readonly string[],
+): CorteActivo[] {
+  if (ocultas.length === 0) return [...cortes];
+  const set = new Set(ocultas);
+  return cortes.filter(
+    (corte) =>
+      corte.fijo === true ||
+      corte.cofradiaIds.length === 0 ||
+      corte.cofradiaIds.some((id) => !set.has(id)),
+  );
+}
+
 /** Ids de aristas bloqueadas ahora mismo. */
 export function getEdgesBloqueados(
   when: Date,

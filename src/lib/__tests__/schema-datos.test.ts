@@ -30,4 +30,22 @@ describe("esquema zod del dataset", () => {
 
     expect(cofradiaSchema.safeParse(rota).success).toBe(false);
   });
+
+  it("rechaza un recorrido con hitos desordenados", () => {
+    const rota = structuredClone(COFRADIAS[0]);
+    rota.recorrido.hitos[2].minuto = 0;
+
+    const resultado = cofradiaSchema.safeParse(rota);
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) {
+      expect(formatearErroresZod(resultado.error)).toContain("recorrido");
+    }
+  });
+
+  it("rechaza una duración que no coincide con el último hito", () => {
+    const rota = structuredClone(COFRADIAS[0]);
+    rota.recorrido.duracionTotalMin += 10;
+
+    expect(cofradiaSchema.safeParse(rota).success).toBe(false);
+  });
 });

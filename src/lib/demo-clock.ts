@@ -197,15 +197,56 @@ export const JORNADA_FIN_MIN: Readonly<Record<DayId, number>> = {
 };
 
 /**
+ * Instante absoluto para `minutos` desde la medianoche civil de `day`.
+ *
+ * Se construye con componentes de calendario en lugar de sumar milisegundos:
+ * así el cambio de hora (p. ej. el 28-mar-2027, Domingo de Resurrección) no
+ * desplaza una hora la hora de pared. `minutos` puede superar 1440 para
+ * representar la madrugada del día siguiente.
+ */
+export function instanteDeJornada(day: DayId, minutos: number, seconds = 0): Date {
+  const base = dayDate(day);
+  const diaExtra = Math.floor(minutos / 1440);
+  const resto = ((minutos % 1440) + 1440) % 1440;
+  return new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + diaExtra,
+    Math.floor(resto / 60),
+    resto % 60,
+    seconds,
+    0,
+  );
+}
+
+/**
  * Momento absoluto de un HH:MM dentro de una jornada. Las horas anteriores
  * al corte se interpretan como la madrugada del día siguiente.
  */
 export function momentoDeJornada(day: DayId, time: string, seconds = 0): Date {
-  const base = dayDate(day);
   const minutos = minutesOfDay(time);
   const desplazamiento =
     minutos < minutesOfDay(JORNADA_CORTE[day]) ? minutos + 1440 : minutos;
-  return new Date(base.getTime() + desplazamiento * 60_000 + seconds * 1000);
+  return instanteDeJornada(day, desplazamiento, seconds);
+}
+
+/**
+ * Minutos de calendario entre dos instantes, contando cada día como 1440
+ * minutos aunque el día real tenga 23 o 25 horas por el cambio de hora.
+ */
+function minutosCalendarioDesde(desde: Date, hasta: Date): number {
+  const inicio = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate());
+  const fin = new Date(hasta.getFullYear(), hasta.getMonth(), hasta.getDate());
+  const dias = Math.round((fin.getTime() - inicio.getTime()) / 86_400_000);
+  return dias * 1440 + minutesOfDay(hasta);
+}
+
+/** ¿El instante cae dentro de la ventana [corte, fin] de esa jornada? */
+export function enVentanaDeJornada(date: Date, day: DayId): boolean {
+  const delta = minutosCalendarioDesde(dayDate(day), date);
+  return (
+    delta >= minutesOfDay(JORNADA_CORTE[day]) && delta <= JORNADA_FIN_MIN[day]
+  );
 }
 
 /**
@@ -213,19 +254,12 @@ export function momentoDeJornada(day: DayId, time: string, seconds = 0): Date {
  *
  * `diaPrevio` mantiene la jornada seleccionada mientras el reloj esté dentro
  * de su ventana [corte, fin], aunque la fecha civil ya sea el día siguiente.
- * Sin ese contexto se usa la fecha civil (comportamiento histórico).
+ * Sin ese contexto se elige la jornada activa (incluida la que empezó el día
+ * civil anterior), no la fecha civil a secas: así una cofradía que recoge de
+ * madrugada no desaparece del mapa al cruzar la medianoche.
  */
 export function jornadaDeMomento(date: Date, diaPrevio?: DayId): DayId {
-  if (diaPrevio) {
-    const base = dayDate(diaPrevio);
-    const delta = Math.round((date.getTime() - base.getTime()) / 60_000);
-    if (
-      delta >= minutesOfDay(JORNADA_CORTE[diaPrevio]) &&
-      delta <= JORNADA_FIN_MIN[diaPrevio]
-    ) {
-      return diaPrevio;
-    }
-  }
+  if (diaPrevio && enVentanaDeJornada(date, diaPrevio)) return diaPrevio;
   return dayIdOfDate(date);
 }
 
@@ -260,13 +294,33 @@ export function enSemanaDemo(date: Date): boolean {
 /** Día (DayId) al que pertenece una fecha/hora de la semana demo. */
 export function dayIdOfDate(date: Date): DayId {
   const iso = isoDate(date);
-  const candidates = DEMO_DAYS.filter((d) => d.fecha === iso);
-  if (candidates.length === 0) return "sabado-santo";
-  // La madrugada y el Viernes Santo comparten fecha: antes de las 07:00 es madrugada.
-  if (candidates.length > 1) {
-    return date.getHours() < 7 ? "madrugada" : "viernes-santo";
+  const candidatos = DEMO_DAYS.filter((d) => d.fecha === iso);
+
+  // 1. Jornada activa en la fecha civil (Madrugada y Viernes comparten fecha).
+  const activas = candidatos.filter((d) => enVentanaDeJornada(date, d.id));
+  if (activas.length > 0) {
+    // Si dos ventanas se solapan (Madrugada hasta las 11:30 y Viernes desde
+    // las 06:00), gana la que termina antes: es la que aún puede tener
+    // cortejos en la calle.
+    return activas.reduce((a, b) =>
+      JORNADA_FIN_MIN[a.id] <= JORNADA_FIN_MIN[b.id] ? a : b,
+    ).id;
   }
-  return candidates[0].id;
+
+  // 2. Jornada del día civil anterior que todavía no ha cerrado (recogidas
+  // pasada la medianoche, p. ej. Viernes Santo a las 02:00 del sábado).
+  const anterior = isoDate(addDays(date, -1));
+  const previas = DEMO_DAYS.filter((d) => d.fecha === anterior).filter((d) =>
+    enVentanaDeJornada(date, d.id),
+  );
+  if (previas.length > 0) {
+    return previas.reduce((a, b) =>
+      JORNADA_FIN_MIN[a.id] <= JORNADA_FIN_MIN[b.id] ? a : b,
+    ).id;
+  }
+
+  // 3. Fuera de toda ventana: fecha civil (comportamiento histórico).
+  return candidatos[0]?.id ?? "sabado-santo";
 }
 
 /** Fecha ISO local (YYYY-MM-DD), sin conversión a UTC. */
