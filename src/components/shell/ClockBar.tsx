@@ -11,7 +11,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClock, useSimClockMinute } from "@/lib/sim-clock";
 import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clock";
 import { cn } from "@/lib/cn";
 import { VelocidadControl } from "./VelocidadControl";
@@ -27,7 +27,7 @@ export function openClockPanel() {
 
 /** Chip compacto que se muestra en la barra superior. */
 export function ClockBarChip() {
-  const { clock, mode, isDemo } = useSimClock();
+  const { clock, mode, isDemo } = useSimClockMinute();
   return (
     <button
       type="button"
@@ -52,24 +52,11 @@ export function ClockBarChip() {
 }
 
 /**
- * Panel del reloj. En la calle solo ofrece «Ahora», «+15 min» y el modo
- * calle; viajar a otro día, arrastrar la hora y cambiar la velocidad quedan
- * dentro de «Explorar otra fecha y hora» para no competir con lo importante.
+ * Controlador del panel del reloj. No consume el tick: solo monta el panel
+ * (que sí lo consume) cuando está abierto. Así el chip y la campana no
+ * re-renderizan cada segundo con el panel cerrado.
  */
 export function ClockBar() {
-  const {
-    now,
-    mode,
-    simulated,
-    clock,
-    label,
-    day,
-    isDemo,
-    setMode,
-    setSimulated,
-    advanceMinutes,
-    resetToNow,
-  } = useSimClock();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const disparadorRef = useRef<HTMLElement | null>(null);
@@ -144,9 +131,6 @@ export function ClockBar() {
     };
   }, [open, close]);
 
-  const minutos = minutesOfDay(now);
-  const diaActivo = mode === "real" ? day : simulated.day;
-
   return (
     <>
       {open && (
@@ -156,166 +140,198 @@ export function ClockBar() {
         />
       )}
 
-      {open && (
-        <div
-          ref={panelRef}
-          className="fixed inset-x-3 bottom-24 z-[120] transition-all duration-300 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[26rem] rise-in"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Reloj de la Semana Santa"
-        >
-          <div className="surface-strong max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[2rem] shadow-2xl shadow-black/70">
-            <div className="hairline sticky top-0 z-10 flex items-start justify-between gap-3 bg-night-900/95 px-6 py-5 backdrop-blur-xl">
-              <div className="min-w-0">
-                <p className="eyebrow">Reloj de la Semana Santa</p>
-                <p className="mt-3 font-sans text-5xl font-semibold tabular-nums leading-none text-gold-200 text-shadow-glow">
-                  {clock}
-                </p>
-                <p className="mt-2 text-sm text-cream/80">{label}</p>
-                <span
-                  className={cn(
-                    "chip mt-3",
-                    isDemo
-                      ? "bg-gold-400/15 text-gold-200 ring-gold-400/30"
-                      : "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25",
-                  )}
-                >
-                  {isDemo ? "Simulación" : "En directo"}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={close}
-                className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
-                aria-label="Cerrar"
-              >
-                <X className="h-5 w-5" aria-hidden />
-              </button>
-            </div>
-
-            <div className="space-y-5 px-6 py-5">
-              <ModoCalleFila />
-
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={resetToNow} className="btn-outline min-h-12">
-                  <RotateCcw className="h-4 w-4" aria-hidden /> Ahora
-                </button>
-                <button type="button" onClick={() => advanceMinutes(15)} className="btn-primary min-h-12">
-                  <FastForward className="h-4 w-4" aria-hidden /> +15 min
-                </button>
-              </div>
-
-              <details className="surface group px-4 py-3">
-                <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-sm font-semibold text-gold-200 [&::-webkit-details-marker]:hidden">
-                  <span className="eyebrow">Explorar otra fecha y hora</span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-gold-300 transition group-open:rotate-180" aria-hidden />
-                </summary>
-
-                <div className="hairline mt-3 space-y-5 pt-4">
-                  <div>
-                    <p className="label mb-2">Modo</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setMode("real")}
-                        className={cn(
-                          "focus-ring flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition",
-                          mode === "real"
-                            ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
-                            : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
-                        )}
-                      >
-                        <Radio className="h-4 w-4" aria-hidden />
-                        Hora real
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSimulated({})}
-                        className={cn(
-                          "focus-ring flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition",
-                          mode === "simulado"
-                            ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
-                            : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
-                        )}
-                      >
-                        <Clock3 className="h-4 w-4" aria-hidden />
-                        Simulación
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="label">Día</p>
-                      <p className="text-xs text-cream/75">Datos de demostración 2027</p>
-                    </div>
-                    <div className="scroll-x mt-2.5">
-                      {DEMO_DAYS.map((opcion) => (
-                        <button
-                          key={opcion.id}
-                          type="button"
-                          onClick={() => setSimulated({ day: opcion.id, time: opcion.horaSugerida })}
-                          className={cn(
-                            "focus-ring min-h-11 shrink-0 rounded-full border px-4 py-1.5 text-[0.8125rem] font-medium transition",
-                            diaActivo === opcion.id
-                              ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                              : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
-                          )}
-                          aria-pressed={diaActivo === opcion.id}
-                        >
-                          {opcion.nombreCorto}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="label">Hora</p>
-                      <p className="font-sans text-3xl font-semibold tabular-nums text-gold-200">{clock}</p>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1439}
-                      step={5}
-                      value={minutos}
-                      onChange={(event) => setSimulated({ time: timeFromMinutes(Number(event.target.value)) })}
-                      className="mt-3 w-full accent-[#d4af37]"
-                      aria-label="Hora simulada"
-                      aria-valuetext={`${getDay(diaActivo).nombre}, ${clock}`}
-                    />
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <button type="button" className="btn-outline min-h-11 px-4 text-[0.8125rem]" onClick={() => advanceMinutes(-15)}>
-                        −15 min
-                      </button>
-                      <button type="button" className="btn-outline min-h-11 px-4 text-[0.8125rem]" onClick={() => advanceMinutes(15)}>
-                        +15 min
-                      </button>
-                      <VelocidadControl className="ml-auto" />
-                    </div>
-                  </div>
-
-                  <p className="surface px-4 py-3 text-sm leading-relaxed text-cream/80">
-                    {isDemo
-                      ? "Estás viendo una simulación calculada con los horarios y tiempos de paso."
-                      : "Seguimiento en directo sobre la Semana Santa real."}
-                  </p>
-                </div>
-              </details>
-
-              <Link
-                href="/accesible#ajustes-lectura"
-                onClick={close}
-                className="focus-ring flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm text-cream/80 transition hover:bg-white/[0.05] hover:text-cream"
-              >
-                <Accessibility className="h-4 w-4 text-gold-300" aria-hidden />
-                Texto grande y contraste
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+      {open && <ClockPanel panelRef={panelRef} onClose={close} />}
     </>
+  );
+}
+
+/**
+ * Panel del reloj. En la calle solo ofrece «Ahora», «+15 min» y el modo
+ * calle; viajar a otro día, arrastrar la hora y cambiar la velocidad quedan
+ * dentro de «Explorar otra fecha y hora» para no competir con lo importante.
+ */
+function ClockPanel({
+  panelRef,
+  onClose,
+}: {
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  onClose: () => void;
+}) {
+  const {
+    now,
+    mode,
+    simulated,
+    clock,
+    label,
+    day,
+    isDemo,
+    setMode,
+    setSimulated,
+    advanceMinutes,
+    resetToNow,
+  } = useSimClock();
+
+  const minutos = minutesOfDay(now);
+  const diaActivo = mode === "real" ? day : simulated.day;
+
+  return (
+    <div
+      ref={panelRef}
+      className="fixed inset-x-3 bottom-24 z-[120] transition-all duration-300 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[26rem] rise-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Reloj de la Semana Santa"
+    >
+      <div className="surface-strong max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[2rem] shadow-2xl shadow-black/70">
+        <div className="hairline sticky top-0 z-10 flex items-start justify-between gap-3 bg-night-900/95 px-6 py-5 backdrop-blur-xl">
+          <div className="min-w-0">
+            <p className="eyebrow">Reloj de la Semana Santa</p>
+            <p className="mt-3 font-sans text-5xl font-semibold tabular-nums leading-none text-gold-200 text-shadow-glow">
+              {clock}
+            </p>
+            <p className="mt-2 text-sm text-cream/80">{label}</p>
+            <span
+              className={cn(
+                "chip mt-3",
+                isDemo
+                  ? "bg-gold-400/15 text-gold-200 ring-gold-400/30"
+                  : "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25",
+              )}
+            >
+              {isDemo ? "Simulación" : "En directo"}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
+            aria-label="Cerrar"
+          >
+            <X className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+
+        <div className="space-y-5 px-6 py-5">
+          <ModoCalleFila />
+
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={resetToNow} className="btn-outline min-h-12">
+              <RotateCcw className="h-4 w-4" aria-hidden /> Ahora
+            </button>
+            <button type="button" onClick={() => advanceMinutes(15)} className="btn-primary min-h-12">
+              <FastForward className="h-4 w-4" aria-hidden /> +15 min
+            </button>
+          </div>
+
+          <details className="surface group px-4 py-3">
+            <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-sm font-semibold text-gold-200 [&::-webkit-details-marker]:hidden">
+              <span className="eyebrow">Explorar otra fecha y hora</span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-gold-300 transition group-open:rotate-180" aria-hidden />
+            </summary>
+
+            <div className="hairline mt-3 space-y-5 pt-4">
+              <div>
+                <p className="label mb-2">Modo</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMode("real")}
+                    className={cn(
+                      "focus-ring flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition",
+                      mode === "real"
+                        ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
+                        : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
+                    )}
+                  >
+                    <Radio className="h-4 w-4" aria-hidden />
+                    Hora real
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSimulated({})}
+                    className={cn(
+                      "focus-ring flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition",
+                      mode === "simulado"
+                        ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
+                        : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
+                    )}
+                  >
+                    <Clock3 className="h-4 w-4" aria-hidden />
+                    Simulación
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="label">Día</p>
+                  <p className="text-xs text-cream/75">Datos de demostración 2027</p>
+                </div>
+                <div className="scroll-x mt-2.5">
+                  {DEMO_DAYS.map((opcion) => (
+                    <button
+                      key={opcion.id}
+                      type="button"
+                      onClick={() => setSimulated({ day: opcion.id, time: opcion.horaSugerida })}
+                      className={cn(
+                        "focus-ring min-h-11 shrink-0 rounded-full border px-4 py-1.5 text-[0.8125rem] font-medium transition",
+                        diaActivo === opcion.id
+                          ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                          : "border-white/10 bg-white/[0.03] text-cream/80 hover:border-white/20 hover:text-cream",
+                      )}
+                      aria-pressed={diaActivo === opcion.id}
+                    >
+                      {opcion.nombreCorto}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="label">Hora</p>
+                  <p className="font-sans text-3xl font-semibold tabular-nums text-gold-200">{clock}</p>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1439}
+                  step={5}
+                  value={minutos}
+                  onChange={(event) => setSimulated({ time: timeFromMinutes(Number(event.target.value)) })}
+                  className="mt-3 w-full accent-[#d4af37]"
+                  aria-label="Hora simulada"
+                  aria-valuetext={`${getDay(diaActivo).nombre}, ${clock}`}
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button type="button" className="btn-outline min-h-11 px-4 text-[0.8125rem]" onClick={() => advanceMinutes(-15)}>
+                    −15 min
+                  </button>
+                  <button type="button" className="btn-outline min-h-11 px-4 text-[0.8125rem]" onClick={() => advanceMinutes(15)}>
+                    +15 min
+                  </button>
+                  <VelocidadControl className="ml-auto" />
+                </div>
+              </div>
+
+              <p className="surface px-4 py-3 text-sm leading-relaxed text-cream/80">
+                {isDemo
+                  ? "Estás viendo una simulación calculada con los horarios y tiempos de paso."
+                  : "Seguimiento en directo sobre la Semana Santa real."}
+              </p>
+            </div>
+          </details>
+
+          <Link
+            href="/accesible#ajustes-lectura"
+            onClick={onClose}
+            className="focus-ring flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm text-cream/80 transition hover:bg-white/[0.05] hover:text-cream"
+          >
+            <Accessibility className="h-4 w-4 text-gold-300" aria-hidden />
+            Texto grande y contraste
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ import {
   Route as RouteIcon,
   Sparkles,
 } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockActions, useSimClockMinute } from "@/lib/sim-clock";
 import { getPoint, POINTS } from "@/lib/data/places";
 import { fmtHora } from "@/lib/format";
 import type { LatLng, ModoRuta, Punto, RutaPlan } from "@/lib/types";
@@ -53,7 +53,8 @@ const PRESETS: { id: string; etiqueta: string; desde: string; hasta: string }[] 
 ];
 
 export function RutasView() {
-  const { now, clock, label, day, mode: clockMode, advanceMinutes, resetToNow } = useSimClock();
+  const { now, label, mode: clockMode } = useSimClockMinute();
+  const { advanceMinutes, resetToNow } = useSimClockActions();
 
   const [desde, setDesde] = useState<ExtremoRuta | null>(() => extremoDePunto(getPoint("p-parking-alameda")));
   const [hasta, setHasta] = useState<ExtremoRuta | null>(() => extremoDePunto(getPoint("p-catedral")));
@@ -83,13 +84,9 @@ export function RutasView() {
     if (modoUrl === "peatonal" || modoUrl === "silla-ruedas") setModo(modoUrl);
   }, []);
 
-  // Hora de salida estable dentro del minuto (el reloj en vivo avanza cada segundo).
-  const cuando = useMemo(() => {
-    const fecha = new Date(now);
-    fecha.setSeconds(0, 0);
-    return fecha;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [day, clock]);
+  // El contexto de minuto ya entrega un instante estable dentro del minuto:
+  // la ruta se recalcula al cambiar de minuto, no en cada tick del reloj.
+  const cuando = now;
 
   const cortes = useMemo(() => plan?.cortes ?? [], [plan]);
   const horaSalida = fmtHora(cuando);

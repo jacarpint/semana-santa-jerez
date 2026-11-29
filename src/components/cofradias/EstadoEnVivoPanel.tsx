@@ -1,6 +1,6 @@
 "use client";
 
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockMinute } from "@/lib/sim-clock";
 import { getCofradiaStatus, TONO_STYLES } from "@/lib/status";
 import { estaEnLaCalle, getEstadoEnVivo } from "@/lib/simulator";
 import { fmtMinutos } from "@/lib/format";
@@ -10,7 +10,7 @@ import type { Cofradia } from "@/lib/types";
 
 /**
  * Panel de estado en vivo de una cofradía. Usa el reloj de la aplicación
- * (`useSimClock`) para no romper la hidratación y para responder al reloj
+ * (`useSimClockMinute`) para no romper la hidratación y responder al reloj
  * simulado de la Semana Santa de demostración.
  */
 export function EstadoEnVivoPanel({
@@ -20,7 +20,7 @@ export function EstadoEnVivoPanel({
   cofradia: Cofradia;
   className?: string;
 }) {
-  const { now, label, isDemo } = useSimClock();
+  const { now, label, isDemo } = useSimClockMinute();
   const status = getCofradiaStatus(cofradia, now);
   const vivo = getEstadoEnVivo(cofradia, now);
   const tono = TONO_STYLES[status.tono];

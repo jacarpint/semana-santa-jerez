@@ -34,7 +34,7 @@ import {
   orientarAlNorte,
   paddingCamara,
 } from "@/lib/map-view/camara";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockSpeed } from "@/lib/sim-clock";
 import { useSaveMode } from "@/lib/save-mode";
 import { cn } from "@/lib/cn";
 import { adjuntarInteracciones, htmlDe } from "./interacciones";
@@ -143,7 +143,7 @@ export default function LiveMap({
   className,
   apiRef,
 }: LiveMapProps) {
-  const { velocidad } = useSimClock();
+  const { velocidad } = useSimClockSpeed();
   const { ahorro } = useSaveMode();
   const mapaRef = useRef<MapLibreMap | null>(null);
   const [mapa, setMapa] = useState<MapLibreMap | null>(null);

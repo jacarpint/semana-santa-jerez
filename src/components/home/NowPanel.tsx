@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, FastForward, Radio, RotateCcw } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockActions, useSimClockMinute } from "@/lib/sim-clock";
 import { estaEnLaCalle, getEstadoResumen, getProximoHito } from "@/lib/simulator";
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
 import type { CofradiaAgenda } from "@/lib/types";
@@ -15,7 +15,8 @@ import { Badge, Progress } from "@/components/ui";
  * Recibe un resumen sin geometría para no enviar los 46 recorridos al cliente.
  */
 export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
-  const { now, day, label, isDemo, advanceMinutes, setSimulated } = useSimClock();
+  const { now, day, label, isDemo } = useSimClockMinute();
+  const { advanceMinutes, setSimulated } = useSimClockActions();
 
   const { activas, proximo, delDia } = useMemo(() => {
     const vivas = cofradias

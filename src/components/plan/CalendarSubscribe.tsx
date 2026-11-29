@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarPlus, Check, Copy } from "lucide-react";
 import { urlSuscripcionICS, urlWebcal } from "@/lib/calendar-subscription";
 
@@ -10,10 +10,18 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
   const [origen, setOrigen] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [errorCopiar, setErrorCopiar] = useState(false);
+  const errorTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     setOrigen(window.location.origin);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (errorTimeoutRef.current !== null) window.clearTimeout(errorTimeoutRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!copiado) return;
@@ -33,7 +41,8 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
     } catch {
       setCopiado(false);
       setErrorCopiar(true);
-      window.setTimeout(() => setErrorCopiar(false), 5000);
+      if (errorTimeoutRef.current !== null) window.clearTimeout(errorTimeoutRef.current);
+      errorTimeoutRef.current = window.setTimeout(() => setErrorCopiar(false), 5000);
     }
   };
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CalendarDays, Footprints, Radio, RotateCcw, Search, Star, X } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockMinute } from "@/lib/sim-clock";
 import { usePlanIds } from "@/lib/plan-store";
 import { getCofradiaStatus } from "@/lib/status";
 import { estaEnLaCalle, getEstadoResumen } from "@/lib/simulator";
@@ -28,7 +28,7 @@ export function CofradiasExplorer({
   /** Días con carrera oficial, en orden. */
   dias: DayId[];
 }) {
-  const { now, label, isDemo } = useSimClock();
+  const { now, label, isDemo } = useSimClockMinute();
   const planIds = usePlanIds();
   const [query, setQuery] = useState("");
   const [dia, setDia] = useState<FiltroDia>("todos");

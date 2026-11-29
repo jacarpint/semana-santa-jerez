@@ -9,7 +9,7 @@ import {
   Route,
   Settings2,
 } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockActions, useSimClockMinute } from "@/lib/sim-clock";
 import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
 import { Badge } from "@/components/ui";
@@ -36,7 +36,8 @@ export function TimeScrubber({
   onRutaCompleta?: (valor: boolean) => void;
   siguiente?: { minutos: number; descripcion: string } | null;
 }) {
-  const { now, mode, day, clock, isDemo, advanceMinutes, setSimulated, resetToNow } = useSimClock();
+  const { now, mode, day, clock, isDemo } = useSimClockMinute();
+  const { advanceMinutes, setSimulated, resetToNow } = useSimClockActions();
   const [abierta, setAbierta] = useState(false);
   const dia = getDay(day);
   const enDirecto = mode === "real" && !isDemo;

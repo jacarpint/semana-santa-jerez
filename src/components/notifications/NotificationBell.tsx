@@ -15,7 +15,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockMinute } from "@/lib/sim-clock";
 import { usePlanIds } from "@/lib/plan-store";
 import type { Notificacion, TipoNotificacion } from "@/lib/notifications/engine";
 import { guardarLeidas, leerLeidas } from "@/lib/notifications/store";
@@ -35,7 +35,7 @@ const ICONOS: Record<TipoNotificacion, LucideIcon> = {
 const HORA = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
 
 export function NotificationBell() {
-  const { now, clock, isDemo } = useSimClock();
+  const { now, clock, isDemo } = useSimClockMinute();
   const favoritos = usePlanIds();
   const [open, setOpen] = useState(false);
   const [leidas, setLeidas] = useState<string[]>([]);
@@ -65,10 +65,9 @@ export function NotificationBell() {
         // Sin avisos si falla la red: el resto de la app sigue funcionando.
       });
     return () => controller.abort();
-    // `now` cambia cada segundo en modo real; basta con recalcular al cambiar
-    // el minuto visible (`clock`).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [favoritos, clock]);
+    // `now` viene del contexto de minuto: es estable dentro del minuto y no
+    // provoca una petición por cada tick del reloj.
+  }, [favoritos, now]);
 
   const noLeidas = notificaciones.filter((notificacion) => !leidas.includes(notificacion.id));
 

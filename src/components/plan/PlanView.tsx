@@ -38,7 +38,7 @@ import { CalendarSubscribe } from "@/components/plan/CalendarSubscribe";
 import { StatusChip } from "@/components/cofradias/StatusChip";
 import { fechaCorta } from "@/components/cofradias/utils";
 import { getDay } from "@/lib/demo-clock";
-import { useSimClock } from "@/lib/sim-clock";
+import { useSimClockMinute } from "@/lib/sim-clock";
 import { estaEnLaCalle, getEstadoResumen } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
 import {
@@ -125,7 +125,7 @@ export function PlanView({
   cofradias: CofradiaResumen[];
   dias: DayId[];
 }) {
-  const { now, label, isDemo, day, clock } = useSimClock();
+  const { now, label, isDemo, day, clock } = useSimClockMinute();
   const ids = usePlanIds();
   const [montado, setMontado] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);

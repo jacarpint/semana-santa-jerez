@@ -1,7 +1,12 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useSimClock, VELOCIDADES_SIM } from "@/lib/sim-clock";
+import {
+  useSimClockActions,
+  useSimClockMinute,
+  useSimClockSpeed,
+  VELOCIDADES_SIM,
+} from "@/lib/sim-clock";
 import { cn } from "@/lib/cn";
 
 const AVANCES = VELOCIDADES_SIM.filter((v) => v > 0);
@@ -17,7 +22,9 @@ export function VelocidadControl({
   className?: string;
   compacto?: boolean;
 }) {
-  const { velocidad, setVelocidad, setSimulated, mode } = useSimClock();
+  const { velocidad } = useSimClockSpeed();
+  const { setVelocidad, setSimulated } = useSimClockActions();
+  const { mode } = useSimClockMinute();
   const reproduciendo = velocidad > 0 && mode === "simulado";
   const indice = Math.max(0, AVANCES.indexOf(velocidad === 0 ? 1 : velocidad));
 

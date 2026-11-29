@@ -134,6 +134,8 @@ function MapaContenido() {
   const cofradiaUrlAplicadaRef = useRef("");
   const puntoUrlAplicadoRef = useRef("");
   const centrarUrlPendienteRef = useRef(false);
+  const enlaceTimeoutRef = useRef<number | null>(null);
+  const errorTimeoutRef = useRef<number | null>(null);
 
   const [vista, dispatch] = useReducer(reducerVistaMapa, undefined, () =>
     estadoInicialMapa(typeof window === "undefined" ? undefined : window.innerWidth),
@@ -185,6 +187,16 @@ function MapaContenido() {
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);
   }, [advanceMinutes, setSimulated, setVelocidad, velocidad]);
+
+  // Los avisos de "copiado"/"error" se autolimpian; al desmontar no deben
+  // quedar callbacks apuntando a estado que ya no existe.
+  useEffect(
+    () => () => {
+      if (enlaceTimeoutRef.current !== null) window.clearTimeout(enlaceTimeoutRef.current);
+      if (errorTimeoutRef.current !== null) window.clearTimeout(errorTimeoutRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const consulta = window.matchMedia("(min-width: 1024px)");
@@ -491,10 +503,12 @@ function MapaContenido() {
       }
       await navigator.clipboard.writeText(enlace);
       setEnlaceCopiado(true);
-      window.setTimeout(() => setEnlaceCopiado(false), 2600);
+      if (enlaceTimeoutRef.current !== null) window.clearTimeout(enlaceTimeoutRef.current);
+      enlaceTimeoutRef.current = window.setTimeout(() => setEnlaceCopiado(false), 2600);
     } catch {
       setErrorCompartir(true);
-      window.setTimeout(() => setErrorCompartir(false), 5000);
+      if (errorTimeoutRef.current !== null) window.clearTimeout(errorTimeoutRef.current);
+      errorTimeoutRef.current = window.setTimeout(() => setErrorCompartir(false), 5000);
     }
   };
 

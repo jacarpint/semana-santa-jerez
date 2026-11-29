@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
 import { AdminField, AdminNotice } from "@/components/admin/AdminUI";
 import {
@@ -15,13 +15,22 @@ const INICIAL: CrearTokenState = { ok: false };
 export function NuevoTokenForm() {
   const [estado, formAction, pendiente] = useActionState(crearTokenAction, INICIAL);
   const [copiado, setCopiado] = useState(false);
+  const copiadoTimeoutRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiadoTimeoutRef.current !== null) window.clearTimeout(copiadoTimeoutRef.current);
+    },
+    [],
+  );
 
   const copiar = async () => {
     if (!estado.token) return;
     try {
       await navigator.clipboard.writeText(estado.token);
       setCopiado(true);
-      window.setTimeout(() => setCopiado(false), 2200);
+      if (copiadoTimeoutRef.current !== null) window.clearTimeout(copiadoTimeoutRef.current);
+      copiadoTimeoutRef.current = window.setTimeout(() => setCopiado(false), 2200);
     } catch {
       // Si no hay portapapeles, el token sigue visible para copiarlo a mano.
     }

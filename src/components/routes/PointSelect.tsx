@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { MapPin, Search, X } from "lucide-react";
 import type { Punto, TipoPunto } from "@/lib/types";
 import type { ExtremoRuta } from "@/lib/live/endpoints";
@@ -42,6 +42,14 @@ export function PointSelect({
   const [consulta, setConsulta] = useState("");
   const [abierto, setAbierto] = useState(false);
   const contenedorRef = useRef<HTMLDivElement | null>(null);
+  const blurTimeoutRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (blurTimeoutRef.current !== null) window.clearTimeout(blurTimeoutRef.current);
+    },
+    [],
+  );
 
   const filtrados = useMemo(() => {
     const texto = consulta.trim().toLowerCase();
@@ -114,7 +122,10 @@ export function PointSelect({
             setAbierto(true);
           }}
           onFocus={() => setAbierto(true)}
-          onBlur={() => window.setTimeout(cerrar, 140)}
+          onBlur={() => {
+            if (blurTimeoutRef.current !== null) window.clearTimeout(blurTimeoutRef.current);
+            blurTimeoutRef.current = window.setTimeout(cerrar, 140);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && filtrados[0]) {
               event.preventDefault();
