@@ -129,3 +129,26 @@ test("las etiquetas siguen la visibilidad de la capa de cortejos", async ({ page
   await page.getByRole("button", { name: "Cortejos en la calle" }).click();
   await expect(marcador).toBeHidden();
 });
+
+for (const { ancho, alto } of [
+  { ancho: 320, alto: 568 },
+  { ancho: 390, alto: 844 },
+  { ancho: 768, alto: 1024 },
+  { ancho: 1440, alto: 900 },
+]) {
+  test(`la barra de tiempo y la hoja no se solapan a ${ancho}px`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.goto("/mapa");
+
+    const barra = page.locator('[aria-label="Línea de tiempo del seguimiento en vivo"]');
+    const hoja = page.locator('aside[aria-label="Panel de seguimiento en vivo"]');
+    await expect(barra).toBeVisible();
+    await expect(hoja).toBeVisible();
+
+    const cajaBarra = await barra.boundingBox();
+    const cajaHoja = await hoja.boundingBox();
+    expect(cajaBarra).not.toBeNull();
+    expect(cajaHoja).not.toBeNull();
+    expect(cajaBarra!.y + cajaBarra!.height).toBeLessThanOrEqual(cajaHoja!.y + 1);
+  });
+}

@@ -12,10 +12,14 @@ export interface PuntoDestacado {
   recomendado?: PuntoRecomendado;
 }
 
+/** Altura de la hoja inferior en móvil. */
+export type HojaSnap = "peek" | "media" | "completa";
+
 export interface EstadoVistaMapa {
   seleccionadaId: string | null;
   seguir: boolean;
-  hojaAbierta: boolean;
+  /** `peek` deja el mapa protagonista; `media` y `completa` muestran la ficha. */
+  hojaSnap: HojaSnap;
   herramientasAbiertas: boolean;
   capas: CapasVisibles;
   estiloIndex: number;
@@ -29,7 +33,7 @@ export type AccionVistaMapa =
   | { tipo: "seleccionar"; id: string | null }
   | { tipo: "dejarDeSeguir" }
   | { tipo: "alternarSeguir" }
-  | { tipo: "setHoja"; abierta: boolean }
+  | { tipo: "setHojaSnap"; snap: HojaSnap }
   | { tipo: "alternarHoja" }
   | { tipo: "alternarHerramientas" }
   | { tipo: "cerrarHerramientas" }
@@ -45,7 +49,7 @@ export function estadoInicialMapa(ancho?: number): EstadoVistaMapa {
   return {
     seleccionadaId: null,
     seguir: false,
-    hojaAbierta: false,
+    hojaSnap: "peek",
     herramientasAbiertas: false,
     capas: capasIniciales(ancho),
     estiloIndex: 0,
@@ -66,17 +70,20 @@ export function reducerVistaMapa(
         ...estado,
         seleccionadaId: accion.id,
         seguir: accion.id !== null,
-        hojaAbierta: accion.id !== null,
+        hojaSnap: accion.id !== null ? "media" : "peek",
         herramientasAbiertas: false,
       };
     case "dejarDeSeguir":
       return { ...estado, seguir: false };
     case "alternarSeguir":
       return { ...estado, seguir: !estado.seguir };
-    case "setHoja":
-      return { ...estado, hojaAbierta: accion.abierta };
+    case "setHojaSnap":
+      return { ...estado, hojaSnap: accion.snap };
     case "alternarHoja":
-      return { ...estado, hojaAbierta: !estado.hojaAbierta };
+      return {
+        ...estado,
+        hojaSnap: estado.hojaSnap === "peek" ? "media" : "peek",
+      };
     case "alternarHerramientas":
       return { ...estado, herramientasAbiertas: !estado.herramientasAbiertas };
     case "cerrarHerramientas":

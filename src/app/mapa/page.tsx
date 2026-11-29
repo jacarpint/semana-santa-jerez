@@ -51,6 +51,7 @@ import { filtrarCortesPorOcultas } from "@/lib/cortes";
 import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { fmtHora, fmtMinutos } from "@/lib/format";
 import { Badge, DemoNotice } from "@/components/ui";
+import { OfflineNotice } from "@/components/shell/OfflineNotice";
 import { cn } from "@/lib/cn";
 import { resolverAlias } from "@/lib/slug-alias";
 import { getPoint } from "@/lib/data/places";
@@ -62,6 +63,7 @@ import {
   parsearParametrosMapa,
   reducerVistaMapa,
 } from "@/lib/map-view/store";
+import type { PaddingCamara } from "@/lib/map-view/camara";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
 import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import { MapQuickLegend } from "@/components/map/MapQuickLegend";
@@ -136,6 +138,9 @@ function MapaContenido() {
   const centrarUrlPendienteRef = useRef(false);
   const enlaceTimeoutRef = useRef<number | null>(null);
   const errorTimeoutRef = useRef<number | null>(null);
+  const barraTiempoRef = useRef<HTMLDivElement | null>(null);
+  const hojaRef = useRef<HTMLElement | null>(null);
+  const [paddingMapa, setPaddingMapa] = useState<PaddingCamara | null>(null);
 
   const [vista, dispatch] = useReducer(reducerVistaMapa, undefined, () =>
     estadoInicialMapa(typeof window === "undefined" ? undefined : window.innerWidth),
@@ -143,7 +148,7 @@ function MapaContenido() {
   const {
     seleccionadaId,
     seguir,
-    hojaAbierta,
+    hojaSnap,
     herramientasAbiertas,
     capas,
     estiloIndex,
@@ -152,6 +157,7 @@ function MapaContenido() {
     ocultas,
     puntoDestacado,
   } = vista;
+  const hojaAbierta = hojaSnap !== "peek";
 
   const [escritorio, setEscritorio] = useState(false);
   const [miUbicacion, setMiUbicacion] = useState<LatLng | null>(null);
@@ -211,6 +217,61 @@ function MapaContenido() {
   // Mismo valor que usan /api/closures y /api/rutas, servido por /api/mapa.
   // El valor de entorno solo es el respaldo si la respuesta no lo trae.
   const margenCorteMin = datosMapa?.margenCorteMin ?? MARGEN_CORTE_MIN;
+
+  // El encuadre de cámara se calcula con las alturas reales de la barra
+  // superior y de la hoja, no con números mágicos. Se mide con debounce para
+  // no recentrar el mapa en cada fotograma de la animación de la hoja.
+  useEffect(() => {
+    if (!datosMapa) return;
+    let timer: number | null = null;
+
+    const medir = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const barra = barraTiempoRef.current?.getBoundingClientRect();
+        const hoja = hojaRef.current?.getBoundingClientRect();
+        if (!barra || !hoja) return;
+
+        const ancho = window.innerWidth;
+        const alto = window.innerHeight;
+        const siguiente: PaddingCamara =
+          ancho >= 1024
+            ? {
+                top: Math.round(barra.bottom + 16),
+                bottom: 80,
+                left: Math.round(hoja.right + 24),
+                right: 60,
+              }
+            : {
+                top: Math.round(barra.bottom + 12),
+                bottom: Math.round(alto - hoja.top + 12),
+                left: 16,
+                right: 16,
+              };
+
+        setPaddingMapa((prev) =>
+          prev &&
+          prev.top === siguiente.top &&
+          prev.bottom === siguiente.bottom &&
+          prev.left === siguiente.left &&
+          prev.right === siguiente.right
+            ? prev
+            : siguiente,
+        );
+      }, 120);
+    };
+
+    medir();
+    const observador = new ResizeObserver(medir);
+    if (barraTiempoRef.current) observador.observe(barraTiempoRef.current);
+    if (hojaRef.current) observador.observe(hojaRef.current);
+    window.addEventListener("resize", medir);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      observador.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [datosMapa, escritorio]);
 
   // Los recorridos completos se piden por día: el navegador no descarga los
   // hitos de las 46 cofradías para pintar una sola jornada.
@@ -400,7 +461,7 @@ function MapaContenido() {
 
   const centrarEnCorte = (corte: CorteActivo) => {
     mapaRef.current?.centrarEnCorte(corte);
-    dispatch({ tipo: "setHoja", abierta: false });
+    dispatch({ tipo: "setHojaSnap", snap: "peek" });
   };
 
   const totalCortes = cortesVisibles.length;
@@ -550,6 +611,7 @@ function MapaContenido() {
           puntoDestacado={puntoDestacado}
           miUbicacion={miUbicacion}
           panelAbierto={hojaAbierta}
+          padding={paddingMapa ?? undefined}
           rutaCompleta={rutaCompleta}
           onInteraccion={() => dispatch({ tipo: "dejarDeSeguir" })}
         />
@@ -560,11 +622,13 @@ function MapaContenido() {
         <div className="pointer-events-none absolute inset-0 z-20">
           {/* Control de tiempo: arriba en móvil, arriba a la izquierda en escritorio */}
           <div
+            ref={barraTiempoRef}
             className={cn(
               "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
               hojaAbierta && "max-lg:inset-x-3",
             )}
           >
+            <OfflineNotice compacto />
             <TimeScrubber
               compacto={hojaAbierta}
               rutaCompleta={rutaCompleta}
@@ -670,14 +734,6 @@ function MapaContenido() {
             </>
           )}
 
-          {/* Aviso permanente: las posiciones son cálculos, no GPS. En escritorio
-              ya figura en el panel lateral; en móvil no puede quedar oculto. */}
-          <div className="pointer-events-none absolute bottom-[var(--mapa-aviso)] left-3 right-[4.5rem] z-20 lg:hidden">
-            <p className="surface rounded-full px-3 py-1.5 text-center text-[0.75rem] leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur">
-              Posiciones estimadas · sin GPS · datos 2026→2027
-            </p>
-          </div>
-
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
             <div className="pointer-events-auto absolute bottom-[var(--mapa-ubicacion)] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
@@ -702,24 +758,46 @@ function MapaContenido() {
 
           {/* Panel lateral / hoja inferior */}
           <aside
+            ref={hojaRef}
             className={cn(
-              "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-[1.75rem] border border-white/15 bg-night-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-transform duration-300 ease-out",
-              "bottom-[var(--mapa-nav)] h-[58dvh]",
+              "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-[1.75rem] border border-white/15 bg-night-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-[height] duration-300 ease-out",
+              "bottom-[var(--mapa-nav)]",
+              hojaSnap === "completa"
+                ? "h-[82dvh]"
+                : hojaSnap === "media"
+                  ? "h-[46dvh]"
+                  : "h-[4.75rem]",
               "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[310px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
-              hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.25rem)] lg:translate-y-0",
             )}
             aria-label="Panel de seguimiento en vivo"
           >
             {/* Tirador / resumen (solo móvil) */}
             <button
               type="button"
-              onClick={() => dispatch({ tipo: "alternarHoja" })}
+              onClick={() =>
+                dispatch({
+                  tipo: "setHojaSnap",
+                  snap:
+                    hojaSnap === "peek"
+                      ? "media"
+                      : hojaSnap === "media"
+                        ? "completa"
+                        : "peek",
+                })
+              }
               aria-expanded={hojaAbierta}
               aria-controls="panel-vivo"
+              title={
+                hojaSnap === "peek"
+                  ? "Abrir la ficha"
+                  : hojaSnap === "media"
+                    ? "Ampliar la ficha"
+                    : "Cerrar la ficha"
+              }
               className="focus-ring w-full shrink-0 text-left lg:hidden"
             >
-              <span className="mx-auto mt-2 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
-              <span className="flex items-center gap-3 px-5 pb-3 pt-3">
+              <span className="mx-auto mt-1.5 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
+              <span className="flex items-center gap-3 px-5 pb-2 pt-2">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-200">
                   <Radio className="h-5 w-5" aria-hidden />
                 </span>
@@ -728,6 +806,9 @@ function MapaContenido() {
                     {cofradiaSeleccionada
                       ? cofradiaSeleccionada.nombreCorto
                       : `${snapshot.vivos.length} ${snapshot.vivos.length === 1 ? "cofradía" : "cofradías"} en la calle`}
+                    <span className="ml-1.5 align-middle text-[0.625rem] font-medium uppercase tracking-wider text-gold-200/75">
+                      estimado
+                    </span>
                   </span>
                   <span className="mt-1 block truncate text-sm text-cream/85">
                     {snapshot.siguiente
@@ -747,7 +828,7 @@ function MapaContenido() {
               id="panel-vivo"
               className={cn(
                 "flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-white/[0.08] px-4 pb-4 pt-4 lg:border-t-0",
-                !hojaAbierta && "hidden lg:flex",
+                hojaSnap === "peek" && "hidden lg:flex",
               )}
             >
               <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">
@@ -758,14 +839,33 @@ function MapaContenido() {
                 <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
               </div>
 
-              <button
-                type="button"
-                onClick={() => dispatch({ tipo: "setHoja", abierta: false })}
-                className="focus-ring ml-auto mb-3 grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream sm:inline-flex lg:hidden"
-                aria-label="Cerrar el panel"
-              >
-                <ChevronDown className="h-4 w-4" aria-hidden />
-              </button>
+              <div className="mb-3 ml-auto flex items-center gap-1 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      tipo: "setHojaSnap",
+                      snap: hojaSnap === "completa" ? "media" : "completa",
+                    })
+                  }
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream"
+                  aria-label={hojaSnap === "completa" ? "Reducir la ficha" : "Ampliar la ficha"}
+                >
+                  {hojaSnap === "completa" ? (
+                    <ChevronDown className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronUp className="h-4 w-4" aria-hidden />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ tipo: "setHojaSnap", snap: "peek" })}
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream"
+                  aria-label="Cerrar el panel"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
 
               {vivoSeleccionada ? (
                 <CofradiaQuickCard

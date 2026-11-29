@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ChevronDown,
   FastForward,
@@ -23,6 +23,51 @@ import { cn } from "@/lib/cn";
  * controles se despliegan solo al tocarla. En escritorio se mantiene la línea
  * de tiempo completa. La simulación avanzada vive en el panel del reloj.
  */
+/** Controles de salto compartidos por la barra móvil y la de escritorio. */
+function SaltosTiempo({
+  onAhora,
+  onMenos,
+  onMas,
+  salto,
+  ruta,
+}: {
+  onAhora: () => void;
+  onMenos: () => void;
+  onMas: () => void;
+  salto?: ReactNode;
+  ruta?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Saltos de tiempo">
+      <button
+        type="button"
+        onClick={onAhora}
+        className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+      >
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
+      </button>
+      <button
+        type="button"
+        onClick={onMenos}
+        className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+        aria-label="Retroceder 15 minutos"
+      >
+        −15
+      </button>
+      <button
+        type="button"
+        onClick={onMas}
+        className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
+        aria-label="Avanzar 15 minutos"
+      >
+        +15
+      </button>
+      {salto}
+      {ruta}
+    </div>
+  );
+}
+
 export function TimeScrubber({
   className,
   compacto = false,
@@ -162,33 +207,13 @@ export function TimeScrubber({
               />
               <span className="w-10 shrink-0 text-right text-xs tabular-nums text-cream/85">{clock}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Saltos de tiempo">
-              <button
-                type="button"
-                onClick={resetToNow}
-                className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
-              </button>
-              <button
-                type="button"
-                onClick={() => advanceMinutes(-15)}
-                className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
-                aria-label="Retroceder 15 minutos"
-              >
-                −15
-              </button>
-              <button
-                type="button"
-                onClick={() => advanceMinutes(15)}
-                className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90"
-                aria-label="Avanzar 15 minutos"
-              >
-                +15
-              </button>
-              {saltoHito}
-              {botonRuta}
-            </div>
+            <SaltosTiempo
+              onAhora={resetToNow}
+              onMenos={() => advanceMinutes(-15)}
+              onMas={() => advanceMinutes(15)}
+              salto={saltoHito}
+              ruta={botonRuta}
+            />
           </div>
         )}
       </div>
@@ -243,31 +268,13 @@ export function TimeScrubber({
           {!compacto && <span className="w-9 shrink-0 text-right text-xs tabular-nums text-cream/70">24 h</span>}
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Saltos de tiempo">
-          <button
-            type="button"
-            onClick={resetToNow}
-            className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Ahora
-          </button>
-          <button
-            type="button"
-            onClick={() => advanceMinutes(-15)}
-            className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
-            aria-label="Retroceder 15 minutos"
-          >
-            −15
-          </button>
-          <button
-            type="button"
-            onClick={() => advanceMinutes(15)}
-            className="focus-ring min-h-11 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 text-[0.8125rem] tabular-nums text-cream/90 transition hover:border-gold-400/40 hover:text-cream"
-            aria-label="Avanzar 15 minutos"
-          >
-            +15
-          </button>
-          {saltoHito}
+        <div className="mt-2.5">
+          <SaltosTiempo
+            onAhora={resetToNow}
+            onMenos={() => advanceMinutes(-15)}
+            onMas={() => advanceMinutes(15)}
+            salto={saltoHito}
+          />
         </div>
       </div>
     </section>

@@ -33,6 +33,7 @@ import {
   girar,
   orientarAlNorte,
   paddingCamara,
+  type PaddingCamara,
 } from "@/lib/map-view/camara";
 import { useSimClockSpeed } from "@/lib/sim-clock";
 import { useSaveMode } from "@/lib/save-mode";
@@ -112,6 +113,8 @@ export interface LiveMapProps {
   miUbicacion?: LatLng | null;
   /** La hoja inferior está abierta (afecta al encuadre de cámara). */
   panelAbierto?: boolean;
+  /** Padding medido de la interfaz real; si falta se estima por viewport. */
+  padding?: PaddingCamara;
   /** Muestra el itinerario completo en vez de solo la ruta pendiente. */
   rutaCompleta?: boolean;
   /** El usuario ha movido el mapa a mano (para dejar de seguir la cabeza). */
@@ -138,6 +141,7 @@ export default function LiveMap({
   puntoDestacado = null,
   miUbicacion = null,
   panelAbierto = false,
+  padding: paddingProp,
   rutaCompleta = false,
   onInteraccion,
   className,
@@ -176,6 +180,18 @@ export default function LiveMap({
     window.addEventListener("resize", actualizar);
     return () => window.removeEventListener("resize", actualizar);
   }, []);
+
+  // Padding real medido por la página; si aún no está, estimación por viewport.
+  const padding = useMemo(
+    () => paddingProp ?? paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
+    [paddingProp, panelAbierto, viewport.ancho, viewport.alto],
+  );
+  // El popup de un punto no debe recentrarse al abrir la hoja; sí al llegar un
+  // punto nuevo. El ref da el padding vigente sin añadirlo a las deps.
+  const paddingRef = useRef(padding);
+  useEffect(() => {
+    paddingRef.current = padding;
+  }, [padding]);
   /** Ref para que la instalación de capas no dependa del estado de la vista. */
   const vista3dRef = useRef(vista3d);
   /** Los modelos GLB ya están cargados y sustituyen a las huellas extruidas. */
@@ -420,9 +436,9 @@ export default function LiveMap({
       zoom: Math.max(map.getZoom(), 16.2),
       duration: 900,
       essential: true,
-      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
+      padding,
     });
-  }, [miUbicacion, versionMapa, panelAbierto, viewport]);
+  }, [miUbicacion, versionMapa, padding]);
 
   // Seguimiento suave de la cabeza del cortejo.
   useEffect(() => {
@@ -447,9 +463,9 @@ export default function LiveMap({
       // del siguiente tick; si no, el seguimiento va detrás y parece un salto.
       duration: velocidad > 1 ? Math.max(180, 900 / velocidad) : 1100,
       essential: true,
-      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
+      padding,
     });
-  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, panelAbierto, velocidad, viewport]);
+  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, velocidad, padding]);
 
   // Punto destacado desde un enlace externo (`/mapa?point=...`).
   useEffect(() => {
@@ -482,12 +498,11 @@ export default function LiveMap({
       zoom: 16.2,
       duration: 900,
       essential: true,
-      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
+      padding: paddingRef.current,
     });
-    // Solo cuando llega un punto nuevo (o el mapa se acaba de crear): abrir el
-    // panel de la hoja no debe recentrar el mapa en el punto destacado.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [puntoDestacado, versionMapa, viewport]);
+    // Solo cuando llega un punto nuevo (o el mapa se acaba de crear): abrir la
+    // hoja no debe recentrar el mapa en el punto destacado.
+  }, [puntoDestacado, versionMapa]);
 
   /* ------------------------------------------------------------------ */
   /* Acciones de cámara publicadas a la página                          */
@@ -495,7 +510,6 @@ export default function LiveMap({
 
   useEffect(() => {
     if (!apiRef) return;
-    const padding = paddingCamara(panelAbierto, viewport.ancho, viewport.alto);
     apiRef.current = {
       centrarEnJerez() {
         const map = mapaRef.current;
@@ -531,7 +545,7 @@ export default function LiveMap({
     return () => {
       if (apiRef) apiRef.current = null;
     };
-  }, [apiRef, seleccionada, panelAbierto, viewport]);
+  }, [apiRef, seleccionada, padding]);
 
   /* ------------------------------------------------------------------ */
   /* Etiquetas de cortejos (DOM sobre el mapa)                          */

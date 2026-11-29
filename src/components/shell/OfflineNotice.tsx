@@ -8,7 +8,7 @@ import { WifiOff } from "lucide-react";
  * recorridos precargados siguen disponibles; el mapa en directo y la meteo
  * pueden estar desactualizados.
  */
-export function OfflineNotice() {
+export function OfflineNotice({ compacto = false }: { compacto?: boolean }) {
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
@@ -23,6 +23,18 @@ export function OfflineNotice() {
   }, []);
 
   if (!offline) return null;
+
+  if (compacto) {
+    return (
+      <div
+        role="status"
+        className="surface pointer-events-auto flex items-center gap-2 self-start rounded-full border-orange-400/30 bg-orange-400/[0.12] px-3 py-1.5 text-xs font-medium text-orange-100 shadow-lg shadow-black/40 backdrop-blur"
+      >
+        <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        Sin conexión · datos guardados
+      </div>
+    );
+  }
 
   return (
     <div

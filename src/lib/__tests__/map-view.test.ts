@@ -13,11 +13,11 @@ describe("estado de la vista del mapa", () => {
     });
     expect(seleccionado.seleccionadaId).toBe("la-piedad");
     expect(seleccionado.seguir).toBe(true);
-    expect(seleccionado.hojaAbierta).toBe(true);
+    expect(seleccionado.hojaSnap).toBe("media");
 
     const cerrado = reducerVistaMapa(seleccionado, { tipo: "seleccionar", id: null });
     expect(cerrado.seguir).toBe(false);
-    expect(cerrado.hojaAbierta).toBe(false);
+    expect(cerrado.hojaSnap).toBe("peek");
   });
 
   it("ocultar la cofradía seleccionada deja de seguirla", () => {
