@@ -10,25 +10,25 @@
    --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
    --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-   --color-night-950: #090610;
-   --color-night-900: #0e0918;
-   --color-night-850: #130d21;
-   --color-night-800: #1a122c;
-   --color-night-700: #241837;
-   --color-night-600: #312248;
+   --color-night-950: #08060d;
+   --color-night-900: #100b1c;
+   --color-night-850: #171029;
+   --color-night-800: #201639;
+   --color-night-700: #2c1e47;
+   --color-night-600: #3b2a58;
 
-   --color-plum-600: #4b236f;
-   --color-plum-500: #622f8f;
-   --color-plum-400: #894fb8;
-   --color-plum-300: #b67cdb;
+   --color-plum-600: #5b2b83;
+   --color-plum-500: #7438a6;
+   --color-plum-400: #9b5fc9;
+   --color-plum-300: #c894e6;
 
-   --color-gold-500: #c49a45;
-   --color-gold-400: #e0bc6c;
-   --color-gold-300: #f2d995;
-   --color-gold-200: #faecc9;
+   --color-gold-500: #c8a052;
+   --color-gold-400: #e7c274;
+   --color-gold-300: #f5dda1;
+   --color-gold-200: #fdf0cf;
 
-   --color-cream: #f8f2e8;
-   --color-wine: #7c2734;
+   --color-cream: #faf5ec;
+   --color-wine: #8d2c3b;
 
    --radius-4xl: 2rem;
  }
@@ -59,7 +59,7 @@
    }
 
    :focus-visible {
-     outline: 2px solid var(--color-gold-300);
+     outline: 3px solid var(--color-gold-300);
      outline-offset: 3px;
      border-radius: 4px;
    }
@@ -87,19 +87,19 @@
  @layer components {
    /* --- Superficies ---------------------------------------------------- */
    .card {
-     @apply rounded-[1.5rem] border border-white/[0.09] bg-gradient-to-br from-white/[0.055] to-white/[0.02] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.95)];
+     @apply rounded-[1.5rem] border border-white/[0.12] bg-gradient-to-br from-white/[0.075] to-white/[0.03] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.95)];
    }
 
    .card-hover {
-     @apply transition duration-300 hover:-translate-y-0.5 hover:border-gold-400/40 hover:from-white/[0.09] hover:to-white/[0.04] hover:shadow-[0_30px_70px_-40px_rgba(0,0,0,1)];
+     @apply transition duration-300 hover:-translate-y-0.5 hover:border-gold-400/55 hover:from-white/[0.12] hover:to-white/[0.06] hover:shadow-[0_30px_70px_-40px_rgba(0,0,0,1)];
    }
 
    .surface {
-     @apply rounded-2xl border border-white/[0.08] bg-white/[0.035];
+     @apply rounded-2xl border border-white/[0.12] bg-white/[0.055];
    }
 
    .surface-strong {
-     @apply rounded-3xl border border-white/10 bg-night-900/80 backdrop-blur-xl;
+     @apply rounded-3xl border border-white/15 bg-night-900/90 backdrop-blur-xl;
    }
 
    .glass {
@@ -112,7 +112,7 @@
    }
 
    .label {
-     @apply text-xs font-semibold uppercase tracking-[0.16em] text-cream/70;
+     @apply text-xs font-semibold uppercase tracking-[0.16em] text-cream/85;
    }
 
    .display {
@@ -128,19 +128,19 @@
    }
 
    .text-lead {
-     @apply text-base leading-[1.7] text-cream/80 sm:text-lg;
+     @apply text-base leading-[1.7] text-cream/90 sm:text-lg;
    }
 
    .text-body {
-     @apply text-sm leading-[1.7] text-cream/75 sm:text-[0.9375rem];
+     @apply text-base leading-[1.7] text-cream/85 sm:text-[1rem];
    }
 
    .text-small {
-     @apply text-sm leading-relaxed text-cream/70;
+     @apply text-base leading-relaxed text-cream/82;
    }
 
    .text-muted {
-     @apply text-cream/75;
+     @apply text-cream/82;
    }
 
    /* --- Botones y controles -------------------------------------------- */
@@ -157,11 +157,11 @@
    }
 
    .chip {
-     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-white/10;
+     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-white/20;
    }
 
    .field {
-     @apply min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-cream outline-none transition placeholder:text-cream/40 focus:border-gold-400/60 focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
+     @apply min-h-11 w-full rounded-xl border border-white/20 bg-white/[0.07] px-4 py-2.5 text-base text-cream outline-none transition placeholder:text-cream/55 focus:border-gold-400/70 focus-visible:ring-2 focus-visible:ring-gold-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950;
    }
 
    .focus-ring {
@@ -196,11 +196,11 @@
    }
 
    .photo-caption {
-     @apply relative z-10 text-xs leading-relaxed text-cream/70;
+     @apply relative z-10 text-sm leading-relaxed text-cream/85;
    }
 
    .photo-credit {
-     @apply relative z-10 text-[0.7rem] text-cream/55 underline decoration-cream/25 underline-offset-2 transition hover:text-gold-200;
+     @apply relative z-10 text-xs text-cream/80 underline decoration-cream/40 underline-offset-2 transition hover:text-gold-200;
    }
 
    /* --- Estructura ----------------------------------------------------- */
@@ -213,7 +213,7 @@
    }
 
    .stat-tile {
-     @apply rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5;
+     @apply rounded-2xl border border-white/[0.12] bg-white/[0.06] px-4 py-3.5;
    }
 
    /* Cifra protagonista. En Manrope: los dígitos de la serif editorial se
@@ -237,6 +237,13 @@
  }
 
  @layer utilities {
+   /* Suelo de lectura: ningún texto de interfaz heredado baja de 12 px y
+      el cuerpo secundario se lee a 14 px en móvil. Antes había chips de
+      11 px y párrafos de 13 px que se leían mal en la calle. */
+   .text-\[0\.6875rem\] { font-size: 0.75rem; }
+   .text-\[0\.75rem\] { font-size: 0.8125rem; }
+   .text-\[0\.8125rem\] { font-size: 0.875rem; }
+
    .bg-aurora {
      background-image:
        radial-gradient(62% 48% at 12% -4%, color-mix(in srgb, var(--color-plum-500) 26%, transparent), transparent 70%),

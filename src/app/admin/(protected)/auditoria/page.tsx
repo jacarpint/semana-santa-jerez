@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Filter,
@@ -9,6 +10,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Badge, Card, EmptyState } from "@/components/ui";
+import {
+  AdminField,
+  AdminNotice,
+  AdminPageHeader,
+  AdminStat,
+  AdminTableScroll,
+} from "@/components/admin/AdminUI";
 import {
   etiquetaAccion,
   etiquetaEntidad,
@@ -72,103 +80,106 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
     opcionesAuditoria(),
     listarAuditoria({ accion, entidad, pagina }),
   ]);
+  const filtrado = Boolean(accion || entidad);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="eyebrow flex items-center gap-2">
-            <ScrollText className="h-3.5 w-3.5" aria-hidden />
-            Auditoría
-          </p>
-          <h1 className="display mt-3 text-4xl text-cream sm:text-5xl">Registro de cambios</h1>
-          <p className="text-lead mt-4 max-w-2xl">
-            Todo lo que se edita, publica o modera en el panel queda registrado con su autor y
-            fecha. El registro no se puede modificar ni borrar desde la app.
-          </p>
-        </div>
-        <Link href="/admin" className="btn-outline">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Volver al panel
-        </Link>
-      </div>
+      <AdminPageHeader
+        eyebrow="Auditoría"
+        icon={<ScrollText className="h-3.5 w-3.5" aria-hidden />}
+        title="Registro de cambios"
+        description="Todo lo que se edita, publica o modera en el panel queda registrado con su autor y fecha. El registro no se puede modificar ni borrado desde la app."
+        breadcrumb={[
+          { label: "Panel", href: "/admin" },
+          { label: "Auditoría" },
+        ]}
+        actions={
+          <Link href="/admin" className="btn-outline">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Volver al panel
+          </Link>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="p-5">
-          <p className="eyebrow">Entradas con este filtro</p>
-          <p className="mt-4 font-sans text-4xl font-semibold tabular-nums leading-none text-cream">{resultado.total}</p>
-          <p className="mt-2 text-sm text-cream/70">
-            página {resultado.pagina} de {resultado.totalPaginas}
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="eyebrow">Última actividad</p>
-          <p className="mt-4 font-display text-xl text-cream">
-            {resultado.entradas[0] ? fechaHora(resultado.entradas[0].createdAt) : "—"}
-          </p>
-          <p className="mt-2 text-sm text-cream/70">
-            {resultado.entradas[0]
+        <AdminStat
+          label="Entradas con este filtro"
+          value={resultado.total}
+          hint={`página ${resultado.pagina} de ${resultado.totalPaginas}`}
+          icon={<History className="h-4 w-4" />}
+          tone="plum"
+        />
+        <AdminStat
+          label="Última actividad"
+          value={
+            resultado.entradas[0]
+              ? fechaHora(resultado.entradas[0].createdAt)
+              : "—"
+          }
+          hint={
+            resultado.entradas[0]
               ? etiquetaAccion(resultado.entradas[0].accion)
-              : "Sin registros todavía"}
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="eyebrow flex items-center gap-2">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-            Integridad
-          </p>
-          <p className="mt-4 font-display text-xl text-cream">Solo lectura</p>
-          <p className="mt-2 text-sm text-cream/70">sin borrado desde la interfaz</p>
-        </Card>
+              : "Sin registros todavía"
+          }
+          icon={<ScrollText className="h-4 w-4" />}
+          tone="gold"
+        />
+        <AdminStat
+          label="Integridad"
+          value="Solo lectura"
+          hint="sin borrado desde la interfaz"
+          icon={<ShieldCheck className="h-4 w-4" />}
+          tone="green"
+        />
       </div>
 
       <Card className="p-5 sm:p-6">
-        <form method="get" className="flex flex-wrap items-end gap-4">
-          <div className="min-w-[11rem] flex-1">
-            <label htmlFor="accion" className="label">Acción</label>
-            <select
-              id="accion"
-              name="accion"
-              defaultValue={accion ?? ""}
-              className="field mt-2"
-            >
-              <option value="">Todas</option>
+        <p className="eyebrow flex items-center gap-2">
+          <Filter className="h-3.5 w-3.5" aria-hidden />
+          Filtrar el registro
+        </p>
+        <form method="get" className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
+          <AdminField id="accion" label="Acción" className="sm:flex-1">
+            <select id="accion" name="accion" defaultValue={accion ?? ""} className="field">
+              <option value="">Todas las acciones</option>
               {opciones.acciones.map((valor) => (
                 <option key={valor} value={valor}>
                   {etiquetaAccion(valor)}
                 </option>
               ))}
             </select>
-          </div>
+          </AdminField>
 
-          <div className="min-w-[11rem] flex-1">
-            <label htmlFor="entidad" className="label">Entidad</label>
-            <select
-              id="entidad"
-              name="entidad"
-              defaultValue={entidad ?? ""}
-              className="field mt-2"
-            >
-              <option value="">Todas</option>
+          <AdminField id="entidad" label="Entidad" className="sm:flex-1">
+            <select id="entidad" name="entidad" defaultValue={entidad ?? ""} className="field">
+              <option value="">Todas las entidades</option>
               {opciones.entidades.map((valor) => (
                 <option key={valor} value={valor}>
                   {etiquetaEntidad(valor)}
                 </option>
               ))}
             </select>
-          </div>
+          </AdminField>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="submit" className="btn-primary">
               <Filter className="h-4 w-4" aria-hidden />
               Filtrar
             </button>
-            {(accion || entidad) && (
-              <Link href="/admin/auditoria" className="btn-ghost">Limpiar</Link>
+            {filtrado && (
+              <Link href="/admin/auditoria" className="btn-ghost">
+                Limpiar
+              </Link>
             )}
           </div>
         </form>
       </Card>
+
+      {filtrado && (
+        <AdminNotice tone="info" title="Filtro activo">
+          El registro muestra solo las entradas que coinciden con los filtros seleccionados.
+        </AdminNotice>
+      )}
 
       {resultado.entradas.length === 0 ? (
         <EmptyState
@@ -177,27 +188,31 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
           description="Cuando se edite una ficha, se cambien los ajustes o se publique una versión, aparecerá aquí."
         />
       ) : (
-        <Card className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+        <Card className="overflow-hidden p-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-5 py-4">
+            <p className="eyebrow">Entradas registradas</p>
+            <Badge tone="outline">{resultado.total} en total</Badge>
+          </div>
+          <AdminTableScroll>
+            <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
               <caption className="sr-only">
                 Registro de auditoría con fecha, autor, acción, entidad y detalle del cambio
               </caption>
-              <thead className="bg-white/[0.02]">
+              <thead className="sticky top-0 z-10 bg-night-900/95 backdrop-blur">
                 <tr className="label">
-                  <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Fecha
                   </th>
-                  <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Autor
                   </th>
-                  <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Acción
                   </th>
-                  <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Entidad
                   </th>
-                  <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Detalle
                   </th>
                 </tr>
@@ -207,9 +222,9 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
                   <tr
                     key={entrada.id}
                     data-accion={entrada.accion}
-                    className="border-b border-white/[0.06] align-top transition last:border-b-0 hover:bg-white/[0.03]"
+                    className="border-b border-white/[0.06] align-top transition last:border-b-0 hover:bg-white/[0.04]"
                   >
-                    <td className="whitespace-nowrap px-5 py-4 text-cream/75">
+                    <td className="whitespace-nowrap px-5 py-4 text-cream/80">
                       {fechaHora(entrada.createdAt)}
                     </td>
                     <td className="max-w-[14rem] truncate px-5 py-4 text-cream/85">
@@ -223,7 +238,7 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
                     <td className="px-5 py-4 text-cream/85">
                       {etiquetaEntidad(entrada.entidad)}
                       {entrada.entidadId && (
-                        <span className="mt-1 block font-mono text-xs text-cream/60">
+                        <span className="mt-1 block font-mono text-xs text-cream/70">
                           {entrada.entidadId}
                         </span>
                       )}
@@ -231,11 +246,15 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
                     <td className="px-5 py-4">
                       <p className="text-cream/85">{resumenEntrada(entrada)}</p>
                       {(entrada.antes !== null || entrada.despues !== null) && (
-                        <details className="mt-2">
-                          <summary className="focus-ring cursor-pointer list-none text-xs font-semibold text-gold-200 transition hover:text-gold-300 [&::-webkit-details-marker]:hidden">
+                        <details className="group mt-2">
+                          <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-gold-200 transition hover:bg-gold-400/10 hover:text-gold-300 [&::-webkit-details-marker]:hidden">
                             Ver datos
+                            <ChevronDown
+                              className="h-3.5 w-3.5 transition group-open:rotate-180"
+                              aria-hidden
+                            />
                           </summary>
-                          <pre className="mt-2 max-h-56 max-w-[28rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/[0.08] bg-night-950/70 p-3 text-xs leading-relaxed text-cream/75">
+                          <pre className="mt-2 max-h-56 max-w-[28rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/[0.10] bg-night-950/80 p-3 text-xs leading-relaxed text-cream/80">
                             {JSON.stringify(
                               { antes: entrada.antes, despues: entrada.despues },
                               null,
@@ -249,7 +268,7 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </AdminTableScroll>
 
           {resultado.totalPaginas > 1 && (
             <nav
@@ -268,7 +287,7 @@ export default async function AdminAuditoriaPage({ searchParams }: PageProps) {
               ) : (
                 <span aria-hidden />
               )}
-              <p className="text-sm text-cream/70">
+              <p className="text-sm text-cream/80">
                 Página {resultado.pagina} de {resultado.totalPaginas} · {resultado.total} entradas
               </p>
               {resultado.pagina < resultado.totalPaginas ? (

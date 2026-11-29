@@ -17,6 +17,7 @@ import { CofradiaRecorrido } from "@/components/cofradias/CofradiaRecorrido";
 import { CofradiaTimeline } from "@/components/cofradias/CofradiaTimeline";
 import { CofradiaWeatherRisk } from "@/components/cofradias/CofradiaWeatherRisk";
 import { CofradiaEmblema } from "@/components/cofradias/CofradiaEmblema";
+import { CofradiaLlegarATiempo } from "@/components/cofradias/CofradiaLlegarATiempo";
 import { PasoVisual } from "@/components/cofradias/PasoVisual";
 import { TIPO_PASO } from "@/components/cofradias/utils";
 import { recomendadosDeCofradia } from "@/components/cofradias/puntos";
@@ -209,9 +210,9 @@ export default async function CofradiaPage({ params }: PageProps) {
                     </p>
                     <Link
                       href={`/mapa?point=${punto.id}`}
-                      className="mt-1.5 inline-flex items-center gap-1 text-[0.8125rem] font-medium text-gold-300/95 transition hover:text-gold-200"
+                      className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-gold-200 transition hover:text-gold-100"
                     >
-                      Ver en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
+                      Ver {punto.nombre} en el mapa <ArrowRight className="h-3 w-3" aria-hidden />
                     </Link>
                   </li>
                 );
@@ -229,6 +230,11 @@ export default async function CofradiaPage({ params }: PageProps) {
               Ver todos los puntos recomendados <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </section>
+
+          <CofradiaLlegarATiempo
+            cofradia={cofradia}
+            puntoId={recomendados[0]?.pointId ?? "p-catedral"}
+          />
 
           <section className="rounded-2xl border border-gold-400/15 bg-gold-400/[0.05] p-4">
             <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-gold-200">

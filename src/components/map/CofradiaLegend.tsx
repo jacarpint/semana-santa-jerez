@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Eye, EyeOff, ListFilter, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronDown, Eye, EyeOff, ListFilter, X } from "lucide-react";
 import type { Cofradia } from "@/lib/types";
 import { colorRutaMapa } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
@@ -82,13 +83,13 @@ export function CofradiaLegend({
             {cofradias.map((cofradia) => {
               const visible = !ocultas.includes(cofradia.id);
               return (
-                <li key={cofradia.id}>
+                <li key={cofradia.id} className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => onToggle(cofradia.id)}
                     aria-pressed={visible}
                     className={cn(
-                      "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]",
+                      "focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]",
                       visible ? "text-cream" : "text-cream/70",
                     )}
                   >
@@ -106,8 +107,15 @@ export function CofradiaLegend({
                     ) : (
                       <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     )}
-                    <span className="sr-only">{visible ? "Ocultar" : "Mostrar"} {cofradia.nombreCorto}</span>
+                    <span className="sr-only">{visible ? "Ocultar" : "Mostrar"} {cofradia.nombreCorto} en el mapa</span>
                   </button>
+                  <Link
+                    href={`/cofradias/${cofradia.slug}`}
+                    aria-label={`Ver ficha de ${cofradia.nombreCorto}`}
+                    className="focus-ring grid h-11 w-9 shrink-0 place-items-center rounded-xl text-gold-200 transition hover:bg-gold-400/10"
+                  >
+                    <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </Link>
                 </li>
               );
             })}

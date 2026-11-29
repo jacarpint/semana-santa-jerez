@@ -56,7 +56,7 @@ export default async function CofradiasPage() {
         />
         <Stat
           label="Nazarenos"
-          value={`~${fmtNumero(totalNazarenos)}`}
+          value={`≈${fmtNumero(totalNazarenos)}`}
           hint="en los cortejos de la semana"
         />
         <Stat label="Pasos" value={totalPasos} hint="imágenes y misterios" />

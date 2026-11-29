@@ -124,15 +124,18 @@ export function CofradiaQuickCard({
           <Compass className="h-3.5 w-3.5" aria-hidden />
           {siguiendo ? "Siguiendo la cruz de guía" : "Seguir la cruz de guía"}
         </button>
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <Link
+          href={`/cofradias/${cofradia.slug}`}
+          className="focus-ring mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/[0.09] text-sm font-semibold text-cream transition hover:bg-white/[0.15]"
+        >
+          Ver ficha completa <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" onClick={onVerRecorrido} className={accion}>
             <Route className="h-4 w-4 shrink-0 text-gold-300" aria-hidden /> Recorrido
           </button>
-          <Link href={`/3d?cofradia=${cofradia.slug}`} className={accion}>
-            <Boxes className="h-4 w-4 shrink-0 text-gold-300" aria-hidden /> 3D
-          </Link>
-          <Link href={`/cofradias/${cofradia.slug}`} className={accion}>
-            Ficha <ArrowRight className="h-4 w-4" aria-hidden />
+          <Link href={`/mapa?vista=3d&cofradia=${cofradia.slug}`} className={accion}>
+            <Boxes className="h-4 w-4 shrink-0 text-gold-300" aria-hidden /> Ver en 3D
           </Link>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@carrera-oficial.local";
@@ -21,6 +23,11 @@ async function publicar(page: Page, nota: string): Promise<number> {
 }
 
 test("el historial permite comparar y restaurar una versión anterior", async ({ page }) => {
+  // Publicar en desarrollo regenera el dataset compilado: se deja como estaba
+  // para que los tests unitarios posteriores no vean datos de esta prueba.
+  const rutaDataset = path.join(process.cwd(), "src", "lib", "data", "cofradias.ts");
+  const datasetOriginal = await fs.readFile(rutaDataset, "utf8");
+  try {
   await login(page);
 
   const primera = await publicar(page, "E2E · versión de referencia");
@@ -65,4 +72,7 @@ test("el historial permite comparar y restaurar una versión anterior", async ({
   await expect(
     page.getByText(`Restauración de v${primera}`).first(),
   ).toBeVisible();
+  } finally {
+    await fs.writeFile(rutaDataset, datasetOriginal, "utf8");
+  }
 });

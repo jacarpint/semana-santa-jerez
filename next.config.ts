@@ -56,7 +56,8 @@ const nextConfig: NextConfig = {
       { source: "/pasaporte", destination: "/plan", permanent: true },
       { source: "/qr", destination: "/programa", permanent: true },
       { source: "/kiosco", destination: "/mapa", permanent: true },
-      { source: "/3d", destination: "/mapa", permanent: true },
+      // La query se preserva: /3d?cofradia=x → /mapa?vista=3d&cofradia=x
+      { source: "/3d", destination: "/mapa?vista=3d", permanent: true },
       { source: "/3d/ar", destination: "/mapa", permanent: true },
       { source: "/calle", destination: "/buscar", permanent: true },
       { source: "/cerca", destination: "/mapa", permanent: true },

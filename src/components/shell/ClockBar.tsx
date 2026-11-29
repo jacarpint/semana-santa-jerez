@@ -85,6 +85,21 @@ export function ClockBar() {
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
+  // Cerrar al tocar fuera se hace a nivel de documento, con el fondo sin
+  // pointer-events: así ese primer clic no se pierde y llega al enlace que hay
+  // debajo del reloj. El propio panel y el chip que lo abre quedan excluidos.
+  useEffect(() => {
+    if (!open) return;
+    const alPulsarFuera = (evento: PointerEvent) => {
+      const destino = evento.target as Node;
+      if (panelRef.current?.contains(destino)) return;
+      if (disparadorRef.current?.contains(destino)) return;
+      close();
+    };
+    document.addEventListener("pointerdown", alPulsarFuera);
+    return () => document.removeEventListener("pointerdown", alPulsarFuera);
+  }, [open, close]);
+
   // El panel solo existe en el DOM mientras está abierto: así sus controles no
   // quedan tabulables en todas las páginas. Foco, Escape, trampa de tabulación
   // y devolución del foco al elemento que lo abrió.
@@ -135,11 +150,9 @@ export function ClockBar() {
   return (
     <>
       {open && (
-        <button
-          type="button"
-          aria-label="Cerrar el panel de tiempo"
-          onClick={close}
-          className="fixed inset-0 z-[110] cursor-default bg-night-950/70 backdrop-blur-sm"
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[110] bg-night-950/70 backdrop-blur-sm"
         />
       )}
 

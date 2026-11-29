@@ -51,8 +51,11 @@ export function AdminNav() {
   return (
     <nav aria-label="Navegación del panel" className="space-y-5">
       {SECCIONES.map((seccion) => (
-        <div key={seccion.titulo} className={cn(seccion.titulo !== "Datos" && "hairline pt-4")}>
-          <p className="label mb-2 px-3">{seccion.titulo}</p>
+        <div key={seccion.titulo} className={cn(seccion.titulo !== "Datos" && "hairline pt-5")}>
+          <p className="label mb-2 flex items-center gap-2 px-3">
+            <span className="h-px w-3 bg-gold-400/50" aria-hidden />
+            {seccion.titulo}
+          </p>
           <ul className="space-y-1">
             {seccion.enlaces.map(({ href, label, icon: Icon }) => {
               const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
@@ -62,13 +65,25 @@ export function AdminNav() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "focus-ring flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
+                      "focus-ring relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition",
                       active
-                        ? "bg-gold-400/[0.12] text-gold-200 ring-1 ring-inset ring-gold-400/25"
-                        : "text-cream/75 hover:bg-white/[0.06] hover:text-cream",
+                        ? "bg-gold-400/[0.14] text-gold-200 ring-1 ring-inset ring-gold-400/30"
+                        : "text-cream/80 hover:bg-white/[0.07] hover:text-cream",
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0 text-gold-300/90" aria-hidden />
+                    {active && (
+                      <span
+                        className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-gold-300"
+                        aria-hidden
+                      />
+                    )}
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 shrink-0",
+                        active ? "text-gold-300" : "text-gold-300/80",
+                      )}
+                      aria-hidden
+                    />
                     {label}
                   </Link>
                 </li>

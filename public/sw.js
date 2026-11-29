@@ -1,8 +1,8 @@
 /**
  * Service worker mínimo de la PWA.
  *
- * - Navegaciones: red primero, con caché de respaldo (la app sigue abriendo
- *   aunque la cobertura falle en plena calle).
+ * - Navegaciones: red primero; las páginas del plan se guardan al visitarlas
+ *   con red y sirven de respaldo cuando falla la cobertura en plena calle.
  * - Estáticos, fotografía editorial y assets de Cesium/MapLibre: caché primero.
  *
  * Las APIs de posiciones/avisos no se cachean para no mostrar datos antiguos.
@@ -164,13 +164,26 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    // Nunca guardamos HTML de navegación: un documento cacheado de otro build
-    // referencia chunks que ya no existen. Solo se usa el shell como respaldo
-    // cuando no hay red; con conexión siempre gana el servidor.
+    const paginaDelPlan =
+      url.pathname === "/plan" ||
+      url.pathname === "/cofradias" ||
+      url.pathname.startsWith("/cofradias/");
     event.respondWith(
-      fetch(request).catch(() =>
-        caches.match(request).then((cached) => cached || caches.match("/")),
-      ),
+      fetch(request)
+        .then((response) => {
+          // Solo guardamos las páginas que pueden consultarse sin conexión.
+          // Con red siempre gana el servidor, así que una publicación nueva
+          // refresca la copia en la siguiente visita. El nombre de la caché
+          // incluye el build, por lo que no se mezclan chunks de otro despliegue.
+          if (response.ok && paginaDelPlan) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match("/")),
+        ),
     );
     return;
   }

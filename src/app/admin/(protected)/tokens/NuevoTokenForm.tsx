@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Check, Copy, KeyRound } from "lucide-react";
+import { Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
+import { AdminField, AdminNotice } from "@/components/admin/AdminUI";
 import {
   LIMITE_TOKEN_DEFECTO,
   LIMITE_TOKEN_MAX,
@@ -28,18 +29,15 @@ export function NuevoTokenForm() {
 
   if (estado.ok && estado.token) {
     return (
-      <div className="space-y-4">
-        <p className="flex items-start gap-3 text-sm leading-relaxed text-emerald-100">
-          <KeyRound className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-          <span>
-            Token creado para <strong className="font-semibold text-cream">{estado.nombre}</strong>. Cópialo
-            ahora: no se volverá a mostrar.
-          </span>
-        </p>
+      <div className="space-y-5">
+        <AdminNotice tone="success" title="Cópialo ahora">
+          Creado para <strong className="font-semibold text-cream">{estado.nombre}</strong>: este
+          token no se volverá a mostrar.
+        </AdminNotice>
         <div className="flex flex-wrap items-center gap-3">
           <code
             data-token
-            className="max-w-full overflow-x-auto rounded-xl border border-gold-400/25 bg-night-950/70 px-4 py-3 text-sm text-gold-200"
+            className="max-w-full overflow-x-auto rounded-xl border border-gold-400/30 bg-night-950/80 px-4 py-3 text-sm text-gold-200"
           >
             {estado.token}
           </code>
@@ -57,7 +55,8 @@ export function NuevoTokenForm() {
             )}
           </button>
         </div>
-        <p className="text-sm leading-[1.7] text-cream/75">
+        <p className="flex items-start gap-2 text-sm leading-[1.7] text-cream/80">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
           Guárdalo en un gestor de secretos. En la base de datos solo queda su hash; si lo pierdes,
           revócalo y crea otro.
         </p>
@@ -66,10 +65,13 @@ export function NuevoTokenForm() {
   }
 
   return (
-    <form action={formAction} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
-        <div>
-          <label htmlFor="token-nombre" className="label">Nombre o medio</label>
+    <form action={formAction} className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
+        <AdminField
+          id="token-nombre"
+          label="Nombre o medio"
+          help="Así aparecerá en el listado y en la auditoría."
+        >
           <input
             id="token-nombre"
             name="nombre"
@@ -77,11 +79,15 @@ export function NuevoTokenForm() {
             minLength={3}
             maxLength={60}
             placeholder="p. ej. Diario de Jerez"
-            className="field mt-2"
+            aria-describedby="token-nombre-help"
+            className="field"
           />
-        </div>
-        <div>
-          <label htmlFor="token-limite" className="label">Límite por minuto</label>
+        </AdminField>
+        <AdminField
+          id="token-limite"
+          label="Límite por minuto"
+          help={`Entre ${LIMITE_TOKEN_MIN} y ${LIMITE_TOKEN_MAX}.`}
+        >
           <input
             id="token-limite"
             name="limitePorMinuto"
@@ -89,15 +95,16 @@ export function NuevoTokenForm() {
             min={LIMITE_TOKEN_MIN}
             max={LIMITE_TOKEN_MAX}
             defaultValue={LIMITE_TOKEN_DEFECTO}
-            className="field mt-2 tabular-nums"
+            aria-describedby="token-limite-help"
+            className="field tabular-nums"
           />
-        </div>
+        </AdminField>
       </div>
 
       {estado.error && (
-        <p role="alert" className="surface border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-sm text-red-200">
+        <AdminNotice tone="danger" title="No se pudo crear el token">
           {estado.error}
-        </p>
+        </AdminNotice>
       )}
 
       <button type="submit" disabled={pendiente} className="btn-primary">

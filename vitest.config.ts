@@ -15,5 +15,11 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Hilos en lugar de procesos: compatible con entornos con sandbox estricto.
     pool: "threads",
+    // PGlite tarda más de 5 s en arrancar cuando se lanzan 53 workers a la vez
+    // en una máquina modesta. Menos workers y timeouts realistas evitan
+    // fallos falsos por tiempo en `npm test`.
+    maxWorkers: 2,
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });

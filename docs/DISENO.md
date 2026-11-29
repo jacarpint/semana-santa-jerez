@@ -4,7 +4,7 @@ Guía visual y de implementación del rediseño aplicado a todas las rutas de Ca
 
 ## Principios
 
-1. **Legible en la calle.** Cuerpo de texto ≥ 15 px en móvil, secundario ≥ 14 px, etiquetas ≥ 12 px. Ningún texto importante por debajo del 70 % de opacidad sobre el fondo oscuro. Todos los botones y enlaces táctiles tienen al menos 44 px de alto.
+1. **Legible en la calle.** Cuerpo de texto ≥ 16 px en móvil, secundario ≥ 14 px, etiquetas ≥ 12 px (`globals.css` fija un suelo para las clases heredadas de 11/12/13 px). Ningún texto importante por debajo del 80 % de opacidad sobre el fondo oscuro. Todos los botones y enlaces táctiles tienen al menos 44 px de alto y foco visible.
 2. **Una acción principal por pantalla.** El resto de acciones son secundarias o se agrupan en `Herramientas`.
 3. **Fotografía con sentido.** La imagen acompaña y da contexto; nunca sustituye a un dato. Siempre lleva crédito visible y se identifica como ilustración.
 4. **Datos por encima de la decoración.** El degradado de las fotos existe para que el texto se lea, no al revés.
@@ -16,10 +16,10 @@ Definidos en `src/app/globals.css` bajo `@theme`:
 
 | Grupo | Tokens | Uso |
 |---|---|---|
-| Fondo | `night-950` … `night-600` | Superficies nocturnas cálidas (`#090610` → `#312248`) |
+| Fondo | `night-950` … `night-600` | Superficies nocturnas cálidas (`#08060d` → `#3b2a58`), más contrastadas que en la primera iteración |
 | Acento | `plum-*`, `wine` | Identidad cofrade y estados |
-| Oro | `gold-500` … `gold-200` | Acciones, eyebrow, datos protagonistas |
-| Texto | `cream` | Crema de papel (`#f8f2e8`) |
+| Oro | `gold-500` … `gold-200` | Acciones, eyebrow, datos protagonistas (`#c8a052` → `#fdf0cf`) |
+| Texto | `cream` | Crema de papel (`#faf5ec`) |
 | Tipografía | `font-display` (Cormorant Garamond), `font-sans` (Manrope) | Títulos editoriales / texto de interfaz |
 | Radio | `radius-4xl` | Tarjetas grandes y heroes |
 
@@ -181,6 +181,33 @@ La vista `/mapa` es la pantalla principal y debe dejar ver la ciudad. Reglas:
 
 En datos y API el campo es `recogida`. Los snapshots históricos que aún traen
 `encierro` se normalizan al leer (`src/lib/horario-legado.ts`); no se reescriben.
+
+## Interacción: clics que deben llegar siempre a su destino
+
+- `EscudoCofradia` dibuja el blasón vectorial en el servidor. No se pide
+  `/escudos/<slug>.svg` salvo que el slug esté en
+  `src/lib/data/escudos-oficiales.ts`: así no aparece el icono de imagen rota
+  al abrir ninguna ficha.
+- `CofradiaCard` es un único `<Link>` con `aria-label` con el nombre de la
+  hermandad: toda la tarjeta es clicable y el estado muestra su tooltip.
+- La barra de filtros de `/cofradias` deja de ser fija en móvil para no tapar
+  las tarjetas; en escritorio sigue pegada arriba.
+- En el mapa, la cabeza del cortejo se resuelve antes que las rutas y los
+  popups; si varias rutas se solapan gana la de un cortejo en la calle. La hoja
+  móvil se abre al llegar con `?cofradia=`, y «Ver en 3D» enlaza directamente a
+  `/mapa?vista=3d&cofradia=…` (el redirect `/3d` también añade `vista=3d`).
+- Los códigos QR de las fichas imprimibles contienen URLs absolutas construidas
+  con el origen de la petición.
+- Al publicar se guarda un mapa `aliases` (slug anterior → slug actual) en
+  `latest.json`. La ficha, la API y `/mapa?cofradia=` resuelven ese alias, así
+  que los enlaces compartidos o impresos sobreviven a un renombrado.
+- El reloj cierra al tocar fuera mediante un listener de documento con el fondo
+  sin `pointer-events`: el clic no se pierde y llega al enlace de debajo.
+- La caché offline de planes se limpia cuando cambia la versión publicada, y
+  el service worker refresca las páginas del plan al visitarlas con red.
+- La ficha muestra «Llegar a tiempo» con los controles horarios y enlaza con
+  el planificador ya calculado para un punto recomendado. El mapa lleva una
+  mini-leyenda permanente de cortejo, recorrido, corte y punto.
 
 ## Cómo extender el sistema
 

@@ -44,7 +44,7 @@ export function TopNav() {
           aria-label="Carrera Oficial Semana Santa · Jerez"
           className="focus-ring group flex shrink-0 items-center gap-3 rounded-xl"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-gold-400/25 bg-gradient-to-b from-plum-500/70 to-night-800 text-gold-200 shadow-[0_10px_30px_-16px_rgba(224,188,108,0.8)] transition group-hover:border-gold-400/50">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-gold-400/25 bg-gradient-to-b from-plum-500/70 to-night-800 text-gold-200 shadow-[0_10px_30px_-16px_rgba(231,194,116,0.85)] transition group-hover:border-gold-400/50">
             <CandleMark className="h-5 w-5" />
           </span>
           <span className="hidden flex-col leading-none md:flex">
@@ -69,7 +69,7 @@ export function TopNav() {
                   "focus-ring relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium transition xl:px-4",
                   active
                     ? "bg-gold-400/10 text-gold-200 ring-1 ring-inset ring-gold-400/25"
-                    : "text-cream/80 hover:bg-white/[0.06] hover:text-cream",
+                    : "text-cream/85 hover:bg-white/[0.07] hover:text-cream",
                 )}
               >
                 {item.label}

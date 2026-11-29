@@ -64,6 +64,21 @@ test("el modo calle se activa y persiste", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("carrera-oficial:ahorro:v1"))).toBe("auto");
 });
 
+test("cerrar el reloj tocando fuera no consume el clic en una tarjeta", async ({ page }) => {
+  await page.goto("/cofradias");
+  await page.getByRole("button", { name: /Abrir el reloj de la Semana Santa/ }).click();
+
+  const dialogo = page.getByRole("dialog", { name: "Reloj de la Semana Santa" });
+  await expect(dialogo).toBeVisible();
+
+  const tarjeta = page.locator('a.card[href^="/cofradias/"]').first();
+  const destino = await tarjeta.getAttribute("href");
+  await tarjeta.click();
+
+  await expect(dialogo).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`${destino}$`));
+});
+
 test("el planificador calcula la ruta y respeta el modo silla de ruedas", async ({ page }) => {
   const modos: string[] = [];
 

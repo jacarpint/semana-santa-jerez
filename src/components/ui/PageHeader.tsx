@@ -24,7 +24,7 @@ export function PageHeader({
       {breadcrumb && (
         <Link
           href={breadcrumb.href}
-          className="focus-ring mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-full pl-1 pr-3 text-sm text-cream/70 transition hover:text-gold-200"
+          className="focus-ring mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/[0.04] pl-2 pr-4 text-sm text-cream/85 transition hover:bg-white/[0.08] hover:text-gold-200"
         >
           <ChevronRight className="h-4 w-4 rotate-180" aria-hidden />
           {breadcrumb.label}
@@ -38,7 +38,7 @@ export function PageHeader({
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      <div className="divider mt-7" />
+      <div className="divider mt-7 opacity-90" />
     </header>
   );
 }

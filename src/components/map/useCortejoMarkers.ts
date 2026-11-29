@@ -93,7 +93,7 @@ export function useCortejoMarkers({
       const conEtiqueta = !etiquetasVisibles || etiquetasVisibles.has(id);
       entrada.etiqueta.textContent = conEtiqueta ? nombreCorto : "";
       entrada.boton.classList.toggle("cortejo-marker--compacto", !conEtiqueta);
-      entrada.boton.setAttribute("aria-label", `Ver ficha de ${nombreCorto}`);
+      entrada.boton.setAttribute("aria-label", `Seleccionar ${nombreCorto} en el mapa`);
       entrada.boton.setAttribute("aria-pressed", String(id === seleccionadaId));
       entrada.boton.classList.toggle("cortejo-marker--sel", id === seleccionadaId);
       entrada.boton.style.setProperty("--cortejo-acento", colores.acento);

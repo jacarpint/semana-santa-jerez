@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { ESCUDOS_OFICIALES } from "@/lib/data/escudos-oficiales";
 import type { CofradiaResumen } from "@/lib/types";
 
 type DatosEscudo = Pick<CofradiaResumen, "colores" | "nombreCorto" | "emblema" | "slug">;
@@ -50,8 +51,9 @@ const TAMANOS = {
 } as const;
 
 /**
- * Muestra el escudo oficial si la hermandad lo ha aportado en
- * `public/escudos/<slug>.svg`; si no, usa el blasón generado.
+ * Muestra el blasón generado por defecto (idéntico al de los marcadores del
+ * mapa) y, solo si está declarado en `escudos-oficiales.ts`, prueba el escudo
+ * oficial de `public/escudos/<slug>.svg`.
  */
 export function EscudoCofradia({
   cofradia,
@@ -64,7 +66,12 @@ export function EscudoCofradia({
   className?: string;
   px?: number;
 }) {
-  const [oficialDisponible, setOficialDisponible] = useState(true);
+  // El blasón generado se dibuja en el servidor: ninguna ficha hace una
+  // petición 404 antes de hidratar. Solo se prueba el archivo oficial cuando
+  // el slug está declarado en el manifiesto.
+  const [oficialDisponible, setOficialDisponible] = useState(
+    ESCUDOS_OFICIALES.has(cofradia.slug),
+  );
   const html = escudoSvg(cofradia, px);
 
   return (

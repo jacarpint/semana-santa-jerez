@@ -1,14 +1,12 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Database,
-  GitCompareArrows,
-  History,
-  RotateCcw,
-} from "lucide-react";
+import { CheckCircle2, Database, GitCompareArrows, History, RotateCcw } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
+import {
+  AdminNotice,
+  AdminPageHeader,
+  AdminStat,
+  AdminTableScroll,
+} from "@/components/admin/AdminUI";
 import { listarPublicaciones, obtenerPublicacion } from "@/lib/db/publicaciones";
 import {
   compararTemporadas,
@@ -54,16 +52,16 @@ function ListaCambios({
   if (cambios.length === 0) return null;
   return (
     <div className="surface p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-cream">
+      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-cream">
         <Badge tone={tono}>{cambios.length}</Badge>
         {titulo}
       </p>
-      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-cream/75">
+      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-cream/80">
         {cambios.slice(0, 8).map((cambio) => (
           <li key={cambio.slug}>
             <span className="font-semibold text-cream">{cambio.nombre}</span>
             {cambio.campos.length > 0 && (
-              <span className="text-cream/65">
+              <span className="text-cream/75">
                 {" · "}
                 {cambio.campos.map(etiquetaCampo).join(", ")}
               </span>
@@ -71,7 +69,7 @@ function ListaCambios({
           </li>
         ))}
         {cambios.length > 8 && (
-          <li className="text-cream/70">y {cambios.length - 8} más…</li>
+          <li className="text-cream/75">y {cambios.length - 8} más…</li>
         )}
       </ul>
     </div>
@@ -80,35 +78,38 @@ function ListaCambios({
 
 function TarjetaDiff({ diff, etiqueta }: { diff: DiffTemporada; etiqueta: string }) {
   return (
-    <Card className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow flex items-center gap-2">
-            <GitCompareArrows className="h-3.5 w-3.5" aria-hidden />
-            Cambios entre versiones
-          </p>
-          <h2 className="display mt-3 text-2xl text-cream sm:text-3xl">{etiqueta}</h2>
-          <p className="mt-2 text-sm text-cream/75">
-            {resumirDiff(diff)} · {diff.anteriores} → {diff.nuevas} hermandades
-          </p>
+    <Card className="overflow-hidden p-0">
+      <div className="border-b border-white/[0.08] bg-gradient-to-r from-plum-500/[0.12] via-gold-400/[0.06] to-transparent px-5 py-5 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="eyebrow flex items-center gap-2">
+              <GitCompareArrows className="h-3.5 w-3.5" aria-hidden />
+              Cambios entre versiones
+            </p>
+            <h2 className="display mt-3 text-3xl text-cream sm:text-4xl">{etiqueta}</h2>
+            <p className="mt-2 text-sm text-cream/80">
+              {resumirDiff(diff)} · {diff.anteriores} → {diff.nuevas} hermandades
+            </p>
+          </div>
+          <Badge tone={diff.total === 0 ? "outline" : "gold"}>
+            {diff.total === 0 ? "Idénticas" : `${diff.total} afectadas`}
+          </Badge>
         </div>
-        <Badge tone={diff.total === 0 ? "outline" : "gold"}>
-          {diff.total === 0 ? "Idénticas" : `${diff.total} afectadas`}
-        </Badge>
       </div>
-
-      {diff.total === 0 ? (
-        <p className="mt-5 text-sm leading-[1.7] text-cream/75">
-          No hay diferencias en las fichas de las hermandades entre estas dos versiones. Pueden
-          existir cambios de formato o de hora de publicación.
-        </p>
-      ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <ListaCambios titulo="Añadidas" cambios={diff.anadidas} tono="green" />
-          <ListaCambios titulo="Eliminadas" cambios={diff.eliminadas} tono="wine" />
-          <ListaCambios titulo="Modificadas" cambios={diff.modificadas} tono="gold" />
-        </div>
-      )}
+      <div className="px-5 py-5 sm:px-6">
+        {diff.total === 0 ? (
+          <p className="text-sm leading-[1.7] text-cream/80">
+            No hay diferencias en las fichas de las hermandades entre estas dos versiones. Pueden
+            existir cambios de formato o de hora de publicación.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <ListaCambios titulo="Añadidas" cambios={diff.anadidas} tono="green" />
+            <ListaCambios titulo="Eliminadas" cambios={diff.eliminadas} tono="wine" />
+            <ListaCambios titulo="Modificadas" cambios={diff.modificadas} tono="gold" />
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
@@ -148,42 +149,37 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="eyebrow flex items-center gap-2">
-            <History className="h-3.5 w-3.5" aria-hidden />
-            Historial de publicaciones
-          </p>
-          <h1 className="display mt-3 text-4xl text-cream sm:text-5xl">Versiones de la temporada</h1>
-          <p className="text-lead mt-4 max-w-2xl">
-            Cada publicación queda guardada con su fecha, autor y nota. Puedes comparar dos
-            versiones y restaurar una anterior sin perder el historial: se crea una versión nueva
-            a partir de la elegida y el borrador del panel vuelve a ese contenido.
-          </p>
-        </div>
-        <Link href="/admin" className="btn-outline">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Volver al panel
-        </Link>
-      </div>
+      <AdminPageHeader
+        eyebrow="Historial de publicaciones"
+        icon={<History className="h-3.5 w-3.5" aria-hidden />}
+        title="Versiones de la temporada"
+        description="Cada publicación queda guardada con su fecha, autor y nota. Puedes comparar dos versiones y restaurar una anterior sin perder el historial: se crea una versión nueva a partir de la elegida y el borrador del panel vuelve a ese contenido."
+        breadcrumb={[
+          { label: "Panel", href: "/admin" },
+          { label: "Versiones" },
+        ]}
+        actions={
+          <Link href="/admin" className="btn-outline">
+            Volver al panel
+          </Link>
+        }
+      />
 
-      {params.restaurado && (
-        <div className="surface flex items-start gap-3 border-emerald-400/25 bg-emerald-400/[0.07] px-5 py-4 text-sm leading-relaxed text-emerald-100">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-          <p>
+      <div className="space-y-4">
+        {params.restaurado && (
+          <AdminNotice tone="success" title="Restauración publicada">
             Publicada la versión <strong>v{params.restaurado}</strong> a partir de{" "}
             <strong>v{params.origen ?? "?"}</strong>. La app pública ya la está sirviendo y la
             versión restaurada sigue en el historial.
-          </p>
-        </div>
-      )}
+          </AdminNotice>
+        )}
 
-      {params.error && (
-        <div className="surface flex items-start gap-3 border-red-400/25 bg-red-400/[0.08] px-5 py-4 text-sm leading-relaxed text-red-100">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-          <p>{params.error}</p>
-        </div>
-      )}
+        {params.error && (
+          <AdminNotice tone="danger" title="No se pudo completar">
+            {params.error}
+          </AdminNotice>
+        )}
+      </div>
 
       {!actual ? (
         <Card className="p-6 sm:p-8">
@@ -195,71 +191,79 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
             La app está sirviendo el dataset de demostración. Publica la temporada desde el panel
             para crear la primera versión inmutable y empezar el historial.
           </p>
-          <Link href="/admin" className="btn-primary mt-6">Ir a publicar</Link>
+          <Link href="/admin" className="btn-primary mt-6">
+            Ir a publicar
+          </Link>
         </Card>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-5">
-              <p className="eyebrow">Versión actual</p>
-              <p className="mt-4 font-sans text-4xl font-semibold tabular-nums leading-none text-gold-200">v{actual.version}</p>
-              <p className="mt-2 text-sm text-cream/70">{actual.cofradias} hermandades · en vivo</p>
-            </Card>
-            <Card className="p-5">
-              <p className="eyebrow">Publicada</p>
-              <p className="mt-4 font-display text-xl leading-snug text-cream">{fecha(actual.createdAt)}</p>
-              <p className="mt-2 text-sm text-cream/70">por {actual.createdBy}</p>
-            </Card>
-            <Card className="p-5">
-              <p className="eyebrow">Versiones guardadas</p>
-              <p className="mt-4 font-sans text-4xl font-semibold tabular-nums leading-none text-cream">{publicaciones.length}</p>
-              <p className="mt-2 text-sm text-cream/70">
-                {publicaciones.length === 30 ? "últimas 30" : "en el historial"}
-              </p>
-            </Card>
-            <Card className="p-5">
-              <p className="eyebrow">Nota de la versión</p>
-              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-cream/80">
-                {actual.nota?.trim() || "Sin nota"}
-              </p>
-            </Card>
+            <AdminStat
+              label="Versión actual"
+              value={`v${actual.version}`}
+              hint={`${actual.cofradias} hermandades · en vivo`}
+              icon={<History className="h-4 w-4" />}
+              tone="gold"
+            />
+            <AdminStat
+              label="Publicada"
+              value={fecha(actual.createdAt)}
+              hint={`por ${actual.createdBy}`}
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              tone="green"
+            />
+            <AdminStat
+              label="Versiones guardadas"
+              value={publicaciones.length}
+              hint={publicaciones.length === 30 ? "últimas 30" : "en el historial"}
+              icon={<Database className="h-4 w-4" />}
+              tone="plum"
+            />
+            <AdminStat
+              label="Nota de la versión"
+              value={<span className="block text-base">{actual.nota?.trim() || "Sin nota"}</span>}
+              icon={<GitCompareArrows className="h-4 w-4" />}
+            />
           </div>
 
           {diff && <TarjetaDiff diff={diff.diff} etiqueta={diff.etiqueta} />}
 
-          <Card className="p-0">
+          <Card className="overflow-hidden p-0">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
               <p className="eyebrow">Todas las versiones</p>
               {comparada && comparada.version !== actual.version && (
                 <Link
                   href="/admin/publicaciones"
-                  className="focus-ring text-sm font-semibold text-gold-200 transition hover:text-gold-300"
+                  className="focus-ring min-h-7 rounded-md text-sm font-semibold text-gold-200 transition hover:text-gold-300"
                 >
                   Ver cambios de la última versión
                 </Link>
               )}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+            <AdminTableScroll>
+              <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
                 <caption className="sr-only">
                   Historial de publicaciones de la temporada con fecha, autor, nota y acciones
                 </caption>
-                <thead className="bg-white/[0.02]">
+                <thead className="sticky top-0 z-10 bg-night-900/95 backdrop-blur">
                   <tr className="label">
-                    <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                    <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                       Versión
                     </th>
-                    <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                    <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                       Fecha
                     </th>
-                    <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                    <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                       Autor
                     </th>
-                    <th scope="col" className="border-b border-white/[0.08] px-5 py-3 font-semibold">
+                    <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                       Nota
                     </th>
-                    <th scope="col" className="border-b border-white/[0.08] px-5 py-3 text-right font-semibold">
+                    <th
+                      scope="col"
+                      className="border-b border-white/[0.10] px-5 py-3 text-right font-semibold"
+                    >
                       Acciones
                     </th>
                   </tr>
@@ -271,8 +275,8 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
                       <tr
                         key={publicacion.version}
                         data-version={publicacion.version}
-                        className={`border-b border-white/[0.06] align-top transition last:border-b-0 hover:bg-white/[0.03] ${
-                          esActual ? "bg-gold-400/[0.05]" : ""
+                        className={`border-b border-white/[0.06] align-top transition last:border-b-0 hover:bg-white/[0.04] ${
+                          esActual ? "bg-gold-400/[0.06]" : ""
                         }`}
                       >
                         <td className="px-5 py-4">
@@ -283,15 +287,15 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
                               <Badge tone="outline">Restaurada</Badge>
                             )}
                           </span>
-                          <span className="mt-1 block text-xs text-cream/60">
+                          <span className="mt-1 block text-xs text-cream/70">
                             {publicacion.cofradias} hermandades
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 text-cream/75">
+                        <td className="whitespace-nowrap px-5 py-4 text-cream/80">
                           {fecha(publicacion.createdAt)}
                         </td>
                         <td className="px-5 py-4 text-cream/85">{publicacion.createdBy}</td>
-                        <td className="max-w-xs px-5 py-4 text-cream/75">
+                        <td className="max-w-xs px-5 py-4 text-cream/80">
                           {publicacion.nota?.trim() || "—"}
                         </td>
                         <td className="px-5 py-4">
@@ -306,16 +310,17 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
                               </Link>
                             )}
                             {!esActual && (
-                              <details>
-                                <summary className="btn-outline cursor-pointer list-none text-amber-100 [&::-webkit-details-marker]:hidden">
-                                  <RotateCcw className="inline h-3.5 w-3.5" aria-hidden /> Restaurar
+                              <details className="group">
+                                <summary className="focus-ring btn-outline cursor-pointer list-none text-gold-200 [&::-webkit-details-marker]:hidden">
+                                  <RotateCcw className="mr-1.5 inline h-3.5 w-3.5" aria-hidden />
+                                  Restaurar
                                 </summary>
-                                <div className="mt-2 w-64 rounded-2xl border border-white/10 bg-night-900 p-4 text-left shadow-xl shadow-black/50">
+                                <div className="mt-2 w-64 rounded-2xl border border-white/15 bg-night-900 p-4 text-left shadow-xl shadow-black/50">
                                   <p className="text-sm leading-relaxed text-cream/80">
                                     Se creará una versión nueva con las{" "}
                                     {publicacion.cofradias} hermandades de{" "}
-                                    <strong className="text-cream">v{publicacion.version}</strong>. El historial no se
-                                    borra.
+                                    <strong className="text-cream">v{publicacion.version}</strong>. El
+                                    historial no se borra.
                                   </p>
                                   <form action={restaurarAction} className="mt-3">
                                     <input
@@ -341,15 +346,15 @@ export default async function AdminPublicacionesPage({ searchParams }: PageProps
                   })}
                 </tbody>
               </table>
-            </div>
+            </AdminTableScroll>
           </Card>
 
-          <p className="surface px-5 py-4 text-sm leading-[1.7] text-cream/75">
+          <AdminNotice tone="info" title="Cómo funciona restaurar">
             Restaurar no modifica las versiones anteriores: copia su contenido a una versión nueva,
             la publica en <code>latest.json</code>, devuelve el borrador del panel a ese contenido y
             lo deja registrado en la auditoría. Si algo sale mal, siempre puedes restaurar otra
             versión del historial.
-          </p>
+          </AdminNotice>
         </>
       )}
     </div>

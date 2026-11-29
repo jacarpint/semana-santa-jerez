@@ -72,6 +72,25 @@ describe("datos publicados en tiempo de ejecución", () => {
     expect(await runtime.getCofradiasRuntime()).toHaveLength(2);
   });
 
+  it("resuelve slugs anteriores tras un renombrado", async () => {
+    const actual = { ...COFRADIAS[0], slug: "slug-nuevo", id: "slug-nuevo" };
+    fs.writeFileSync(
+      tempFile,
+      JSON.stringify({
+        version: 4,
+        aliases: { "slug-antiguo": "slug-viejo", "slug-viejo": "slug-nuevo" },
+        cofradias: [actual],
+      }),
+    );
+    process.env.CARRERA_DATA_FILE = tempFile;
+    vi.resetModules();
+
+    const runtime = await import("../data/runtime");
+    const encontrada = await runtime.getCofradiaRuntime("slug-antiguo");
+    expect(encontrada?.slug).toBe("slug-nuevo");
+    expect(runtime.resolverAlias({ a: "b", b: "a" }, "a")).toBe("a");
+  });
+
   it("si el JSON publicado es inválido usa el dataset de demostración", async () => {
     fs.writeFileSync(
       tempFile,

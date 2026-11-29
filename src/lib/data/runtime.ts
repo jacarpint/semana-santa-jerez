@@ -15,6 +15,9 @@ import type { Cofradia, DayId } from "../types";
 import { COFRADIA_DAYS, COFRADIAS } from "./cofradias";
 import { latestFile } from "./paths";
 import { cofradiaSchema } from "./schema";
+import { resolverAlias } from "../slug-alias";
+
+export { resolverAlias } from "../slug-alias";
 
 export interface RuntimeInfo {
   source: "published" | "demo";
@@ -25,6 +28,8 @@ export interface RuntimeInfo {
 interface CacheEntry {
   cofradias: Cofradia[];
   info: RuntimeInfo;
+  /** Slugs antiguos → slug actual, generado al publicar. */
+  aliases: Readonly<Record<string, string>>;
   at: number;
 }
 
@@ -41,6 +46,7 @@ function demoEntry(): CacheEntry {
   return {
     cofradias: COFRADIAS,
     info: { source: "demo", version: null, publishedAt: null },
+    aliases: {},
     at: Date.now(),
   };
 }
@@ -52,6 +58,7 @@ async function leerPublicado(): Promise<CacheEntry | null> {
       version?: unknown;
       publishedAt?: unknown;
       cofradias?: unknown;
+      aliases?: unknown;
     };
     if (!Array.isArray(parsed.cofradias) || parsed.cofradias.length === 0) return null;
 
@@ -62,6 +69,13 @@ async function leerPublicado(): Promise<CacheEntry | null> {
       cofradias.push(resultado.data as Cofradia);
     }
 
+    const aliases: Record<string, string> = {};
+    if (parsed.aliases && typeof parsed.aliases === "object" && !Array.isArray(parsed.aliases)) {
+      for (const [anterior, actual] of Object.entries(parsed.aliases as Record<string, unknown>)) {
+        if (anterior && typeof actual === "string" && actual) aliases[anterior] = actual;
+      }
+    }
+
     return {
       cofradias,
       info: {
@@ -69,6 +83,7 @@ async function leerPublicado(): Promise<CacheEntry | null> {
         version: typeof parsed.version === "number" ? parsed.version : null,
         publishedAt: typeof parsed.publishedAt === "string" ? parsed.publishedAt : null,
       },
+      aliases,
       at: Date.now(),
     };
   } catch {
@@ -90,9 +105,14 @@ export async function getRuntimeInfo(): Promise<RuntimeInfo> {
   return (await entrada()).info;
 }
 
+export async function getAliasesRuntime(): Promise<Readonly<Record<string, string>>> {
+  return (await entrada()).aliases;
+}
+
 export async function getCofradiaRuntime(slugOrId: string): Promise<Cofradia | undefined> {
-  const cofradias = await getCofradiasRuntime();
-  return cofradias.find((c) => c.slug === slugOrId || c.id === slugOrId);
+  const { cofradias, aliases } = await entrada();
+  const slug = resolverAlias(aliases, slugOrId);
+  return cofradias.find((c) => c.slug === slug || c.id === slug || c.slug === slugOrId || c.id === slugOrId);
 }
 
 export async function getCofradiasByDayRuntime(day: DayId): Promise<Cofradia[]> {

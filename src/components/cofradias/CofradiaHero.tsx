@@ -33,26 +33,31 @@ const CIFRAS = (cofradia: Cofradia, distancia: number) => [
     label: "Hermanos",
     valor: fmtNumero(cofradia.hermanos),
     icono: Users,
+    ayuda: "Cifra de la corporación en el programa base",
   },
   {
     label: "Nazarenos",
-    valor: `~${fmtNumero(cofradia.nazarenos)}`,
+    valor: `≈${fmtNumero(cofradia.nazarenos)}`,
     icono: Footprints,
+    ayuda: "Estimación: el programa oficial no publica el número de nazarenos",
   },
   {
     label: "Pasos",
     valor: String(cofradia.pasos.length),
     icono: Church,
+    ayuda: "Imágenes y misterios que procesionan, según el programa base",
   },
   {
     label: "Duración",
     valor: fmtMinutos(cofradia.recorrido.duracionTotalMin),
     icono: Clock3,
+    ayuda: "Tiempo estimado desde la salida de la cruz hasta la recogida final",
   },
   {
     label: "Recorrido",
     valor: fmtDistancia(distancia),
     icono: Route,
+    ayuda: "Longitud aproximada del itinerario sobre el callejero",
   },
 ];
 
@@ -90,10 +95,10 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
         <FotoEditorial
           foto={imagen}
           sizes="(max-width: 1024px) 100vw, 60vw"
-          className="opacity-55"
+          className="opacity-70"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-night-950/80 via-night-950/70 to-night-950/90"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-night-950/80 via-night-950/60 to-night-950/88"
           aria-hidden
         />
         <div
@@ -127,13 +132,10 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone="gold">{dia.nombreCorto}</Badge>
-                <Badge tone="outline">Cruz {cofradia.horario.salida}</Badge>
-                <Badge tone="outline">Último paso {cofradia.horario.salidaUltimoPaso}</Badge>
-                <Badge tone="outline">Recogida {cofradia.horario.recogida}</Badge>
                 {cofradia.horario.estimado && (
-                  <Badge tone="wine">Horario estimado</Badge>
+                  <Badge tone="wine">Horarios estimados</Badge>
                 )}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[0.75rem] text-cream/80">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-1 text-xs text-cream/85">
                   <span
                     className="h-2.5 w-2.5 rounded-full border border-white/20"
                     style={{ backgroundColor: tunica }}
@@ -152,6 +154,37 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
                   Colores de la corporación
                 </span>
               </div>
+
+              {/* Las cuatro horas que importan, numeradas y en el mismo sitio. */}
+              <ol
+                className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                aria-label="Horas clave de la cofradía"
+              >
+                {[
+                  { etiqueta: "Salida de cruz", hora: cofradia.horario.salida },
+                  { etiqueta: "Último paso", hora: cofradia.horario.salidaUltimoPaso },
+                  { etiqueta: "Recogida de cruz", hora: cofradia.horario.recogidaCruz },
+                  { etiqueta: "Recogida final", hora: cofradia.horario.recogida },
+                ].map((hito, indice) => (
+                  <li
+                    key={hito.etiqueta}
+                    className="rounded-xl border border-white/[0.12] bg-night-950/50 px-2.5 py-2"
+                  >
+                    <span className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-gold-200/95">
+                      <span
+                        className="grid h-4 w-4 place-items-center rounded-full bg-gold-400/15 text-[0.625rem] text-gold-200"
+                        aria-hidden
+                      >
+                        {indice + 1}
+                      </span>
+                      {hito.etiqueta}
+                    </span>
+                    <span className="mt-1 block font-sans text-lg font-semibold tabular-nums text-cream">
+                      {hito.hora}
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
 
@@ -164,11 +197,13 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
           {CIFRAS(cofradia, distancia).map((cifra) => (
             <div
               key={cifra.label}
-              className="rounded-2xl border border-white/[0.07] bg-night-950/40 px-3 py-2.5 backdrop-blur-sm"
+              title={cifra.ayuda}
+              className="rounded-2xl border border-white/[0.12] bg-night-950/50 px-3 py-2.5 backdrop-blur-sm"
             >
-              <dt className="flex items-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-cream/90">
-                <cifra.icono className="h-3 w-3" aria-hidden />
+              <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-cream/90">
+                <cifra.icono className="h-3.5 w-3.5" aria-hidden />
                 {cifra.label}
+                <span className="sr-only">. {cifra.ayuda}</span>
               </dt>
               <dd className="mt-1 font-sans text-xl font-semibold tabular-nums text-cream">
                 {cifra.valor}

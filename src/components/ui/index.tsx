@@ -29,12 +29,12 @@ export function CardTitle({ children, className }: { children: ReactNode; classN
 export type BadgeTone = "neutral" | "gold" | "wine" | "green" | "plum" | "outline";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: "bg-white/[0.06] text-cream/90 ring-white/10",
+  neutral: "bg-white/[0.09] text-cream ring-white/20",
   gold: "bg-gold-400/15 text-gold-200 ring-gold-400/30",
   wine: "bg-wine/25 text-red-200 ring-red-400/25",
   green: "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25",
   plum: "bg-plum-500/20 text-plum-300 ring-plum-400/30",
-  outline: "bg-transparent text-cream/85 ring-white/15",
+  outline: "bg-transparent text-cream ring-white/25",
 };
 
 export function Badge({
@@ -71,7 +71,7 @@ export function SectionTitle({
       <div className="max-w-2xl">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2 className="display mt-2 text-3xl text-cream sm:text-4xl">{title}</h2>
-        {description && <p className="mt-2 text-sm leading-relaxed text-cream/80">{description}</p>}
+        {description && <p className="text-body mt-2">{description}</p>}
       </div>
       {action}
     </div>
@@ -95,11 +95,11 @@ export function Stat({
 }) {
   return (
     <div className={cn("card px-4 py-3.5", className)}>
-      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-cream/70 sm:text-xs">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cream/85">
         {label}
       </p>
-      <p className="kpi mt-1.5 text-xl sm:text-2xl">{value}</p>
-      {hint && <p className="mt-1 text-[0.75rem] leading-tight text-cream/70 sm:text-[0.8125rem]">{hint}</p>}
+      <p className="kpi mt-1.5 text-2xl sm:text-3xl">{value}</p>
+      {hint && <p className="mt-1 text-sm leading-tight text-cream/85">{hint}</p>}
     </div>
   );
 }
@@ -128,7 +128,7 @@ export function Progress({
   } as const;
   return (
     <div
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-white/10", className)}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-white/[0.16]", className)}
       role="progressbar"
       aria-label={label}
       aria-valuenow={Math.round(pct)}
@@ -148,7 +148,7 @@ export function DemoNotice({ className, compact }: { className?: string; compact
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-2xl border border-gold-400/20 bg-gold-400/[0.06] px-4 py-3",
+        "flex items-start gap-3 rounded-2xl border border-gold-400/35 bg-gold-400/[0.09] px-4 py-3",
         className,
       )}
     >
@@ -180,13 +180,13 @@ export function Disclosure({
 }) {
   return (
     <details className={cn("group card overflow-hidden p-0", className)} open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-cream/85 transition hover:bg-white/[0.03]">
+      <summary className="focus-ring flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-medium text-cream transition hover:bg-white/[0.05]">
         {title}
         <span className="text-cream/90 transition group-open:rotate-45" aria-hidden>
           +
         </span>
       </summary>
-      <div className="border-t border-white/[0.06] px-5 py-4 text-sm leading-relaxed text-cream/85">
+      <div className="border-t border-white/[0.10] px-5 py-4 text-base leading-relaxed text-cream/85">
         {children}
       </div>
     </details>
@@ -209,10 +209,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="card flex flex-col items-center gap-3 px-6 py-10 text-center">
-      {icon && <div className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.04] text-cream/80">{icon}</div>}
-      <p className="font-display text-xl text-cream">{title}</p>
-      {description && <p className="max-w-sm text-sm text-cream/80">{description}</p>}
+    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+      {icon && <div className="grid h-12 w-12 place-items-center rounded-full bg-gold-400/10 text-gold-200">{icon}</div>}
+      <p className="font-display text-2xl text-cream">{title}</p>
+      {description && <p className="text-body max-w-md">{description}</p>}
       {action}
     </div>
   );

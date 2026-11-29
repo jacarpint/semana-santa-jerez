@@ -61,7 +61,7 @@ export default async function HomePage() {
             { label: "Hermandades", value: cofradias.length, hint: "en 10 días" },
             {
               label: "Nazarenos",
-              value: `~${totalNazarenos.toLocaleString("es-ES")}`,
+              value: `≈${totalNazarenos.toLocaleString("es-ES")}`,
               hint: "en los cortejos",
             },
             {
