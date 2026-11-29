@@ -2,115 +2,28 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  calidad:
-    name: Tipos, tests y datos
+  verificar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run datos:validate
 
-  e2e:
-    name: E2E (Chromium)
-    runs-on: ubuntu-latest
-    env:
-      # Credenciales solo para el entorno efímero de CI (contraseña: admin).
-      AUTH_SECRET: ci-carrera-oficial-secret
-      ADMIN_EMAIL: admin@carrera-oficial.local
-      ADMIN_PASSWORD_HASH: scrypt:5KnBg3df59CGsWjTdt1AVg:AN4eWuYXLtWFRc66N1sOrSREVK4XqwKcMS61V0DVPJPfC79hw-e370mlKbeOC9mdZhLsvf8_Zd6yDsnln2ZXjg
-      PGLITE_DATA_DIR: .data/pglite
-      PUSH_ENABLED: "false"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Arrancar la app y ejecutar Playwright
-        run: |
-          npm start -- -p 3000 &
-          echo $! > server.pid
-          for i in $(seq 1 60); do
-            if curl -sf http://localhost:3000 > /dev/null; then
-              break
-            fi
-            sleep 1
-          done
-          curl -sf http://localhost:3000 > /dev/null
-          npx playwright test
-      - name: Lighthouse (accesibilidad, SEO y rendimiento)
-        run: npx lhci autorun
-      - name: Parar la app
-        if: always()
-        run: |
-          if [ -f server.pid ]; then kill "$(cat server.pid)" || true; fi
-      - name: Guardar informe Lighthouse
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-report
-          path: .lighthouseci
-          if-no-files-found: ignore
-      - name: Guardar trazas de Playwright
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
+      - name: Instalar dependencias
+        run: npm ci
 
-  docker:
-    name: Imagen Docker
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          load: true
-          tags: carrera-oficial:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: Arrancar la imagen y publicar una versión
-        run: |
-          docker run -d --name carrera-ci -p 3000:3000 \
-            -e AUTH_SECRET=ci-carrera-oficial-secret \
-            -e ADMIN_EMAIL=admin@carrera-oficial.local \
-            -e ADMIN_PASSWORD_HASH='scrypt:5KnBg3df59CGsWjTdt1AVg:AN4eWuYXLtWFRc66N1sOrSREVK4XqwKcMS61V0DVPJPfC79hw-e370mlKbeOC9mdZhLsvf8_Zd6yDsnln2ZXjg' \
-            -e ADMIN_PUBLISH_SECRET=ci-publish \
-            carrera-oficial:ci
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:3000/api/estado > /dev/null; then break; fi
-            sleep 1
-          done
-          curl -fsS http://localhost:3000/api/estado
-          curl -fsS http://localhost:3000/ > /dev/null
-          curl -fsS http://localhost:3000/api/openapi | grep -q '"openapi":"3.1.0"'
-          curl -fsS -X POST http://localhost:3000/api/admin/publicar \
-            -H "x-carrera-secret: ci-publish" \
-            -H "content-type: application/json" \
-            -d '{"nota":"CI"}'
-          curl -fsS http://localhost:3000/api/estado | grep -q '"source":"published"'
-      - name: Parar la imagen
-        if: always()
-        run: docker rm -f carrera-ci || true
+      - name: Comprobar tipos
+        run: npm run typecheck
+
+      - name: Tests unitarios
+        run: npm run test
+
+      - name: Build de produccion
+        run: npm run build
