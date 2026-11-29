@@ -18,6 +18,7 @@ import {
 } from "@/lib/simulator";
 import type {
   Cofradia,
+  CofradiaAgenda,
   CofradiaEnVivo,
   DayId,
   Punto,
@@ -71,32 +72,46 @@ export function getRecomendadosDelDia(
   return salida;
 }
 
-/** Estado completo del día para las páginas de seguimiento y rutas. */
-export function getDiaSnapshot(
-  day: DayId,
-  when: Date,
-  dataset: readonly Cofradia[],
-  margenCorteMin: number = MARGEN_CORTE_MIN,
-): DiaSnapshot {
-  const cofradias = dataset.filter((item) => item.dia === day);
-  const vivos = getCofradiasEnLaCalle(cofradias, when);
+/** Snapshot ya compuesto con los datos que `/api/mapa` entregó al cliente. */
+export interface SnapshotMapa extends DiaSnapshot {
+  servicios: Punto[];
+}
+
+/**
+ * Compone en un solo lugar el estado en vivo de la página `/mapa`.
+ *
+ * Antes la página repetía aquí mismo `getCofradiasEnLaCalle`,
+ * `getCortesActivos` y `getProximoHito` con sus propios `useMemo`. Tener una
+ * única función permite sustituir el simulador por otro proveedor sin tocar
+ * componentes, y evita que el mapa y la API calculen estados distintos.
+ */
+export function getSnapshotDelMapa({
+  day,
+  now,
+  cofradias,
+  puntos,
+  servicios,
+  agenda,
+  margenCorteMin = MARGEN_CORTE_MIN,
+}: {
+  day: DayId;
+  now: Date;
+  cofradias: readonly Cofradia[];
+  puntos: readonly PuntoMapa[];
+  servicios: readonly Punto[];
+  agenda: readonly CofradiaAgenda[];
+  margenCorteMin?: number;
+}): SnapshotMapa {
+  const vivos = getCofradiasEnLaCalle([...cofradias], now);
   return {
     day,
-    cofradias,
+    cofradias: [...cofradias],
     vivos,
-    cortes: getCortesActivos(when, cofradias, margenCorteMin),
-    puntos: getRecomendadosDelDia(day, dataset),
-    siguiente: getProximoHito(dataset, when),
+    cortes: getCortesActivos(now, cofradias, margenCorteMin),
+    puntos: [...puntos],
+    servicios: [...servicios],
+    siguiente: getProximoHito(agenda, now),
     enCarrera: vivos.filter((vivo) => vivo.estado === "en-carrera").length,
   };
 }
 
-/** Color con el que se dibuja el recorrido de una cofradía en el mapa. */
-export function colorRecorrido(cofradia: Cofradia): string {
-  return cofradia.colores.tunica;
-}
-
-/** Color de acento (cirio/oro) para la cabeza del cortejo. */
-export function colorAcento(cofradia: Cofradia): string {
-  return cofradia.colores.acento;
-}

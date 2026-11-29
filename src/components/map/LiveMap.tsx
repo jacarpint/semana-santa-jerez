@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   type CircleLayerSpecification,
   type GeoJSONSource,
@@ -32,6 +33,7 @@ import { useSimClock } from "@/lib/sim-clock";
 import { useSaveMode } from "@/lib/save-mode";
 import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
+import { MapPopupContent, type ContenidoPopup } from "./MapPopupContent";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "./useModelos3D";
@@ -101,13 +103,12 @@ const vaciaPuntos: FeatureCollectionPuntos = { type: "FeatureCollection", featur
 const vaciaPoligonos: FeatureCollectionPoligonos = { type: "FeatureCollection", features: [] };
 
 /** Padding de cámara para que el cortejo no quede bajo el panel lateral. */
-function paddingCamara(panelAbierto: boolean) {
-  if (typeof window === "undefined") return { top: 120, bottom: 120, left: 40, right: 40 };
-  const movil = window.innerWidth < 1024;
+function paddingCamara(panelAbierto: boolean, ancho: number, alto: number) {
+  const movil = ancho < 1024;
   if (!movil) return { top: 120, bottom: 80, left: 520, right: 60 };
   // En móvil, con la hoja abierta el mapa útil es la franja entre el header y el panel.
   if (panelAbierto) {
-    return { top: 70, bottom: Math.round(window.innerHeight * 0.58) + 70, left: 20, right: 20 };
+    return { top: 70, bottom: Math.round(alto * 0.58) + 70, left: 20, right: 20 };
   }
   return { top: 130, bottom: 300, left: 24, right: 24 };
 }
@@ -127,50 +128,9 @@ function texto(props: Record<string, unknown>, clave: string): string {
   return typeof valor === "string" ? valor : "";
 }
 
-function escaparHtml(valor: string): string {
-  return valor
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function htmlPunto(props: Record<string, unknown>): string {
-  const aforo = texto(props, "aforo");
-  const etiquetaAforo = aforo === "alto" ? "Aforo alto" : aforo === "medio" ? "Aforo medio" : "Aforo bajo";
-  return `
-    <div class="carrera-popup">
-      <p class="carrera-popup__eyebrow">Punto recomendado</p>
-      <h3 class="carrera-popup__title">${escaparHtml(texto(props, "nombre"))}</h3>
-      <p class="carrera-popup__text"><strong class="carrera-popup__strong">Por qué. </strong>${escaparHtml(
-        texto(props, "porque"),
-      )}</p>
-      <p class="carrera-popup__text"><strong class="carrera-popup__strong">Consejo. </strong>${escaparHtml(
-        texto(props, "consejo"),
-      )}</p>
-      <p class="carrera-popup__meta"><span class="carrera-popup__chip">${etiquetaAforo}</span></p>
-    </div>`;
-}
-
-function htmlPuntoBasico(props: Record<string, unknown>): string {
-  return `
-    <div class="carrera-popup">
-      <p class="carrera-popup__eyebrow">Punto de interés</p>
-      <h3 class="carrera-popup__title">${escaparHtml(texto(props, "nombre"))}</h3>
-      <p class="carrera-popup__text">${escaparHtml(texto(props, "descripcion"))}</p>
-    </div>`;
-}
-
-function htmlCorte(props: Record<string, unknown>): string {
-  const fijo = props.fijo === true;
-  const hasta = texto(props, "hasta");
-  return `
-    <div class="carrera-popup">
-      <p class="carrera-popup__eyebrow">${fijo ? "Corte fijo" : "Paso de cofradía"}</p>
-      <h3 class="carrera-popup__title">${escaparHtml(texto(props, "calle"))}</h3>
-      <p class="carrera-popup__text">${escaparHtml(texto(props, "motivo"))}</p>
-      <p class="carrera-popup__meta"><span class="carrera-popup__chip">Reapertura ≈ ${escaparHtml(hasta)}</span></p>
-    </div>`;
+/** MapLibre necesita HTML: lo renderiza React, sin escapar a mano. */
+function htmlDe(contenido: ContenidoPopup): string {
+  return renderToStaticMarkup(<MapPopupContent contenido={contenido} />);
 }
 
 export interface LiveMapProps {
@@ -232,32 +192,51 @@ export default function LiveMap({
   const [mapa, setMapa] = useState<MapLibreMap | null>(null);
   const estiloListoRef = useRef(false);
   const popupRef = useRef<Popup | null>(null);
+  // El popup se crea fuera de un efecto (al montar MapLibre), así que su
+  // limpieza también debe ser explícita al desmontar el componente.
+  useEffect(
+    () => () => {
+      popupRef.current?.remove();
+      popupRef.current = null;
+    },
+    [],
+  );
   const ultimaSeguidaRef = useRef<{ lat: number; lon: number } | null>(null);
   const [versionMapa, setVersionMapa] = useState(0);
   /** El estilo activo no trae huellas de edificio: hay que avisar al usuario. */
   const [sinEdificios, setSinEdificios] = useState(false);
   const [sinModelos, setSinModelos] = useState(false);
+  const [errorEstilo, setErrorEstilo] = useState<string | null>(null);
+  // El padding de cámara depende del viewport real: al girar el móvil hay que
+  // recalcularlo, no leer `window` dentro de cada efecto.
+  const [viewport, setViewport] = useState({ ancho: 1024, alto: 768 });
+  useEffect(() => {
+    const actualizar = () =>
+      setViewport({ ancho: window.innerWidth, alto: window.innerHeight });
+    actualizar();
+    window.addEventListener("resize", actualizar);
+    return () => window.removeEventListener("resize", actualizar);
+  }, []);
   /** Ref para que la instalación de capas no dependa del estado de la vista. */
   const vista3dRef = useRef(vista3d);
-  vista3dRef.current = vista3d;
   /** Los modelos GLB ya están cargados y sustituyen a las huellas extruidas. */
   const modelosListosRef = useRef(false);
 
   const onSeleccionarRef = useRef(onSeleccionarCofradia);
-  onSeleccionarRef.current = onSeleccionarCofradia;
+  /** Los cortejos en la calle tienen prioridad al resolver clics en rutas solapadas. */
+  const vivosRef = useRef(vivos);
   const onInteraccionRef = useRef(onInteraccion);
-  onInteraccionRef.current = onInteraccion;
 
   const seleccionada = seleccionadaId ? cofradias.find((c) => c.id === seleccionadaId) ?? null : null;
   const vivoSeleccionada = seleccionadaId ? vivos.find((v) => v.cofradia.id === seleccionadaId) ?? null : null;
 
   const etiquetasVisibles = useMemo(() => {
-    if (typeof window === "undefined" || !window.matchMedia("(max-width: 767px)").matches) return null;
+    if (viewport.ancho >= 768) return null;
     const ids = new Set<string>();
     if (seleccionadaId) ids.add(seleccionadaId);
     for (const vivo of vivos.slice(0, 2)) ids.add(vivo.cofradia.id);
     return ids;
-  }, [seleccionadaId, vivos]);
+  }, [seleccionadaId, vivos, viewport.ancho]);
 
   /* ------------------------------------------------------------------ */
   /* GeoJSON memoizado                                                   */
@@ -325,17 +304,26 @@ export default function LiveMap({
     ubicacion: ubicacionGeo,
     capas,
   });
-  datosRef.current = {
-    recorridos,
-    cortejo,
-    cortejo3d,
-    cortes: cortesGeo,
-    puntos: puntosGeo,
-    servicios: serviciosGeo,
-    templos: templosGeo,
-    ubicacion: ubicacionGeo,
-    capas,
-  };
+  // Los handlers de MapLibre y el contenido de las capas leen estos espejos.
+  // Se actualizan después del commit: escribir refs durante el render puede
+  // dejar valores de un render abortado con React 19 concurrente.
+  useEffect(() => {
+    vista3dRef.current = vista3d;
+    onSeleccionarRef.current = onSeleccionarCofradia;
+    vivosRef.current = vivos;
+    onInteraccionRef.current = onInteraccion;
+    datosRef.current = {
+      recorridos,
+      cortejo,
+      cortejo3d,
+      cortes: cortesGeo,
+      puntos: puntosGeo,
+      servicios: serviciosGeo,
+      templos: templosGeo,
+      ubicacion: ubicacionGeo,
+      capas,
+    };
+  });
 
   /* ------------------------------------------------------------------ */
   /* Instalación de fuentes y capas (también tras cambiar de estilo)    */
@@ -826,53 +814,65 @@ export default function LiveMap({
       const punto = event.point;
       const capasAhora = datosRef.current.capas;
 
-      const buscar = (capa: string): MapGeoJSONFeature | undefined => {
-        if (!map.getLayer(capa)) return undefined;
-        return map.queryRenderedFeatures(punto, { layers: [capa] })[0];
+      const buscar = (capa: string): MapGeoJSONFeature[] => {
+        if (!map.getLayer(capa)) return [];
+        return map.queryRenderedFeatures(punto, { layers: [capa] });
       };
 
-      if (capasAhora.puntos) {
-        const puntoRecomendado = buscar("puntos-circulo");
-        if (puntoRecomendado) {
-          popup
-            .setLngLat(event.lngLat)
-            .setHTML(htmlPunto(propsDe(puntoRecomendado)))
-            .addTo(map);
+      // 1. La cabeza del cortejo es la acción principal: va antes que los
+      //    popups y antes que la línea de recorrido (que es muy ancha).
+      if (capasAhora.cortejo) {
+        const cabeza = buscar("cabeza-circulo")[0];
+        // `cabeza-circulo` dibuja también la cola (punto blanco). Solo la cruz
+        // de guía selecciona: tocar la cola debe poder abrir lo que haya debajo.
+        if (cabeza && texto(propsDe(cabeza), "rol") === "cabeza") {
+          onSeleccionarRef.current(texto(propsDe(cabeza), "id") || null);
           return;
         }
       }
 
-      if (capasAhora.servicios) {
-        const servicio = buscar("servicios-circulo");
-        if (servicio) {
-          popup
-            .setLngLat(event.lngLat)
-            .setHTML(htmlPuntoBasico(propsDe(servicio)))
-            .addTo(map);
-          return;
-        }
-      }
-
-      if (capasAhora.cortes) {
-        const corte = buscar("cortes-hit");
-        if (corte) {
-          popup.setLngLat(event.lngLat).setHTML(htmlCorte(propsDe(corte))).addTo(map);
-          return;
-        }
-      }
-
+      // 2. Si varias rutas se solapan en la carrera oficial, gana la de un
+      //    cortejo que esté ahora en la calle, no la primera del render.
       if (capasAhora.recorridos) {
-        const linea = buscar("recorridos-hit");
+        const lineas = buscar("recorridos-hit");
+        const idsEnCalle = new Set(vivosRef.current.map((vivo) => vivo.cofradia.id));
+        const linea =
+          lineas.find((entrada) => idsEnCalle.has(texto(propsDe(entrada), "id"))) ?? lineas[0];
         if (linea) {
           onSeleccionarRef.current(texto(propsDe(linea), "id") || null);
           return;
         }
       }
 
-      if (capasAhora.cortejo) {
-        const cabeza = buscar("cabeza-circulo");
-        if (cabeza) {
-          onSeleccionarRef.current(texto(propsDe(cabeza), "id") || null);
+      if (capasAhora.puntos) {
+        const puntoRecomendado = buscar("puntos-circulo")[0];
+        if (puntoRecomendado) {
+          popup
+            .setLngLat(event.lngLat)
+            .setHTML(htmlDe({ tipo: "punto", props: propsDe(puntoRecomendado) }))
+            .addTo(map);
+          return;
+        }
+      }
+
+      if (capasAhora.servicios) {
+        const servicio = buscar("servicios-circulo")[0];
+        if (servicio) {
+          popup
+            .setLngLat(event.lngLat)
+            .setHTML(htmlDe({ tipo: "basico", props: propsDe(servicio) }))
+            .addTo(map);
+          return;
+        }
+      }
+
+      if (capasAhora.cortes) {
+        const corte = buscar("cortes-hit")[0];
+        if (corte) {
+          popup
+            .setLngLat(event.lngLat)
+            .setHTML(htmlDe({ tipo: "corte", props: propsDe(corte) }))
+            .addTo(map);
           return;
         }
       }
@@ -913,6 +913,7 @@ export default function LiveMap({
     (map: MapLibreMap) => {
       mapaRef.current = map;
       estiloListoRef.current = true;
+      setErrorEstilo(null);
       instalarCapas(map);
       sincronizar(map);
       aplicarVista3d(map, vista3dRef.current);
@@ -936,20 +937,16 @@ export default function LiveMap({
     sincronizarEstaticos(map);
   }, [recorridos, cortesGeo, puntosGeo, serviciosGeo, templosGeo, ubicacionGeo, capas, sincronizarEstaticos]);
 
-  // Ciudad en 3D: muestra la extrusión de edificios reales e inclina la cámara.
+  // Ciudad en 3D: `alEstiloListo` ya instala y sincroniza las capas cuando el
+  // estilo está listo. Aquí solo se alterna visibilidad e inclinación, para no
+  // volver a subir todas las fuentes al GPU en cada cambio de vista.
   useEffect(() => {
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
-    try {
-      instalarCapas(map);
-    } catch (error) {
-      console.warn("[mapa] no se pudieron extruir los edificios:", error);
-    }
     aplicarVista3d(map, vista3d);
     aplicarInclinacion(map, vista3d);
-    sincronizar(map);
     setSinEdificios(vista3d && !map.getLayer(IDS.edificios3d));
-  }, [vista3d, versionMapa, instalarCapas, aplicarVista3d, aplicarInclinacion, sincronizar]);
+  }, [vista3d, versionMapa, aplicarVista3d, aplicarInclinacion]);
 
   // La ubicación del usuario llega tras pedir permiso: se encuadra una vez.
   const ultimaUbicacionRef = useRef<string>("");
@@ -964,9 +961,9 @@ export default function LiveMap({
       zoom: Math.max(map.getZoom(), 16.2),
       duration: 900,
       essential: true,
-      padding: paddingCamara(panelAbierto),
+      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
     });
-  }, [miUbicacion, versionMapa, panelAbierto]);
+  }, [miUbicacion, versionMapa, panelAbierto, viewport]);
 
   // Seguimiento suave de la cabeza del cortejo.
   useEffect(() => {
@@ -991,9 +988,9 @@ export default function LiveMap({
       // del siguiente tick; si no, el seguimiento va detrás y parece un salto.
       duration: velocidad > 1 ? Math.max(180, 900 / velocidad) : 1100,
       essential: true,
-      padding: paddingCamara(panelAbierto),
+      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
     });
-  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, panelAbierto, velocidad]);
+  }, [seguir, seleccionadaId, vivoSeleccionada?.posicion?.lat, vivoSeleccionada?.posicion?.lon, panelAbierto, velocidad, viewport]);
 
   // Punto destacado desde un enlace externo (`/mapa?point=...`).
   useEffect(() => {
@@ -1002,14 +999,22 @@ export default function LiveMap({
     if (!map) return;
     const { punto, recomendado } = puntoDestacado;
     const popup = popupRef.current;
-    const html = recomendado
-      ? htmlPunto({
-          nombre: punto.nombre,
-          porque: recomendado.porque,
-          consejo: recomendado.consejo,
-          aforo: recomendado.aforo,
-        })
-      : htmlPuntoBasico({ nombre: punto.nombre, descripcion: punto.descripcion });
+    const html = htmlDe(
+      recomendado
+        ? {
+            tipo: "punto",
+            props: {
+              nombre: punto.nombre,
+              porque: recomendado.porque,
+              consejo: recomendado.consejo,
+              aforo: recomendado.aforo,
+            },
+          }
+        : {
+            tipo: "basico",
+            props: { nombre: punto.nombre, descripcion: punto.descripcion },
+          },
+    );
     if (popup) {
       popup.setLngLat([punto.lon, punto.lat]).setHTML(html).addTo(map);
     }
@@ -1018,12 +1023,12 @@ export default function LiveMap({
       zoom: 16.2,
       duration: 900,
       essential: true,
-      padding: paddingCamara(panelAbierto),
+      padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
     });
     // Solo cuando llega un punto nuevo (o el mapa se acaba de crear): abrir el
     // panel de la hoja no debe recentrar el mapa en el punto destacado.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [puntoDestacado, versionMapa]);
+  }, [puntoDestacado, versionMapa, viewport]);
 
   /* ------------------------------------------------------------------ */
   /* Acciones de cámara publicadas a la página                          */
@@ -1037,7 +1042,7 @@ export default function LiveMap({
           center: CENTRO_JEREZ,
           zoom: 15.2,
           duration: 700,
-          padding: paddingCamara(panelAbierto),
+          padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
         });
       },
       zoom(delta: number) {
@@ -1063,7 +1068,7 @@ export default function LiveMap({
         if (!map || !seleccionada || seleccionada.recorrido.hitos.length < 2) return;
         const bounds = new LngLatBounds();
         for (const hito of seleccionada.recorrido.hitos) bounds.extend([hito.lon, hito.lat]);
-        map.fitBounds(bounds, { padding: paddingCamara(panelAbierto), duration: 900, maxZoom: 16.4 });
+        map.fitBounds(bounds, { padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto), duration: 900, maxZoom: 16.4 });
       },
       centrarEnCorte(corte: CorteActivo) {
         const map = mapaRef.current;
@@ -1082,13 +1087,13 @@ export default function LiveMap({
         if (coordenadas.length === 0) return;
         const lon = coordenadas.reduce((acc, c) => acc + c[0], 0) / coordenadas.length;
         const lat = coordenadas.reduce((acc, c) => acc + c[1], 0) / coordenadas.length;
-        map.easeTo({ center: [lon, lat], zoom: 16.4, duration: 800, padding: paddingCamara(panelAbierto) });
+        map.easeTo({ center: [lon, lat], zoom: 16.4, duration: 800, padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto) });
       },
     };
     return () => {
       if (apiRef) apiRef.current = null;
     };
-  }, [apiRef, seleccionada, panelAbierto]);
+  }, [apiRef, seleccionada, panelAbierto, viewport]);
 
   /* ------------------------------------------------------------------ */
   /* Etiquetas de cortejos (DOM sobre el mapa)                          */
@@ -1135,6 +1140,7 @@ export default function LiveMap({
         onStyleFallback={onCambiarEstilo}
         onStyleReady={alEstiloListo}
         onMapReady={alMapaListo}
+        onStyleError={setErrorEstilo}
         ariaLabel="Mapa del seguimiento en vivo de la Semana Santa de Jerez"
       />
       {sinEdificios && (
@@ -1144,6 +1150,13 @@ export default function LiveMap({
             className="surface-strong rounded-full border-amber-400/30 px-4 py-2.5 text-center text-sm text-amber-200 shadow-lg shadow-black/50"
           >
             Este mapa base no incluye edificios. Cambia a «Noche cofrade» u OpenFreeMap en «Capas».
+          </p>
+        </div>
+      )}
+      {errorEstilo && (
+        <div className="pointer-events-none absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-center">
+          <p role="alert" className="surface-strong max-w-md rounded-2xl px-5 py-4 text-center text-sm text-cream shadow-2xl shadow-black/60">
+            {errorEstilo} Los horarios y las fichas siguen disponibles.
           </p>
         </div>
       )}

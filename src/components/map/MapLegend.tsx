@@ -139,7 +139,7 @@ export function MapLegend({
 
           <p className="text-small surface mt-3 px-3 py-3">
             <span className="font-semibold text-cream">Cómo leerlo. </span>
-            Cada línea de color es una cofradía; la más brillante es la seleccionada. El punto dorado marca la cruz de guía y los círculos de color, los pasos. En rojo macizo se dibuja la carrera oficial y en naranja discontinuo el paso temporal de un cortejo. Los cortes se tienen en cuenta al planificar una ruta a pie o en silla de ruedas. Las posiciones son estimaciones calculadas, no GPS.
+            Cada línea de color es una cofradía; la más brillante es la seleccionada. El punto dorado marca la cruz de guía y los círculos de color, los pasos. Activa «Cortes de calle» para ver en rojo macizo la carrera oficial y en naranja discontinuo el paso temporal de un cortejo;Incluso sin dibujarlos, se tienen en cuenta al planificar una ruta a pie o en silla de ruedas. Las posiciones son estimaciones calculadas, no GPS.
           </p>
 
           <ul className="mt-3 space-y-1">

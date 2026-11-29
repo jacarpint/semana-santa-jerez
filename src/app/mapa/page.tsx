@@ -20,7 +20,6 @@ import {
   ChevronUp,
   Compass,
   Crosshair,
-  FastForward,
   LocateFixed,
   Maximize2,
   Minus,
@@ -35,8 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
-import { getEstadoEnVivo, getCofradiasEnLaCalle, getProximoHito } from "@/lib/simulator";
-import { getCortesActivos } from "@/lib/cortes";
+import { getEstadoEnVivo } from "@/lib/simulator";
 import { DEMO_DAYS, getDay } from "@/lib/demo-clock";
 import { distanciaCortejo } from "@/lib/proximity";
 import type {
@@ -48,15 +46,18 @@ import type {
   Punto,
   PuntoRecomendado,
 } from "@/lib/types";
-import type { PuntoMapa } from "@/lib/live/snapshot";
+import { getSnapshotDelMapa, type PuntoMapa } from "@/lib/live/snapshot";
 import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { fmtHora, fmtMinutos } from "@/lib/format";
 import { Badge, DemoNotice } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { resolverAlias } from "@/lib/slug-alias";
+import { getPoint } from "@/lib/data/places";
 import { TimeScrubber } from "@/components/map/TimeScrubber";
 import { CAPAS_POR_DEFECTO, MapLegend, type CapasVisibles } from "@/components/map/MapLegend";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
 import { CofradiaLegend } from "@/components/map/CofradiaLegend";
+import { MapQuickLegend } from "@/components/map/MapQuickLegend";
 import type { LiveMapHandle } from "@/components/map/LiveMap";
 
 const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
@@ -74,10 +75,12 @@ const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
 interface MapaDia {
   day: DayId;
   fecha: string;
+  aliases?: Record<string, string>;
   cofradias: Cofradia[];
   puntos: PuntoMapa[];
   servicios: Punto[];
   agenda: CofradiaAgenda[];
+  margenCorteMin?: number;
 }
 
 export default function MapaPage() {
@@ -121,7 +124,8 @@ function MapaContenido() {
     useSimClock();
   const mapaRef = useRef<LiveMapHandle | null>(null);
   const searchParams = useSearchParams();
-  const parametrosAplicadosRef = useRef("");
+  const cofradiaUrlAplicadaRef = useRef("");
+  const puntoUrlAplicadoRef = useRef("");
   const centrarUrlPendienteRef = useRef(false);
 
   const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
@@ -140,7 +144,6 @@ function MapaContenido() {
   const [vista3d, setVista3d] = useState(false);
   const [rutaCompleta, setRutaCompleta] = useState(false);
   const [ocultas, setOcultas] = useState<string[]>([]);
-  const [margenCorteMin, setMargenCorteMin] = useState(MARGEN_CORTE_MIN);
   const [miUbicacion, setMiUbicacion] = useState<LatLng | null>(null);
   const [ubicacionEstado, setUbicacionEstado] = useState<
     "inactiva" | "pidiendo" | "lista" | "denegada" | "error"
@@ -152,22 +155,6 @@ function MapaContenido() {
     punto: Punto;
     recomendado?: PuntoRecomendado;
   } | null>(null);
-
-  // El margen de los cortes se edita en /admin/ajustes y se lee al cargar.
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/configuracion", { signal: controller.signal })
-      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
-      .then((datos: { margenCorteMin?: unknown } | null) => {
-        if (typeof datos?.margenCorteMin === "number") {
-          setMargenCorteMin(datos.margenCorteMin);
-        }
-      })
-      .catch(() => {
-        // Sin configuración se mantiene el valor de entorno.
-      });
-    return () => controller.abort();
-  }, []);
 
   // Atajos de simulación: solo cuando el foco no está en un control.
   useEffect(() => {
@@ -205,6 +192,9 @@ function MapaContenido() {
 
   const [datosMapa, setDatosMapa] = useState<MapaDia | null>(null);
   const [errorMapa, setErrorMapa] = useState(false);
+  // Mismo valor que usan /api/closures y /api/rutas, servido por /api/mapa.
+  // El valor de entorno solo es el respaldo si la respuesta no lo trae.
+  const margenCorteMin = datosMapa?.margenCorteMin ?? MARGEN_CORTE_MIN;
 
   // Los recorridos completos se piden por día: el navegador no descarga los
   // hitos de las 46 cofradías para pintar una sola jornada.
@@ -237,31 +227,19 @@ function MapaContenido() {
   }, [day, intentoCarga]);
 
   const cofradiasDelDia = useMemo(() => datosMapa?.cofradias ?? [], [datosMapa]);
-  const vivos = useMemo(
-    () => getCofradiasEnLaCalle(cofradiasDelDia, now),
-    [cofradiasDelDia, now],
-  );
-  const cortes = useMemo(
-    () => getCortesActivos(now, cofradiasDelDia, margenCorteMin),
-    [cofradiasDelDia, now, margenCorteMin],
-  );
-  const siguiente = useMemo(
-    () => (datosMapa ? getProximoHito(datosMapa.agenda, now) : null),
-    [datosMapa, now],
-  );
 
   const snapshot = useMemo(
-    () => ({
-      day,
-      cofradias: cofradiasDelDia,
-      vivos,
-      cortes,
-      puntos: datosMapa?.puntos ?? [],
-      servicios: datosMapa?.servicios ?? [],
-      siguiente,
-      enCarrera: vivos.filter((vivo) => vivo.estado === "en-carrera").length,
-    }),
-    [day, cofradiasDelDia, vivos, cortes, datosMapa, siguiente],
+    () =>
+      getSnapshotDelMapa({
+        day,
+        now,
+        cofradias: cofradiasDelDia,
+        puntos: datosMapa?.puntos ?? [],
+        servicios: datosMapa?.servicios ?? [],
+        agenda: datosMapa?.agenda ?? [],
+        margenCorteMin,
+      }),
+    [day, now, cofradiasDelDia, datosMapa, margenCorteMin],
   );
 
   // Al cambiar de día, una cofradía seleccionada puede dejar de existir.
@@ -311,24 +289,30 @@ function MapaContenido() {
     setVista3d(true);
   }, [searchParams]);
 
-  // Enlaces externos: /mapa?cofradia=<slug>&point=<pointId>
+  // Enlaces externos: /mapa?cofradia=<slug>&point=<pointId>. Cada parámetro
+  // tiene su propio registro: resolver antes el punto no debe impedir que la
+  // cofradía se seleccione cuando lleguen los datos de su día.
   useEffect(() => {
-    const slug = searchParams.get("cofradia");
+    const slugParam = searchParams.get("cofradia");
     const pointId = searchParams.get("point");
-    if (!slug && !pointId) return;
-    const clave = `${slug ?? ""}|${pointId ?? ""}`;
-    if (parametrosAplicadosRef.current === clave) return;
+    if ((!slugParam || cofradiaUrlAplicadaRef.current === slugParam) &&
+        (!pointId || puntoUrlAplicadoRef.current === pointId)) return;
     if (!datosMapa) return;
-    // Si el enlace trae una hora explícita, se respeta: es un "momento".
+    // Un enlace compartido o impreso puede llevar el slug anterior al renombrado.
+    const slug = slugParam ? resolverAlias(datosMapa.aliases ?? {}, slugParam) : null;
+
+    // Si el enlace trae día/hora, ese es el "momento" compartido y manda:
+    // no lo sobrescribimos con la hora sugerida de la cofradía.
+    const diaParam = searchParams.get("dia");
     const horaParam = searchParams.get("hora");
     const horaCompartida =
       horaParam && /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam) ? horaParam : null;
 
-    if (slug) {
+    if (slug && cofradiaUrlAplicadaRef.current !== slug) {
       const enAgenda = datosMapa.agenda.find((c) => c.slug === slug);
-      if (enAgenda && enAgenda.dia !== datosMapa.day) {
-        // La cofradía es de otro día: primero movemos el reloj y esperamos
-        // a que lleguen sus recorridos.
+      if (enAgenda && enAgenda.dia !== datosMapa.day && !diaParam) {
+        // La cofradía es de otro día: movemos el reloj y esperamos a que
+        // lleguen sus recorridos antes de seleccionarla.
         setSimulated({
           day: enAgenda.dia,
           time: horaCompartida ?? getDay(enAgenda.dia).horaSugerida,
@@ -337,27 +321,42 @@ function MapaContenido() {
       }
       const cofradia = datosMapa.cofradias.find((c) => c.slug === slug);
       if (cofradia) {
-        parametrosAplicadosRef.current = clave;
-        setSimulated({
-          day: cofradia.dia,
-          time: horaCompartida ?? getDay(cofradia.dia).horaSugerida,
-        });
+        cofradiaUrlAplicadaRef.current = slugParam ?? "";
+        if (!diaParam) {
+          setSimulated({
+            day: cofradia.dia,
+            time: horaCompartida ?? getDay(cofradia.dia).horaSugerida,
+          });
+        }
         setSeleccionadaId(cofradia.id);
         setSeguir(true);
+        // La hoja móvil debe abrirse: si no, «Ficha» queda fuera de vista.
+        setHojaAbierta(true);
+        setHerramientasAbiertas(false);
         centrarUrlPendienteRef.current = true;
       }
     }
 
-    if (pointId) {
+    if (pointId && puntoUrlAplicadoRef.current !== pointId) {
       const encontrado = datosMapa.puntos.find(
         ({ punto, recomendado }) => punto.id === pointId || recomendado.id === pointId,
       );
       if (encontrado) {
-        parametrosAplicadosRef.current = clave;
+        puntoUrlAplicadoRef.current = pointId;
         setPuntoDestacado({
           punto: encontrado.punto,
           recomendado: encontrado.recomendado,
         });
+      } else {
+        // El dataset puede no recomendar el punto, pero el enlace trae su id:
+        // se abre igual con la ficha básica del lugar.
+        try {
+          const punto = getPoint(pointId);
+          puntoUrlAplicadoRef.current = pointId;
+          setPuntoDestacado({ punto });
+        } catch {
+          // Id desconocido: no hay nada que mostrar.
+        }
       }
     }
   }, [searchParams, setSimulated, datosMapa]);
@@ -373,7 +372,7 @@ function MapaContenido() {
         mapaRef.current.encuadrarSeleccion();
         centrarUrlPendienteRef.current = false;
         window.clearInterval(intervalo);
-      } else if (intentos > 25) {
+      } else if (intentos > 60) {
         centrarUrlPendienteRef.current = false;
         window.clearInterval(intervalo);
       }
@@ -405,13 +404,13 @@ function MapaContenido() {
     setHojaAbierta(false);
   };
 
-  const totalCortes = cortes.length;
+  const totalCortes = snapshot.cortes.length;
 
   /** Cofradía en la calle más cercana al usuario (si ha compartido ubicación). */
   const cercana = useMemo(() => {
     if (!miUbicacion) return null;
     let mejor: { nombre: string; distancia: number } | null = null;
-    for (const vivo of vivos) {
+    for (const vivo of snapshot.vivos) {
       const distancia = distanciaCortejo(vivo.posicion, vivo.cola, miUbicacion);
       if (distancia === null) continue;
       if (!mejor || distancia < mejor.distancia) {
@@ -419,7 +418,7 @@ function MapaContenido() {
       }
     }
     return mejor;
-  }, [vivos, miUbicacion]);
+  }, [snapshot.vivos, miUbicacion]);
 
   const pedirUbicacion = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -536,7 +535,7 @@ function MapaContenido() {
           className="absolute inset-0"
           cofradias={snapshot.cofradias.filter((cofradia) => !ocultas.includes(cofradia.id))}
           vivos={snapshot.vivos.filter((vivo) => !ocultas.includes(vivo.cofradia.id))}
-          cortes={cortes}
+          cortes={snapshot.cortes}
           puntos={snapshot.puntos}
           servicios={snapshot.servicios}
           now={now}
@@ -561,7 +560,7 @@ function MapaContenido() {
           {/* Control de tiempo: arriba en móvil, arriba a la izquierda en escritorio */}
           <div
             className={cn(
-              "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-3 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
+              "pointer-events-auto absolute inset-x-2 top-[68px] z-40 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:w-[clamp(408px,32vw,480px)]",
               hojaAbierta && "max-lg:inset-x-3",
             )}
           >
@@ -578,26 +577,31 @@ function MapaContenido() {
                   : null
               }
             />
+
+            {/* Claves mínimas siempre a la vista; el detalle está en Herramientas.
+                En móvil van en flujo justo debajo del reloj: si se despliega,
+                la leyenda baja con él en vez de quedar tapada por un offset
+                fijo. En escritorio se coloca junto a la columna del reloj. */}
+            <MapQuickLegend
+              cortesVisibles={capas.cortes}
+              className="relative z-20 lg:absolute lg:left-[calc(100%+3.5rem)] lg:top-0"
+            />
           </div>
 
           {/* Escritorio: capas, leyenda y cámara siempre a la vista. */}
           {escritorio && (
             <>
-              <div className="absolute right-6 top-20 z-40 flex flex-col items-end gap-3">
-                <div className="pointer-events-auto">
-                  <MapLegend
-                    capas={capas}
-                    onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
-                    estiloIndex={estiloIndex}
-                    onEstilo={setEstiloIndex}
-                    vista3d={vista3d}
-                    onVista3d={setVista3d}
-                  />
-                </div>
-                <CofradiaLegend
+              <div className="pointer-events-auto absolute right-6 top-20 z-40 flex flex-col items-end gap-3">
+                <PanelCapas
+                  capas={capas}
+                  onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
+                  estiloIndex={estiloIndex}
+                  onEstilo={setEstiloIndex}
+                  vista3d={vista3d}
+                  onVista3d={setVista3d}
                   cofradias={cofradiasDelDia}
                   ocultas={ocultas}
-                  onToggle={alternarCofradia}
+                  onAlternar={alternarCofradia}
                 />
               </div>
               <div className="pointer-events-auto absolute bottom-24 right-6 z-20 flex flex-col gap-2">
@@ -645,18 +649,16 @@ function MapaContenido() {
                     </button>
                   </div>
                   <div className="space-y-2">
-                    <MapLegend
+                    <PanelCapas
                       capas={capas}
                       onToggle={(clave) => setCapas((prev) => ({ ...prev, [clave]: !prev[clave] }))}
                       estiloIndex={estiloIndex}
                       onEstilo={setEstiloIndex}
                       vista3d={vista3d}
                       onVista3d={setVista3d}
-                    />
-                    <CofradiaLegend
                       cofradias={cofradiasDelDia}
                       ocultas={ocultas}
-                      onToggle={alternarCofradia}
+                      onAlternar={alternarCofradia}
                     />
                   </div>
                   <div className="divider my-3" />
@@ -791,13 +793,6 @@ function MapaContenido() {
                       {snapshot.siguiente.descripcion} · {fmtHora(snapshot.siguiente.hora)} (en {fmtMinutos(snapshot.siguiente.minutos)})
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => advanceMinutes(Math.max(1, snapshot.siguiente!.minutos))}
-                    className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/15 px-4 text-sm font-medium text-gold-200 transition hover:bg-gold-400/25"
-                  >
-                    <FastForward className="h-4 w-4" aria-hidden /> Ir
-                  </button>
                 </section>
               )}
 
@@ -866,6 +861,43 @@ function MapaContenido() {
         {label}. {snapshot.vivos.length} cofradías en la calle y {totalCortes} cortes activos.
         <Link href="/rutas">Ir al planificador de rutas</Link>
       </p>
+    </>
+  );
+}
+
+/** Controles de capas y leyenda, compartidos por escritorio y móvil. */
+function PanelCapas({
+  capas,
+  onToggle,
+  estiloIndex,
+  onEstilo,
+  vista3d,
+  onVista3d,
+  cofradias,
+  ocultas,
+  onAlternar,
+}: {
+  capas: CapasVisibles;
+  onToggle: (clave: keyof CapasVisibles) => void;
+  estiloIndex: number;
+  onEstilo: (indice: number) => void;
+  vista3d: boolean;
+  onVista3d: (activa: boolean) => void;
+  cofradias: Cofradia[];
+  ocultas: string[];
+  onAlternar: (id: string) => void;
+}) {
+  return (
+    <>
+      <MapLegend
+        capas={capas}
+        onToggle={onToggle}
+        estiloIndex={estiloIndex}
+        onEstilo={onEstilo}
+        vista3d={vista3d}
+        onVista3d={onVista3d}
+      />
+      <CofradiaLegend cofradias={cofradias} ocultas={ocultas} onToggle={onAlternar} />
     </>
   );
 }

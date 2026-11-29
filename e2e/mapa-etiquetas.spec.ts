@@ -5,12 +5,12 @@ test("el mapa etiqueta cada cortejo con su nombre corto y su escudo", async ({ p
 
   const marcador = page.locator(".cortejo-marker").first();
   await expect(marcador).toBeVisible({ timeout: 30_000 });
-  await expect(marcador).toHaveAttribute("aria-label", /^Ver ficha de /);
+  await expect(marcador).toHaveAttribute("aria-label", /^Seleccionar .+ en el mapa$/);
   await expect(marcador.locator(".cortejo-marker__avatar svg")).toBeVisible();
   await expect(marcador.locator(".cortejo-marker__etiqueta")).not.toBeEmpty();
 });
 
-test("pulsar la etiqueta de un cortejo abre su ficha", async ({ page }) => {
+test("pulsar la etiqueta de un cortejo lo selecciona en el panel", async ({ page }) => {
   await page.goto("/mapa");
 
   const marcadores = page.locator(".cortejo-marker");
@@ -26,13 +26,14 @@ test("pulsar la etiqueta de un cortejo abre su ficha", async ({ page }) => {
       break;
     }
   }
+  const etiqueta = await objetivo.getAttribute("aria-label");
+  const nombre = etiqueta?.replace(/^Seleccionar /, "").replace(/ en el mapa$/, "") ?? "";
+  expect(nombre).not.toBe("");
   await objetivo.click();
-  await expect(
-    page
-      .locator('aside[aria-label="Panel de seguimiento en vivo"]')
-      .locator("h2")
-      .first(),
-  ).not.toHaveText("Ninguna cofradía seleccionada");
+  // Antes se comprobaba un h2 que no existe si la selección falla: el test
+  // pasaba en falso. Ahora exigimos el nombre exacto en la ficha rápida.
+  const panel = page.locator('aside[aria-label="Panel de seguimiento en vivo"]');
+  await expect(panel.getByRole("heading", { name: nombre })).toBeVisible();
 });
 
 test("el mapa permite alternar entre ruta pendiente y ruta completa", async ({ page }) => {
@@ -78,6 +79,33 @@ test("la leyenda permite ocultar y mostrar una cofradía", async ({ page }) => {
   await expect.poll(() => page.locator(".cortejo-marker").count()).toBeLessThan(antes);
   await page.locator("#leyenda-cofradias").getByRole("button", { name: /Mostrar/ }).first().click();
   await expect.poll(() => page.locator(".cortejo-marker").count()).toBe(antes);
+});
+
+test.describe("en móvil", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("la mini-leyenda baja con el reloj desplegado, no queda tapada", async ({ page }) => {
+    await page.goto("/mapa");
+
+    const leyenda = page.getByRole("group", { name: "Claves del mapa" });
+    await expect(leyenda).toBeVisible();
+    const antes = await leyenda.boundingBox();
+
+    await page.locator('[aria-controls="tiempo-movil-detalle"]').click();
+    const despues = await leyenda.boundingBox();
+
+    expect(antes).not.toBeNull();
+    expect(despues).not.toBeNull();
+    expect(despues!.y).toBeGreaterThan(antes!.y);
+  });
+});
+
+test("un enlace con punto abre el popup del mapa", async ({ page }) => {
+  await page.goto("/mapa?point=p-arenal");
+
+  const popup = page.locator(".carrera-popup");
+  await expect(popup).toBeVisible({ timeout: 30_000 });
+  await expect(popup).toContainText("Punto de interés");
 });
 
 test("las etiquetas siguen la visibilidad de la capa de cortejos", async ({ page }) => {

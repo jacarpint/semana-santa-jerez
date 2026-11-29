@@ -21,7 +21,7 @@
  *    STL original no es watertight.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MercatorCoordinate, type Map as MapLibreMap, type CustomLayerInterface } from "maplibre-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -201,10 +201,17 @@ export function useModelos3D({
   /** Avisa si los GLB no se han podido cargar, para informar al usuario. */
   onError?: () => void;
 }) {
-  const cortejosRef = useRef<CortejoInstancias[]>([]);
   /** Función publicada por el efecto de MapLibre para reconstruir al cambiar la hora. */
   const reconstruirRef = useRef<((cortejos: CortejoInstancias[]) => void) | null>(null);
   const [modelosListos, setModelosListos] = useState(false);
+  // Los callbacks que pasa LiveMap son closures nuevas en cada render: si
+  // entraran en las dependencias del efecto se recargarían los GLB cada vez.
+  const onListoRef = useRef(onListo);
+  const onErrorRef = useRef(onError);
+  useEffect(() => {
+    onListoRef.current = onListo;
+    onErrorRef.current = onError;
+  });
 
   const maxNazarenos = ahorro
     ? NAZARENOS_AHORRO
@@ -212,7 +219,7 @@ export function useModelos3D({
       ? NAZARENOS_MOVIL
       : NAZARENOS_POR_CORTEJO;
 
-  cortejosRef.current = vivos.map((vivo) => {
+  const cortejos = useMemo(() => vivos.map((vivo) => {
     const tipos = new Map(vivo.cofradia.pasos.map((paso) => [paso.id, paso.tipo]));
     return {
       tunica: vivo.cofradia.colores.tunica,
@@ -228,7 +235,7 @@ export function useModelos3D({
         tipo: ((tipos.get(paso.pasoId) ?? "palio") === "palio" ? "palio" : "cristo") as TipoPaso,
       })),
     };
-  });
+  }), [vivos, now, maxNazarenos]);
 
   useEffect(() => {
     if (!map || !activo || !visible) return;
@@ -271,12 +278,12 @@ export function useModelos3D({
           pasoCristo: cristo.scene,
         };
         setModelosListos(true);
-        onListo?.();
+        onListoRef.current?.();
       })
       .catch((error) => {
         // Sin modelos, el mapa sigue funcionando con la simbología plana.
         registrar("mapa.modelos3d.error", "warn", { motivo: motivo(error) });
-        onError?.();
+        onErrorRef.current?.();
       });
 
     /** Material de una prenda: `rol` decide si es túnica (mate) o capirote. */
@@ -495,7 +502,7 @@ export function useModelos3D({
   // MapLibre dibuje la nueva posición; el movimiento de cámara ya repinta solo.
   useEffect(() => {
     if (!map || !activo || !visible || !modelosListos) return;
-    reconstruirRef.current?.(cortejosRef.current);
+    reconstruirRef.current?.(cortejos);
     map.triggerRepaint();
-  }, [map, activo, visible, modelosListos, now]);
+  }, [map, activo, visible, modelosListos, cortejos]);
 }

@@ -292,6 +292,8 @@ export interface BaseMapProps {
   onStyleReady: (map: MapLibreMap) => void;
   /** Se llama una sola vez, al crear el mapa. */
   onMapReady?: (map: MapLibreMap) => void;
+  /** Ningún estilo de la cascada ha podido cargar: la página debe avisar. */
+  onStyleError?: (mensaje: string) => void;
   interactive?: boolean;
   ariaLabel?: string;
 }
@@ -308,6 +310,7 @@ export default function BaseMap({
   onStyleFallback,
   onStyleReady,
   onMapReady,
+  onStyleError,
   interactive = true,
   ariaLabel = "Mapa de Jerez de la Frontera",
 }: BaseMapProps) {
@@ -320,6 +323,9 @@ export default function BaseMap({
     estilo.id = id;
     estilo.textContent = MAP_UI_CSS;
     document.head.append(estilo);
+    return () => {
+      estilo.remove();
+    };
   }, []);
 
   const contenedorRef = useRef<HTMLDivElement | null>(null);
@@ -336,9 +342,11 @@ export default function BaseMap({
   const onStyleReadyRef = useRef(onStyleReady);
   const onMapReadyRef = useRef(onMapReady);
   const onFallbackRef = useRef(onStyleFallback);
+  const onErrorRef = useRef(onStyleError);
   onStyleReadyRef.current = onStyleReady;
   onMapReadyRef.current = onMapReady;
   onFallbackRef.current = onStyleFallback;
+  onErrorRef.current = onStyleError;
 
   const limpiarTemporizador = () => {
     if (temporizadorRef.current !== null) {
@@ -412,14 +420,20 @@ export default function BaseMap({
         // Si el control falla, el mapa sigue siendo utilizable.
       }
 
+      const fallarEstilo = (indice: number) => {
+        const siguiente = indice + 1;
+        if (siguiente < ESTILOS_MAPA.length) onFallbackRef.current(siguiente);
+        else
+          onErrorRef.current?.(
+            "No se pudo cargar ningún estilo del mapa. Comprueba tu conexión.",
+          );
+      };
+
       const programarTimeout = (indice: number) => {
         limpiarTemporizador();
         temporizadorRef.current = window.setTimeout(() => {
           if (listoRef.current || intentoRef.current !== indice) return;
-          const siguiente = indice + 1;
-          if (siguiente < ESTILOS_MAPA.length) {
-            onFallbackRef.current(siguiente);
-          }
+          fallarEstilo(indice);
         }, TIMEOUT_ESTILO_MS);
       };
 
@@ -438,8 +452,7 @@ export default function BaseMap({
         limpiarTemporizador();
         temporizadorRef.current = window.setTimeout(() => {
           if (listoRef.current || intentoRef.current !== indice) return;
-          const siguiente = indice + 1;
-          if (siguiente < ESTILOS_MAPA.length) onFallbackRef.current(siguiente);
+          fallarEstilo(indice);
         }, 1200);
       };
 
@@ -478,17 +491,22 @@ export default function BaseMap({
     const estilo = ESTILOS_MAPA[styleIndex] ?? ESTILOS_MAPA[0];
 
     limpiarTemporizador();
-    temporizadorRef.current = window.setTimeout(() => {
-      if (listoRef.current || intentoRef.current !== styleIndex) return;
+    const fallar = () => {
       const siguiente = styleIndex + 1;
       if (siguiente < ESTILOS_MAPA.length) onFallbackRef.current(siguiente);
+      else
+        onErrorRef.current?.("No se pudo cargar ningún estilo del mapa. Comprueba tu conexión.");
+    };
+
+    temporizadorRef.current = window.setTimeout(() => {
+      if (listoRef.current || intentoRef.current !== styleIndex) return;
+      fallar();
     }, TIMEOUT_ESTILO_MS);
 
     try {
       mapa.setStyle(estilo.style ?? estilo.url ?? null);
     } catch {
-      const siguiente = styleIndex + 1;
-      if (siguiente < ESTILOS_MAPA.length) onFallbackRef.current(siguiente);
+      fallar();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [styleIndex]);
