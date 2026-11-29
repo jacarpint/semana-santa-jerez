@@ -6,9 +6,12 @@ import {
   dayIdOfDate,
   daysUntilNextSemanaSanta,
   easterDate,
+  enSemanaDemo,
   isoDate,
   isSemanaSantaWeek,
+  jornadaDeMomento,
   minutesOfDay,
+  momentoDeJornada,
   nextSemanaSanta,
   palmSunday,
   timeFromMinutes,
@@ -42,6 +45,41 @@ describe("calendario litúrgico", () => {
     expect(dayIdOfDate(new Date(2027, 2, 26, 2, 0))).toBe("madrugada");
     expect(dayIdOfDate(new Date(2027, 2, 26, 20, 0))).toBe("viernes-santo");
     expect(dayIdOfDate(new Date(2027, 2, 27, 21, 0))).toBe("sabado-santo");
+  });
+
+  it("delimita la temporada de demostración", () => {
+    expect(enSemanaDemo(new Date(2027, 2, 20, 12, 0))).toBe(true);
+    expect(enSemanaDemo(new Date(2027, 2, 28, 12, 0))).toBe(true);
+    expect(enSemanaDemo(new Date(2027, 2, 27, 0, 20))).toBe(true);
+    expect(enSemanaDemo(new Date(2027, 2, 19, 23, 59))).toBe(false);
+    expect(enSemanaDemo(new Date(2027, 2, 29, 0, 0))).toBe(false);
+    expect(enSemanaDemo(new Date(2026, 10, 20, 12, 0))).toBe(false);
+  });
+
+  it("interpreta las horas de madrugada dentro de la jornada correcta", () => {
+    expect(isoDate(momentoDeJornada("sabado-santo", "21:10"))).toBe("2027-03-27");
+    expect(toHHMM(momentoDeJornada("sabado-santo", "21:10"))).toBe("21:10");
+    // La Piedad recoge a las 00:20 del domingo dentro de la jornada del sábado.
+    expect(isoDate(momentoDeJornada("sabado-santo", "00:20"))).toBe("2027-03-28");
+    expect(toHHMM(momentoDeJornada("sabado-santo", "00:20"))).toBe("00:20");
+    // La Madrugada empieza a las 01:40 del viernes: no se desplaza.
+    expect(isoDate(momentoDeJornada("madrugada", "02:00"))).toBe("2027-03-26");
+    // Un mediodía sigue siendo el mismo día, aunque la salida sea a las 12:15.
+    expect(isoDate(momentoDeJornada("sabado-pasion", "12:00"))).toBe("2027-03-20");
+    expect(isoDate(momentoDeJornada("domingo-resurreccion", "00:20"))).toBe("2027-03-28");
+  });
+
+  it("mantiene la jornada mientras el cortejo sigue en la calle tras medianoche", () => {
+    // La Piedad recoge a las 00:20 del domingo: sigue siendo Sábado Santo.
+    expect(jornadaDeMomento(new Date(2027, 2, 28, 0, 20), "sabado-santo")).toBe("sabado-santo");
+    // La Yedra recoge a las 11:30 del viernes: sigue siendo Madrugada.
+    expect(jornadaDeMomento(new Date(2027, 2, 26, 7, 5), "madrugada")).toBe("madrugada");
+    expect(jornadaDeMomento(new Date(2027, 2, 26, 11, 30), "madrugada")).toBe("madrugada");
+    // La Soledad recoge a las 02:15 del sábado: sigue siendo Viernes Santo.
+    expect(jornadaDeMomento(new Date(2027, 2, 27, 2, 15), "viernes-santo")).toBe("viernes-santo");
+    // Fuera de la ventana se cae a la fecha civil, como antes.
+    expect(jornadaDeMomento(new Date(2027, 2, 26, 16, 25), "madrugada")).toBe("viernes-santo");
+    expect(jornadaDeMomento(new Date(2027, 2, 27, 21, 10))).toBe("sabado-santo");
   });
 
   it("calcula la cuenta atrás hasta el próximo Domingo de Ramos", () => {

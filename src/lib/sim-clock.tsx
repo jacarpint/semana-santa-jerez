@@ -24,12 +24,16 @@ import {
 } from "react";
 import {
   DEMO_DAYS,
+  DEMO_FIN as DEMO_END,
+  DEMO_INICIO as DEMO_START,
   DEMO_YEAR,
   clockLabel,
-  dayDate,
   dayIdOfDate,
+  enSemanaDemo as isInsideDemoWeek,
   isoDate,
+  jornadaDeMomento,
   minutesOfDay,
+  momentoDeJornada,
   toHHMM,
 } from "./demo-clock";
 import type { DayId } from "./types";
@@ -71,33 +75,27 @@ interface SimClockValue {
   velocidad: VelocidadSim;
   setVelocidad: (velocidad: VelocidadSim) => void;
   resetToNow: () => void;
-  /** Estamos dentro de la ventana de la Semana Santa real de 2027. */
-  inDemoWeek: boolean;
 }
 
 const SimClockContext = createContext<SimClockValue | null>(null);
 
-const DEMO_START = dayDate("domingo-ramos");
-const DEMO_END = new Date(dayDate("domingo-resurreccion").getTime() + 24 * 60 * 60 * 1000);
-
 /** Hora simulada por defecto: Sábado Santo a las 21:10 (la noche grande). */
 export const DEFAULT_SIMULATED: SimulatedState = { day: "sabado-santo", time: "21:10" };
 
-function buildSimulatedDate({ day, time, seconds = 0 }: SimulatedState): Date {
-  const base = dayDate(day);
-  const [h, m] = time.split(":").map(Number);
-  const d = new Date(base);
-  d.setHours(h, m, seconds, 0);
-  return d;
-}
+const buildSimulatedDate = ({ day, time, seconds = 0 }: SimulatedState): Date =>
+  momentoDeJornada(day, time, seconds);
 
-function isInsideDemoWeek(date: Date): boolean {
-  return date >= DEMO_START && date < DEMO_END;
-}
-
-/** Estado simulado que corresponde a una fecha concreta. */
-function stateFromDate(date: Date): SimulatedState {
-  return { day: dayIdOfDate(date), time: toHHMM(date), seconds: date.getSeconds() };
+/**
+ * Estado simulado que corresponde a una fecha concreta. Si se indica la
+ * jornada previa, se mantiene mientras el cortejo siga en la calle aunque la
+ * fecha civil ya haya cambiado de día.
+ */
+function stateFromDate(date: Date, diaPrevio?: DayId): SimulatedState {
+  return {
+    day: jornadaDeMomento(date, diaPrevio),
+    time: toHHMM(date),
+    seconds: date.getSeconds(),
+  };
 }
 
 export function SimClockProvider({ children }: { children: ReactNode }) {
@@ -154,9 +152,14 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
     if (mode !== "simulado" || velocidad === 0) return;
     const id = window.setInterval(() => {
       if (document.hidden) return;
-      setSimulatedState((prev) =>
-        stateFromDate(new Date(buildSimulatedDate(prev).getTime() + velocidad * 1000)),
-      );
+      setSimulatedState((prev) => {
+        const siguiente = new Date(buildSimulatedDate(prev).getTime() + velocidad * 1000);
+        if (siguiente >= DEMO_END) {
+          setVelocidad(0);
+          return { ...prev, time: "23:59", seconds: 0 };
+        }
+        return stateFromDate(siguiente, prev.day);
+      });
     }, 1000);
     return () => window.clearInterval(id);
   }, [mode, velocidad]);
@@ -197,7 +200,19 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       // Se parte del momento efectivo (hora real o simulada), no del estado
       // simulado guardado: así el salto es coherente con lo que se ve.
       const next = new Date(now.getTime() + delta * 60_000);
-      setSimulatedState(stateFromDate(next));
+      // En los extremos de la semana no hay jornada vecina: quedarse en el
+      // último minuto evita el salto al Sábado Santo que provocaba el fallback
+      // de `dayIdOfDate` para fechas fuera de 2027.
+      if (next >= DEMO_END || next < DEMO_START) {
+        setSimulatedState((prev) => ({
+          ...prev,
+          time: next >= DEMO_END ? "23:59" : "00:00",
+          seconds: 0,
+        }));
+        setModeState("simulado");
+        return;
+      }
+      setSimulatedState((prev) => stateFromDate(next, prev.day));
       setModeState("simulado");
     },
     [now],
@@ -219,7 +234,13 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       mode: mode === "simulado" ? "simulado" : "real",
       simulated,
       isDemo,
-      day: dayIdOfDate(effective),
+      // En simulación el día es la jornada elegida, no la fecha civil: si no,
+      // al cruzar la medianoche el mapa pediría los datos del día siguiente
+      // mientras el cortejo todavía está recogiéndose.
+      day:
+        mode === "simulado" || !isInsideDemoWeek(realNow)
+          ? simulated.day
+          : dayIdOfDate(realNow),
       clock: toHHMM(effective),
       label: clockLabel(effective),
       simulatedDate,
@@ -229,7 +250,6 @@ export function SimClockProvider({ children }: { children: ReactNode }) {
       velocidad,
       setVelocidad,
       resetToNow,
-      inDemoWeek: isInsideDemoWeek(effective),
     };
   }, [mounted, now, simulated, simulatedDate, mode, realNow, setMode, setSimulated, advanceMinutes, velocidad, resetToNow]);
 

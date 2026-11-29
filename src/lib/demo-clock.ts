@@ -159,6 +159,76 @@ export const DEMO_DAYS: DemoDay[] = [
   },
 ];
 
+/**
+ * Límites de cada jornada, derivados de la primera salida y de la última
+ * recogida del dataset publicado (`scripts/datos/generate.mjs`). Se guardan
+ * aquí como metadato puro para que el reloj no necesite cargar las 46 fichas.
+ *
+ * - `CORTE`: hora a partir de la cual un HH:MM pertenece al día de salida.
+ *   Una hora anterior (p. ej. 00:20 del Sábado Santo) pertenece al día
+ *   siguiente, aunque el usuario siga viendo la misma jornada en el reloj.
+ * - `FIN`: minutos transcurridos desde la medianoche del día de salida hasta
+ *   la última recogida. Puede superar 1440 (cortejos que recogen de madrugada).
+ */
+export const JORNADA_CORTE: Readonly<Record<DayId, string>> = {
+  "sabado-pasion": "06:00",
+  "domingo-ramos": "06:00",
+  "lunes-santo": "06:00",
+  "martes-santo": "06:00",
+  "miercoles-santo": "06:00",
+  "jueves-santo": "06:00",
+  madrugada: "01:40",
+  "viernes-santo": "06:00",
+  "sabado-santo": "06:00",
+  "domingo-resurreccion": "00:00",
+};
+
+export const JORNADA_FIN_MIN: Readonly<Record<DayId, number>> = {
+  "sabado-pasion": 1665, // domingo 03:45
+  "domingo-ramos": 1570, // lunes 02:10
+  "lunes-santo": 1530, // martes 01:30
+  "martes-santo": 1550, // miércoles 01:50
+  "miercoles-santo": 1630, // jueves 03:10
+  "jueves-santo": 1535, // viernes 01:35
+  madrugada: 690, // viernes 11:30
+  "viernes-santo": 1610, // sábado 02:50
+  "sabado-santo": 1460, // domingo 00:20
+  "domingo-resurreccion": 870, // domingo 14:30
+};
+
+/**
+ * Momento absoluto de un HH:MM dentro de una jornada. Las horas anteriores
+ * al corte se interpretan como la madrugada del día siguiente.
+ */
+export function momentoDeJornada(day: DayId, time: string, seconds = 0): Date {
+  const base = dayDate(day);
+  const minutos = minutesOfDay(time);
+  const desplazamiento =
+    minutos < minutesOfDay(JORNADA_CORTE[day]) ? minutos + 1440 : minutos;
+  return new Date(base.getTime() + desplazamiento * 60_000 + seconds * 1000);
+}
+
+/**
+ * Jornada a la que pertenece un instante.
+ *
+ * `diaPrevio` mantiene la jornada seleccionada mientras el reloj esté dentro
+ * de su ventana [corte, fin], aunque la fecha civil ya sea el día siguiente.
+ * Sin ese contexto se usa la fecha civil (comportamiento histórico).
+ */
+export function jornadaDeMomento(date: Date, diaPrevio?: DayId): DayId {
+  if (diaPrevio) {
+    const base = dayDate(diaPrevio);
+    const delta = Math.round((date.getTime() - base.getTime()) / 60_000);
+    if (
+      delta >= minutesOfDay(JORNADA_CORTE[diaPrevio]) &&
+      delta <= JORNADA_FIN_MIN[diaPrevio]
+    ) {
+      return diaPrevio;
+    }
+  }
+  return dayIdOfDate(date);
+}
+
 export const DAY_ORDER: DayId[] = DEMO_DAYS.map((d) => d.id);
 
 const DAY_BY_ID = new Map<DayId, DemoDay>(DEMO_DAYS.map((d) => [d.id, d]));
@@ -172,6 +242,19 @@ export function getDay(day: DayId): DemoDay {
 /** Fecha (a medianoche local) del día indicado en la semana demo. */
 export function dayDate(day: DayId): Date {
   return parseISODate(getDay(day).fecha);
+}
+
+/** Primer instante de la temporada de demostración (Sábado de Pasión). */
+export const DEMO_INICIO = dayDate("sabado-pasion");
+
+/** Último instante de la temporada (el Domingo de Resurrección completo). */
+// `addDays` usa setDate: sumar 24 h daría las 01:00 del lunes por el cambio
+// a horario de verano, dejando una hora de más al final de la temporada.
+export const DEMO_FIN = addDays(dayDate("domingo-resurreccion"), 1);
+
+/** ¿La fecha pertenece a la temporada de demostración? */
+export function enSemanaDemo(date: Date): boolean {
+  return date >= DEMO_INICIO && date < DEMO_FIN;
 }
 
 /** Día (DayId) al que pertenece una fecha/hora de la semana demo. */
