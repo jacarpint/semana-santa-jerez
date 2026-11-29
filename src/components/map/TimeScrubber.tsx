@@ -14,7 +14,6 @@ import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clo
 import type { DayId } from "@/lib/types";
 import { Badge } from "@/components/ui";
 import { openClockPanel } from "@/components/shell/ClockBar";
-import { VelocidadControl } from "@/components/shell/VelocidadControl";
 import { cn } from "@/lib/cn";
 
 /**
@@ -90,7 +89,6 @@ export function TimeScrubber({
       {/* ---------------------------- Móvil ---------------------------- */}
       <div className="lg:hidden">
         <div className="flex items-center gap-2 px-3 py-2">
-          <VelocidadControl compacto />
           <button
             type="button"
             onClick={() => setAbierta((valor) => !valor)}
@@ -205,7 +203,6 @@ export function TimeScrubber({
             {etiquetaModo}
           </Badge>
           {botonRuta}
-          <VelocidadControl compacto />
           <button
             type="button"
             onClick={openClockPanel}
