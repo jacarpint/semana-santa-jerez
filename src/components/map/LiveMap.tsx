@@ -39,6 +39,7 @@ import { useSaveMode } from "@/lib/save-mode";
 import { cn } from "@/lib/cn";
 import { adjuntarInteracciones, htmlDe } from "./interacciones";
 import { CORTEJO_3D_LAYER, IDS, instalarCapas } from "./capas";
+import { aplicarInclinacion, aplicarVista3d } from "./escena3d";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "./useModelos3D";
@@ -288,60 +289,6 @@ export default function LiveMap({
   /* ------------------------------------------------------------------ */
 
 
-  /** Enciende o apaga la extrusión sin reconstruir la capa. */
-  const aplicarVista3d = useCallback((map: MapLibreMap, activa: boolean) => {
-    if (map.getLayer(IDS.edificios3d)) {
-      map.setLayoutProperty(IDS.edificios3d, "visibility", activa ? "visible" : "none");
-    }
-    // En 3D los nazarenos y los pasos son modelos reales (capa `modelos-3d-cortejos`).
-    // Las huellas extruidas se quedan solo como respaldo hasta que cargan los GLB.
-    if (map.getLayer(CORTEJO_3D_LAYER)) {
-      map.setLayoutProperty(
-        CORTEJO_3D_LAYER,
-        "visibility",
-        activa && !modelosListosRef.current ? "visible" : "none",
-      );
-    }
-    // En 3D la línea del itinerario no debe tapar las figuras del cortejo.
-    if (map.getLayer("recorridos-linea")) {
-      map.setPaintProperty(
-        "recorridos-linea",
-        "line-width",
-        activa ? ["case", ["get", "sel"], 2.2, 1.2] : ["case", ["get", "sel"], 5, 1.8],
-      );
-    }
-    // Cirios y pasos se leen mejor como luces sobre la ciudad; los edificios
-    // bajan de opacidad para que no oculten el cortejo a pie de calle.
-    if (map.getLayer("nazarenos-puntos")) {
-      map.setPaintProperty(
-        "nazarenos-puntos",
-        "circle-color",
-        activa ? "#ffd489" : ["get", "color"],
-      );
-      map.setPaintProperty("nazarenos-puntos", "circle-radius", activa ? 3.2 : 2.1);
-    }
-    if (map.getLayer("pasos-circulo")) {
-      map.setPaintProperty("pasos-circulo", "circle-radius", activa ? 8 : 5.5);
-    }
-    if (map.getLayer(IDS.edificios3d)) {
-      map.setPaintProperty(IDS.edificios3d, "fill-extrusion-opacity", activa ? 0.55 : 0.94);
-    }
-  }, []);
-
-  /**
-   * Inclina la cámara. Se aplica también al terminar de cargar el estilo: si el
-   * usuario pulsa «3D» antes de que las teselas estén listas, el efecto todavía
-   * no tiene mapa utilizable y, si no, la capa se vería desde arriba en plano.
-   */
-  const aplicarInclinacion = useCallback((map: MapLibreMap, activa: boolean) => {
-    map.easeTo({
-      pitch: activa ? 56 : 0,
-      zoom: activa ? Math.max(map.getZoom(), 16) : map.getZoom(),
-      duration: duracionCamara(700),
-      essential: true,
-    });
-  }, []);
-
   const actualizarFuente = useCallback(
     (
       map: MapLibreMap,
@@ -436,10 +383,10 @@ export default function LiveMap({
       setErrorEstilo(null);
       instalarCapas(map, vista3dRef.current);
       sincronizar(map);
-      aplicarVista3d(map, vista3dRef.current);
-      aplicarInclinacion(map, vista3dRef.current);
+      aplicarVista3d(map, vista3dRef.current, modelosListosRef.current);
+      aplicarInclinacion(map, vista3dRef.current, duracionCamara(700));
     },
-    [sincronizar, aplicarVista3d, aplicarInclinacion],
+    [sincronizar],
   );
 
   // El cortejo se reescribe en cada tick del reloj; el resto de capas solo
@@ -463,10 +410,10 @@ export default function LiveMap({
   useEffect(() => {
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
-    aplicarVista3d(map, vista3d);
-    aplicarInclinacion(map, vista3d);
+    aplicarVista3d(map, vista3d, modelosListosRef.current);
+    aplicarInclinacion(map, vista3d, duracionCamara(700));
     setSinEdificios(vista3d && !map.getLayer(IDS.edificios3d));
-  }, [vista3d, versionMapa, aplicarVista3d, aplicarInclinacion]);
+  }, [vista3d, versionMapa]);
 
   // La ubicación del usuario llega tras pedir permiso: se encuadra una vez.
   const ultimaUbicacionRef = useRef<string>("");
@@ -617,7 +564,9 @@ export default function LiveMap({
     onListo: () => {
       setSinModelos(false);
       modelosListosRef.current = true;
-      if (mapa && vista3dRef.current) aplicarVista3d(mapa, true);
+      if (mapa && vista3dRef.current) {
+        aplicarVista3d(mapa, true, true);
+      }
     },
     onError: () => setSinModelos(true),
   });
