@@ -196,7 +196,7 @@ export function RutasView() {
 
       {/* El mapa manda: primero se ve la ciudad, después se elige la ruta. */}
       <div>
-        <div className="map-shell h-[320px] sm:h-[420px] lg:h-[500px]">
+        <div className="h-[320px] sm:h-[420px] lg:h-[500px]">
           <RouteMap
             ruta={plan}
             desde={desde}
