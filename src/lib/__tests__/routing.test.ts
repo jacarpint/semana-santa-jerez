@@ -13,6 +13,8 @@ import {
 } from "../data/streets";
 import { COFRADIAS } from "../data/cofradias";
 import { getCortesActivos } from "../cortes";
+import { addMinutes, toHHMM } from "../demo-clock";
+import { duracionCortejoMin } from "../horario";
 import { PASOS_PEATONALES, getPoint } from "../data/places";
 import { poligonosDeCortes, puntoEnPoligonos } from "../routing/closures";
 import { distanceM, distanceToPolylineM } from "../geo";
@@ -85,8 +87,26 @@ describe("grafo peatonal", () => {
     expect(cortes.some((c) => c.id === "corte-carrera-oficial")).toBe(true);
   });
 
+  it("no corta la carrera oficial fuera de la temporada de Semana Santa", () => {
+    const fueraDeTemporada = new Date(2026, 10, 20, 18, 0);
+    expect(getCortesActivos(fueraDeTemporada, COFRADIAS).some((c) => c.fijo)).toBe(false);
+    expect(getCortesActivos(cuando(27, "18:30"), COFRADIAS).some((c) => c.fijo)).toBe(true);
+  });
+
   it("solo modela la carrera oficial como corte fijo", () => {
     expect(CORTES.map((corte) => corte.id)).toEqual(["corte-carrera-oficial"]);
+  });
+
+  it("la reapertura cuenta el tiempo de paso completo, no solo el margen", () => {
+    const when = cuando(27, "19:30");
+    const margen = 10;
+    const dinamicos = getCortesActivos(when, COFRADIAS, margen).filter((c) => !c.fijo);
+    expect(dinamicos.length).toBeGreaterThan(0);
+    for (const corte of dinamicos) {
+      const cofradia = COFRADIAS.find((c) => c.id === corte.cofradiaIds[0])!;
+      const esperado = toHHMM(addMinutes(when, duracionCortejoMin(cofradia) + margen));
+      expect(corte.hasta).toBe(esperado);
+    }
   });
 
   it("el margen configurable alarga el tramo cortado", () => {
@@ -129,7 +149,7 @@ describe("planificador de rutas", () => {
   it("encuentra ruta entre dos puntos del centro", () => {
     const from = getPoint("p-catedral");
     const to = getPoint("p-larga");
-    const ruta = planificarRuta({ from, to, when: cuando(27, "05:00") });
+    const ruta = planificarRuta({ from, to, when: cuando(27, "05:00"), cofradias: COFRADIAS });
     expect(ruta).not.toBeNull();
     expect(ruta!.distanciaM).toBeGreaterThan(100);
     expect(ruta!.minutos).toBeGreaterThan(0);
@@ -140,7 +160,7 @@ describe("planificador de rutas", () => {
   it("evita los cortes de la carrera oficial en plena tarde", () => {
     const from = getPoint("p-arenal");
     const to = getPoint("p-catedral");
-    const ruta = planificarRuta({ from, to, when: cuando(27, "19:00") });
+    const ruta = planificarRuta({ from, to, when: cuando(27, "19:00"), cofradias: COFRADIAS });
     expect(ruta).not.toBeNull();
     // En plena carrera debe rodear algún corte, sin cruzar ninguno. No se fija
     // una calle concreta: depende de los horarios del dataset de la temporada.
@@ -151,8 +171,8 @@ describe("planificador de rutas", () => {
   it("en modo silla de ruedas no usa tramos con escalones", () => {
     const from = getPoint("p-arenal");
     const to = getPoint("p-catedral");
-    const peatonal = planificarRuta({ from, to, when: cuando(27, "05:00"), modo: "peatonal" });
-    const accesible = planificarRuta({ from, to, when: cuando(27, "05:00"), modo: "silla-ruedas" });
+    const peatonal = planificarRuta({ from, to, when: cuando(27, "05:00"), modo: "peatonal", cofradias: COFRADIAS });
+    const accesible = planificarRuta({ from, to, when: cuando(27, "05:00"), modo: "silla-ruedas", cofradias: COFRADIAS });
     expect(peatonal).not.toBeNull();
     expect(accesible).not.toBeNull();
     expect(accesible!.calles).not.toContain("Cuesta de la Encarnación");
@@ -162,7 +182,7 @@ describe("planificador de rutas", () => {
 
   it("devuelve ruta aunque el destino sea el mismo nodo", () => {
     const from = getPoint("p-arenal");
-    const ruta = planificarRuta({ from, to: { lat: from.lat + 0.0001, lon: from.lon }, when: cuando(27, "05:00") });
+    const ruta = planificarRuta({ from, to: { lat: from.lat + 0.0001, lon: from.lon }, when: cuando(27, "05:00"), cofradias: COFRADIAS });
     expect(ruta).not.toBeNull();
     expect(ruta!.minutos).toBeGreaterThanOrEqual(0);
   });

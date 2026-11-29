@@ -1,7 +1,7 @@
 ﻿import type { Corte, CorteActivo, GraphEdge, GraphNode, LatLng } from "../types";
 import { distanceM, distanceToPolylineM } from "../geo";
 import { lugar } from "./lugares";
-import { minutesOfDay } from "../demo-clock";
+import { enSemanaDemo, minutesOfDay } from "../demo-clock";
 import { CARRERA_OFICIAL } from "./carrera-oficial";
 
 export { CARRERA_OFICIAL } from "./carrera-oficial";
@@ -205,8 +205,14 @@ export function horaEnVentana(when: Date, inicio: string, fin: string): boolean 
   return now >= start || now <= end;
 }
 
-/** Cortes fijos activos a una hora concreta. */
+/**
+ * Cortes fijos activos en un momento concreto.
+ *
+ * La franja horaria por sí sola no basta: sin el filtro de temporada la
+ * carrera oficial aparecía cortada los 365 días del año (06:30–03:00).
+ */
 export function getCortesFijos(when: Date): Corte[] {
+  if (!enSemanaDemo(when)) return [];
   return CORTES.filter((c) => horaEnVentana(when, c.inicio, c.fin));
 }
 

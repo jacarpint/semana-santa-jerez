@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { comprobarAccesoApi } from "@/lib/api/acceso";
 import { PosicionesSchema, validarRespuesta } from "@/lib/api/contracts";
 import { getCofradiasRuntime, getRuntimeInfo } from "@/lib/data/runtime";
-import { getEstadoEnVivo } from "@/lib/simulator";
+import { estaEnLaCalle, getEstadoEnVivo } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
 import { DEMO_DAYS, dayDate, dayIdOfDate, toHHMM } from "@/lib/demo-clock";
 import type { DayId } from "@/lib/types";
@@ -96,9 +96,7 @@ export async function GET(request: Request) {
     };
   });
 
-  const activas = cofradias.filter(
-    (c) => c.estado === "en-la-calle" || c.estado === "en-carrera" || c.estado === "volviendo",
-  );
+  const activas = cofradias.filter((c) => estaEnLaCalle(c.estado));
 
   const cuerpo = {
     source: "simulated",

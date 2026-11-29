@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { comprobarAccesoApi } from "@/lib/api/acceso";
 import {
+  getAliasesRuntime,
   getCofradiasByDayRuntime,
   getCofradiasRuntime,
   getRuntimeInfo,
@@ -8,6 +9,7 @@ import {
 import { resumirAgenda } from "@/lib/data/resumen";
 import { getDay } from "@/lib/demo-clock";
 import { getRecomendadosDelDia } from "@/lib/live/snapshot";
+import { getAjustes } from "@/lib/db/ajustes";
 import { SERVICIOS_2026 } from "@/lib/data/servicios-2026";
 import type { DayId } from "@/lib/types";
 
@@ -35,17 +37,20 @@ const DAYS = new Set<DayId>([
 ]);
 
 /**
- * ETag fuerte: la versión publicada y el día identifican por completo el
- * cuerpo (la fecha y los horarios dependen del día, no del reloj). Si no hay
- * versión se usa la fuente, para no confundir el dataset de demostración con
- * una publicación sin número.
+ * ETag fuerte: la versión publicada, el margen de cortes y el día identifican
+ * por completo el cuerpo (la fecha y los horarios dependen del día, no del
+ * reloj). Si no hay versión se usa la fuente, para no confundir el dataset de
+ * demostración con una publicación sin número.
  */
 function etagDe(
   info: { source: "published" | "demo"; version: number | null },
   day: DayId,
+  margenCorteMin: number,
 ): string {
   const marca = info.version === null ? info.source : `v${info.version}`;
-  return `"${marca}-${day}"`;
+  // El margen vive en la BD, no en la publicación: cambiarlo debe invalidar
+  // la caché aunque no haya una versión nueva de la temporada.
+  return `"${marca}-m${margenCorteMin}-${day}"`;
 }
 
 /**
@@ -76,8 +81,8 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   // Primero solo la versión: si el cliente ya tiene ese ETag no hace falta
   // cargar las 46 cofradías ni resumir la agenda para responder 304.
-  const info = await getRuntimeInfo();
-  const etag = etagDe(info, day);
+  const [info, { margenCorteMin }] = await Promise.all([getRuntimeInfo(), getAjustes()]);
+  const etag = etagDe(info, day, margenCorteMin);
   const cabeceras = {
     ETag: etag,
     "Cache-Control": CACHE_CONTROL,
@@ -104,6 +109,11 @@ export async function GET(request: Request): Promise<NextResponse> {
       fecha: getDay(day).fecha,
       source: info.source,
       version: info.version,
+      // El mismo margen que usan /api/closures y /api/rutas: el mapa no debe
+      // pedir /api/configuracion por separado ni quedarse con el valor de entorno.
+      margenCorteMin,
+      // Slugs antiguos → actuales, para resolver enlaces compartidos.
+      aliases: await getAliasesRuntime(),
       cofradias,
       puntos: getRecomendadosDelDia(day, semana),
       servicios: SERVICIOS_2026,

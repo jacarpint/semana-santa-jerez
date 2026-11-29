@@ -9,8 +9,8 @@
 import type { Cofradia, CorteActivo, LatLng } from "./types";
 import { GRAPH_EDGES, edgeMidpoint, getCortesFijos } from "./data/streets";
 import { distanceToPolylineM, distanceM } from "./geo";
-import { getEstadoEnVivo } from "./simulator";
-import { duracionCortejoMin } from "./horario";
+import { estaEnLaCalle, getEstadoEnVivo } from "./simulator";
+import { duracionCortejoMin, getVentana } from "./horario";
 import { toHHMM, addMinutes } from "./demo-clock";
 import { MARGEN_CORTE_MIN } from "./config/cortes";
 
@@ -36,15 +36,11 @@ function tramoCortejo(
 ): {
   puntos: LatLng[];
   calles: string[];
-  abiertoEnMin: number;
 } | null {
   const vivo = getEstadoEnVivo(cofradia, when);
   const aproximando =
     vivo.estado === "antes" && vivo.minutosParaSalida <= margenMin;
-  const enMarcha =
-    vivo.estado === "en-la-calle" ||
-    vivo.estado === "en-carrera" ||
-    vivo.estado === "volviendo";
+  const enMarcha = estaEnLaCalle(vivo.estado);
   if (!aproximando && !enMarcha) return null;
 
   const duracion = duracionCortejoMin(cofradia);
@@ -69,11 +65,7 @@ function tramoCortejo(
     new Set(base.map((hito) => hito.nombre.trim()).filter(Boolean)),
   );
 
-  return {
-    puntos,
-    calles,
-    abiertoEnMin: hasta - vivo.minuto,
-  };
+  return { puntos, calles };
 }
 
 /**
@@ -106,14 +98,26 @@ export function getCortesActivos(
           }`
         : cofradia.templo;
 
+    // El tramo ocupado incluye toda la longitud del cortejo. Se liberará
+    // cuando la cola haya pasado el extremo delantero: duración del cortejo
+    // más el margen de seguridad, no solo el margen.
+    const duracion = duracionCortejoMin(cofradia);
+    const reaperturaMin = duracion + margenMin;
+    const inicioCorte = new Date(
+      Math.max(
+        getVentana(cofradia).salida.getTime(),
+        when.getTime() - reaperturaMin * 60_000,
+      ),
+    );
+
     activos.push({
       id: `corte-${cofradia.id}`,
       calle: nombreCalles,
       edgeIds: bloqueadas.map((e) => e.id),
       geometria: tramo.puntos,
-      inicio: toHHMM(when),
+      inicio: toHHMM(inicioCorte),
       fin: cofradia.horario.recogida,
-      hasta: toHHMM(addMinutes(when, Math.max(0, Math.round(tramo.abiertoEnMin)))),
+      hasta: toHHMM(addMinutes(when, reaperturaMin)),
       motivo: `Paso de ${cofradia.nombreCorto}`,
       cofradiaIds: [cofradia.id],
       cofradiaNombre: cofradia.nombreCorto,

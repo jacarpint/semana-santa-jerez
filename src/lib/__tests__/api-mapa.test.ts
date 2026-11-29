@@ -19,15 +19,22 @@ describe("GET /api/mapa: ETag y caché", () => {
 
     expect(res.status).toBe(200);
     const etag = res.headers.get("etag");
-    expect(etag).toMatch(/-domingo-ramos"$/);
+    expect(etag).toMatch(/-m\d+-domingo-ramos"$/);
     expect(res.headers.get("cache-control")).toBe(CACHE_CONTROL);
     // Sin API_CORS_ORIGINS no se abre la API a otros orígenes: la política CORS
     // la aplica el proxy solo para orígenes autorizados explícitamente.
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
 
-    const datos = (await res.json()) as { day: string; cofradias: unknown[] };
+    const datos = (await res.json()) as {
+      day: string;
+      cofradias: unknown[];
+      margenCorteMin: number;
+    };
     expect(datos.day).toBe("domingo-ramos");
     expect(datos.cofradias.length).toBeGreaterThan(0);
+    // El mapa y las rutas comparten el margen que devuelve la base de datos.
+    expect(Number.isInteger(datos.margenCorteMin)).toBe(true);
+    expect(datos.margenCorteMin).toBeGreaterThanOrEqual(0);
   });
 
   it("con If-None-Match responde 304 sin generar el cuerpo", async () => {
