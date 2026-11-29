@@ -119,7 +119,7 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={openClockPanel}
-            className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Controles avanzados del reloj"
             title="Controles avanzados del reloj"
           >

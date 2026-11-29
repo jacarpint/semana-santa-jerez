@@ -21,7 +21,11 @@ const TONO_POR_ESTADO: Record<EstadoCofradia, TonoEstado> = {
   recogida: "finalizada",
 };
 
-const CORTO_POR_ESTADO: Record<EstadoCofradia, string> = {
+/**
+ * Etiqueta canónica de cada estado. Es la única fuente: chips, puntos y
+ * tarjetas deben mostrar exactamente este texto.
+ */
+export const ETIQUETA_ESTADO: Record<EstadoCofradia, string> = {
   antes: "Aún no ha salido",
   "en-la-calle": "En la calle",
   "en-carrera": "En carrera oficial",
@@ -29,12 +33,17 @@ const CORTO_POR_ESTADO: Record<EstadoCofradia, string> = {
   recogida: "Ya recogida",
 };
 
+/** Tono visual asociado a un estado. */
+export function tonoDeEstado(estado: EstadoCofradia): TonoEstado {
+  return TONO_POR_ESTADO[estado];
+}
+
 type CofradiaParaEstado = Pick<CofradiaResumen, "dia" | "horario" | "controles" | "templo">;
 
 export function getCofradiaStatus(cofradia: CofradiaParaEstado, when: Date): StatusCofradia {
   const vivo = getEstadoResumen(cofradia, when);
-  const tono = TONO_POR_ESTADO[vivo.estado];
-  const corto = CORTO_POR_ESTADO[vivo.estado];
+  const tono = tonoDeEstado(vivo.estado);
+  const corto = ETIQUETA_ESTADO[vivo.estado];
 
   let descripcion: string;
   switch (vivo.estado) {

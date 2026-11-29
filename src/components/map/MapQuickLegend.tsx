@@ -1,3 +1,5 @@
+import { COLOR_CORTE_FIJO, COLORES_RUTA } from "@/lib/map/palette";
+
 /**
  * Claves del mapa siempre visibles. La leyenda completa de capas sigue en
  * «Capas»/«Herramientas»; aquí solo están los cuatro símbolos que hay que
@@ -12,14 +14,26 @@ const CLAVES = [
   },
   {
     etiqueta: "Recorrido",
-    muestra: <span className="h-0.5 w-5 rounded-full bg-gradient-to-r from-plum-400 to-gold-300" />,
+    muestra: (
+      <span
+        className="h-0.5 w-5 rounded-full"
+        style={{
+          background: `linear-gradient(90deg, ${COLORES_RUTA[0]}, ${COLORES_RUTA[1]})`,
+        }}
+      />
+    ),
   },
   {
     etiqueta: "Corte",
     // Solo se muestra cuando la capa está activa: por defecto los cortes se
     // calculan para el planificador pero no se dibujan sobre el mapa.
     cuando: "cortes" as const,
-    muestra: <span className="h-0.5 w-5 rounded-full bg-red-500" />,
+    muestra: (
+      <span
+        className="h-0.5 w-5 rounded-full"
+        style={{ backgroundColor: COLOR_CORTE_FIJO }}
+      />
+    ),
   },
   {
     etiqueta: "Punto",
@@ -36,7 +50,7 @@ export function MapQuickLegend({
 }) {
   return (
     <div
-      className={`surface pointer-events-none flex max-w-[min(24rem,calc(100vw-1.5rem))] items-center gap-x-3 gap-y-1 overflow-x-auto rounded-full px-3 py-1.5 text-xs font-medium text-cream/90 shadow-lg shadow-black/40 backdrop-blur ${className}`}
+      className={`surface flex max-w-[min(24rem,calc(100vw-1.5rem))] touch-pan-x items-center gap-x-3 gap-y-1 overflow-x-auto rounded-full px-3 py-1.5 text-xs font-medium text-cream/90 shadow-lg shadow-black/40 backdrop-blur ${className}`}
       role="group"
       aria-label="Claves del mapa"
     >

@@ -8,6 +8,7 @@ import { estaEnLaCalle, getEstadoResumen, getProximoHito } from "@/lib/simulator
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
 import type { CofradiaAgenda } from "@/lib/types";
 import { Badge, Progress } from "@/components/ui";
+import { StatusPill } from "@/components/ui/StatusPill";
 
 /**
  * Panel "Ahora en la calle": el corazón de la portada. Usa el reloj de la app
@@ -49,7 +50,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
           <button
             type="button"
             onClick={() => advanceMinutes(30)}
-            className="focus-ring grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Avanzar 30 minutos en la simulación"
             title="Avanzar 30 minutos"
           >
@@ -58,7 +59,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
           <button
             type="button"
             onClick={() => setSimulated({})}
-            className="focus-ring grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/70 transition hover:border-gold-400/40 hover:text-cream"
             aria-label="Volver al modo simulación"
             title="Volver a la simulación"
           >
@@ -93,16 +94,10 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
                     >
                       {vivo.cofradia.nombreCorto}
                     </Link>
-                    <Badge
-                      tone={vivo.estado === "en-carrera" ? "wine" : "gold"}
+                    <StatusPill
+                      status={vivo.estado}
                       className="shrink-0 px-2 py-0.5 text-[0.6875rem]"
-                    >
-                      {vivo.estado === "en-carrera"
-                        ? "En carrera"
-                        : vivo.estado === "volviendo"
-                          ? "Volviendo"
-                          : "En la calle"}
-                    </Badge>
+                    />
                   </div>
                   <p className="mt-1 text-[0.8125rem] leading-snug text-cream/70">
                     {vivo.hitoSiguiente ? `Hacia ${vivo.hitoSiguiente}` : "Camino del templo"} ·{" "}

@@ -643,7 +643,7 @@ function MapaContenido() {
                     <button
                       type="button"
                       onClick={() => dispatch({ tipo: "cerrarHerramientas" })}
-                      className="focus-ring grid h-10 w-10 place-items-center rounded-full text-cream/90 hover:bg-white/5"
+                      className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 hover:bg-white/5"
                       aria-label="Cerrar herramientas"
                     >
                       <X className="h-4 w-4" aria-hidden />

@@ -28,6 +28,7 @@ import {
 } from "@/components/admin/AdminUI";
 import BaseMap, { ESTILOS_MAPA } from "@/components/map/BaseMap";
 import { saveCofradiaAction } from "@/app/admin/actions";
+import { COLOR_CARRERA, COLOR_CREMA } from "@/lib/map/palette";
 import type { Cofradia, HitoRecorrido } from "@/lib/types";
 
 const IDS = {
@@ -125,7 +126,7 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
         type: "line",
         source: IDS.ruta,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#f0d27a", "line-width": 4 },
+        paint: { "line-color": COLOR_CARRERA, "line-width": 4 },
       });
     }
     if (!map.getLayer("admin-puntos")) {
@@ -135,7 +136,7 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
         source: IDS.puntos,
         paint: {
           "circle-radius": 5,
-          "circle-color": "#f5efe2",
+          "circle-color": COLOR_CREMA,
           "circle-stroke-width": 1.5,
           "circle-stroke-color": "#06040c",
         },
@@ -149,7 +150,7 @@ export function RouteEditor({ cofradia }: { cofradia: Cofradia }) {
         filter: ["==", ["get", "index"], -1] as FilterSpecification,
         paint: {
           "circle-radius": 10,
-          "circle-color": "#f0d27a",
+          "circle-color": COLOR_CARRERA,
           "circle-opacity": 0.35,
         },
       });

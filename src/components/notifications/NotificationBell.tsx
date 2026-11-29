@@ -96,7 +96,7 @@ export function NotificationBell() {
             ? `Mis avisos: ${noLeidas.length} sin leer`
             : "Mis avisos"
         }
-        className="focus-ring relative grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/90 transition hover:border-gold-400/30 hover:text-cream"
+        className="focus-ring relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-cream/90 transition hover:border-gold-400/30 hover:text-cream"
       >
         {noLeidas.length > 0 ? (
           <BellRing className="h-4 w-4" aria-hidden />

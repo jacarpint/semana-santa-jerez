@@ -73,7 +73,7 @@ export function CofradiaLegend({
             <button
               type="button"
               onClick={() => setAbierta(false)}
-              className="focus-ring grid h-10 w-10 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
+              className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
               aria-label="Cerrar la leyenda"
             >
               <X className="h-4 w-4" aria-hidden />

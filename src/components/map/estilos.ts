@@ -11,6 +11,7 @@
  */
 
 import type { StyleSpecification } from "maplibre-gl";
+import { COLOR_FONDO_MAPA } from "@/lib/map/palette";
 import { ESTILO_NOCHE_COFRADE } from "./estilo-noche";
 
 export interface EstiloMapa {
@@ -36,7 +37,7 @@ const ESTILO_FONDO: StyleSpecification = {
     {
       id: "fondo-noche",
       type: "background",
-      paint: { "background-color": "#0a0612" },
+      paint: { "background-color": COLOR_FONDO_MAPA },
     },
   ],
 };

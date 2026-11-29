@@ -32,6 +32,7 @@ import {
 } from "@/lib/live/geojson-ruta";
 import { ESTILOS_MAPA } from "@/components/map/estilos";
 import BaseMap from "@/components/map/BaseMap";
+import { COLOR_CARRERA, COLOR_CREMA } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
 
 const CENTRO_JEREZ: [number, number] = [-6.1385, 36.6845];
@@ -152,7 +153,7 @@ export default function RouteMap({
           "match",
           ["get", "tipo"],
           "plaza",
-          "#f0d27a",
+          COLOR_CARRERA,
           "templo",
           "#a56ad6",
           "mirador",
@@ -161,7 +162,7 @@ export default function RouteMap({
           "#fb923c",
           "servicio",
           "#94a3b8",
-          "#f5efe2",
+          COLOR_CREMA,
         ],
         "circle-stroke-width": 1.5,
         "circle-stroke-color": "#06040c",
@@ -181,7 +182,7 @@ export default function RouteMap({
       type: "line",
       source: IDS.ruta,
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#f0d27a", "line-width": 4.5, "line-opacity": 0.98 },
+      paint: { "line-color": COLOR_CARRERA, "line-width": 4.5, "line-opacity": 0.98 },
     });
 
     circulo({
@@ -190,7 +191,7 @@ export default function RouteMap({
       source: IDS.extremos,
       paint: {
         "circle-radius": 7,
-        "circle-color": ["match", ["get", "rol"], "origen", "#86efac", "#f0d27a"],
+        "circle-color": ["match", ["get", "rol"], "origen", "#86efac", COLOR_CARRERA],
         "circle-stroke-width": 2.5,
         "circle-stroke-color": "#06040c",
       },
@@ -201,7 +202,7 @@ export default function RouteMap({
       source: IDS.extremos,
       paint: {
         "circle-radius": 15,
-        "circle-color": ["match", ["get", "rol"], "origen", "#86efac", "#f0d27a"],
+        "circle-color": ["match", ["get", "rol"], "origen", "#86efac", COLOR_CARRERA],
         "circle-opacity": 0.14,
       },
     });

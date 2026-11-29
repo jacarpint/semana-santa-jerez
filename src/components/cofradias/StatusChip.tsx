@@ -1,7 +1,10 @@
-import { cn } from "@/lib/cn";
-import { TONO_STYLES, type StatusCofradia } from "@/lib/status";
+import { StatusPill } from "@/components/ui/StatusPill";
+import type { StatusCofradia } from "@/lib/status";
 
-/** Chip del estado en vivo de una cofradía (presentacional). */
+/**
+ * Chip del estado en vivo de una cofradía. Se mantiene como alias de
+ * `StatusPill` para no romper las fichas y tarjetas existentes.
+ */
 export function StatusChip({
   status,
   conPunto = true,
@@ -11,14 +14,5 @@ export function StatusChip({
   conPunto?: boolean;
   className?: string;
 }) {
-  const tono = TONO_STYLES[status.tono];
-  return (
-    <span className={cn("chip", tono.chip, className)} title={status.descripcion}>
-      {conPunto && (
-        <span className={cn("h-1.5 w-1.5 rounded-full", tono.dot)} aria-hidden />
-      )}
-      {status.corto}
-      <span className="sr-only">: {status.descripcion}</span>
-    </span>
-  );
+  return <StatusPill status={status} conPunto={conPunto} className={className} />;
 }

@@ -106,14 +106,14 @@ export function CofradiasExplorer({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar por nombre, templo o paso…"
-                className="field pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                className="field pl-9 pr-12 [&::-webkit-search-cancel-button]:hidden"
                 autoComplete="off"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/70 transition hover:text-cream"
+                  className="focus-ring absolute right-0 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full text-cream/70 transition hover:text-cream"
                   aria-label="Borrar la búsqueda"
                 >
                   <X className="h-4 w-4" aria-hidden />

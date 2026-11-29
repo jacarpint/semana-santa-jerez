@@ -15,6 +15,7 @@
  */
 
 import type { StyleSpecification } from "maplibre-gl";
+import { COLOR_FONDO_MAPA } from "@/lib/map/palette";
 
 /** Fuente vectorial pública de OpenFreeMap (planet, esquema OpenMapTiles). */
 const FUENTE_OFM = "https://tiles.openfreemap.org/planet";
@@ -36,7 +37,7 @@ export const ESTILO_NOCHE_COFRADE: StyleSpecification = {
     {
       id: "fondo-noche",
       type: "background",
-      paint: { "background-color": "#0b0714" },
+      paint: { "background-color": COLOR_FONDO_MAPA },
     },
     {
       id: "agua",

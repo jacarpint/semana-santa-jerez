@@ -10,7 +10,7 @@
 
 import coloresPorSlug from "./ruta-colores.json";
 
-const COLORES_RUTA = [
+export const COLORES_RUTA = [
   "#ff5d8f",
   "#5ad1ff",
   "#ffd166",
@@ -38,7 +38,13 @@ export function colorRutaMapa(cofradia: { id: string }): string {
   return COLORES_RUTA[hash % COLORES_RUTA.length];
 }
 
-/** Colores fijos de la simbología del mapa. */
-export const COLOR_CARRERA = "#f0d27a";
+/**
+ * Colores fijos de la simbología del mapa. Los dos primeros espejan los
+ * tokens de `@theme` (`gold-400` y `cream`) porque MapLibre no admite
+ * `var(--…)` en sus expresiones de pintura.
+ */
+export const COLOR_CARRERA = "#e7c274";
+export const COLOR_CREMA = "#faf5ec";
+export const COLOR_FONDO_MAPA = "#08060d";
 export const COLOR_CORTE_FIJO = "#ff3b30";
 export const COLOR_CORTE_DINAMICO = "#ff9f1c";

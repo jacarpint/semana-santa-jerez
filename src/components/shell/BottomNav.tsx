@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChurchIcon, HouseIcon, RadioIcon, StarIcon } from "./nav-icons";
 import { BottomMoreMenu } from "./MoreMenu";
 import { cn } from "@/lib/cn";
-
-const ITEMS = [
-  { href: "/", label: "Inicio", icon: HouseIcon },
-  { href: "/mapa", label: "En vivo", icon: RadioIcon },
-  { href: "/cofradias", label: "Hermandades", icon: ChurchIcon },
-  { href: "/plan", label: "Mi plan", icon: StarIcon },
-];
+import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /**
  * Navegación inferior: solo en móvil. En escritorio la cabecera ya ofrece los
@@ -26,8 +19,8 @@ export function BottomNav() {
       aria-label="Navegación inferior"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2">
-        {ITEMS.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+        {NAV_PRINCIPAL.map((item) => {
+          const active = esDestinoActivo(item.href, pathname);
           const Icon = item.icon;
           return (
             <Link

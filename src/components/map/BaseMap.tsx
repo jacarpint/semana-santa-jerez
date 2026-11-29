@@ -96,7 +96,7 @@ async function prepararWorker(): Promise<void> {
  */
 const MAP_UI_CSS = `
 .maplibregl-map { font-family: var(--font-sans, system-ui, sans-serif); }
-.maplibregl-canvas:focus-visible { outline: 2px solid #f0d27a; outline-offset: -2px; }
+.maplibregl-canvas:focus-visible { outline: 2px solid var(--color-gold-400); outline-offset: -2px; }
 .maplibregl-ctrl-attrib {
   background: rgba(6, 4, 12, 0.72) !important;
   border-radius: 9999px;
@@ -117,7 +117,7 @@ const MAP_UI_CSS = `
 .maplibregl-ctrl-group button span { filter: invert(1) opacity(0.8); }
 .maplibregl-popup-content {
   background: rgba(10, 6, 18, 0.97) !important;
-  color: #f5efe2;
+  color: var(--color-cream);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 12px 14px;
@@ -138,7 +138,7 @@ const MAP_UI_CSS = `
   padding: 0 7px;
   border-radius: 0 16px 0 0;
 }
-.maplibregl-popup-close-button:hover { background: rgba(255, 255, 255, 0.06) !important; color: #f5efe2 !important; }
+.maplibregl-popup-close-button:hover { background: rgba(255, 255, 255, 0.06) !important; color: var(--color-cream) !important; }
 .carrera-popup { max-width: 260px; }
 .carrera-popup__eyebrow {
   margin: 0 0 3px;
@@ -146,7 +146,7 @@ const MAP_UI_CSS = `
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #f0d27a;
+  color: var(--color-gold-400);
 }
 .carrera-popup__title {
   margin: 0;
@@ -154,7 +154,7 @@ const MAP_UI_CSS = `
   font-size: 17px;
   font-weight: 600;
   line-height: 1.15;
-  color: #f5efe2;
+  color: var(--color-cream);
 }
 .carrera-popup__text {
   margin: 6px 0 0;
@@ -178,7 +178,7 @@ const MAP_UI_CSS = `
   font-size: 10px;
   color: rgba(245, 239, 226, 0.7);
 }
-.carrera-popup__strong { color: #f5efe2; font-weight: 600; }
+.carrera-popup__strong { color: var(--color-cream); font-weight: 600; }
 
 /* Etiqueta de cada cortejo: pastilla de cristal + escudo en la cruz de guía. */
 .maplibregl-marker.cortejo-marker {
@@ -207,8 +207,8 @@ const MAP_UI_CSS = `
   height: 6px;
   margin-top: 3px;
   border-radius: 50%;
-  background: var(--cortejo-acento, #f0d27a);
-  box-shadow: 0 0 0 3px rgba(6, 4, 12, 0.6), 0 0 12px var(--cortejo-acento, #f0d27a);
+  background: var(--cortejo-acento, var(--color-gold-400));
+  box-shadow: 0 0 0 3px rgba(6, 4, 12, 0.6), 0 0 12px var(--cortejo-acento, var(--color-gold-400));
 }
 .cortejo-marker__pastilla {
   display: inline-flex;
@@ -222,7 +222,7 @@ const MAP_UI_CSS = `
   backdrop-filter: blur(10px) saturate(1.25);
   -webkit-backdrop-filter: blur(10px) saturate(1.25);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  color: #f5efe2;
+  color: var(--color-cream);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.25;
@@ -237,7 +237,7 @@ const MAP_UI_CSS = `
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid var(--cortejo-acento, #f0d27a);
+  border: 1.5px solid var(--cortejo-acento, var(--color-gold-400));
   background: var(--cortejo-fondo, rgba(122, 42, 42, 0.4));
   font-size: 13px;
   line-height: 1;
@@ -259,7 +259,7 @@ const MAP_UI_CSS = `
   box-shadow: 0 0 0 1px rgba(240, 210, 122, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   transform: translateY(-1px) scale(1.04);
 }
-.maplibregl-marker.cortejo-marker:focus-visible { outline: 2px solid #f0d27a; outline-offset: 3px; border-radius: 9999px; }
+.maplibregl-marker.cortejo-marker:focus-visible { outline: 2px solid var(--color-gold-400); outline-offset: 3px; border-radius: 9999px; }
 @media (prefers-reduced-motion: reduce) {
   .maplibregl-marker.cortejo-marker,
   .cortejo-marker__pastilla { transition: none; }

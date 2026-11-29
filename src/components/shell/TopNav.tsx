@@ -7,13 +7,7 @@ import { cn } from "@/lib/cn";
 import { ClockBarChip } from "./ClockBar";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { TopMoreMenu } from "./MoreMenu";
-
-export const NAV_ITEMS = [
-  { href: "/", label: "Inicio", icon: "home" },
-  { href: "/mapa", label: "En vivo", icon: "radio" },
-  { href: "/cofradias", label: "Hermandades", icon: "church" },
-  { href: "/plan", label: "Mi plan", icon: "star" },
-] as const;
+import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /** Marca propia: cirio encendido, sin dependencias ni emoji. */
 function CandleMark({ className }: { className?: string }) {
@@ -44,7 +38,7 @@ export function TopNav() {
           aria-label="Carrera Oficial Semana Santa · Jerez"
           className="focus-ring group flex shrink-0 items-center gap-3 rounded-xl"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-gold-400/25 bg-gradient-to-b from-plum-500/70 to-night-800 text-gold-200 shadow-[0_10px_30px_-16px_rgba(231,194,116,0.85)] transition group-hover:border-gold-400/50">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-gold-400/25 bg-gradient-to-b from-plum-500/70 to-night-800 text-gold-200 shadow-[0_10px_30px_-16px_rgba(231,194,116,0.85)] transition group-hover:border-gold-400/50">
             <CandleMark className="h-5 w-5" />
           </span>
           <span className="hidden flex-col leading-none md:flex">
@@ -58,8 +52,8 @@ export function TopNav() {
         </Link>
 
         <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Principal">
-          {NAV_ITEMS.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          {NAV_PRINCIPAL.map((item) => {
+            const active = esDestinoActivo(item.href, pathname);
             return (
               <Link
                 key={item.href}

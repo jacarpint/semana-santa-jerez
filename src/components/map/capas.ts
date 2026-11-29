@@ -8,7 +8,12 @@ import {
   type LineLayerSpecification,
   type Map as MapLibreMap,
 } from "maplibre-gl";
-import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
+import {
+  COLOR_CARRERA,
+  COLOR_CORTE_DINAMICO,
+  COLOR_CORTE_FIJO,
+  COLOR_CREMA,
+} from "@/lib/map/palette";
 import type {
   FeatureCollectionLineas,
   FeatureCollectionPoligonos,
@@ -142,7 +147,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
       "circle-radius": 5,
       "circle-color": "#46206b",
       "circle-stroke-width": 2,
-      "circle-stroke-color": "#f5efe2",
+      "circle-stroke-color": COLOR_CREMA,
       "circle-opacity": 0.95,
     },
   });
@@ -176,7 +181,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
     type: "circle",
     source: IDS.extremos,
     filter: ["==", ["get", "rol"], "cabeza"],
-    paint: { "circle-radius": 14, "circle-color": "#f0d27a", "circle-opacity": 0.18 },
+    paint: { "circle-radius": 14, "circle-color": COLOR_CARRERA, "circle-opacity": 0.18 },
   });
   capaCirculo({
     id: "cabeza-circulo",
@@ -191,7 +196,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
         6.5,
         4,
       ],
-      "circle-color": ["match", ["get", "rol"], "cabeza", "#f0d27a", "cola", "#f5efe2"],
+      "circle-color": ["match", ["get", "rol"], "cabeza", COLOR_CARRERA, "cola", COLOR_CREMA],
       "circle-stroke-width": 2,
       "circle-stroke-color": "#06040c",
       "circle-opacity": 0.98,
@@ -228,7 +233,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
       paint: {
         "fill-extrusion-height": ["coalesce", ["get", "altura"], 1.8],
         "fill-extrusion-base": ["coalesce", ["get", "base"], 0],
-        "fill-extrusion-color": ["coalesce", ["get", "color"], "#f0d27a"],
+        "fill-extrusion-color": ["coalesce", ["get", "color"], COLOR_CARRERA],
         "fill-extrusion-opacity": 0.98,
         "fill-extrusion-vertical-gradient": true,
       },
@@ -241,7 +246,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
     source: IDS.puntos,
     paint: {
       "circle-radius": 14,
-      "circle-color": "#f0d27a",
+      "circle-color": COLOR_CARRERA,
       "circle-opacity": 0.1,
       "circle-blur": 0.6,
     },
@@ -256,7 +261,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
         "match",
         ["get", "tipo"],
         "plaza",
-        "#f0d27a",
+        COLOR_CARRERA,
         "templo",
         "#a56ad6",
         "mirador",
@@ -265,7 +270,7 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
         "#fb923c",
         "servicio",
         "#94a3b8",
-        "#f5efe2",
+        COLOR_CREMA,
       ],
       "circle-stroke-width": 1.5,
       "circle-stroke-color": "#06040c",
