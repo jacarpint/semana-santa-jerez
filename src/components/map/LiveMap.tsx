@@ -14,14 +14,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import {
   type CircleLayerSpecification,
   type GeoJSONSource,
   type LineLayerSpecification,
   type Map as MapLibreMap,
-  type MapGeoJSONFeature,
-  type MapMouseEvent,
   Popup,
 } from "maplibre-gl";
 import type { Cofradia, CofradiaEnVivo, LatLng, Punto, PuntoRecomendado } from "@/lib/types";
@@ -43,7 +40,7 @@ import { useSimClock } from "@/lib/sim-clock";
 import { useSaveMode } from "@/lib/save-mode";
 import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
-import { MapPopupContent, type ContenidoPopup } from "./MapPopupContent";
+import { adjuntarInteracciones, htmlDe } from "./interacciones";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "./useModelos3D";
@@ -115,20 +112,6 @@ function duracionCamara(ms: number): number {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
 }
 
-function propsDe(feature: MapGeoJSONFeature): Record<string, unknown> {
-  return (feature.properties ?? {}) as Record<string, unknown>;
-}
-
-function texto(props: Record<string, unknown>, clave: string): string {
-  const valor = props[clave];
-  return typeof valor === "string" ? valor : "";
-}
-
-/** MapLibre necesita HTML: lo renderiza React, sin escapar a mano. */
-function htmlDe(contenido: ContenidoPopup): string {
-  return renderToStaticMarkup(<MapPopupContent contenido={contenido} />);
-}
-
 export interface LiveMapProps {
   cofradias: Cofradia[];
   vivos: CofradiaEnVivo[];
@@ -188,10 +171,12 @@ export default function LiveMap({
   const [mapa, setMapa] = useState<MapLibreMap | null>(null);
   const estiloListoRef = useRef(false);
   const popupRef = useRef<Popup | null>(null);
-  // El popup se crea fuera de un efecto (al montar MapLibre), así que su
-  // limpieza también debe ser explícita al desmontar el componente.
+  const limpiarInteraccionesRef = useRef<(() => void) | null>(null);
+  // El popup y los listeners se crean fuera de un efecto (al montar MapLibre),
+  // así que su limpieza también debe ser explícita al desmontar.
   useEffect(
     () => () => {
+      limpiarInteraccionesRef.current?.();
       popupRef.current?.remove();
       popupRef.current = null;
     },
@@ -798,112 +783,26 @@ export default function LiveMap({
     [sincronizarEstaticos, sincronizarCortejo],
   );
 
-  /* ------------------------------------------------------------------ */
-  /* Interacción                                                        */
-  /* ------------------------------------------------------------------ */
-
-  const adjuntarInteracciones = useCallback((map: MapLibreMap) => {
-    const popup = new Popup({ closeButton: true, closeOnClick: true, maxWidth: "290px", offset: 14 });
+  const alMapaListo = useCallback((map: MapLibreMap) => {
+    mapaRef.current = map;
+    setMapa(map);
+    const popup = new Popup({
+      closeButton: true,
+      closeOnClick: true,
+      maxWidth: "290px",
+      offset: 14,
+    });
     popupRef.current = popup;
-
-    const alHacerClic = (event: MapMouseEvent) => {
-      const punto = event.point;
-      const capasAhora = datosRef.current.capas;
-
-      const buscar = (capa: string): MapGeoJSONFeature[] => {
-        if (!map.getLayer(capa)) return [];
-        return map.queryRenderedFeatures(punto, { layers: [capa] });
-      };
-
-      // 1. La cabeza del cortejo es la acción principal: va antes que los
-      //    popups y antes que la línea de recorrido (que es muy ancha).
-      if (capasAhora.cortejo) {
-        const cabeza = buscar("cabeza-circulo")[0];
-        // `cabeza-circulo` dibuja también la cola (punto blanco). Solo la cruz
-        // de guía selecciona: tocar la cola debe poder abrir lo que haya debajo.
-        if (cabeza && texto(propsDe(cabeza), "rol") === "cabeza") {
-          onSeleccionarRef.current(texto(propsDe(cabeza), "id") || null);
-          return;
-        }
-      }
-
-      // 2. Si varias rutas se solapan en la carrera oficial, gana la de un
-      //    cortejo que esté ahora en la calle, no la primera del render.
-      if (capasAhora.recorridos) {
-        const lineas = buscar("recorridos-hit");
-        const idsEnCalle = new Set(vivosRef.current.map((vivo) => vivo.cofradia.id));
-        const linea =
-          lineas.find((entrada) => idsEnCalle.has(texto(propsDe(entrada), "id"))) ?? lineas[0];
-        if (linea) {
-          onSeleccionarRef.current(texto(propsDe(linea), "id") || null);
-          return;
-        }
-      }
-
-      if (capasAhora.puntos) {
-        const puntoRecomendado = buscar("puntos-circulo")[0];
-        if (puntoRecomendado) {
-          popup
-            .setLngLat(event.lngLat)
-            .setHTML(htmlDe({ tipo: "punto", props: propsDe(puntoRecomendado) }))
-            .addTo(map);
-          return;
-        }
-      }
-
-      if (capasAhora.servicios) {
-        const servicio = buscar("servicios-circulo")[0];
-        if (servicio) {
-          popup
-            .setLngLat(event.lngLat)
-            .setHTML(htmlDe({ tipo: "basico", props: propsDe(servicio) }))
-            .addTo(map);
-          return;
-        }
-      }
-
-      if (capasAhora.cortes) {
-        const corte = buscar("cortes-hit")[0];
-        if (corte) {
-          popup
-            .setLngLat(event.lngLat)
-            .setHTML(htmlDe({ tipo: "corte", props: propsDe(corte) }))
-            .addTo(map);
-          return;
-        }
-      }
-
-      onSeleccionarRef.current(null);
-    };
-
-    const alMoverRaton = (event: MapMouseEvent) => {
-      const capasAhora = datosRef.current.capas;
-      const candidatas: string[] = [];
-      if (capasAhora.puntos) candidatas.push("puntos-circulo");
-      if (capasAhora.servicios) candidatas.push("servicios-circulo");
-      if (capasAhora.cortes) candidatas.push("cortes-hit");
-      if (capasAhora.recorridos) candidatas.push("recorridos-hit");
-      if (capasAhora.cortejo) candidatas.push("cabeza-circulo");
-      const disponibles = candidatas.filter((capa) => map.getLayer(capa));
-      if (disponibles.length === 0) return;
-      const features = map.queryRenderedFeatures(event.point, { layers: disponibles });
-      map.getCanvas().style.cursor = features.length > 0 ? "pointer" : "";
-    };
-
-    map.on("click", alHacerClic);
-    map.on("mousemove", alMoverRaton);
-    map.on("dragstart", () => onInteraccionRef.current?.());
+    limpiarInteraccionesRef.current = adjuntarInteracciones({
+      map,
+      popup,
+      leerCapas: () => datosRef.current.capas,
+      leerVivos: () => vivosRef.current,
+      onSeleccionar: (id) => onSeleccionarRef.current(id),
+      onInteraccion: () => onInteraccionRef.current?.(),
+    });
+    setVersionMapa((valor) => valor + 1);
   }, []);
-
-  const alMapaListo = useCallback(
-    (map: MapLibreMap) => {
-      mapaRef.current = map;
-      setMapa(map);
-      adjuntarInteracciones(map);
-      setVersionMapa((valor) => valor + 1);
-    },
-    [adjuntarInteracciones],
-  );
 
   const alEstiloListo = useCallback(
     (map: MapLibreMap) => {
