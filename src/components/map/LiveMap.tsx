@@ -19,7 +19,6 @@ import {
   type CircleLayerSpecification,
   type GeoJSONSource,
   type LineLayerSpecification,
-  LngLatBounds,
   type Map as MapLibreMap,
   type MapGeoJSONFeature,
   type MapMouseEvent,
@@ -27,8 +26,19 @@ import {
 } from "maplibre-gl";
 import type { Cofradia, CofradiaEnVivo, LatLng, Punto, PuntoRecomendado } from "@/lib/types";
 import type { CorteActivo } from "@/lib/data/streets";
-import { getEdge, getNode } from "@/lib/data/streets";
 import { distanceM } from "@/lib/geo";
+import {
+  CENTRO_JEREZ,
+  ZOOM_INICIAL,
+  alternarInclinacion,
+  aplicarZoom,
+  centrarEnCorte,
+  centrarEnJerez,
+  encuadrarSeleccion,
+  girar,
+  orientarAlNorte,
+  paddingCamara,
+} from "@/lib/map-view/camara";
 import { useSimClock } from "@/lib/sim-clock";
 import { useSaveMode } from "@/lib/save-mode";
 import { COLOR_CORTE_DINAMICO, COLOR_CORTE_FIJO } from "@/lib/map/palette";
@@ -52,9 +62,6 @@ import {
   type FeatureCollectionPoligonos,
   type FeatureCollectionPuntos,
 } from "@/lib/live/geojson";
-
-const CENTRO_JEREZ: [number, number] = [-6.1385, 36.6845];
-const ZOOM_INICIAL = 15.7;
 
 export interface LiveMapHandle {
   centrarEnJerez: () => void;
@@ -101,17 +108,6 @@ const CORTEJO_3D_LAYER = "cortejo-3d";
 const vaciaLineas: FeatureCollectionLineas = { type: "FeatureCollection", features: [] };
 const vaciaPuntos: FeatureCollectionPuntos = { type: "FeatureCollection", features: [] };
 const vaciaPoligonos: FeatureCollectionPoligonos = { type: "FeatureCollection", features: [] };
-
-/** Padding de cámara para que el cortejo no quede bajo el panel lateral. */
-function paddingCamara(panelAbierto: boolean, ancho: number, alto: number) {
-  const movil = ancho < 1024;
-  if (!movil) return { top: 120, bottom: 80, left: 520, right: 60 };
-  // En móvil, con la hoja abierta el mapa útil es la franja entre el header y el panel.
-  if (panelAbierto) {
-    return { top: 70, bottom: Math.round(alto * 0.58) + 70, left: 20, right: 20 };
-  }
-  return { top: 130, bottom: 300, left: 24, right: 24 };
-}
 
 /** Quien pide movimiento reducido no quiere transiciones de cámara. */
 function duracionCamara(ms: number): number {
@@ -1036,58 +1032,37 @@ export default function LiveMap({
 
   useEffect(() => {
     if (!apiRef) return;
+    const padding = paddingCamara(panelAbierto, viewport.ancho, viewport.alto);
     apiRef.current = {
       centrarEnJerez() {
-        mapaRef.current?.easeTo({
-          center: CENTRO_JEREZ,
-          zoom: 15.2,
-          duration: 700,
-          padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto),
-        });
+        const map = mapaRef.current;
+        if (map) centrarEnJerez(map, padding);
       },
       zoom(delta: number) {
         const map = mapaRef.current;
-        if (!map) return;
-        map.easeTo({ zoom: Math.max(14, Math.min(21, map.getZoom() + delta)), duration: 280 });
+        if (map) aplicarZoom(map, delta);
       },
       girar(grados: number) {
         const map = mapaRef.current;
-        if (!map) return;
-        map.easeTo({ bearing: map.getBearing() + grados, duration: 260 });
+        if (map) girar(map, grados);
       },
       orientarAlNorte() {
-        mapaRef.current?.easeTo({ bearing: 0, duration: 320 });
+        const map = mapaRef.current;
+        if (map) orientarAlNorte(map);
       },
       alternarInclinacion() {
         const map = mapaRef.current;
-        if (!map) return;
-        map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 55, duration: 420 });
+        if (map) alternarInclinacion(map);
       },
       encuadrarSeleccion() {
         const map = mapaRef.current;
-        if (!map || !seleccionada || seleccionada.recorrido.hitos.length < 2) return;
-        const bounds = new LngLatBounds();
-        for (const hito of seleccionada.recorrido.hitos) bounds.extend([hito.lon, hito.lat]);
-        map.fitBounds(bounds, { padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto), duration: 900, maxZoom: 16.4 });
+        if (map && seleccionada) {
+          encuadrarSeleccion(map, seleccionada.recorrido.hitos, padding);
+        }
       },
       centrarEnCorte(corte: CorteActivo) {
         const map = mapaRef.current;
-        if (!map) return;
-        const coordenadas: [number, number][] = [];
-        for (const edgeId of corte.edgeIds) {
-          try {
-            const edge = getEdge(edgeId);
-            const a = getNode(edge.from);
-            const b = getNode(edge.to);
-            coordenadas.push([a.lon, a.lat], [b.lon, b.lat]);
-          } catch {
-            // Arista desconocida: se ignora.
-          }
-        }
-        if (coordenadas.length === 0) return;
-        const lon = coordenadas.reduce((acc, c) => acc + c[0], 0) / coordenadas.length;
-        const lat = coordenadas.reduce((acc, c) => acc + c[1], 0) / coordenadas.length;
-        map.easeTo({ center: [lon, lat], zoom: 16.4, duration: 800, padding: paddingCamara(panelAbierto, viewport.ancho, viewport.alto) });
+        if (map) centrarEnCorte(map, corte, padding);
       },
     };
     return () => {
