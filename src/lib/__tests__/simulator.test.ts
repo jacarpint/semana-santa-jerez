@@ -93,6 +93,14 @@ describe("simulador de posiciones", () => {
     expect(vivo.hitoActual).toBeTruthy();
   });
 
+  it("sigue en carrera hasta que pasa el último paso, no solo la cruz de guía", () => {
+    const cofradia = getCofradia("la-borriquita")!;
+    // La cruz de guía sale de la Catedral a las 19:45, pero el cortejo tarda
+    // 48 minutos en pasar por completo.
+    expect(getEstadoEnVivo(cofradia, fechaDe("la-borriquita", "19:50")).estado).toBe("en-carrera");
+    expect(getEstadoEnVivo(cofradia, fechaDe("la-borriquita", "20:40")).estado).toBe("volviendo");
+  });
+
   it("al recogerse deja de estar en la calle", () => {
     const vivo = getEstadoEnVivo(getCofradia("la-borriquita")!, fechaDe("la-borriquita", "23:30"));
     expect(vivo.estado).toBe("recogida");

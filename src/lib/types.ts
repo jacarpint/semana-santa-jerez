@@ -176,6 +176,8 @@ export interface CofradiaResumen {
   horario: Horario;
   /** Solo los campos que necesita el cálculo de estado en vivo. */
   controles: { nombre: string; minutoCabeza: number }[];
+  /** Mismo denominador de progreso que `posicionEnMinuto`. */
+  duracionRecorridoMin: number;
   emblema: string;
 }
 
@@ -190,6 +192,8 @@ export interface CofradiaAgenda {
   emblema: string;
   horario: Horario;
   controles: { nombre: string; minutoCabeza: number }[];
+  /** Duración del itinerario: evita dos denominadores de progreso distintos. */
+  duracionRecorridoMin: number;
 }
 
 export type EstadoCofradia =

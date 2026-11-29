@@ -231,6 +231,7 @@ export const CofradiaResumenSchema = z
     pasosNombres: z.array(z.string()).max(10),
     horario: HorarioSchema,
     controles: z.array(ControlResumenSchema).max(20),
+    duracionRecorridoMin: z.number().int().positive(),
     emblema: z.string(),
   })
   .passthrough() satisfies z.ZodType<CofradiaResumen>;
@@ -441,6 +442,7 @@ export const CofradiaAgendaSchema = z
     emblema: z.string(),
     horario: HorarioSchema,
     controles: z.array(ControlResumenSchema).max(20),
+    duracionRecorridoMin: z.number().int().positive(),
   })
   .passthrough() satisfies z.ZodType<CofradiaAgenda>;
 
@@ -450,6 +452,8 @@ export const MapaSchema = z.object({
   fecha: z.iso.date(),
   source: z.enum(["demo", "published"]),
   version: z.number().int().nullable(),
+  /** Opcional por compatibilidad con respuestas guardadas antes de este campo. */
+  margenCorteMin: z.number().int().nonnegative().optional(),
   /**
    * En la madrugada se incluyen también las cofradías del Jueves que siguen en
    * la calle, así que no se puede exigir que todas compartan `day`.

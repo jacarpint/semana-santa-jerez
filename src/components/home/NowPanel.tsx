@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, FastForward, Radio, RotateCcw } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
-import { getEstadoResumen, getProximoHito } from "@/lib/simulator";
+import { estaEnLaCalle, getEstadoResumen, getProximoHito } from "@/lib/simulator";
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
 import type { CofradiaAgenda } from "@/lib/types";
 import { Badge, Progress } from "@/components/ui";
@@ -20,12 +20,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
   const { activas, proximo, delDia } = useMemo(() => {
     const vivas = cofradias
       .map((cofradia) => ({ cofradia, ...getEstadoResumen(cofradia, now) }))
-      .filter(
-        (vivo) =>
-          vivo.estado === "en-la-calle" ||
-          vivo.estado === "en-carrera" ||
-          vivo.estado === "volviendo",
-      );
+      .filter((vivo) => estaEnLaCalle(vivo.estado));
     const proximoHito = getProximoHito(cofradias, now);
     const dia = new Set(cofradias.filter((cofradia) => cofradia.dia === day).map((c) => c.id));
     return { activas: vivas, proximo: proximoHito, delDia: dia };
@@ -76,7 +71,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
           {activas.slice(0, 3).map((vivo) => (
             <li
               key={vivo.cofradia.id}
-              className="surface p-4 transition hover:border-gold-400/25"
+              className="surface relative p-4 transition hover:border-gold-400/40"
             >
               <div className="flex items-center gap-3.5">
                 <span
@@ -93,7 +88,7 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/cofradias/${vivo.cofradia.slug}`}
-                      className="focus-ring rounded font-display text-lg leading-tight text-cream transition hover:text-gold-200 sm:text-xl"
+                      className="focus-ring after:absolute after:inset-0 after:rounded-2xl after:content-[''] rounded font-display text-lg leading-tight text-cream transition hover:text-gold-200 sm:text-xl"
                     >
                       {vivo.cofradia.nombreCorto}
                     </Link>

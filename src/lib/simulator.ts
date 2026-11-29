@@ -7,13 +7,17 @@ import type {
 import { getVentana, duracionCortejoMin } from "./horario";
 import { offsetsNazarenos, offsetsPasos } from "./cortejo";
 import { interpolate, bearing } from "./geo";
-import { minutesOfDay, timeFromMinutes, toHHMM } from "./demo-clock";
+import { minutesOfDay, timeFromMinutes } from "./demo-clock";
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** Campos mínimos para calcular el estado sin geometría. */
 type CofradiaBase = Pick<Cofradia, "dia" | "horario"> & {
   controles: { nombre: string; minutoCabeza: number }[];
+  /** Los resúmenes no traen hitos, pero sí la duración del itinerario. */
+  duracionRecorridoMin?: number;
+  /** La cofradía completa sí trae el recorrido. */
+  recorrido?: { duracionTotalMin: number };
 };
 
 /** Además del estado, el próximo hito necesita el nombre para el texto. */
@@ -122,24 +126,44 @@ export interface EstadoResumenCofradia {
 export function getEstadoResumen(
   cofradia: CofradiaBase,
   when: Date,
+  /** Minutos que tarda el cortejo completo en pasar; alarga la carrera. */
+  duracionCortejo?: number,
 ): EstadoResumenCofradia {
   const ventana = getVentana(cofradia);
   const minuto = (when.getTime() - ventana.salida.getTime()) / 60_000;
+  // `carreraFin` es cuando sale la cruz de guía. El cortejo sigue dentro de la
+  // carrera oficial hasta que pasa el último paso, `duracionCortejo` después.
+  const finCarrera =
+    duracionCortejo === undefined
+      ? ventana.carreraFin
+      : new Date(
+          Math.min(
+            ventana.carreraFin.getTime() + duracionCortejo * 60_000,
+            ventana.recogida.getTime(),
+          ),
+        );
 
   const estado: EstadoCofradia =
     minuto < 0
       ? "antes"
       : when >= ventana.recogida
         ? "recogida"
-        : when >= ventana.carreraFin
+        : when >= finCarrera
           ? "volviendo"
           : when >= ventana.carreraInicio
             ? "en-carrera"
             : "en-la-calle";
 
   const salio = minuto >= 0 && when < ventana.recogida;
+  // Un único denominador: el del itinerario que usa `posicionEnMinuto`. Si se
+  // editan horario y hitos por separado en el panel, ficha y mapa siguen
+  // coincidiendo. Para datos antiguos sin esa duración se usa la del horario.
+  const duracionItinerario =
+    cofradia.duracionRecorridoMin ??
+    cofradia.recorrido?.duracionTotalMin ??
+    ventana.duracionTotalMin;
   const progreso = salio
-    ? clamp(minuto / Math.max(1, ventana.duracionTotalMin), 0, 1)
+    ? clamp(minuto / Math.max(1, duracionItinerario), 0, 1)
     : 0;
 
   // Los hitos visibles son los controles oficiales, no cada punto del trazado:
@@ -169,7 +193,7 @@ export function getEstadoResumen(
 /** Estado del cortejo en un instante concreto. */
 export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo {
   const ventana = getVentana(cofradia);
-  const resumen = getEstadoResumen(cofradia, when);
+  const resumen = getEstadoResumen(cofradia, when, duracionCortejoMin(cofradia));
   const salio = resumen.minuto >= 0 && when < ventana.recogida;
   const cabeza = salio ? posicionEnMinuto(cofradia, resumen.minuto) : null;
   // La cola del cortejo llega `duracionCortejo` minutos después de la cabeza.
@@ -185,17 +209,17 @@ export function getEstadoEnVivo(cofradia: Cofradia, when: Date): CofradiaEnVivo 
   };
 }
 
+/** Estados que significan "el cortejo está en la calle". Única fuente de verdad. */
+export function estaEnLaCalle(estado: EstadoCofradia): boolean {
+  return estado === "en-la-calle" || estado === "en-carrera" || estado === "volviendo";
+}
+
 /** Cofradías que en este momento tienen cortejo en la calle. */
 export function getCofradiasEnLaCalle(cofradias: Cofradia[], when: Date): CofradiaEnVivo[] {
   return cofradias
     .map((c) => getEstadoEnVivo(c, when))
-    .filter((v) => v.estado === "en-la-calle" || v.estado === "en-carrera" || v.estado === "volviendo")
+    .filter((v) => estaEnLaCalle(v.estado))
     .sort((a, b) => b.progreso - a.progreso);
-}
-
-/** Cofradías con cortejo en la carrera oficial en este momento. */
-export function getCofradiasEnCarrera(cofradias: Cofradia[], when: Date): CofradiaEnVivo[] {
-  return getCofradiasEnLaCalle(cofradias, when).filter((v) => v.estado === "en-carrera");
 }
 
 export type TipoHitoSemana = "salida" | "carrera-inicio" | "carrera-fin" | "recogida";
@@ -335,16 +359,6 @@ export function getPosicionesPasos(cofradia: Cofradia, when: Date): PosicionPaso
       offsetMin: offset,
     };
   });
-}
-
-/** Minuto de la semana (0 = medianoche del Domingo de Ramos) para ordenar. */
-export function minutoDeSemana(date: Date, start: Date): number {
-  return Math.round((date.getTime() - start.getTime()) / 60_000);
-}
-
-/** "HH:MM" de un hito absoluto. */
-export function horaDe(minutesFromMidnight: number): string {
-  return toHHMM(new Date(2027, 2, 21, 0, minutesFromMidnight));
 }
 
 export { minutesOfDay, timeFromMinutes };

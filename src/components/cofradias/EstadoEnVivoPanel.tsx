@@ -2,7 +2,7 @@
 
 import { useSimClock } from "@/lib/sim-clock";
 import { getCofradiaStatus, TONO_STYLES } from "@/lib/status";
-import { getEstadoEnVivo } from "@/lib/simulator";
+import { estaEnLaCalle, getEstadoEnVivo } from "@/lib/simulator";
 import { fmtMinutos } from "@/lib/format";
 import { Progress } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -24,8 +24,7 @@ export function EstadoEnVivoPanel({
   const status = getCofradiaStatus(cofradia, now);
   const vivo = getEstadoEnVivo(cofradia, now);
   const tono = TONO_STYLES[status.tono];
-  const enMarcha =
-    vivo.estado === "en-la-calle" || vivo.estado === "en-carrera" || vivo.estado === "volviendo";
+  const enMarcha = estaEnLaCalle(vivo.estado);
   const enCarrera = vivo.estado === "en-carrera";
 
   return (

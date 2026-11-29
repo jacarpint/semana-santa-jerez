@@ -17,6 +17,7 @@ describe("resumen ligero de cofradías", () => {
     expect(resumen.numeroPasos).toBe(cofradia.pasos.length);
     expect(resumen.pasosNombres).toEqual(cofradia.pasos.map((paso) => paso.nombre));
     expect(resumen.horario).toBe(cofradia.horario);
+    expect(resumen.duracionRecorridoMin).toBe(cofradia.recorrido.duracionTotalMin);
     expect(resumen).not.toHaveProperty("recorrido");
   });
 
@@ -36,6 +37,20 @@ describe("resumen ligero de cofradías", () => {
         expect(ligero.progreso).toBeCloseTo(completo.progreso, 6);
       }
     }
+  });
+
+  it("el progreso sigue el itinerario aunque se edite el horario", () => {
+    const cofradia = getCofradia("las-angustias")!;
+    const when = new Date(2027, 2, 21, 21, 0);
+    const completo = getEstadoEnVivo(cofradia, when);
+    // El panel puede cambiar la recogida sin tocar los hitos: el porcentaje
+    // del marcador y el de la ficha deben seguir calculándose igual.
+    const editado = {
+      ...cofradia,
+      horario: { ...cofradia.horario, recogida: "05:00", recogidaCruz: "04:45" },
+    };
+    const ligero = getEstadoResumen(resumirCofradia(editado), when);
+    expect(ligero.progreso).toBeCloseTo(completo.progreso, 6);
   });
 
   it("la agenda de portada también calcula el estado y el próximo hito", () => {

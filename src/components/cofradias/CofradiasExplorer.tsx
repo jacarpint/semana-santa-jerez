@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, Footprints, Radio, RotateCcw, Search, X } from "lucide-react";
+import { CalendarDays, Footprints, Radio, RotateCcw, Search, Star, X } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
+import { usePlanIds } from "@/lib/plan-store";
 import { getCofradiaStatus } from "@/lib/status";
-import { getEstadoResumen } from "@/lib/simulator";
+import { estaEnLaCalle, getEstadoResumen } from "@/lib/simulator";
 import { getDay } from "@/lib/demo-clock";
 import { cn } from "@/lib/cn";
 import { Badge, EmptyState } from "@/components/ui";
@@ -28,15 +29,17 @@ export function CofradiasExplorer({
   dias: DayId[];
 }) {
   const { now, label, isDemo } = useSimClock();
+  const planIds = usePlanIds();
   const [query, setQuery] = useState("");
   const [dia, setDia] = useState<FiltroDia>("todos");
   const [soloCalle, setSoloCalle] = useState(false);
+  const [soloPlan, setSoloPlan] = useState(false);
 
   const enLaCalle = useMemo(() => {
     const activos = new Set<string>();
     for (const cofradia of cofradias) {
       const estado = getEstadoResumen(cofradia, now).estado;
-      if (estado === "en-la-calle" || estado === "en-carrera" || estado === "volviendo") {
+      if (estaEnLaCalle(estado)) {
         activos.add(cofradia.id);
       }
     }
@@ -48,6 +51,7 @@ export function CofradiasExplorer({
     return cofradias.filter((cofradia) => {
       if (dia !== "todos" && cofradia.dia !== dia) return false;
       if (soloCalle && !enLaCalle.has(cofradia.id)) return false;
+      if (soloPlan && !planIds.includes(cofradia.slug)) return false;
       if (!q) return true;
       const buscable = normalizar(
         [
@@ -59,7 +63,7 @@ export function CofradiasExplorer({
       );
       return buscable.includes(q);
     });
-  }, [cofradias, dia, enLaCalle, query, soloCalle]);
+  }, [cofradias, dia, enLaCalle, planIds, query, soloCalle, soloPlan]);
 
   const grupos = useMemo(
     () =>
@@ -71,18 +75,21 @@ export function CofradiasExplorer({
     [filtradas],
   );
 
-  const hayFiltros = query.trim() !== "" || dia !== "todos" || soloCalle;
+  const hayFiltros = query.trim() !== "" || dia !== "todos" || soloCalle || soloPlan;
 
   const limpiarFiltros = () => {
     setQuery("");
     setDia("todos");
     setSoloCalle(false);
+    setSoloPlan(false);
   };
 
   return (
     <div className="space-y-6">
       {/* Filtros */}
-      <div className="sticky top-[4.25rem] z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:top-[4.5rem] lg:-mx-8 lg:px-8">
+      {/* En móvil la barra se va con el scroll: si se queda fija tapa la
+          parte alta de las tarjetas y sus clics. En escritorio sí es útil. */}
+      <div className="relative z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:sticky lg:top-[4.5rem] lg:-mx-8 lg:px-8">
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -130,6 +137,25 @@ export function CofradiasExplorer({
               <span className="sm:hidden">En la calle</span>
               <Badge tone={soloCalle ? "gold" : "outline"} className="px-1.5 py-0 text-[0.6875rem]">
                 {enLaCalle.size}
+              </Badge>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSoloPlan((valor) => !valor)}
+              aria-pressed={soloPlan}
+              className={cn(
+                "focus-ring inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-[0.8125rem] font-medium transition",
+                soloPlan
+                  ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                  : "border-white/10 bg-white/[0.04] text-cream/80 hover:border-gold-400/30 hover:text-cream",
+              )}
+            >
+              <Star className={cn("h-3.5 w-3.5", soloPlan && "fill-current")} aria-hidden />
+              <span className="hidden sm:inline">En mi plan</span>
+              <span className="sm:hidden">Mi plan</span>
+              <Badge tone={soloPlan ? "gold" : "outline"} className="px-1.5 py-0 text-[0.6875rem]">
+                {planIds.length}
               </Badge>
             </button>
           </div>
@@ -241,7 +267,7 @@ export function CofradiasExplorer({
                           (total, cofradia) => total + cofradia.nazarenos,
                           0,
                         )}{" "}
-                        nazarenos
+                        nazarenos (est.)
                       </span>
                     </p>
                     <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-cream/90">
@@ -279,7 +305,9 @@ export function CofradiasExplorer({
           description={
             soloCalle
               ? "Según el reloj de la aplicación, ahora mismo no hay ninguna cofradía en la calle con estos filtros. Abre el reloj (arriba a la derecha) o quita el filtro."
-              : "Prueba con otro nombre, templo, paso o día. También puedes limpiar los filtros para volver a ver todas las hermandades."
+              : soloPlan
+                ? "Todavía no hay hermandades guardadas en Mi plan, o ninguna coincide con los demás filtros. Añádelas desde el botón «Añadir a mi plan» de cada ficha."
+                : "Prueba con otro nombre, templo, paso o día. También puedes limpiar los filtros para volver a ver todas las hermandades."
           }
           action={
             <div className="mt-2 flex flex-wrap justify-center gap-2">

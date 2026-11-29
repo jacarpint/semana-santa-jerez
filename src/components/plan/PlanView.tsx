@@ -39,7 +39,7 @@ import { StatusChip } from "@/components/cofradias/StatusChip";
 import { fechaCorta } from "@/components/cofradias/utils";
 import { getDay } from "@/lib/demo-clock";
 import { useSimClock } from "@/lib/sim-clock";
-import { getEstadoResumen } from "@/lib/simulator";
+import { estaEnLaCalle, getEstadoResumen } from "@/lib/simulator";
 import { getVentana } from "@/lib/horario";
 import {
   calcularItinerario,
@@ -54,7 +54,7 @@ import {
 } from "@/lib/plan-link";
 import { getCofradiaStatus } from "@/lib/status";
 import { fmtRelativo } from "@/lib/format";
-import { PWA_CACHE } from "@/lib/pwa";
+import { PWA_CACHE, refrescarCacheSiCambioVersion } from "@/lib/pwa";
 import {
   anadirAlPlan,
   quitarDelPlan,
@@ -137,6 +137,12 @@ export function PlanView({
 
   useEffect(() => {
     setMontado(true);
+  }, []);
+
+  useEffect(() => {
+    // Publicar desde el panel no cambia el build: sin esto, las copias offline
+    // de las fichas seguirían enseñando la versión anterior indefinidamente.
+    void refrescarCacheSiCambioVersion();
   }, []);
 
   // Un enlace compartido (?cofradias=...) no guarda nada por su cuenta: se
@@ -289,6 +295,7 @@ export function PlanView({
 
   const guardarOffline = async () => {
     if (favoritas.length === 0) return;
+    await refrescarCacheSiCambioVersion();
     if (typeof caches === "undefined") {
       setAviso({ tono: "error", texto: "Tu navegador no permite guardar datos sin conexión." });
       return;
@@ -647,10 +654,7 @@ export function PlanView({
                         const status = getCofradiaStatus(cofradia, now);
                         const vivo = getEstadoResumen(cofradia, now);
                         const hito = proximoHito(cofradia, now);
-                        const enMarcha =
-                          vivo.estado === "en-la-calle" ||
-                          vivo.estado === "en-carrera" ||
-                          vivo.estado === "volviendo";
+                        const enMarcha = estaEnLaCalle(vivo.estado);
                         return (
                           <li key={cofradia.id} className="card card-hover p-5">
                             <div className="flex items-start gap-4">

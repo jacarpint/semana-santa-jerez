@@ -33,6 +33,7 @@ export function resumirCofradia(cofradia: Cofradia): CofradiaResumen {
     pasosNombres: cofradia.pasos.map((paso) => paso.nombre),
     horario: cofradia.horario,
     controles: controlesResumen(cofradia),
+    duracionRecorridoMin: cofradia.recorrido.duracionTotalMin,
     emblema: cofradia.emblema,
   };
 }
@@ -56,5 +57,6 @@ export function resumirAgenda(cofradia: Cofradia): CofradiaAgenda {
     emblema: cofradia.emblema,
     horario: cofradia.horario,
     controles: controlesResumen(cofradia),
+    duracionRecorridoMin: cofradia.recorrido.duracionTotalMin,
   };
 }
