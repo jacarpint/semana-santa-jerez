@@ -77,7 +77,7 @@
 
 **Implementado:** portada con estado en vivo · reloj simulado con viaje en el tiempo · calendario litúrgico calculado · meteorología (Open-Meteo) · listado y ficha de hermandades · mapa 2D en vivo (MapLibre) · guía práctica y "Mi plan" · simulación de posiciones (cruz de guía, último paso, nazarenos y pasos) · estados y timeline · cortes fijos y dinámicos · carrera oficial corregida a Plaza Aladro → Asunción → Catedral · rutas reales con ORS o Valhalla (callejero de OSM, perfiles peatonal/silla, exclusión de cortes) y fallback local · rutas temáticas con paradas y tramos precargados en el planificador · pasaporte cofrade con sellos, logros y tarjeta PNG compartible · guía familiar con juego del cortejo · avisos ciudadanos con moderación · aviso de proximidad con vibración · página accesible con zonas PMR, aparcamientos, aseos y pasos de peatones · calendario ICS suscribible · generador de QR para carteles · guías de visitante EN/FR · guía de llegada y aparcamiento · programa de mano imprimible · tramos a pie de Mi plan · enlaces para compartir Mi plan · radar de calle · ajustes de lectura · lectura fácil · búsqueda global · tokens de API con límites y auditoría · analítica anónima de avisos · auditoría visible del panel · «llegar a tiempo» (P23) con la hora de paso del cortejo por el destino y recomendación de salida · riesgo de lluvia por cofradía · avisos in-app y Web Push con VAPID · PWA con service worker · modo kiosco · pasos glTF demo · cámaras de vuelo y vuelo guiado · calidad adaptativa 3D · validación de modelos y resumen textual · prototipo de AR WebXR · panel con PGlite, importación JSON/CSV, exportación CSV, publicación en vivo sin rebuild e historial de versiones con comparación y restauración · SEO técnico · API (`/api/rutas`, `/api/positions`, `/api/closures`, `/api/cofradias`, `/api/mapa`, `/api/weather`, `/api/calendario`, `/api/estado`) documentada en `/api` con OpenAPI 3.1 y CORS · 251 tests. Evidencia en [FUNCIONALIDADES.md](./FUNCIONALIDADES.md) §2.
 
-**Implementado también:** planificador interactivo (`/rutas`, con selección de extremos, mapa de la ruta y avisos) y vista 3D (`/3d`, escena Cesium con teselas de Google si hay clave o modo estilizado si no, pasos glTF de demostración con respaldo procedural y cámara libre/seguir/vuelo/aéreo). **Propuesto:** GPS real, backend, panel, push, comunidad, modelos 3D reales y AR (Fases 2–4 del [ROADMAP.md](./ROADMAP.md)).
+**Implementado también:** planificador interactivo (`/rutas`, con selección de extremos, mapa de la ruta y avisos) y vista 3D (`/mapa?vista=3d`: edificios OSM extruidos, modelos GLB locales, cámara inclinable y seguimiento). **Propuesto:** GPS real, backend, panel, push, comunidad, modelos 3D reales y AR (Fases 2–4 del [ROADMAP.md](./ROADMAP.md)).
 
 Las 24 propuestas están priorizadas (MoSCoW y talla) en [FUNCIONALIDADES.md](./FUNCIONALIDADES.md). Para la SS2027 son **Must**: datos oficiales, accesibilidad (P07), offline/batería (P12), panel mínimo (P09), avisos de lluvia (P22), "llegar a tiempo" (P23) y push por cofradía (P01).
 
@@ -90,14 +90,14 @@ UI (App Router: RSC + client components)
  └── componentes (ui/, shell/, home/, cofradias/, map/, three-d/, plan/)
      └── dominio puro (src/lib: simulator, horario, routing, geo, status, format)
          └── datos (src/lib/data: cofradías, lugares, puntos, grafo, cortes)
-             └── externos (Open-Meteo; a futuro GPS y 3D Tiles)
+             └── externos (Open-Meteo; a futuro GPS)
 ```
 
-Reglas: `src/lib` no importa de `src/app` ni de `src/components`; los datos no importan componentes; todo lo que usa `window`, MapLibre o Cesium va en cliente con `dynamic(..., { ssr: false })`. Los diagramas completos, contenedores y decisiones están en [ARQUITECTURA.md](./ARQUITECTURA.md).
+Reglas: `src/lib` no importa de `src/app` ni de `src/components`; los datos no importan componentes; todo lo que usa `window` o MapLibre va en cliente, y el visor se importa con `dynamic(..., { ssr: false })`. Los diagramas completos, contenedores y decisiones están en [ARQUITECTURA.md](./ARQUITECTURA.md).
 
 **Flujo de datos.** Las páginas y APIs leen el dataset publicado (`latest.json`) en servidor con caché de 5 s y respaldo al fichero generado; al publicar desde el panel, los cambios se sirven sin reconstruir. El clima se pide con `revalidate: 900`. El cliente mantiene "ahora" en `SimClockProvider`; mapa y rutas piden un único `getDiaSnapshot(day, when, cofradias)` (`src/lib/live/snapshot.ts`) con cofradías, cortes, puntos y próximo hito. Las rutas `/api/*` reutilizan **el mismo** dominio: no hay dos verdades.
 
-**Rendimiento y PWA.** Server components por defecto; cliente solo donde hay reloj, mapa o interacción. MapLibre y Cesium bajo demanda. `manifest.ts` + `public/sw.js` propio (navegación *network-first* con caché; estáticos *cache-first*; `/api` nunca se cachea). Presupuesto: portada < 2,5 s en 4G; 3D solo tras pulsación.
+**Rendimiento y PWA.** Server components por defecto; cliente solo donde hay reloj, mapa o interacción. MapLibre bajo demanda y Three.js solo en la vista 3D. `manifest.ts` + `public/sw.js` propio (navegación *network-first* con caché; estáticos *cache-first*; `/api` nunca se cachea). Presupuesto: portada < 2,5 s en 4G; 3D solo tras pulsación.
 
 **SEO y accesibilidad.** Metadata por página, Open Graph, `sitemap.xml` con las 46 fichas leídas del dataset activo, `robots.txt` que excluye `/api/`, 404 temática. Foco visible, `aria-label`, `role="progressbar"`, `aria-pressed`/`aria-current`, `prefers-reduced-motion`. **Verificación:** axe-core en 21 páginas y **Lighthouse CI** sobre portada, mapa, rutas, programa y guía EN con 100 en accesibilidad, SEO y buenas prácticas. Pendiente: unificar dominio canónico y documentar `NEXT_PUBLIC_SITE_URL`.
 
@@ -144,15 +144,15 @@ cola     = posición en (minuto − duracionCortejoMin)
 
 ## 8. 3D
 
-Cesium renderiza Google Photorealistic 3D Tiles (malla fotogramétrica de Jerez) y sobre ella se superponen recorrido, cortes, pasos y nazarenos. Sin clave, la vista cae a una escena estilizada.
+La vista 3D comparte la instancia de MapLibre: «Ciudad en 3D» extruye las huellas de OpenStreetMap del estilo base y los cortejos se dibujan con modelos GLB locales sobre una capa de Three.js. No usa Cesium ni teselas externas, así que no necesita claves.
 
-**Estado real:** Cesium instalado; `scripts/copy-cesium.mjs` copia *workers* y *assets* a `public/cesium` en `postinstall`; `next.config.ts` excluye sus bundles del bundler y los sirve con caché inmutable. La cadena está completa: `src/lib/three-d/plan.ts` (plan de escena puro y determinista) → `src/components/three-d/` (`ThreeDShell`, `ThreeDExperience`, `CesiumScene`, `SceneOverlay`, `scene-primitives`) → página `/3d`, que carga las teselas de Google si hay clave y cae al modo estilizado si no. Lo que falta no es la vista, es el **contenido real** (glTF de los pasos) y la AR.
+**Estado real:** `src/components/map/estilo-noche.ts` y `capas.ts` definen los edificios; `src/components/three-d/useModelos3D.ts` monta los modelos; `src/lib/live/detalle.ts` fija la densidad (40/14/8); `src/lib/map-view/store.ts` guarda el `pitch` y `LiveMap` lo aplica.
 
-**Modelos.** En la demo, piezas procedurales (cilindro + capirote para nazarenos, caja con emblema para pasos, colores de la hermandad); en producción, glTF reales con 2–3 LOD e *instancing*. Los glTF exigen modelado (4–8 semanas por 2–3 pasos), licencias y peso (5–30 MB por modelo): primero lo procedural, que ya comunica la idea y permite validar con el Consejo.
+**Modelos.** Nazareno decimado en dos filas y maquetas de palio/cristo; las huellas extruidas quedan como respaldo mientras cargan. La procedencia y licencia de los GLB se documenta en `docs/3D-LICENCIAS.md`.
 
-**Rendimiento.** Carga de Cesium 3–6 MB (escena en 2–5 s en 4G); teselas 30–80 MB la primera vez (caché después); 30 fps en móvil gama media; ≤ 300 instancias de nazarenos; < 500 MB de memoria. Medidas: render bajo demanda, `maximumScreenSpaceError` alto en móvil, sin sombras/MSAA en gama baja y carga del 3D solo tras pulsación explícita.
+**Rendimiento.** La 3D solo se calcula si está activa; los GLB se cargan una vez; la densidad baja en móvil y ahorro. No hay teselas de 30–80 MB ni `requestRenderMode` de Cesium.
 
-**Costes y licencias.** Las 3D Tiles se facturan por sesiones en la Map Tiles API: rango orientativo de **decenas a cientos de euros** en una semana de tráfico ciudadano, a acotar con tope de gasto y alertas. Las teselas **no se pueden cachear ni redistribuir**; sí el código de Cesium. Detalle operativo en [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md). Alternativa sin coste: escena estilizada, que es el *fallback* obligatorio.
+**Costes y licencias.** La 3D no tiene coste por teselas ni servicios externos: usa los edificios OSM del propio estilo y modelos GLB locales. La licencia de los modelos se documenta en [3D-LICENCIAS.md](./3D-LICENCIAS.md). La nota histórica sobre la vía Cesium/Google está en [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md).
 
 ---
 
@@ -186,7 +186,7 @@ Cesium renderiza Google Photorealistic 3D Tiles (malla fotogramétrica de Jerez)
 
 **Observabilidad y despliegue:** OpenTelemetry + Sentry + métricas (`positions_ingest_lag_seconds`, `cofradias_sin_senal`, `ws_connections`) y alertas en la semana. GitHub Actions: `typecheck` → `vitest` → `validate:data` → `build` → preview → preproducción → producción. Entornos: local, preview por PR, preproducción (`borrador`) y producción.
 
-**Costes orientativos** (orden de magnitud, a validar con proveedores): demo **≈ 0–30 €/mes**; producción con backend y Redis **≈ 200–1.200 €/mes en el pico de la semana**, más 3D Tiles (con tope), hardware GPS del piloto (3–6 trackers, cientos de euros por unidad según modelo) y equipo (ver [ROADMAP.md](./ROADMAP.md) §10). Cualquier cifra definitiva debe pedirse a los proveedores.
+**Costes orientativos** (orden de magnitud, a validar con proveedores): demo **≈ 0–30 €/mes**; producción con backend y Redis **≈ 200–1.200 €/mes en el pico de la semana**, más hardware GPS del piloto (3–6 trackers, cientos de euros por unidad según modelo) y equipo (ver [ROADMAP.md](./ROADMAP.md) §10). Cualquier cifra definitiva debe pedirse a los proveedores.
 
 ---
 
@@ -282,5 +282,5 @@ El resto (3D real, AR, comunidad, multi-ciudad) está planificado pero **no debe
 - [FUNCIONALIDADES.md](./FUNCIONALIDADES.md) — inventario y 24 propuestas priorizadas.
 - [ROADMAP.md](./ROADMAP.md) — fases, esfuerzo, equipo, calendario y lanzamiento.
 - [API-POSICIONES.md](./API-POSICIONES.md) — contrato REST/WebSocket y `PositionProvider`.
-- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — puesta en marcha y licencias de las 3D Tiles.
+- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — nota histórica de la vía Cesium/Google descartada.
 - [CONTRATO-DESARROLLO.md](./CONTRATO-DESARROLLO.md) — contrato interno del desarrollo paralelo.

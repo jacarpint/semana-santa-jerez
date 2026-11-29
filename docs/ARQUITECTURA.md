@@ -33,9 +33,9 @@ La aplicación es una **PWA de una sola página por ruta** (Next.js App Router) 
 
 1. **Contenido enriquecido** (fichas de hermandades, guía, horarios): se renderiza en servidor a partir del dataset publicado (`latest.json`) y se sirve con caché corta; al publicar desde el panel cambia sin reconstruir.
 2. **Estado en vivo** (posición de cortejos, cortes, próximos hitos): se calcula en cliente a partir de un reloj compartido y, mañana, de un backend GPS.
-3. **Mapas y 3D** (MapLibre para el 2D, Cesium para las 3D Tiles): solo en cliente, con carga diferida y degradación elegante si no hay red o clave.
+3. **Mapas y 3D**: una sola instancia de MapLibre para el 2D y para los edificios extruidos; los cortejos se dibujan con modelos GLB de Three.js sobre esa misma instancia. Solo en cliente, con carga diferida y degradación a las huellas extruidas si los modelos no cargan.
 
-El principio rector es **"sin backend obligatorio"**: todo funciona con datos de demostración y sin claves; el backend GPS y las 3D Tiles de Google son mejoras opcionales. Eso permite publicar la demo hoy, validar con el Consejo y crecer por fases.
+El principio rector es **"sin backend obligatorio"**: todo funciona con datos de demostración y **sin claves ni tokens externos**. El backend GPS es una mejora opcional. Eso permite publicar la demo hoy, validar con el Consejo y crecer por fases.
 
 | Capa | Estado a 20/11/2026 | Evidencia |
 |---|---|---|
@@ -49,12 +49,9 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | Historial de publicaciones con comparación y restauración | ✅ MVP | `src/app/admin/(protected)/publicaciones/`, `src/lib/db/publicaciones.ts`, `src/lib/temporada-diff.ts` |
 | Registro de auditoría visible y filtrable | ✅ MVP | `src/app/admin/(protected)/auditoria/`, `src/lib/db/auditoria.ts`, `src/lib/auditoria.ts` |
 | Enlaces para compartir Mi plan | ✅ | `src/lib/plan-link.ts`, `src/components/plan/PlanView.tsx` |
-| Radar de calle por distancia | ✅ | `src/lib/cerca.ts`, `src/components/cerca/CercaView.tsx`, `src/app/cerca/page.tsx` |
 | Tokens de API con límites y revocación | ✅ | `src/lib/api/token-format.ts`, `src/lib/api/acceso.ts`, `src/lib/db/tokens.ts`, `src/app/admin/(protected)/tokens/` |
 | Ajustes de lectura (texto grande y contraste) | ✅ | `src/lib/display-prefs.ts`, `src/components/shell/AjustesLectura.tsx`, `src/app/globals.css` |
-| Guía en lectura fácil con voz | ✅ | `src/app/facil/page.tsx`, `src/components/accesibilidad/EscucharPagina.tsx` |
-| Pasos glTF demo y cámara de vuelo | ✅ | `public/models/paso-demo.gltf`, `src/lib/three-d/models.ts`, `src/components/three-d/scene-models.ts`, `src/lib/three-d/camera.ts` |
-| Prototipo de AR WebXR con three.js | ✅ | `src/app/3d/ar/`, `src/components/ar/`, `src/lib/ar/` |
+| Modelos GLB del cortejo | ✅ | `public/models/`, `src/components/three-d/useModelos3D.ts` |
 | Búsqueda global tolerante a tildes | ✅ | `src/app/buscar/page.tsx`, `src/lib/search.ts`, `src/components/shell/AtajoBusqueda.tsx` |
 | PWA (manifest + service worker) | ✅ Implementado | `src/app/manifest.ts`, `public/sw.js`, `PwaRegister.tsx` |
 | SEO técnico (robots, sitemap, metadata) | ✅ Implementado | `src/app/robots.ts`, `sitemap.ts`, `layout.tsx` |
@@ -62,7 +59,7 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | Guía práctica y "Mi plan" | ✅ Implementado | `src/app/guia/`, `src/app/plan/` |
 | Mapa 2D en vivo | ✅ Implementado | `src/app/mapa/page.tsx`, `src/components/map/LiveMap.tsx` |
 | Rutas (página) | ✅ Implementado | `src/app/rutas/page.tsx`, `src/components/routes/` |
-| 3D con Cesium + 3D Tiles | ✅ Implementado | `src/app/3d/page.tsx`, `src/components/three-d/`, `src/lib/three-d/plan.ts` |
+| 3D sobre MapLibre + Three.js | ✅ Implementado | `src/app/mapa/page.tsx`, `src/components/map/capas.ts`, `src/components/three-d/useModelos3D.ts` |
 | Backend GPS y WebSocket | ⛔ Propuesta | [API-POSICIONES.md](./API-POSICIONES.md), [ROADMAP.md](./ROADMAP.md) |
 
 ---
@@ -92,7 +89,7 @@ flowchart LR
         DAT[Itinerarios y horarios<br/>oficiales]
         GPS[Trackers GPS<br/>de los pasos]
         OSM[OpenStreetMap]
-        GT[Google Photorealistic<br/>3D Tiles]
+        GT[Modelos GLB<br/>locales]
         OM[Open-Meteo]
     end
 
@@ -120,7 +117,7 @@ flowchart LR
 - La **app** es el único punto de entrada de la ciudadanía. No hay app nativa (decisión D5).
 - Las **hermandades y el Consejo** no editan JSON: usarán un **panel** (fase 2) que escribe en la base de datos.
 - **OpenStreetMap** es la fuente de geometría (calles, plazas, grafo peatonal) y de las teselas base del mapa 2D.
-- **Google 3D Tiles** es una dependencia **opcional y de pago** solo para la vista 3D.
+- **La vista 3D no usa servicios externos**: edificios OSM extruidos y modelos GLB locales, sin claves ni cuotas.
 - **Open-Meteo** es la única fuente externa sin clave que ya está en producción técnica.
 
 ---
@@ -209,7 +206,7 @@ flowchart TB
     subgraph N5["5. Servicios externos"]
         E1["weather (Open-Meteo)"]
         E2["posiciones (simuladas hoy)"]
-        E3["3D Tiles (fase 3)"]
+        E3["3D (cliente: MapLibre + GLB)"]
     end
 
     N1 --> N2 --> N3 --> N4
@@ -221,7 +218,7 @@ flowchart TB
 
 1. **`src/lib` no importa de `src/app` ni de `src/components`.** El dominio es puro y testeable en Node.
 2. **`src/lib/data` no importa de `src/lib` salvo** utilidades puras: `data/cofradias` usa `route-builder` y `demo-clock`; `data/streets` usa `geo`, `lugares`, `cofradias`, `simulator` y `demo-clock`. No hay ciclos.
-3. **Todo lo que usa `window`, MapLibre o Cesium va en cliente** (`"use client"`) y se importa desde la página con `next/dynamic` y `ssr: false`.
+3. **Todo lo que usa `window` o MapLibre va en cliente** (`"use client"`) y el visor se importa desde la página con `next/dynamic` y `ssr: false`.
 4. **El estado de "ahora" nunca se lee con `Date.now()` en render**: se usa `useSimClock()`. Romper esta regla provoca errores de hidratación (el HTML del servidor no coincide con el del cliente).
 
 ### Tabla de carpetas
@@ -239,12 +236,12 @@ flowchart TB
 | `src/components/shell/` | `TopNav`, `BottomNav`, `Footer`, `ClockBar`, `PwaRegister` | `ClockBar` es el "viaje en el tiempo" |
 | `src/components/home/` | `NowPanel`, `Countdown`, `WeatherCard` | Cliente para el reloj |
 | `src/components/cofradias/` | Tarjetas, hero, timeline, explorador, toggle de plan | `PlanToggle` usa `localStorage` |
-| `src/components/map/` | `BaseMap` (MapLibre con cascada de estilos y fallback nocturno), `LiveMap`, `MapLegend`, `LiveFeed`, `ClosureList`, `TimeScrubber`, `CofradiaQuickCard` | Capa 2D en vivo |
-| `src/components/three-d/` | `ThreeDShell`, `ThreeDExperience`, `CesiumScene`, `SceneOverlay` y `scene-primitives`: montaje de la escena, cámara, capas y conversión del plan de piezas en primitivas de Cesium | Vista `/3d` |
+| `src/components/map/` | `BaseMap` (MapLibre con cascada de estilos y fallback nocturno), `LiveMap`, `MapLegend`, `MapQuickLegend`, `CofradiaLegend`, `TimeScrubber`, `CofradiaQuickCard` | Capa 2D en vivo |
+| `src/components/three-d/` | `useModelos3D`: capa personalizada de Three.js que comparte el contexto WebGL de MapLibre y coloca los GLB del cortejo | Vista 3D de `/mapa` |
 | `src/components/routes/` | `PointSelect`, `RouteMap`, `RouteResult`: selección de extremos, mapa de la ruta y resultado con avisos | Vista `/rutas` |
 | `src/components/plan/` | `PlanToggle`, `PlanView`: "Mi plan" | `src/lib/plan-store.ts` |
 | `src/lib/live/` | `getDiaSnapshot(day, when)`: una sola llamada que agrupa cofradías del día, cortes, puntos y próximo hito para mapa y rutas | Punto único para sustituir el simulador por datos reales |
-| `src/lib/three-d/` | `plan.ts`: descripción **pura** de la escena 3D (piezas procedurales deterministas), sin importar Cesium | Se testea sin navegador |
+| `src/lib/three-d/` | `plan.ts`: descripción **pura** de la escena 3D (piezas deterministas), sin dependencias del navegador | Se testea sin navegador |
 | `src/lib/` | Dominio puro | Ver §3 de [DATOS.md](./DATOS.md) |
 
 ### Gestión de estado
@@ -374,69 +371,40 @@ El coste de la Fase 1 de este cambio está estimado en [ROADMAP.md](./ROADMAP.md
 
 ## 7. Pipeline 3D
 
-La vista 3D combina el **mundo real** (Google Photorealistic 3D Tiles) con **elementos propios** (nazarenos, pasos, recorridos, cortes). El objetivo no es un videojuego: es entender el recorrido y la ciudad.
+La vista 3D es **una capa más del mismo mapa**: no hay un visor separado ni una segunda librería de mapas. `LiveMap` recibe el estado del reloj y dibuja:
 
 ```mermaid
 flowchart LR
-    subgraph Cliente
-        A["Ruta /3d<br/>(client, dynamic ssr:false)"] --> B["Cesium Viewer"]
-        B --> C["Cesium3DTileset<br/>Google Photorealistic"]
-        B --> D["Modelos glTF<br/>pasos y nazarenos"]
-        B --> E["Entidades propias<br/>polilíneas, cortes, etiquetas"]
-        B --> F["Cámara y UI<br/>vuelo, seguimiento"]
-    end
-
-    subgraph Externo
-        G["Google Map Tiles API<br/>(clave + facturación)"]
-    end
-
-    C --> G
-    B -. "sin clave" .-> H["Escena estilizada de respaldo<br/>(edificios procedurales)"]
+    A["/mapa (client)"] --> B["MapLibre (una instancia)"]
+    B --> C["fill-extrusion<br/>edificios OSM"]
+    B --> D["CustomLayer Three.js<br/>GLB nazarenos y pasos"]
+    B --> E["GeoJSON<br/>recorridos, cortes, puntos"]
+    D --> F["public/models/*.glb"]
 ```
 
-### 7.1 Estado real
+### 7.1 Piezas
 
-- `cesium@1.147.0` está instalado; `scripts/copy-cesium.mjs` copia `Workers`, `Assets`, `Widgets` y `ThirdParty` a `public/cesium` en `postinstall`.
-- `next.config.ts` excluye los bundles de Cesium del bundler (`type: "javascript/auto"`) y sirve `/cesium/*` con caché inmutable de 1 año.
-- `src/lib/three-d/plan.ts` es el plan de escena **puro y determinista** (sin Cesium): describe nazarenos, pasos y recorridos con `seededRandom`.
-- `src/components/three-d/` monta la escena: `ThreeDShell` → `ThreeDExperience` → `CesiumScene` (+ `SceneOverlay` para la UI y `scene-primitives` para convertir el plan en primitivas).
-- La ruta `/3d` (`src/app/3d/page.tsx`) existe y es accesible desde la navegación. Con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` carga el Jerez fotorrealista; sin clave funciona en **modo estilizado**.
-- Guía de puesta en marcha y licencias: [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md).
-
-### 7.2 Modelos: procedurales hoy, glTF mañana
-
-| Elemento | Hoy (objetivo de la demo) | Producción |
-|---|---|---|
-| Edificios | Teselas de Google si hay clave; si no, cajas procedurales con el color de la app | Igual (Google) |
-| Nazarenos | Instancias de una geometría simple (cilindro + capirote), color por hermandad, `Entity`/primitive batch | glTF con 2–3 LOD y *instancing* |
-| Pasos | Caja/oro con etiqueta y emblema | glTF de los pasos reales (con permiso de las hermandades) |
-| Recorrido | Polilínea dorada sobre el terreno | Igual + animación de progreso |
-| Cortes | Polígonos/segmentos en rojo | Igual + datos del backend |
-
-**Por qué procedurales primero:** los glTF reales de pasos exigen modelado, licencias y peso (cada paso puede ser 5–30 MB). Un cubo con el color correcto comunica "aquí va el paso" y permite validar la idea con el Consejo sin invertir en 3D artístico.
-
-### 7.3 Rendimiento esperado
-
-| Escenario | Presupuesto |
+| Elemento | Implementación |
 |---|---|
-| Carga inicial de Cesium | ~3-6 MB de JS + assets; primera escena 2-5 s en 4G |
-| Portada, hermandades, plan y rutas | ~510-565 KB de JS: reciben `CofradiaResumen` (sin hitos). |
-| Mapa en vivo | ~554 KB de JS (antes 1,1 MB): pide por `/api/mapa?day=` solo la geometría de la jornada; posiciones y cortes se calculan en cliente. |
-| Teselas de Google en el centro de Jerez | 30–80 MB de descarga la primera vez (depende del encuadre); caché del navegador después |
-| Frame rate objetivo | 30 fps en móvil de gama media, 60 fps en escritorio |
-| Número de nazarenos animados | ≤ 300 instancias (el simulador limita a 240 posiciones por defecto con `getNazarenoPositions`) |
-| Memoria | < 500 MB en móvil; cerrar la escena al salir de la ruta |
+| Edificios | `fill-extrusion` sobre las huellas de OpenStreetMap del estilo «Noche cofrade» (`estilo-noche.ts`, `capas.ts`). |
+| Nazarenos | Modelo GLB instanciado en dos filas (`useModelos3D.ts`). |
+| Pasos | GLB de palio o cristo según el tipo (`public/models/`). |
+| Recorrido | GeoJSON suavizado; la cabeza se interpola con los hitos del simulador. |
+| Cortes | GeoJSON en el mapa y buffer de exclusión en el planificador. |
+| Cámara | `pitch` y padding en el reducer de la vista; `LiveMap` los aplica y sincroniza los gestos. |
 
-Medidas obligatorias: `requestRenderMode` con render bajo demanda, `maximumScreenSpaceError` alto en móvil, desactivar sombras y `MSAA` en gama baja, `resolutionScale` reducido, y un botón explícito "cargar 3D" en lugar de cargarlo al entrar (para no gastar datos a quien solo quiere los horarios).
+### 7.2 Densidad y rendimiento
 
-### 7.4 Costes y licencias
+- `src/lib/live/detalle.ts` decide las posiciones de nazarenos: 40 en escritorio, 14 en móvil y 8 en ahorro. La 3D las reparte en dos filas; la 2D dibuja una.
+- La geometría 3D (huellas extruidas) solo se calcula si `vista3d` está activa.
+- Los modelos GLB se cargan una vez y se reutilizan; la geometría se reconstruye al cambiar el minuto, no en cada fotograma.
+- No hay teselas externas ni coste por sesión: solo el peso de los GLB locales.
 
-Google Photorealistic 3D Tiles se factura por sesión de teselas (Map Tiles API). No se publican aquí cifras exactas porque cambian; ver [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) y la calculadora oficial. Consecuencias de diseño:
+### 7.3 Licencias
 
-- **Nunca** precargar la escena 3D en la portada: solo tras interacción explícita.
-- Cachear el HTML/JS de Cesium (estático), no las teselas (prohibido por los términos de Google).
-- Ofrecer siempre una alternativa 2D (MapLibre) que no cueste nada.
-- Presupuestar un tope mensual de gasto en la consola de Google y una alerta.
+- Geografía y edificios: © colaboradores de OpenStreetMap, ODbL.
+- Modelos GLB: propios o con licencia compatible; ver `/creditos`.
+- No se distribuyen teselas de Google ni assets de Cesium. La nota histórica está en [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md).
 
 ---
 
@@ -455,7 +423,7 @@ Google Photorealistic 3D Tiles se factura por sesión de teselas (Map Tiles API)
 
 ```mermaid
 flowchart TB
-    DNS["DNS + TLS<br/>(Cloudflare / Vercel)"] --> CDN["CDN estático<br/>_next, cesium, iconos"]
+    DNS["DNS + TLS<br/>(Cloudflare / Vercel)"] --> CDN["CDN estático<br/>_next, models, iconos"]
     DNS --> NEXT["Next.js en Vercel<br/>RSC + /api/*"]
     DNS --> API2["API /v1 en Cloud Run<br/>REST + WebSocket"]
     API2 --> PG2[("Cloud SQL Postgres")]
@@ -489,16 +457,15 @@ flowchart LR
 
 Notas del repositorio actual:
 
-- `package.json` define `dev`, `build`, `start`, `typecheck`, `test` y `postinstall`.
-- `next.config.ts` tiene `typescript.ignoreBuildErrors: true` y `eslint.ignoreDuringBuilds: true` para que el build no dependa de procesos hijos en entornos de agente con sandbox. **En CI real debe ponerse a `false`**: el typecheck es el principal control de calidad del proyecto.
-- `vitest.config.mts` usa `environment: "node"` y `pool: "threads"` (compatible con sandboxes restrictivos).
-- `.next/` y `public/cesium/` están en `.gitignore` (generados).
+- `package.json` define `dev`, `build`, `start`, `typecheck`, `test` y los scripts de datos. No hay `postinstall`.
+- `next.config.ts` comprueba TypeScript en el build (`typescript.ignoreBuildErrors: false`): un error de tipos no puede publicarse.
+- `vitest.config.mts` usa `environment: "node"`, `pool: "threads"` y `TZ=Europe/Madrid` (las horas de pared se prueban como en producción).
+- `.next/` está en `.gitignore`. Los modelos GLB viven versionados en `public/models/`.
 
 ### 8.4 Secretos y configuración
 
 | Variable | Dónde | Secreto |
 |---|---|---|
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Cliente (bundle) | No, pero **restringir por referrer y por API** |
 | `NEXT_PUBLIC_LIVE_POSITIONS_URL` | Cliente | No |
 | `NEXT_PUBLIC_LIVE_POSITIONS_MODE` | Cliente | No |
 | `NEXT_PUBLIC_WEATHER_LAT` / `_LON` | Servidor (leídas en `weather.ts`) | No |
@@ -517,14 +484,14 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 | ID | Decisión | Motivo | Consecuencias |
 |---|---|---|---|
 | D1 | **Next.js 16 App Router** en lugar de SPA con Vite | Contenido SEO (fichas, guía), RSC para datos estáticos, route handlers para la API demo, un solo despliegue | Ataduras al framework; el `build` depende de Turbopack/Webpack |
-| D2 | **MapLibre GL** para el 2D **y** Cesium para el 3D | MapLibre es ligero, gratuito y vectorial (estilos propios, capas, leyenda); Cesium es el único que renderiza 3D Tiles de forma madura | Dos librerías de mapa, dos modelos mentales, dos bundles. Se cargan por separado y solo cuando se usan |
+| D2 | **MapLibre GL** para 2D y 3D, con **Three.js** para los modelos del cortejo | Una sola instancia de mapa, un solo modelo mental y sin claves ni teselas externas; los edificios se extruyen del propio estilo OSM | Three.js comparte el contexto WebGL de MapLibre; la densidad de figuras se limita por dispositivo |
 | D3 | **Simulación en cliente**, no en servidor | La demo funciona sin backend y sin latencia; el reloj simulado es instantáneo; los tests son deterministas | La lógica de simulación se duplica si el backend también la necesita (para `/api/positions`): hoy la API reutiliza el mismo módulo, así que no hay duplicación real |
 | D4 | **Datos en TypeScript** en `src/lib/data`, no CMS al principio | Velocidad de iteración, tipado, revisión en PR, cero infraestructura | Sustituir por datos oficiales exige un proceso (ver [DATOS.md](./DATOS.md) §7); el CMS llega con el panel del Consejo |
 | D5 | **PWA web**, no app nativa | Instalación sin tiendas, actualización instantánea, un solo código, compartir por WhatsApp (canal real de la Semana Santa) | Sin notificaciones push en iOS antiguos (hoy iOS 16.4+ las soporta para PWA), sin acceso a hardware avanzado; la batería en 3D es peor |
 | D6 | **Sin backend obligatorio** (modo demo) | Publicable ya, evaluable por el Consejo, cero coste de infraestructura | El GPS real es una mejora, no un requisito; hay que mantener dos caminos y probarlos |
 | D7 | **ORS/Valhalla como motores reales + Dijkstra local como fallback** | ORS aporta perfiles peatonal/silla y `avoid_polygons`; Valhalla cubre el caso sin clave con el callejero de OSM; el fallback mantiene la app operativa si ambos fallan | ORS hosted tiene cuotas y requiere clave; Valhalla público limita `exclude_polygons` a 100 vértices; el fallback de 45 nodos es orientativo |
 | D8 | **Tailwind v4 + tokens CSS** con tema "noche cofrade" | Diseño rápido y coherente, sin CSS-in-JS, con utilidades propias (`.card`, `.glass`, `.btn-*`) | Dependencia de Tailwind; los estilos viven en `globals.css` |
-| D9 | **`useSyncExternalStore`** para "Mi plan" en lugar de Zustand | Evita un provider y funciona con SSR; es el patrón idiomático de React 19 | Zustand queda instalado sin usar (deuda) |
+| D9 | **`useSyncExternalStore`** para "Mi plan" en lugar de Zustand | Evita un provider y funciona con SSR; es el patrón idiomático de React 19 | Sin dependencia de Zustand; el estado del plan es un store externo mínimo |
 | D10 | **Service worker propio mínimo** en `public/sw.js` | Offline básico sin dependencias ni plugin de PWA; control total de la estrategia | Hay que mantenerlo a mano; sin *workbox* ni precache automático del build |
 | D11 | **Reloj centralizado** (`useSimClock`) | Evita hidratación inconsistente y permite viajar en el tiempo con una sola fuente | Todo componente que necesite "ahora" debe usar el hook; es una regla fácil de romper |
 | D12 | **TypeScript estricto** (`strict: true`) | Datos y dominio complejos; el tipado es la documentación ejecutable | Más fricción al escribir datos demo; sin `any` injustificados |
@@ -538,7 +505,7 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 | **CMS headless (Contentful, Sanity)** para los datos de cofradías | Coste y latencia para 46 fichas; el Consejo no va a editar en un CMS externo sin formación. El panel propio (fase 2) es más adecuado. |
 | **Firebase / Supabase** como backend completo | El modelo es geoespacial + temporal con auditoría; Postgres con PostGIS encaja mejor. Supabase sigue siendo una opción válida para la Fase 2 si se quiere acelerar. |
 | **App nativa (React Native / Flutter)** | Duplica el equipo y la publicación; la PWA cubre el caso de uso (consultar, mapa, plan). Se puede valorar en 2028 si las push y el offline son críticos. |
-| **Three.js en lugar de Cesium** | No renderiza 3D Tiles de Google; habría que construir el terreno y la ciudad. Cesium es la vía directa a las teselas fotogramétricas. |
+| **Cesium y teselas fotogramétricas** | Añadían una segunda librería, ~100 MB de assets, claves/cuotas y un modelo mental distinto. La vista 3D actual extruye los edificios OSM y usa modelos GLB locales; si se quiere fotogrametría real, debería evaluarse como una dependencia opcional separada. |
 | **Google Maps JS API para el 2D** | Coste por carga de mapa, menos control de estilos, y las teselas no son compatibles con la filosofía abierta del proyecto. MapLibre + OSM es gratis y personalizable. |
 | **OSRM / GraphHopper autoalojados** para rutas | Exigen servidor y datos OSM procesados. Se prefirió **ORS** (open source y también autoalojable) por su perfil `wheelchair` y `avoid_polygons`; el fallback local cubre la demo sin clave. |
 | **Server Actions** para posiciones en vivo | Son peticiones request/response; no sirven para un flujo de actualización continua. WebSocket o polling. |
@@ -554,14 +521,12 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 
 | # | Deuda / riesgo | Impacto | Mitigación |
 |---|---|---|---|
-| A1 | `typescript.ignoreBuildErrors: true` en `next.config.ts` | Un error de tipos no rompe el build; puede llegar a producción | Ejecutar `npm run typecheck` en CI y cambiarlo a `false` en entornos reales |
 | A2 | Directorio `.next` compartido entre agentes/procesos | Builds corruptos, bloqueos | Un solo proceso de build (el lead/CI); nunca `next dev` concurrente |
 | A3 | Datos en módulos TS con `construirRecorrido` en tiempo de import | Un dato mal escrito lanza en el *import* de toda la app (pasó con un id de lugar inexistente) | Validación zod en CI + tests de datos (ver [DATOS.md](./DATOS.md) §8) |
 | A4 | Duplicación potencial de la lógica de estado entre `/api/positions` y el cliente | Divergencia de estados entre API y UI | Hoy ambos usan `simulator.ts`; mantener esa única fuente |
-| A5 | `zustand` instalado sin uso | Peso y confusión en el `package.json` | Retirarlo o adoptarlo explícitamente en el mapa/3D |
 | A6 | Dominio inconsistente (`metadataBase` .local vs sitemap .es) y `NEXT_PUBLIC_SITE_URL` sin documentar | SEO y enlaces canónicos erróneos | Unificar en una constante y en `.env.example` |
 | A7 | Sin tests E2E ni de componentes | Regresiones visuales y de flujo | Añadir Playwright en Fase 1 |
-| A8 | Cesium bundle grande | Móvil lento en la calle | Carga bajo interacción, presupuesto de rendimiento, 3D opcional |
+| A8 | Densidad 3D en móvil | GPU y batería | `nazarenosVisibles` limita a 14 figuras en móvil (8 en ahorro), la 3D solo se calcula si está activa y los GLB se cargan una vez |
 | A9 | La API simula "ahora" con `force-dynamic` | Coste por petición si se hace polling masivo | Caché corta (`s-maxage=5`) y WebSocket en producción |
 | A10 | Grafo peatonal parcial | Rutas poco naturales | Migración a OSM en Fase 1 |
 | A11 | Sin CMS ni panel | El Consejo depende del equipo técnico para cualquier cambio | Panel de hermandades en Fase 2 |
@@ -594,5 +559,5 @@ Cada fase añade contenedores sin romper los anteriores: el `PositionProvider` d
 - [API-POSICIONES.md](./API-POSICIONES.md) — contrato REST/WS y `PositionProvider`.
 - [FUNCIONALIDADES.md](./FUNCIONALIDADES.md) — catálogo funcional.
 - [ROADMAP.md](./ROADMAP.md) — fases y calendario.
-- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — puesta en marcha de las 3D Tiles.
+- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — nota histórica: por qué la 3D ya no usa Cesium ni teselas de Google.
 - [CONTRATO-DESARROLLO.md](./CONTRATO-DESARROLLO.md) — contrato interno de desarrollo paralelo.

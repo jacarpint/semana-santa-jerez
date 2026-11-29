@@ -95,8 +95,8 @@ gantt
 - Cortes fijos y dinámicos, planificador de rutas con Dijkstra y modo silla de ruedas.
 - Programa oficial 2026 integrado: 46 hermandades, 79 pasos, recorridos con geometría real, 43 servicios municipales y 10 puntos recomendados.
 - PWA instalable, service worker, SEO técnico, API simulada.
-- Vista 3D con Cesium sobre Google Photorealistic 3D Tiles y fallback estilizado sin clave.
-- Tests unitarios de calendario, dataset, simulador y rutas (251 tests) y validación de datos (`npm run datos:validate`).
+- Vista 3D sobre MapLibre con edificios OSM extruidos y modelos GLB locales, sin claves externas.
+- Tests unitarios de calendario, dataset, simulador y rutas (317 tests) y validación de datos (`npm run datos:validate`).
 - Documentación (este conjunto de documentos).
 
 **Definición de hecho:** `npm run typecheck` pasa, los tests pasan, la app se instala como PWA y recorre la semana entera con el reloj simulado sin errores.
@@ -191,15 +191,15 @@ gantt
 
 | # | Entregable | Esfuerzo | Criterio de aceptación |
 |---|---|---|---|
-| 3.1 | **Escena 3D estable** con Google Photorealistic 3D Tiles + fallback sin clave | 3–4 sem | 30 fps en móvil gama media; sin clave, escena estilizada. **MVP hecho:** escena, capas, pausa, créditos, resumen textual y apertura por hermandad (`/3d?cofradia=`). |
-| 3.2 | **Modelos glTF de 2–3 pasos** (con permiso de las hermandades) | 4–8 sem (modelado) | Presupuesto < 8 MB por modelo, 2 LOD. **MVP:** pipeline glTF con dos demos CC0 (Cristo y Virgen), variante de bajo detalle, selección por tipo, validación automática (versión, buffers, tamaño y copyright) y respaldo procedural; faltan los modelos reales con permiso. |
+| 3.1 | **Escena 3D estable** sobre MapLibre + Three.js, sin claves | 3–4 sem | 30 fps en móvil gama media. **MVP hecho:** edificios OSM extruidos, modelos GLB, capas, pitch declarativo y apertura por hermandad (`/mapa?vista=3d&cofradia=`). |
+| 3.2 | **Modelos GLB de 2–3 pasos** (con permiso de las hermandades) | 4–8 sem (modelado) | Presupuesto < 8 MB por modelo. **MVP:** `nazareno-lite.glb`, `paso-palio.glb` y `paso-cristo.glb` en `public/models`, selección por tipo y respaldo extruido; faltan los modelos reales con permiso y verificar la licencia del nazareno. |
 | 3.3 | **Nazarenos instanciados** eficientes y animación del cortejo | 2–3 sem | 300 instancias a 30 fps. **MVP:** agrupación por forma y tope adaptativo (320 en escritorio, 170 en móvil). |
 | 3.4 | **Seguimiento de cámara** ("seguir a esta cofradía") y vuelo guiado por el recorrido | 2 sem | Suave, sin marear, cancelable. **MVP:** modos libre, seguir, vuelo, guiado por el trazado y aéreo; pendiente de pulir transiciones y probarlo en dispositivos reales. |
 | 3.5 | **Optimización y presupuesto de rendimiento** | 2 sem | Métricas medidas en dispositivos reales. **MVP:** instancing, tope de nazarenos, pausa fuera de pantalla, FXAA, medidor de FPS, perfiles auto/alta/baja, descenso automático de resolución, LOD bajo en los glTF, preferencia persistida y arranque en baja con ahorro; falta medir en gama media real. |
-| 3.6 | **Prototipo de AR** (WebXR): ver el paso a tamaño real en un punto del recorrido | 3–5 sem | Demostrable en Android; iOS según soporte. **MVP:** `/3d/ar` con detección de WebXR, sesión inmersiva con hit-test, colocación del glTF, enlace por hermandad y paso (`?cofradia=&paso=`), previsualización 3D y fallback; falta probar en dispositivos reales y validar permisos de cámara. |
-| 3.7 | **Guía de licencias y costes de teselas** ([GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md)) | 1 sem | Documento revisado por legal. **MVP:** [3D-LICENCIAS.md](./3D-LICENCIAS.md) con plantilla de permiso, registro técnico y checklist. |
+| 3.6 | **Prototipo de AR** (WebXR): ver el paso a tamaño real en un punto del recorrido | 3–5 sem | Demostrable en Android; iOS según soporte. **Retirado del prototipo actual** (`/3d/ar` redirige a `/mapa`); se reevaluará si hay soporte y permisos. |
+| 3.7 | **Guía de licencias de modelos** ([3D-LICENCIAS.md](./3D-LICENCIAS.md)) | 1 sem | Documento revisado por legal, con procedencia de cada GLB y checklist antes de publicar. |
 
-**Riesgos:** coste de las 3D Tiles si hay mucho tráfico (poner tope de gasto y carga bajo interacción), derechos de imagen de los pasos, y que el 3D no aporte lo suficiente como para justificar su coste. **Criterio de cancelación:** si al terminar 3.2 la experiencia no mejora la comprensión del recorrido, se limita a la escena con un solo paso destacado y se invierte en F4.
+**Riesgos:** derechos de imagen de los pasos, licencia del modelo del nazareno y que el 3D no aporte lo suficiente como para justificar su mantenimiento. **Criterio de cancelación:** si al terminar 3.2 la experiencia no mejora la comprensión del recorrido, se limita a la escena con un solo paso destacado y se invierte en F4.
 
 **Esfuerzo total:** **12–20 semanas/persona**.
 
@@ -346,7 +346,7 @@ La validación no puede ser un trámite al final; tiene que ser un proceso con c
 
 - **Retrospectiva** con métricas (§14), encuesta a usuarios y reunión con el Consejo.
 - **Memoria** pública del proyecto (qué funcionó, qué no) — genera confianza para 2028.
-- **Artículo técnico** para la comunidad (Next.js + Cesium + GPS en una Semana Santa) — atrae colaboradores.
+- **Artículo técnico** para la comunidad (Next.js + MapLibre + GPS en una Semana Santa) — atrae colaboradores.
 
 ---
 

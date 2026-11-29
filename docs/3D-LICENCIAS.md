@@ -21,15 +21,16 @@ Las licencias originales de MakerWorld (*Standard Digital File License* y *Maker
 
 ## 1. Qué cubre este documento
 
-La escena `/3d` combina tres capas con reglas distintas:
+La vista 3D de `/mapa` combina capas con reglas distintas:
 
 | Capa | Qué es | Licencia / permiso |
 |---|---|---|
-| **Escena base** | Google Photorealistic 3D Tiles (opcional) o globo estilizado | Google Maps Platform / Map Tiles API |
-| **Paso glTF** | Modelo 3D del paso o de la imagen | Permiso de la hermandad + licencia del autor del modelo |
-| **Nazarenos y edificios** | Primitivas procedurales generadas por el código | Autoría del proyecto (CC0-1.0) |
+| **Edificios** | Huellas de OpenStreetMap extruidas por el estilo base | © colaboradores de OSM, ODbL |
+| **Nazarenos** | `public/models/nazareno-lite.glb` | Modelo decimado; verificar la licencia de origen antes de distribuirlo |
+| **Pasos** | `public/models/paso-palio.glb` y `paso-cristo.glb` | Maquetas del proyecto a partir de referencias; no son los pasos reales |
+| **Huellas de respaldo** | Extrusiones GeoJSON generadas por el código | Autoría del proyecto (CC0-1.0) |
 
-También cubre el prototipo de **AR** (WebXR), que reutiliza el mismo modelo del paso.
+No hay teselas fotogramétricas ni escena de un proveedor externo.
 
 ---
 
@@ -44,7 +45,9 @@ También cubre el prototipo de **AR** (WebXR), que reutiliza el mismo modelo del
 | LOD bajo de todos | `public/models/*-lod.gltf` | Equipo Carrera Oficial · Jerez | CC0-1.0 | **Demo**, 3–9 nodos |
 | Generador de modelos | `scripts/3d/generar-paso-demo.mjs` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Reproducible |
 | Nazarenos y edificios | `src/lib/three-d/plan.ts` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Procedural |
-| Google 3D Tiles | Servicio externo | Google | Términos de Maps Platform | Opcional, con clave y presupuesto |
+| Nazareno en 3D | `public/models/nazareno-lite.glb` | MakerWorld (modelo decimado) | Pendiente de verificar para distribución | Usado en `/mapa?vista=3d` |
+| Paso de palio | `public/models/paso-palio.glb` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Maqueta demo |
+| Paso de Cristo | `public/models/paso-cristo.glb` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Maqueta demo |
 
 El modelo de demostración **no representa ningún paso real**. Se usa para validar el pipeline técnico y debe sustituirse antes de asociarlo a una hermandad.
 
@@ -113,37 +116,21 @@ Reglas:
 
 ---
 
-## 6. Google 3D Tiles, Cesium ion y OSM Buildings
+## 6. Sin teselas fotogramétricas externas
 
-**Vía gratuita (recomendada): Cesium ion.** El plan Community permite usar Google
-Photorealistic 3D Tiles (1.000 *root tiles* al mes) y Cesium OSM Buildings dentro de los
-15 GB/mes de streaming, para uso **personal y no comercial**, sin tarjeta:
+La vista 3D **no usa Google 3D Tiles, Cesium ion ni ninguna escena de un proveedor
+externo**. El botón «Ciudad en 3D» extruye las huellas de edificio de las teselas
+vectoriales del mapa base (OpenFreeMap, esquema OpenMapTiles) y los cortejos se dibujan
+con modelos GLB locales. Por tanto:
 
-- El token `NEXT_PUBLIC_CESIUM_ION_TOKEN` viaja al navegador: no es un secreto, pero
-  conviene **restringirlo** y vigilar la cuota de la cuenta.
-- Cesium ion actúa como revendedor de las teselas de Google: se aplican **sus** términos
-  (los de Google Maps Platform) y su atribución. No se pueden extraer ni redistribuir.
-- **Cesium OSM Buildings** deriva de OpenStreetMap (© colaboradores, ODbL): atribución
-  obligatoria, que Cesium muestra en los créditos del visor.
-- Si se agota la cuota de Google, la app **baja a OSM Buildings** automáticamente; no hay
-  que cambiar el código ni la licencia.
+- No hay token de Cesium ni clave de Google Maps que configurar.
+- No se descargan ni se cachean teselas de terceros.
+- La atribución necesaria es la de OpenStreetMap (© colaboradores, ODbL), visible en el
+  propio mapa, más la de los modelos y fotografías en `/creditos`.
 
-**Vía con clave propia:** requiere **Map Tiles API** habilitada y facturación con tarjeta
-en Google Cloud. La clave debe restringirse por **referrer HTTP** y por API. Poner un
-**tope de gasto** y revisar cuotas. No se permite extraer ni redistribuir las teselas.
-
-**Sin ninguna de las dos,** la app usa la escena estilizada (callejero OSM + edificios
-esquemáticos, obra del proyecto): la experiencia sigue siendo válida y la licencia es la
-del propio proyecto.
-
-**Mapa 3D (`/mapa`, botón «Ciudad en 3D»):** extrusión de las huellas de edificio de las
-teselas vectoriales del mapa base (Carto u OpenFreeMap, esquema OpenMapTiles). La
-atribución del mapa base cubre el requisito; no se introducen datos nuevos.
-
-La atribución de Google, Cesium ion y OpenStreetMap se muestra en los créditos del visor.
-
-Ver [`GOOGLE-3D-TILES.md`](./GOOGLE-3D-TILES.md) para la configuración técnica y
-[`DATOS.md`](./DATOS.md) §10 para el detalle de licencias de datos.
+La nota histórica sobre la vía descartada está en
+[`GOOGLE-3D-TILES.md`](./GOOGLE-3D-TILES.md). El detalle de licencias de datos, en
+[`DATOS.md`](./DATOS.md) §10.
 
 ---
 

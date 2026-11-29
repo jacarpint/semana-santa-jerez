@@ -2,7 +2,8 @@
  * Cálculo puro de encuadres de cámara para la escena 3D.
  *
  * La cámara "Vuelo" va detrás y por encima de la cabeza del cortejo, mirando
- * hacia delante. Se mantiene aquí, sin Cesium, para poder probar los offsets.
+ * hacia delante. Se mantiene aquí, sin depender del visor, para poder probar
+ * los offsets.
  */
 
 import { bearing, distanceM, interpolate } from "../geo";

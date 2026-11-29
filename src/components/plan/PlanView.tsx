@@ -32,7 +32,7 @@ import {
   SectionTitle,
   Skeleton,
 } from "@/components/ui";
-import { CofradiaEmblema } from "@/components/cofradias/CofradiaEmblema";
+import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
 import { CercaDeMi } from "@/components/plan/CercaDeMi";
 import { CalendarSubscribe } from "@/components/plan/CalendarSubscribe";
 import { StatusChip } from "@/components/cofradias/StatusChip";
@@ -437,7 +437,7 @@ export function PlanView({
                       className="stat-tile card-hover flex flex-col gap-4 p-4"
                     >
                       <div className="flex items-center gap-3">
-                        <CofradiaEmblema cofradia={cofradia} tamano="sm" />
+                        <EscudoCofradia cofradia={cofradia} tamano="sm" />
                         <div className="min-w-0">
                           <p className="truncate font-display text-lg text-cream">
                             {cofradia.nombreCorto}
@@ -658,7 +658,7 @@ export function PlanView({
                         return (
                           <li key={cofradia.id} className="card card-hover p-5">
                             <div className="flex items-start gap-4">
-                              <CofradiaEmblema cofradia={cofradia} tamano="sm" />
+                              <EscudoCofradia cofradia={cofradia} tamano="sm" />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                   <Link

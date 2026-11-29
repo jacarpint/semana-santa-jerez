@@ -6,9 +6,9 @@ Documento de coordinación para los agentes que trabajan en paralelo. **Lee esto
 
 App web ciudadana para la Semana Santa de Jerez: información de hermandades, horarios,
 seguimiento en vivo (simulado o GPS real), rutas evitando cortes, puntos recomendados y
-experiencia 3D sobre Google Photorealistic 3D Tiles.
+experiencia 3D sobre MapLibre + modelos GLB locales.
 
-- **Stack**: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · MapLibre GL 6 · Cesium 1.147 · Zustand.
+- **Stack**: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · MapLibre GL 6 · Three.js.
 - **Idioma de UI**: castellano (es-ES). Código en inglés para APIs, comentarios en castellano.
 - **Datos**: mock realistas de Jerez, marcados como demostración. Ver `src/lib/types.ts` y `src/lib/data/`.
 - **Tema**: noche cofrade. Fondo casi negro violáceo, oro de cirio, morado nazareno, crema.
@@ -16,10 +16,10 @@ experiencia 3D sobre Google Photorealistic 3D Tiles.
 ## Reglas de oro
 
 1. **No edites archivos fuera de tu scope**. Si necesitas un cambio en `src/lib/`, `src/components/ui/`, `src/app/layout.tsx` o `globals.css`, pide el cambio al lead en vez de tocarlo.
-2. Todo componente con MapLibre/Cesium/`window` va en cliente (`"use client"`) y se importa con `dynamic(..., { ssr: false })` desde la página.
-3. Sin claves ni tokens obligatorios: todo debe funcionar sin `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (modo demo) y mejorar si existe.
-4. Nada de `any` sin justificar. `pnpm typecheck` debe pasar en tu scope.
-5. No añadas dependencias nuevas: usa las ya instaladas (`lucide-react`, `maplibre-gl`, `cesium`, `zustand`, `clsx`). Si crees que falta algo, propónlo al lead.
+2. Todo componente con MapLibre o `window` va en cliente (`"use client"`) y el visor se importa con `dynamic(..., { ssr: false })` desde la página.
+3. Sin claves ni tokens obligatorios: la app funciona completa en modo demo. La 3D no usa servicios externos.
+4. Nada de `any` sin justificar. `npm run typecheck` debe pasar en tu scope.
+5. No añadas dependencias nuevas: usa las ya instaladas (`lucide-react`, `maplibre-gl`, `three`, `clsx`). Si crees que falta algo, propónlo al lead.
 6. Respeta el diseño: usa los componentes de `src/components/ui/` y las clases utilitarias de `src/app/globals.css` antes de inventar estilos.
 7. Datos 100 % deterministas (sin `Math.random()` en render): usa `hashString`/PRNG con semilla de `src/lib/demo-clock.ts`.
 8. Accesibilidad: foco visible, `aria-label` en controles, no depender solo del color.
@@ -101,7 +101,7 @@ experiencia 3D sobre Google Photorealistic 3D Tiles.
 - Rutas de nav: `/` Inicio · `/mapa` En vivo · `/cofradias` Hermandades · `/rutas` Rutas · `/3d` 3D · `/guia` Guía.
 
 ### `map/` (agente A)
-- `LiveMap` (MapLibre, `cofradias`, `points`, `cortes`, `onSelect`), `MapLegend`, `LayersControl`, `StatusDot`, `LiveFeed`, `ClosureList`, `TimeScrubber`.
+- `LiveMap` (MapLibre, `cofradias`, `points`, `cortes`, `onSelect`), `MapLegend`, `MapQuickLegend`, `CofradiaLegend`, `StatusDot`, `TimeScrubber`.
 
 ## Escala visual (Tailwind)
 

@@ -34,15 +34,6 @@ const nextConfig: NextConfig = {
     workerThreads: true,
     turbopackPluginRuntimeStrategy: "forceWorkerThreads",
   },
-  // Cesium se carga solo en el cliente mediante import dinámico, pero sus
-  // bundles AMD/worker no deben pasar por el bundler.
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /cesium.*\.js$/,
-      type: "javascript/auto",
-    });
-    return config;
-  },
   turbopack: {},
   // Los documentos de /docs se sirven en /docs/<fichero>.md; hay que incluirlos
   // en el trazado de ficheros para que estén disponibles en despliegues.
@@ -80,12 +71,6 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Impide que la app se incruste en un iframe de terceros.
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-        ],
-      },
-      {
-        source: "/cesium/:path*",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
       {

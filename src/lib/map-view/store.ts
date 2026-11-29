@@ -36,7 +36,6 @@ export type AccionVistaMapa =
   | { tipo: "dejarDeSeguir" }
   | { tipo: "alternarSeguir" }
   | { tipo: "setHojaSnap"; snap: HojaSnap }
-  | { tipo: "alternarHoja" }
   | { tipo: "alternarHerramientas" }
   | { tipo: "cerrarHerramientas" }
   | { tipo: "alternarCapa"; clave: keyof CapasVisibles }
@@ -84,11 +83,6 @@ export function reducerVistaMapa(
       return { ...estado, seguir: !estado.seguir };
     case "setHojaSnap":
       return { ...estado, hojaSnap: accion.snap };
-    case "alternarHoja":
-      return {
-        ...estado,
-        hojaSnap: estado.hojaSnap === "peek" ? "media" : "peek",
-      };
     case "alternarHerramientas":
       return { ...estado, herramientasAbiertas: !estado.herramientasAbiertas };
     case "cerrarHerramientas":

@@ -12,10 +12,6 @@ import {
 import { ESTILOS_MAPA } from "./estilos";
 import type { CapasVisibles } from "@/lib/map-view/capas";
 
-// Compatibilidad: los consumidores históricos importaban estos tipos de aquí.
-export type { CapasVisibles } from "@/lib/map-view/capas";
-export { CAPAS_POR_DEFECTO } from "@/lib/map-view/capas";
-
 const FILAS: {
   clave: keyof CapasVisibles;
   etiqueta: string;
@@ -29,7 +25,7 @@ const FILAS: {
   { clave: "servicios", etiqueta: "Servicios y desfibriladores", muestra: "servicio" },
 ];
 
-function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "carrera" | "servicio" }) {
+function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "servicio" }) {
   if (tipo === "linea")
     return (
       <span
@@ -53,8 +49,6 @@ function Muestra({ tipo }: { tipo: "linea" | "punto" | "corte" | "templo" | "car
         />
       </span>
     );
-  if (tipo === "carrera")
-    return <span className="h-1 w-5 rounded-full bg-gradient-to-r from-gold-400 to-wine" aria-hidden />;
   if (tipo === "templo")
     return <span className="h-2.5 w-2.5 rounded-full border border-plum-300 bg-plum-500" aria-hidden />;
   if (tipo === "servicio")

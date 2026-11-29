@@ -5,7 +5,7 @@ import { getCofradiasRuntime, getResumenSemanaRuntime } from "@/lib/data/runtime
 import { getPoint, PUNTOS_RECOMENDADOS } from "@/lib/data/places";
 import { resumirAgenda } from "@/lib/data/resumen";
 import { getDay } from "@/lib/demo-clock";
-import { Badge, Card, DemoNotice, HeroFoto, SectionTitle } from "@/components/ui";
+import { Card, DemoNotice, HeroFoto, SectionTitle } from "@/components/ui";
 import { NowPanel } from "@/components/home/NowPanel";
 import { Countdown } from "@/components/home/Countdown";
 import { WeatherCard } from "@/components/home/WeatherCard";

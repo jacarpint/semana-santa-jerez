@@ -16,7 +16,7 @@ import { CofradiaHero } from "@/components/cofradias/CofradiaHero";
 import { CofradiaRecorrido } from "@/components/cofradias/CofradiaRecorrido";
 import { CofradiaTimeline } from "@/components/cofradias/CofradiaTimeline";
 import { CofradiaWeatherRisk } from "@/components/cofradias/CofradiaWeatherRisk";
-import { CofradiaEmblema } from "@/components/cofradias/CofradiaEmblema";
+import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
 import { CofradiaLlegarATiempo } from "@/components/cofradias/CofradiaLlegarATiempo";
 import { PasoVisual } from "@/components/cofradias/PasoVisual";
 import { TIPO_PASO } from "@/components/cofradias/utils";
@@ -268,7 +268,7 @@ export default async function CofradiaPage({ params }: PageProps) {
                 href={`/cofradias/${otra.slug}`}
                 className="card card-hover group flex items-center gap-3 p-4"
               >
-                <CofradiaEmblema cofradia={otra} tamano="sm" />
+                <EscudoCofradia cofradia={otra} tamano="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-lg text-cream group-hover:text-gold-200">
                     {otra.nombreCorto}

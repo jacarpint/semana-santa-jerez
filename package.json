@@ -22,12 +22,10 @@
     "datos": "npm run datos:generate && npm run datos:kml-merge && npm run datos:validate",
     "datos:todo": "npm run datos:kml && npm run datos",
     "auth:hash": "node scripts/auth-hash.mjs",
-    "push:keys": "node scripts/push-keys.mjs",
-    "postinstall": "node scripts/copy-cesium.mjs"
+    "push:keys": "node scripts/push-keys.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
-    "cesium": "1.147.0",
     "clsx": "2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "1.77.0",
@@ -64,8 +62,7 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp",
-      "@tailwindcss/oxide",
-      "cesium"
+      "@tailwindcss/oxide"
     ]
   }
 }

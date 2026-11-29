@@ -2,9 +2,8 @@
  * Plan de escena 3D: piezas procedurales (nazarenos, pasos y edificios) a
  * partir de los datos de la cofradía y del simulador.
  *
- * Este módulo es PURO: no importa Cesium ni toca el DOM. Devuelve descripciones
- * de piezas (`Part`) que `src/components/three-d/scene-primitives.ts` convierte
- * en `Primitive` + `GeometryInstance` de Cesium.
+ * Este módulo es PURO: no toca el DOM ni depende del visor. Devuelve
+ * descripciones de piezas (`Part`) que la escena 3D puede materializar.
  *
  * Todo es determinista: la variación de alturas, colores y ritmos se genera con
  * `seededRandom` (nunca `Math.random()`), de modo que el mismo nazareno siempre
@@ -27,10 +26,7 @@ export const JEREZ_CENTRO = { lat: 36.6845, lon: -6.1385 } as const;
 
 /**
  * Altura aproximada del casco urbano de Jerez sobre el elipsoide WGS84.
- * Las Photorealistic 3D Tiles están georreferenciadas a altura elipsoidal
- * real (~44 m en el centro), así que los modelos deben subir esa cota para
- * quedar sobre el suelo. Si el tileset permite consultar la altura real con
- * `Cesium3DTileset.getHeight`, la escena usa ese valor en su lugar.
+ * Los modelos deben subir esa cota para quedar sobre el suelo.
  */
 export const JEREZ_GROUND_Z = 44;
 
@@ -44,7 +40,7 @@ export const STYLIZED_GROUND_Z = 0;
 export type PartShape = "box" | "cylinder" | "cone" | "sphere";
 
 export interface Part {
-  /** Primitiva de Cesium con la que se aproxima la pieza. */
+  /** Forma geométrica con la que se aproxima la pieza. */
   shape: PartShape;
   /** Coordenada del origen local de la figura (no del centro de la pieza). */
   lat: number;
@@ -100,8 +96,8 @@ export interface DynamicPlan {
   /** Piezas de los pasos e imágenes (respaldo procedural). */
   pasoParts: Part[];
   /**
-   * Posiciones de los pasos visibles y su modelo glTF, si existe. Permite que
-   * Cesium dibuje un modelo real en lugar de las primitivas de respaldo.
+   * Posiciones de los pasos visibles y su modelo glTF, si existe. Permite
+   * dibujar el modelo real en lugar de las primitivas de respaldo.
    */
   pasoPlacements: PasoPlacement[];
   /** Nazarenos realmente representados (puede ser menor que `cofradia.nazarenos`). */

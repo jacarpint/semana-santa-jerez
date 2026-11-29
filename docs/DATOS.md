@@ -656,7 +656,7 @@ El frontend debe rechazar (o degradar a demo) un dataset cuyo `schemaVersion` no
 |---|---|---|
 | Coordenadas de `lugares.ts` | Fundadas en OpenStreetMap (© colaboradores de OpenStreetMap, **ODbL 1.0**) | Atribución visible "© OpenStreetMap" en el mapa y en la guía. Si se deriva una base de datos pública, la ODbL obliga a compartirla igual. |
 | Grafo peatonal y cortes | Obra derivada de OSM + datos propios | Mantener atribución; documentar transformaciones (calles simplificadas, no callejero completo). |
-| Google Photorealistic 3D Tiles | **Google Maps Platform / Map Tiles API** (términos de Google, no ODbL) | Requiere clave y facturación; atribución "Google" en la escena 3D; **prohibido** cachear o redistribuir las teselas. Ver [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md). |
+| Modelos 3D (`public/models`) | Procedencia propia o de terceros; el nazareno decimado está pendiente de verificar | Documentar autor y licencia antes de publicar; ver [3D-LICENCIAS.md](./3D-LICENCIAS.md). |
 | Itinerarios y horarios oficiales | Titularidad del Consejo / hermandades | Autorización escrita antes de publicar. |
 | Textos históricos y curiosidades | Redacción propia (demo) o cesión de las hermandades | Si se cita a un autor, citarlo; no copiar de programas de mano sin permiso. |
 | Fotografías de pasos | Copyright de cada fotógrafo / hermandad | Licencia explícita por imagen; sin licencia, no se publican. |
@@ -681,7 +681,7 @@ Lista de afirmaciones que **no** deben aparecer en la web, en notas de prensa ni
 4. ❌ "Colaboración con el Consejo Local de Hermandades". No existe convenio.
 5. ❌ "Datos del Ayuntamiento de Jerez". Los servicios y zonas PMR proceden del KML municipal 2026, pero los cortes dinámicos son estimados y la carrera oficial se modela como corredor.
 6. ❌ "Los recorridos evitan todos los cortes reales". El grafo es parcial (45 nodos) y los cortes dinámicos se estiman con un radio de 130 m.
-7. ❌ "3D oficial de Jerez". La escena usa Google Photorealistic 3D Tiles (teselas de Google) y modelos propios; no es un levantamiento municipal.
+7. ❌ "3D oficial de Jerez". La escena extruye edificios de OpenStreetMap y usa modelos GLB propios; no es un levantamiento municipal.
 8. ❌ "Precisión GPS". En modo demo no hay GPS: las posiciones se interpolan entre hitos.
 9. ❌ Cualquier dato de aforo como medición real. `PuntoRecomendado.aforo` es una **estimación editorial** (`alto`/`medio`/`bajo`).
 
@@ -742,5 +742,5 @@ Queda deuda menor (D4–D8, D10) que no rompe la demo, pero conviene cerrar con 
 - [API-POSICIONES.md](./API-POSICIONES.md) — contrato del backend de posiciones GPS.
 - [FUNCIONALIDADES.md](./FUNCIONALIDADES.md) — catálogo de funcionalidades y propuestas.
 - [ROADMAP.md](./ROADMAP.md) — fases, esfuerzo y calendario.
-- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — licencias y puesta en marcha de las 3D Tiles.
+- [GOOGLE-3D-TILES.md](./GOOGLE-3D-TILES.md) — nota histórica: la 3D actual no usa Cesium ni teselas de Google.
 - [CONTRATO-DESARROLLO.md](./CONTRATO-DESARROLLO.md) — contrato interno de los agentes de desarrollo.

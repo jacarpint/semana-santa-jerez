@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui";
 import { CreditoFoto, FotoEditorial } from "@/components/ui/Foto";
 import { foto } from "@/lib/data/fotos";
 import { CofradiaActions } from "./CofradiaActions";
-import { CofradiaEmblema } from "./CofradiaEmblema";
+import { EscudoCofradia } from "./EscudoCofradia";
 import { EstadoEnVivoPanel } from "./EstadoEnVivoPanel";
 import { fechaCorta } from "./utils";
 
@@ -109,7 +109,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <CofradiaEmblema cofradia={cofradia} tamano="xl" className="self-start" />
+            <EscudoCofradia cofradia={cofradia} tamano="xl" className="self-start" />
             <div className="min-w-0">
               <p className="eyebrow">
                 {dia.nombre} · {fechaCorta(dia.fecha)} · Semana Santa de Jerez

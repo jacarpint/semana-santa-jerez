@@ -793,7 +793,7 @@ Todas las respuestas de error incluyen `requestId` para correlacionar con los lo
   - Registro de actividades de tratamiento y contrato de encargado si el backend lo opera un tercero.
 - **Panel de hermandades:** sesiones cortas (8 h), 2FA opcional, registro de auditoría de cambios de horario (`quién`, `cuándo`, `antes`/`después`).
 - **Abuso:** rate limit por IP + token, bloqueo de scrapers masivos, `CORS` restrictivo en escritura, y límite de conexiones WS por token.
-- **Cadena de suministro:** dependencias auditadas (`npm audit`), `postinstall` controlado (`scripts/copy-cesium.mjs`), sin secretos en el repo (`.env.local` ignorado).
+- **Cadena de suministro:** dependencias auditadas (`npm audit`), sin `postinstall` que descargue assets de terceros y sin secretos en el repo (`.env.local` ignorado).
 
 ---
 

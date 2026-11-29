@@ -3,7 +3,7 @@ import { ArrowRight, Church, Clock3, Footprints, Users } from "lucide-react";
 import { fmtNumero } from "@/lib/format";
 import type { StatusCofradia } from "@/lib/status";
 import type { CofradiaResumen } from "@/lib/types";
-import { CofradiaEmblema, FranjaColores } from "./CofradiaEmblema";
+import { EscudoCofradia, FranjaColores } from "./EscudoCofradia";
 import { StatusChip } from "./StatusChip";
 
 /** Tarjeta de cofradía para el listado: nombre, templo y tres datos. */
@@ -26,7 +26,7 @@ export function CofradiaCard({
       <FranjaColores cofradia={cofradia} className="absolute inset-x-0 top-0" />
 
       <div className="flex items-start gap-3">
-        <CofradiaEmblema cofradia={cofradia} tamano="md" />
+        <EscudoCofradia cofradia={cofradia} tamano="md" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="font-display text-[1.0625rem] font-semibold leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg">

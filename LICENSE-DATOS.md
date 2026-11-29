@@ -15,8 +15,8 @@ de 2027.
   teselas de OpenFreeMap; sus términos se aplican por separado.
 - Los nombres y escudos de las hermandades pertenecen a sus titulares y se
   muestran con fines informativos, sin implicar autorización ni relación.
-- Los productos derivados de Google Maps Platform o Cesium ion, si se
-  configuran, están sujetos a sus condiciones de servicio.
+- Los modelos 3D de `public/models` tienen su propia procedencia y licencia;
+  el nazareno decimado está pendiente de verificar para distribución pública.
 
 Antes de redistribuir los datos, verifica la procedencia de cada ficha en
 `docs/DATOS.md` y `docs/DATOS-2026.md`.

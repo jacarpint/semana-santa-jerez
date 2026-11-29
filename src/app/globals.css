@@ -5,7 +5,6 @@
 :root {
   --mapa-nav: calc(3.75rem + env(safe-area-inset-bottom));
   --mapa-herramientas: calc(8.5rem + env(safe-area-inset-bottom));
-  --mapa-aviso: calc(8.6rem + env(safe-area-inset-bottom));
   --mapa-ubicacion: calc(14rem + env(safe-area-inset-bottom));
 }
 
@@ -87,10 +86,6 @@
      border-radius: 9999px;
      border: 2px solid var(--color-night-950);
    }
- }
-
- @utility text-balance {
-   text-wrap: balance;
  }
 
  @layer components {

@@ -22,7 +22,3 @@ export function StatusDot({
     </span>
   );
 }
-
-export function etiquetaEstado(estado: EstadoCofradia): string {
-  return ETIQUETA_ESTADO[estado];
-}

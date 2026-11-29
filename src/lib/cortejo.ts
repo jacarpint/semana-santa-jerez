@@ -3,7 +3,7 @@
  * reservando el espacio físico que ocupa cada paso.
  *
  * Lo usan tanto el mapa 2D como la escena 3D para que ambos dibujen exactamente
- * lo mismo. Es puro y determinista: no depende de Cesium ni del reloj.
+ * lo mismo. Es puro y determinista: no depende del visor ni del reloj.
  */
 
 import type { Cofradia } from "./types";

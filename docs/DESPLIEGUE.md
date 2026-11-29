@@ -41,21 +41,11 @@ Obligatorios: `AUTH_SECRET` y `ADMIN_PASSWORD_HASH`. Recomendados:
 si quieres avisos del sistema, el par VAPID.
 
 > Las variables `NEXT_PUBLIC_*` se incrustan en el bundle **al construir la
-> imagen**. Si cambias el dominio, la clave de Google, el token de Cesium ion o la
-> clave VAPID pública, reconstruye con `--build`.
+> imagen**. Si cambias el dominio o la clave VAPID pública, reconstruye con
+> `--build`.
 
-### Ciudad 3D gratis (opcional)
-
-Para ver el Jerez en 3D sin pagar, crea una cuenta gratuita en
-<https://ion.cesium.com/signup> y define el token al construir:
-
-```bash
-NEXT_PUBLIC_CESIUM_ION_TOKEN=eyJhbGciOi...
-docker compose --env-file .env.production up -d --build
-```
-
-Sin token ni clave de Google, la vista 3D usa la escena estilizada y el mapa
-sigue ofreciendo «Ciudad en 3D» (extrusión sin cuenta).
+La vista 3D no necesita claves ni tokens: usa los edificios de OpenStreetMap
+del propio estilo y modelos GLB locales de `public/models`.
 
 ## 3. Arranque
 
@@ -209,9 +199,9 @@ Si usas un servicio push propio, añade su dominio en `PUSH_ENDPOINT_HOSTS`.
 - **Push.** Requiere HTTPS, claves VAPID y que el usuario conceda permiso. En
   iOS, Web Push solo funciona con la PWA instalada en la pantalla de inicio.
   Los endpoints deben ser de un servicio push conocido (ver arriba).
-- **Teselas 3D.** Sin `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` la vista 3D usa la
-  escena estilizada; no hay teselas offline. El planificador interno de push
-  asume una sola instancia (cerrojo en proceso).
+- **Modelos 3D.** Los GLB viven en `public/models` y deben copiarse en la
+  imagen; no hay teselas externas ni dependencia de red para la 3D. El
+  planificador interno de push asume una sola instancia (cerrojo en proceso).
 
 ## 9. Comprobación rápida tras desplegar
 

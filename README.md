@@ -123,10 +123,10 @@ La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADE
 | [TypeScript](https://www.typescriptlang.org/) | 5.9.3 (`strict`) | Tipado del dominio y de los datos |
 | [Tailwind CSS](https://tailwindcss.com/) | 4.3.5 | Estilos, con tokens propios en `globals.css` |
 | [MapLibre GL](https://maplibre.org/) | 6.19.0 | Mapa 2D vectorial |
-| [Cesium](https://cesium.com/) | 1.147.0 | Vista 3D sobre Google Photorealistic 3D Tiles |
+| [Three.js](https://threejs.org/) | 0.187.0 | Modelos GLB del cortejo sobre la misma instancia de MapLibre |
 | [lucide-react](https://lucide.dev/) | 1.77.0 | Iconografía |
 | [Vitest](https://vitest.dev/) | 5.1.1 | Tests unitarios |
-| [Zustand](https://zustand.docs.pmnd.rs/) | 5.1.0 | Declarado por el contrato; **no se usa** actualmente (ver deuda en la documentación) |
+| Estado | — | `Context` para el reloj (`useSyncExternalStore`/contextos separados) y `useReducer` puro para la vista del mapa; sin Zustand |
 
 Fuentes: Cormorant Garamond (títulos) y Manrope (texto), cargadas desde Google Fonts.
 Tema visual: **"Noche de cirios editorial"** — fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel, con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
@@ -138,7 +138,7 @@ Tema visual: **"Noche de cirios editorial"** — fondo nocturno cálido, oro de 
 **Requisitos:** Node.js **20.9 o superior** (recomendado 22 LTS o 24), npm 10+.
 
 ```bash
-# 1. Instalar dependencias (el postinstall copia los assets de Cesium a public/cesium)
+# 1. Instalar dependencias
 npm install
 
 # 2. (Opcional) Configurar el entorno
@@ -152,7 +152,7 @@ npm run dev                     # http://localhost:3000
 
 ```bash
 npm run typecheck      # tsc --noEmit (sin emitir ficheros)
-npm test               # vitest run (251 tests del núcleo)
+npm test               # vitest run (317 tests del núcleo)
 npm run datos:validate # valida las 46 fichas y los controles oficiales
 npm run build          # build de producción
 npm start              # servir el build
@@ -166,8 +166,8 @@ CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `typecheck`, 
 
 Notas:
 
-- **No hace falta ninguna clave** para arrancar. Sin `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, la vista 3D usa una escena estilizada; sin backend de posiciones, el mapa usa el simulador.
-- El `postinstall` ejecuta `scripts/copy-cesium.mjs`, que copia `Workers`, `Assets`, `Widgets` y `ThirdParty` de Cesium a `public/cesium`. Si borras `node_modules`, se vuelve a ejecutar.
+- **No hace falta ninguna clave** para arrancar. La vista 3D usa MapLibre (edificios de OpenStreetMap extruidos) y modelos GLB locales; sin backend de posiciones, el mapa usa el simulador.
+- Los modelos 3D viven en `public/models` y se cargan en el cliente. No hay `postinstall` que copie assets de terceros.
 - No ejecutes `next dev` y `next build` a la vez sobre el mismo directorio: comparten `.next` y pueden corromperse.
 - El gestor de paquetes de referencia del proyecto es **npm** (hay `package-lock.json`).
 
@@ -308,8 +308,6 @@ Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 
 | Variable | Por defecto | Para qué sirve |
 |---|---|---|
-| `NEXT_PUBLIC_CESIUM_ION_TOKEN` | *(vacía)* | **Vía gratuita y recomendada** para la ciudad 3D: plan Community de Cesium ion (sin tarjeta), con Google Photorealistic 3D Tiles (1.000 root tiles/mes) y OSM Buildings. Si se agota, la escena baja sola. Guía: [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md). |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | *(vacía)* | Clave propia de Google Maps Platform para las 3D Tiles. Tiene prioridad sobre ion, pero Google exige facturación con tarjeta aunque el consumo quede en la cuota gratuita. |
 | `NEXT_PUBLIC_LIVE_POSITIONS_URL` | *(vacía)* | URL base del backend de posiciones GPS (futuro `/v1`). Vacía ⇒ simulador. |
 | `NEXT_PUBLIC_LIVE_POSITIONS_MODE` | `simulated` | `simulated` \| `hybrid` \| `gps` (futuro selector de proveedor de posiciones). |
 | `NEXT_PUBLIC_WEATHER_LAT` / `NEXT_PUBLIC_WEATHER_LON` | `36.6858` / `-6.1265` | Coordenadas para Open-Meteo (no requiere clave). |
@@ -333,6 +331,8 @@ Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 | `TRUST_PROXY_HOPS` | `0` | Número de proxies de confianza delante de la app (1 con Caddy/Nginx). Hace que el límite por IP use la IP real y no una cabecera falsificable. |
 | `PUSH_ENDPOINT_HOSTS` | *(vacía)* | Hosts push adicionales admitidos (separados por comas), además de Chrome/Firefox/Edge/Safari. |
 
+La vista 3D **no usa claves ni tokens externos**: se construye con las huellas de OpenStreetMap del propio estilo y con modelos GLB locales.
+
 ⚠️ Las variables `NEXT_PUBLIC_*` se exponen en el bundle del navegador: nunca pongas secretos ahí. La clave de Google, además, debe restringirse por *referrer* y por API en la consola de Google Cloud.
 
 ---
@@ -343,7 +343,7 @@ Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 carrera-oficial-jerez/
 ├── docs/                        Documentación del proyecto (ver abajo)
 ├── public/
-│   ├── cesium/                  Assets de Cesium (generados por postinstall, no versionados)
+│   ├── models/                  Modelos GLB del nazareno y de los pasos
 │   ├── icon.svg                 Icono de la PWA
 │   └── sw.js                    Service worker
 ├── scripts/
@@ -352,8 +352,7 @@ carrera-oficial-jerez/
 │   │   ├── kml-merge.mjs        Fusiona el KML del diario con el dataset
 │   │   └── validate.mjs         Valida horarios, controles y trazados
 │   ├── ddj-kml.mjs              Descarga y reconstruye los KML del Diario de Jerez
-│   ├── data/                    JSON intermedio, KML y caché de Valhalla
-│   └── copy-cesium.mjs          Copia los assets estáticos de Cesium
+│   └── data/                    JSON intermedio, KML y caché de Valhalla
 ├── src/
 │   ├── app/                     Rutas (App Router)
 │   │   ├── page.tsx             Portada
@@ -361,10 +360,8 @@ carrera-oficial-jerez/
 │   │   ├── admin/               Panel: login, dashboard, editor de ficha y trazado
 │   │   ├── cofradias/           Listado, ficha [slug] y ficha de bolsillo [slug]/imprimir
 │   │   ├── mapa/                Mapa en vivo (2D + «Ciudad en 3D»)
-│   │   ├── calle/               «¿Qué pasa en mi calle?»
-│   │   ├── rutas/  3d/          Planificador de rutas y experiencia 3D
+│   │   ├── rutas/               Planificador de rutas
 │   │   ├── guia/  plan/         Guía práctica y "mi plan"
-│   │   ├── docs/                Sirve los .md de docs/ para enlazarlos desde la app
 │   │   ├── api/                 Route handlers: positions, closures, cofradias, mapa, salud…
 │   │   ├── manifest.ts          Manifest de la PWA
 │   │   ├── robots.ts            robots.txt
@@ -375,9 +372,8 @@ carrera-oficial-jerez/
 │   │   ├── shell/               TopNav, BottomNav, Footer, ClockBar, PwaRegister
 │   │   ├── home/                NowPanel, Countdown, WeatherCard
 │   │   ├── cofradias/           Tarjetas, hero, timeline, explorador, ficha de bolsillo
-│   │   ├── calle/               Tablero de paso por calle
-│   │   ├── map/                 BaseMap, LiveMap, MapLegend, LiveFeed, TimeScrubber…
-│   │   ├── three-d/             Escena Cesium (ciudad 3D, cortejo y cámaras)
+│   │   ├── map/                 BaseMap, LiveMap, MapLegend, TimeScrubber…
+│   │   ├── three-d/             Modelos GLB y escena 3D sobre MapLibre
 │   │   └── plan/                PlanToggle, PlanView
 │   └── lib/
 │       ├── api/                 Acceso con tokens, contratos zod y OpenAPI
@@ -385,13 +381,13 @@ carrera-oficial-jerez/
 │       ├── db/                  PGlite + Drizzle: esquema, CRUD y publicación
 │       ├── data/                Datos demo: cofradías, lugares, puntos, grafo, cortes
 │       ├── live/                Snapshot del día para mapa y rutas
-│       ├── three-d/             Plan de escena 3D (puro, sin Cesium)
+│       ├── three-d/             Plan de escena 3D (puro)
 │       ├── calle.ts             Paso de cofradías por calle
 │       ├── meeting-point.ts     Codec del punto de encuentro familiar
 │       ├── passport.ts          Sellos, logros y detección por cercanía
 │       ├── wake-lock.ts         Pantalla encendida durante el paso
 │       ├── salud.ts             Sonda agregada de /api/salud
-│       ├── __tests__/           Tests unitarios (322)
+│       ├── __tests__/           Tests unitarios (317)
 │       ├── types.ts             Contrato de datos del dominio
 │       ├── demo-clock.ts        Calendario litúrgico y utilidades de tiempo
 │       ├── sim-clock.tsx        Reloj de la aplicación (Context)
@@ -453,7 +449,7 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 | [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md) | Inventario de lo hecho y 24 propuestas priorizadas. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Fases, esfuerzo, equipo, calendario a la SS2027 y plan de lanzamiento. |
 | [docs/API-POSICIONES.md](docs/API-POSICIONES.md) | Contrato REST/WebSocket para conectar GPS real. |
-| [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | Cómo activar las 3D Tiles de Google, costes y licencias. |
+| [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | Nota histórica: por qué la vista 3D ya no usa Cesium ni teselas de Google. |
 | [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Contrato interno para desarrollo paralelo (aperos, reglas y verificación). |
 | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción con Docker: secretos, volumen, backups, TLS y límites. |
 | [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentación ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
@@ -469,7 +465,7 @@ Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazare
 | Área | Estado |
 |---|---|
 | Rediseño «Noche de cirios editorial» | ✅ Sistema de diseño nuevo, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
-| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (323 tests) |
+| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (317 tests) |
 | Portada, hermandades, mapa en vivo, rutas, 3D, guía y plan | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
 | Mapa en vivo | ✅ Línea de tiempo compacta, leyenda con interruptor por cofradía, 3D/Capas arriba a la derecha, sin cortes ni carrera dibujados (pero activos en el planificador), ruta pendiente con opción de verla completa, etiquetas con escudo, panel minimalista y modelos 3D reales de nazareno y paso en la vista 3D |
@@ -509,10 +505,10 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **El planificador de rutas** usa ORS (`foot-walking`/`wheelchair`, `avoid_polygons`) cuando hay `ORS_API_KEY`; sin clave usa **Valhalla** con el callejero de OpenStreetMap y, solo si ambos fallan, el grafo peatonal simplificado de 45 nodos. La carrera oficial se ha corregido al eje real **Plaza Aladro → Asunción → Catedral**.
 - **«Llegar a tiempo»** cruza el recorrido de cada cofradía con el destino elegido y muestra la hora de paso de la cabeza y del último paso. La recomendación de salida es una estimación sobre los horarios oficiales: el cortejo puede retrasarse.
 - **El cortejo** se modela con la cruz de guía en la cabeza y el último paso en la cola. La salida y la recogida de la cruz son las de la cabeza; la recogida completa es la del último paso.
-- **El 3D** usa la ciudad real solo si configuras una fuente: con `NEXT_PUBLIC_CESIUM_ION_TOKEN` (gratis, sin tarjeta) intenta Google Photorealistic 3D Tiles y, si se agota la cuota, OSM Buildings; con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` usa la clave propia de Google. Sin nada de eso dibuja una escena estilizada (callejero OSM hasta su zoom máximo 19 + edificios esquemáticos). Ninguna de las tres es un levantamiento del Ayuntamiento. En `/mapa`, «Ciudad en 3D» extruye las huellas del mapa base: es la versión 2,5D tipo OSM Buildings, no fotogrametría.
+- **El 3D** se construye sobre la misma instancia de MapLibre: «Ciudad en 3D» extruye las huellas de OpenStreetMap del estilo base y los cortejos se dibujan con modelos GLB locales (Three.js). No usa Cesium, ni teselas de Google, ni claves externas. Es una versión 2,5D tipo OSM Buildings, no fotogrametría ni un levantamiento del Ayuntamiento.
 - **El mapa en vivo** permite compartir el «momento» (día y hora simulados) por enlace: `/mapa?dia=sabado-santo&hora=21:10`. La ubicación del usuario no sale del dispositivo salvo que la comparta con el formulario de avisos.
 - **No es un canal de emergencia.** Ante cualquier incidencia, llama al **112** o sigue las indicaciones de los servicios municipales.
-- **Licencias y atribuciones:** la geometría de calles se basa en © colaboradores de OpenStreetMap (ODbL); las Photorealistic 3D Tiles están sujetas a los términos de Google Maps Platform. Las fotografías son ilustraciones de ambiente con licencia Creative Commons de Wikimedia Commons, acreditadas en `/creditos` y detalladas en [docs/DISENO.md](docs/DISENO.md). Los escudos son blasones vectoriales generados con los colores y el motivo de cada hermandad; si se dispone del escudo oficial, se puede colocar en `public/escudos/<slug>.svg`. Detalle en [docs/DATOS.md §10](docs/DATOS.md). Las páginas `/aviso-legal`, `/privacidad`, `/cookies` y `/api/terminos` recogen las condiciones de uso.
+- **Licencias y atribuciones:** la geometría de calles y los edificios extruidos se basan en © colaboradores de OpenStreetMap (ODbL). Las fotografías son ilustraciones de ambiente con licencia Creative Commons de Wikimedia Commons, acreditadas en `/creditos` y detalladas en [docs/DISENO.md](docs/DISENO.md). Los escudos son blasones vectoriales generados con los colores y el motivo de cada hermandad; si se dispone del escudo oficial, se puede colocar en `public/escudos/<slug>.svg`. Detalle en [docs/DATOS.md §10](docs/DATOS.md). Las páginas `/aviso-legal`, `/privacidad`, `/cookies` y `/api/terminos` recogen las condiciones de uso.
 
 ---
 
@@ -522,10 +518,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 |---|---|---|
 | `spawn EPERM` al ejecutar `next dev` o `next build` | El proceso se lanza dentro de un sandbox que bloquea procesos hijos (p. ej. un agente o CI restringido). | Ejecuta el comando en una terminal normal. Como alternativa, `npm run build && npm run start` funciona sin el paso de tipos. |
 | El mapa aparece en negro | No se pudieron descargar el estilo o las teselas de CARTO/OpenFreeMap (red corporativa o sin conexión). | La app prueba tres estilos en cascada y termina con un fondo nocturno propio; comprueba la consola y la red. |
-| La vista 3D dice «Modo estilizado» | No hay `NEXT_PUBLIC_CESIUM_ION_TOKEN` ni `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, o la credencial no es válida. | Es el comportamiento esperado. Para activar la ciudad real gratis, sigue la sección 2 de `docs/GOOGLE-3D-TILES.md` (Cesium ion, sin tarjeta). |
-| La vista 3D dice «OSM Buildings» | La cuota gratuita de Google 3D Tiles en Cesium ion se ha agotado o el asset no está disponible. | Es el descenso automático previsto. Se renueva el día 1; mientras tanto, OSM Buildings sigue siendo gratis. |
-| `public/cesium` o `public/maplibre` vacíos | El `postinstall` no se ejecutó (p. ej. instalación con `--ignore-scripts`). | `node scripts/copy-cesium.mjs`. |
-| Los tipos no se comprueban en `next build` | El build tiene `typescript.ignoreBuildErrors` por compatibilidad con sandboxes. | `npm run typecheck` (o elimina esa opción en un CI normal). |
+| La vista 3D avisa «Modelos 3D no disponibles» | No se pudieron cargar los GLB de `public/models` (red o despliegue incompleto). | La app sigue mostrando las huellas extruidas del cortejo; revisa la consola y que `public/models` esté desplegado. |
 
 ## Cómo contribuir
 
@@ -534,7 +527,7 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 - **Diseño y accesibilidad:** el objetivo es **WCAG 2.2 AA**; cualquier aportación en ese sentido es bienvenida.
 - **Antes de un PR:** `npm run typecheck` y `npm test` en verde; nada de `any` sin justificar; sin dependencias nuevas sin acordarlo.
 
-**Licencia:** código bajo MIT (`LICENSE`) y datos/textos bajo CC BY-SA 4.0 (`LICENSE-DATOS.md`), excluyendo expresamente imágenes de terceros y teselas de Google. Antes de publicar, completa los marcadores de identidad del responsable en `/aviso-legal` y `/privacidad`.
+**Licencia:** código bajo MIT (`LICENSE`) y datos/textos bajo CC BY-SA 4.0 (`LICENSE-DATOS.md`), excluyendo expresamente las imágenes de terceros. Antes de publicar, completa los marcadores de identidad del responsable en `/aviso-legal` y `/privacidad`.
 
 ---
 
