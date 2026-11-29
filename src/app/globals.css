@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Separaciones de la interfaz del mapa respecto a la barra inferior y a la
+   hoja de seguimiento. Antes eran números mágicos repetidos en el JSX. */
+:root {
+  --mapa-nav: calc(3.75rem + env(safe-area-inset-bottom));
+  --mapa-herramientas: calc(8.5rem + env(safe-area-inset-bottom));
+  --mapa-aviso: calc(8.6rem + env(safe-area-inset-bottom));
+  --mapa-ubicacion: calc(14rem + env(safe-area-inset-bottom));
+}
+
 /* ------------------------------------------------------------------------ */
  /* Noche de cirios editorial.                                               */
  /* Fondo cálido de cirio, oro de metal pulido, crema de papel y mucho       */

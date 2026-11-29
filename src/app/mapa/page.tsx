@@ -604,7 +604,7 @@ function MapaContenido() {
                 onClick={() => dispatch({ tipo: "alternarHerramientas" })}
                 aria-expanded={herramientasAbiertas}
                 aria-controls="herramientas-mapa"
-                className="focus-ring pointer-events-auto absolute bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-3 z-40 grid h-12 w-12 place-items-center rounded-full border border-gold-400/40 bg-night-900/95 text-gold-200 shadow-lg shadow-black/50 backdrop-blur"
+                className="focus-ring pointer-events-auto absolute bottom-[var(--mapa-herramientas)] right-3 z-40 grid h-12 w-12 place-items-center rounded-full border border-gold-400/40 bg-night-900/95 text-gold-200 shadow-lg shadow-black/50 backdrop-blur"
                 aria-label={herramientasAbiertas ? "Cerrar herramientas del mapa" : "Abrir herramientas del mapa"}
               >
                 <SlidersHorizontal className="h-5 w-5" aria-hidden />
@@ -613,7 +613,7 @@ function MapaContenido() {
               {herramientasAbiertas && (
                 <div
                   id="herramientas-mapa"
-                  className="surface-strong pointer-events-auto absolute inset-x-3 bottom-[calc(8.5rem+env(safe-area-inset-bottom))] z-40 max-h-[54dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl shadow-black/70"
+                  className="surface-strong pointer-events-auto absolute inset-x-3 bottom-[var(--mapa-herramientas)] z-40 max-h-[54dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl shadow-black/70"
                   aria-label="Herramientas del mapa"
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
@@ -650,7 +650,7 @@ function MapaContenido() {
 
           {/* Aviso permanente: las posiciones son cálculos, no GPS. En escritorio
               ya figura en el panel lateral; en móvil no puede quedar oculto. */}
-          <div className="pointer-events-none absolute bottom-[calc(8.6rem+env(safe-area-inset-bottom))] left-3 right-[4.5rem] z-20 lg:hidden">
+          <div className="pointer-events-none absolute bottom-[var(--mapa-aviso)] left-3 right-[4.5rem] z-20 lg:hidden">
             <p className="surface rounded-full px-3 py-1.5 text-center text-[0.75rem] leading-snug text-cream/90 shadow-lg shadow-black/40 backdrop-blur">
               Posiciones estimadas · sin GPS · datos 2026→2027
             </p>
@@ -658,7 +658,7 @@ function MapaContenido() {
 
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
-            <div className="pointer-events-auto absolute bottom-[calc(14rem+env(safe-area-inset-bottom))] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
+            <div className="pointer-events-auto absolute bottom-[var(--mapa-ubicacion)] left-3 z-20 max-w-[min(70vw,320px)] lg:bottom-[116px] lg:left-auto lg:right-20">
               <div
                 role="status"
                 aria-live="polite"
@@ -682,7 +682,7 @@ function MapaContenido() {
           <aside
             className={cn(
               "pointer-events-auto absolute inset-x-0 z-30 flex flex-col overflow-hidden rounded-t-[1.75rem] border border-white/15 bg-night-900/95 shadow-2xl shadow-black/70 backdrop-blur-xl transition-transform duration-300 ease-out",
-              "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-[58dvh]",
+              "bottom-[var(--mapa-nav)] h-[58dvh]",
               "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[310px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
               hojaAbierta ? "translate-y-0" : "translate-y-[calc(100%-4.25rem)] lg:translate-y-0",
             )}
