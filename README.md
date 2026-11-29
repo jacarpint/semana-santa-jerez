@@ -405,7 +405,7 @@ carrera-oficial-jerez/
 ├── next.config.ts
 ├── package.json
 ├── tsconfig.json
-└── vitest.config.ts
+└── vitest.config.mts
 ```
 
 ---

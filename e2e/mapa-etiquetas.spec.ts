@@ -84,6 +84,18 @@ test("la leyenda permite ocultar y mostrar una cofradía", async ({ page }) => {
 test.describe("en móvil", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+  test("todos los cortejos visibles llevan su nombre junto al emblema", async ({ page }) => {
+    await page.goto("/mapa");
+
+    await expect(page.locator(".cortejo-marker").first()).toBeVisible({ timeout: 30_000 });
+    const sinNombre = await page.locator(".cortejo-marker").evaluateAll((nodos) =>
+      nodos.filter(
+        (nodo) => !(nodo.querySelector(".cortejo-marker__etiqueta")?.textContent ?? "").trim(),
+      ).length,
+    );
+    expect(sinNombre).toBe(0);
+  });
+
   test("la mini-leyenda baja con el reloj desplegado, no queda tapada", async ({ page }) => {
     await page.goto("/mapa");
 

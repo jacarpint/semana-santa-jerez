@@ -13,7 +13,6 @@ env:
   ADMIN_PASSWORD_HASH: "scrypt:ci-salt-fijo-123456:R2rW35dNYalcd8mYrosKb_rD30v8kLOH17JhoXzMsr30Mq0Jgvk5zDuU8jE3QSpRoLKuS0HyXTgkkReQKzwZDw"
   ADMIN_PUBLISH_SECRET: ci-publicacion-de-prueba
   TRUST_PROXY_HOPS: "1"
-  VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:

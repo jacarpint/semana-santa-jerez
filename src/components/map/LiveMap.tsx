@@ -189,14 +189,6 @@ export default function LiveMap({
   const seleccionada = seleccionadaId ? cofradias.find((c) => c.id === seleccionadaId) ?? null : null;
   const vivoSeleccionada = seleccionadaId ? vivos.find((v) => v.cofradia.id === seleccionadaId) ?? null : null;
 
-  const etiquetasVisibles = useMemo(() => {
-    if (viewport.ancho >= 768) return null;
-    const ids = new Set<string>();
-    if (seleccionadaId) ids.add(seleccionadaId);
-    for (const vivo of vivos.slice(0, 2)) ids.add(vivo.cofradia.id);
-    return ids;
-  }, [seleccionadaId, vivos, viewport.ancho]);
-
   /* ------------------------------------------------------------------ */
   /* GeoJSON memoizado                                                   */
   /* ------------------------------------------------------------------ */
@@ -550,7 +542,6 @@ export default function LiveMap({
     vivos,
     seleccionadaId,
     visible: capas.cortejo,
-    etiquetasVisibles,
     onSeleccionar: (id) => onSeleccionarRef.current(id),
   });
 

@@ -491,7 +491,7 @@ Notas del repositorio actual:
 
 - `package.json` define `dev`, `build`, `start`, `typecheck`, `test` y `postinstall`.
 - `next.config.ts` tiene `typescript.ignoreBuildErrors: true` y `eslint.ignoreDuringBuilds: true` para que el build no dependa de procesos hijos en entornos de agente con sandbox. **En CI real debe ponerse a `false`**: el typecheck es el principal control de calidad del proyecto.
-- `vitest.config.ts` usa `environment: "node"` y `pool: "threads"` (compatible con sandboxes restrictivos).
+- `vitest.config.mts` usa `environment: "node"` y `pool: "threads"` (compatible con sandboxes restrictivos).
 - `.next/` y `public/cesium/` están en `.gitignore` (generados).
 
 ### 8.4 Secretos y configuración

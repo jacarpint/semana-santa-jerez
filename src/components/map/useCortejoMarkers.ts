@@ -27,15 +27,12 @@ export function useCortejoMarkers({
   vivos,
   seleccionadaId,
   visible,
-  etiquetasVisibles,
   onSeleccionar,
 }: {
   map: MapLibreMap | null;
   vivos: CofradiaEnVivo[];
   seleccionadaId: string | null;
   visible: boolean;
-  /** En móvil solo se rotulan la cofradía seleccionada y las más avanzadas. */
-  etiquetasVisibles?: Set<string> | null;
   onSeleccionar: (id: string) => void;
 }) {
   const marcadores = useRef(new Map<string, EntradaMarcador>());
@@ -90,9 +87,10 @@ export function useCortejoMarkers({
       entrada.marker.setLngLat([posicion.lon, posicion.lat]);
       const escudo = escudoSvg(vivo.cofradia, 22);
       if (entrada.avatar.innerHTML !== escudo) entrada.avatar.innerHTML = escudo;
-      const conEtiqueta = !etiquetasVisibles || etiquetasVisibles.has(id);
-      entrada.etiqueta.textContent = conEtiqueta ? nombreCorto : "";
-      entrada.boton.classList.toggle("cortejo-marker--compacto", !conEtiqueta);
+      // Toda cofradía en la calle lleva su nombre: ocultarlo hasta el clic
+      // hacía que el mapa pareciera incompleto y que el rótulo saltara de unas
+      // a otras según avanzaba el reloj.
+      entrada.etiqueta.textContent = nombreCorto;
       entrada.boton.setAttribute("aria-label", `Seleccionar ${nombreCorto} en el mapa`);
       entrada.boton.setAttribute("aria-pressed", String(id === seleccionadaId));
       entrada.boton.classList.toggle("cortejo-marker--sel", id === seleccionadaId);
@@ -106,7 +104,7 @@ export function useCortejoMarkers({
       entrada.marker.remove();
       registro.delete(id);
     }
-  }, [map, vivos, seleccionadaId, visible, etiquetasVisibles]);
+  }, [map, vivos, seleccionadaId, visible]);
 
   useEffect(() => {
     const registro = marcadores.current;

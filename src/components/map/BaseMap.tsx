@@ -245,18 +245,6 @@ const MAP_UI_CSS = `
 }
 .cortejo-marker__avatar svg { display: block; width: 100%; height: 100%; }
 .cortejo-marker__etiqueta { overflow: hidden; text-overflow: ellipsis; }
-/* En móvil, los cortejos que no se rotulan quedan como punto con su color. */
-.maplibregl-marker.cortejo-marker--compacto .cortejo-marker__pastilla {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border-radius: 50%;
-  justify-content: center;
-}
-.maplibregl-marker.cortejo-marker--compacto .cortejo-marker__avatar {
-  width: 22px;
-  height: 22px;
-}
 .maplibregl-marker.cortejo-marker:not(.cortejo-marker--sel) { opacity: 0.86; }
 .maplibregl-marker.cortejo-marker:hover,
 .maplibregl-marker.cortejo-marker:focus-visible { opacity: 1; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7)); }
