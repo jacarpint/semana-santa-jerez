@@ -25,7 +25,6 @@ import { distanceM } from "@/lib/geo";
 import {
   CENTRO_JEREZ,
   ZOOM_INICIAL,
-  alternarInclinacion,
   aplicarZoom,
   centrarEnCorte,
   centrarEnJerez,
@@ -40,7 +39,8 @@ import { useSaveMode } from "@/lib/save-mode";
 import { cn } from "@/lib/cn";
 import { adjuntarInteracciones, htmlDe } from "./interacciones";
 import { CORTEJO_3D_LAYER, IDS, instalarCapas } from "./capas";
-import { aplicarInclinacion, aplicarVista3d } from "./escena3d";
+import { aplicarVista3d } from "./escena3d";
+import { nazarenosVisibles } from "@/lib/live/detalle";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "@/components/three-d/useModelos3D";
@@ -51,6 +51,7 @@ import {
   cortejoGeoJSON,
   cortesGeoJSON,
   puntosGeoJSON,
+  poligonosVacios,
   recorridosGeoJSON,
   serviciosGeoJSON,
   templosGeoJSON,
@@ -69,8 +70,6 @@ export interface LiveMapHandle {
   girar: (grados: number) => void;
   /** Vuelve a mirar al norte (rumbo 0). */
   orientarAlNorte: () => void;
-  /** Alterna entre vista cenital y vista inclinada. */
-  alternarInclinacion: () => void;
 }
 
 interface DatosCapas {
@@ -115,6 +114,10 @@ export interface LiveMapProps {
   panelAbierto?: boolean;
   /** Padding medido de la interfaz real; si falta se estima por viewport. */
   padding?: PaddingCamara;
+  /** Inclinación de la cámara en grados (0 = cenital, 56 = inclinada). */
+  pitch?: number;
+  /** Avisa de la inclinación final tras un gesto del usuario. */
+  onPitchChange?: (pitch: number) => void;
   /** Muestra el itinerario completo en vez de solo la ruta pendiente. */
   rutaCompleta?: boolean;
   /** El usuario ha movido el mapa a mano (para dejar de seguir la cabeza). */
@@ -142,6 +145,8 @@ export default function LiveMap({
   miUbicacion = null,
   panelAbierto = false,
   padding: paddingProp,
+  pitch = 0,
+  onPitchChange,
   rutaCompleta = false,
   onInteraccion,
   className,
@@ -168,7 +173,6 @@ export default function LiveMap({
   const [versionMapa, setVersionMapa] = useState(0);
   /** El estilo activo no trae huellas de edificio: hay que avisar al usuario. */
   const [sinEdificios, setSinEdificios] = useState(false);
-  const [sinModelos, setSinModelos] = useState(false);
   const [errorEstilo, setErrorEstilo] = useState<string | null>(null);
   // El padding de cámara depende del viewport real: al girar el móvil hay que
   // recalcularlo, no leer `window` dentro de cada efecto.
@@ -192,6 +196,16 @@ export default function LiveMap({
   useEffect(() => {
     paddingRef.current = padding;
   }, [padding]);
+
+  const onPitchChangeRef = useRef(onPitchChange);
+  useEffect(() => {
+    onPitchChangeRef.current = onPitchChange;
+  });
+
+  const maxNazarenos = useMemo(
+    () => nazarenosVisibles(viewport.ancho, ahorro),
+    [viewport.ancho, ahorro],
+  );
   /** Ref para que la instalación de capas no dependa del estado de la vista. */
   const vista3dRef = useRef(vista3d);
   /** Los modelos GLB ya están cargados y sustituyen a las huellas extruidas. */
@@ -214,10 +228,15 @@ export default function LiveMap({
     [cofradias, seleccionadaId, vivos, rutaCompleta],
   );
   const cortejo = useMemo(
-    () => cortejoGeoJSON(vivos, now, seleccionadaId),
-    [vivos, now, seleccionadaId],
+    () => cortejoGeoJSON(vivos, now, seleccionadaId, maxNazarenos),
+    [vivos, now, seleccionadaId, maxNazarenos],
   );
-  const cortejo3d = useMemo(() => cortejo3DGeoJSON(vivos, now), [vivos, now]);
+  // Las huellas extruidas son el respaldo de los GLB: solo se generan si la
+  // vista 3D está activa. En 2D se evitan cientos de polígonos por tick.
+  const cortejo3d = useMemo(
+    () => (vista3d ? cortejo3DGeoJSON(vivos, now, maxNazarenos) : poligonosVacios()),
+    [vista3d, vivos, now, maxNazarenos],
+  );
   const cortesGeo = useMemo(
     // Los cortes siguen calculándose para el planificador, pero no se dibujan.
     () => cortesGeoJSON(cortes.filter((corte) => !corte.fijo)),
@@ -329,7 +348,9 @@ export default function LiveMap({
     (map: MapLibreMap) => {
       const datos = datosRef.current;
       actualizarFuente(map, IDS.espina, datos.cortejo.espina);
-      actualizarFuente(map, IDS.cortejo3d, datos.cortejo3d);
+      if (vista3dRef.current) {
+        actualizarFuente(map, IDS.cortejo3d, datos.cortejo3d);
+      }
       actualizarFuente(map, IDS.nazarenos, datos.cortejo.nazarenos);
       actualizarFuente(map, IDS.extremos, datos.cortejo.extremos);
       actualizarFuente(map, IDS.pasos, datos.cortejo.pasos);
@@ -392,7 +413,6 @@ export default function LiveMap({
       instalarCapas(map, vista3dRef.current);
       sincronizar(map);
       aplicarVista3d(map, vista3dRef.current, modelosListosRef.current);
-      aplicarInclinacion(map, vista3dRef.current, duracionCamara(700));
     },
     [sincronizar],
   );
@@ -419,9 +439,34 @@ export default function LiveMap({
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
     aplicarVista3d(map, vista3d, modelosListosRef.current);
-    aplicarInclinacion(map, vista3d, duracionCamara(700));
+    if (vista3d) {
+      map.easeTo({
+        zoom: Math.max(map.getZoom(), 16),
+        duration: duracionCamara(700),
+        essential: true,
+      });
+    }
     setSinEdificios(vista3d && !map.getLayer(IDS.edificios3d));
   }, [vista3d, versionMapa]);
+
+  // Inclinación declarativa: el reducer es la fuente y los gestos del usuario
+  // se devuelven con `pitchend` para que el botón refleje la cámara real.
+  useEffect(() => {
+    const map = mapa;
+    if (!map || !estiloListoRef.current) return;
+    if (Math.abs(map.getPitch() - pitch) < 0.5) return;
+    map.easeTo({ pitch, duration: duracionCamara(420), essential: true });
+  }, [mapa, pitch, versionMapa]);
+
+  useEffect(() => {
+    const map = mapa;
+    if (!map) return;
+    const alTerminar = () => onPitchChangeRef.current?.(map.getPitch());
+    map.on("pitchend", alTerminar);
+    return () => {
+      map.off("pitchend", alTerminar);
+    };
+  }, [mapa]);
 
   // La ubicación del usuario llega tras pedir permiso: se encuadra una vez.
   const ultimaUbicacionRef = useRef<string>("");
@@ -527,10 +572,6 @@ export default function LiveMap({
         const map = mapaRef.current;
         if (map) orientarAlNorte(map);
       },
-      alternarInclinacion() {
-        const map = mapaRef.current;
-        if (map) alternarInclinacion(map);
-      },
       encuadrarSeleccion() {
         const map = mapaRef.current;
         if (map && seleccionada) {
@@ -559,22 +600,24 @@ export default function LiveMap({
     onSeleccionar: (id) => onSeleccionarRef.current(id),
   });
 
-  useModelos3D({
+  const { listo: modelosListos, error: modelosError } = useModelos3D({
     map: mapa,
     vivos,
     now,
     activo: vista3d,
     visible: capas.cortejo,
     ahorro,
-    onListo: () => {
-      setSinModelos(false);
-      modelosListosRef.current = true;
-      if (mapa && vista3dRef.current) {
-        aplicarVista3d(mapa, true, true);
-      }
-    },
-    onError: () => setSinModelos(true),
+    maxNazarenos,
   });
+
+  // El estado del hook es la única fuente; el ref solo sirve a los callbacks
+  // de MapLibre, que no ven el render actual.
+  useEffect(() => {
+    modelosListosRef.current = modelosListos;
+    if (modelosListos && mapa && vista3dRef.current) {
+      aplicarVista3d(mapa, true, true);
+    }
+  }, [modelosListos, mapa]);
 
   /* ------------------------------------------------------------------ */
   /* Render                                                             */
@@ -613,7 +656,7 @@ export default function LiveMap({
           </p>
         </div>
       )}
-      {sinModelos && vista3d && (
+      {modelosError && vista3d && (
         <div className="pointer-events-none absolute inset-x-3 bottom-20 z-10 flex justify-center lg:bottom-24">
           <p
             role="status"

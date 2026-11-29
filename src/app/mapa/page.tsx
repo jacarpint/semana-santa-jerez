@@ -153,6 +153,7 @@ function MapaContenido() {
     capas,
     estiloIndex,
     vista3d,
+    pitch,
     rutaCompleta,
     ocultas,
     puntoDestacado,
@@ -529,8 +530,9 @@ function MapaContenido() {
         <Compass className="h-4 w-4" aria-hidden />
       </BotonMapa>
       <BotonMapa
-        etiqueta="Inclinar o poner el mapa plano"
-        onClick={() => mapaRef.current?.alternarInclinacion()}
+        etiqueta={pitch > 0 ? "Poner el mapa plano" : "Inclinar el mapa"}
+        onClick={() => dispatch({ tipo: "alternarPitch" })}
+        activo={pitch > 0}
       >
         <Rotate3d className="h-4 w-4" aria-hidden />
       </BotonMapa>
@@ -612,6 +614,10 @@ function MapaContenido() {
           miUbicacion={miUbicacion}
           panelAbierto={hojaAbierta}
           padding={paddingMapa ?? undefined}
+          pitch={pitch}
+          onPitchChange={(valor) =>
+            dispatch({ tipo: "setPitch", pitch: Math.round(valor) })
+          }
           rutaCompleta={rutaCompleta}
           onInteraccion={() => dispatch({ tipo: "dejarDeSeguir" })}
         />

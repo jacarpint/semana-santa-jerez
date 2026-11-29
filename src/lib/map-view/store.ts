@@ -24,6 +24,8 @@ export interface EstadoVistaMapa {
   capas: CapasVisibles;
   estiloIndex: number;
   vista3d: boolean;
+  /** Inclinación de cámara en grados: 0 cenital, 56 inclinada. */
+  pitch: number;
   rutaCompleta: boolean;
   ocultas: string[];
   puntoDestacado: PuntoDestacado | null;
@@ -40,6 +42,8 @@ export type AccionVistaMapa =
   | { tipo: "alternarCapa"; clave: keyof CapasVisibles }
   | { tipo: "setEstilo"; indice: number }
   | { tipo: "setVista3d"; activa: boolean }
+  | { tipo: "setPitch"; pitch: number }
+  | { tipo: "alternarPitch" }
   | { tipo: "setRutaCompleta"; activa: boolean }
   | { tipo: "alternarOculta"; id: string }
   | { tipo: "validarSeleccion"; idsDelDia: readonly string[] }
@@ -54,6 +58,7 @@ export function estadoInicialMapa(ancho?: number): EstadoVistaMapa {
     capas: capasIniciales(ancho),
     estiloIndex: 0,
     vista3d: false,
+    pitch: 0,
     rutaCompleta: false,
     ocultas: [],
     puntoDestacado: null,
@@ -96,7 +101,15 @@ export function reducerVistaMapa(
     case "setEstilo":
       return { ...estado, estiloIndex: accion.indice };
     case "setVista3d":
-      return { ...estado, vista3d: accion.activa };
+      return {
+        ...estado,
+        vista3d: accion.activa,
+        pitch: accion.activa ? 56 : 0,
+      };
+    case "setPitch":
+      return estado.pitch === accion.pitch ? estado : { ...estado, pitch: accion.pitch };
+    case "alternarPitch":
+      return { ...estado, pitch: estado.pitch > 0 ? 0 : 56 };
     case "setRutaCompleta":
       return { ...estado, rutaCompleta: accion.activa };
     case "alternarOculta": {

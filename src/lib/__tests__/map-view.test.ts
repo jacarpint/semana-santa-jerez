@@ -20,6 +20,23 @@ describe("estado de la vista del mapa", () => {
     expect(cerrado.hojaSnap).toBe("peek");
   });
 
+  it("la vista 3D inclina la cámara y volver a 2D la aplana", () => {
+    const tresD = reducerVistaMapa(estadoInicialMapa(), {
+      tipo: "setVista3d",
+      activa: true,
+    });
+    expect(tresD.vista3d).toBe(true);
+    expect(tresD.pitch).toBe(56);
+
+    const dosD = reducerVistaMapa(tresD, { tipo: "setVista3d", activa: false });
+    expect(dosD.pitch).toBe(0);
+  });
+
+  it("fijar la misma inclinación no cambia el estado", () => {
+    const estado = { ...estadoInicialMapa(), pitch: 56 };
+    expect(reducerVistaMapa(estado, { tipo: "setPitch", pitch: 56 })).toBe(estado);
+  });
+
   it("ocultar la cofradía seleccionada deja de seguirla", () => {
     const estado = reducerVistaMapa(estadoInicialMapa(), {
       tipo: "seleccionar",

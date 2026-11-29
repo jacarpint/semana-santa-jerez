@@ -14,6 +14,7 @@ import { getEdge, getNode } from "@/lib/data/streets";
 import { getNazarenoPositions, getPosicionesPasos, posicionEnMinuto } from "@/lib/simulator";
 import { consolidarIdaVuelta, distanceM, suavizarPolilinea, unirSaltosCortos } from "@/lib/geo";
 import { colorRutaMapa } from "@/lib/map/palette";
+import { NAZARENOS_ESCRITORIO } from "./detalle";
 import type { PuntoMapa } from "./snapshot";
 
 export type Propiedades = Record<string, string | number | boolean | null>;
@@ -25,6 +26,10 @@ export type FeatureCollectionPoligonos = FeatureCollection<Polygon, Propiedades>
 const VACIA_LINEAS: FeatureCollectionLineas = { type: "FeatureCollection", features: [] };
 const VACIA_PUNTOS: FeatureCollectionPuntos = { type: "FeatureCollection", features: [] };
 const VACIA_POLIGONOS: FeatureCollectionPoligonos = { type: "FeatureCollection", features: [] };
+
+export function poligonosVacios(): FeatureCollectionPoligonos {
+  return VACIA_POLIGONOS;
+}
 
 export function lineasVacias(): FeatureCollectionLineas {
   return VACIA_LINEAS;
@@ -109,13 +114,11 @@ export interface CapasCortejo {
   pasos: FeatureCollectionPuntos;
 }
 
-/** Puntos por cortejo que dibujamos como nazarenos (rendimiento en móvil). */
-export const MAX_NAZARENOS_DIBUJADOS = 120;
-
 export function cortejoGeoJSON(
   vivos: CofradiaEnVivo[],
   when: Date,
   seleccionadaId: string | null = null,
+  maxNazarenos = NAZARENOS_ESCRITORIO,
 ): CapasCortejo {
   const espina: Feature<LineString, Propiedades>[] = [];
   const nazarenos: Feature<Point, Propiedades>[] = [];
@@ -137,7 +140,7 @@ export function cortejoGeoJSON(
     const color = cofradia.colores.tunica;
     const acento = cofradia.colores.acento;
 
-    const posiciones = getNazarenoPositions(cofradia, when, MAX_NAZARENOS_DIBUJADOS).filter(
+    const posiciones = getNazarenoPositions(cofradia, when, maxNazarenos).filter(
       (posicion) =>
         !cabezas.some(
           (cabeza) =>
@@ -258,11 +261,15 @@ function featurePoligono(coordenadas: [number, number][], properties: Propiedade
  * así que son geometría nativa: se ven siempre, respetan la profundidad de los
  * edificios y no dependen de una capa WebGL externa.
  */
-export function cortejo3DGeoJSON(vivos: CofradiaEnVivo[], when: Date): FeatureCollectionPoligonos {
+export function cortejo3DGeoJSON(
+  vivos: CofradiaEnVivo[],
+  when: Date,
+  maxNazarenos = NAZARENOS_ESCRITORIO,
+): FeatureCollectionPoligonos {
   const features: Feature<Polygon, Propiedades>[] = [];
   for (const vivo of vivos) {
     const cofradia = vivo.cofradia;
-    const posiciones = getNazarenoPositions(cofradia, when, 120);
+    const posiciones = getNazarenoPositions(cofradia, when, maxNazarenos);
     for (const posicion of posiciones) {
       // Tres tramos apilados y decrecientes dibujan la silueta cónica del
       // hábito (falda ancha, torso y capirote), en lugar de un simple prisma.

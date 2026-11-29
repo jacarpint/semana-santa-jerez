@@ -43,10 +43,6 @@ export function orientarAlNorte(map: MapLibreMap): void {
   map.easeTo({ bearing: 0, duration: 320 });
 }
 
-export function alternarInclinacion(map: MapLibreMap): void {
-  map.easeTo({ pitch: map.getPitch() > 5 ? 0 : 55, duration: 420 });
-}
-
 /** Encuadra todos los hitos del itinerario seleccionado. */
 export function encuadrarSeleccion(
   map: MapLibreMap,

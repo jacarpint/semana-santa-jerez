@@ -28,15 +28,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { CofradiaEnVivo } from "@/lib/types";
 import { getNazarenoPositions, getPosicionesPasos } from "@/lib/simulator";
+import { nazarenosVisibles } from "@/lib/live/detalle";
 import { motivo, registrar } from "@/lib/log";
 
 const CAPA_ID = "modelos-3d-cortejos";
-
-/** Nazarenos dibujados con modelo por cortejo en escritorio. */
-const NAZARENOS_POR_CORTEJO = 40;
-/** En móvil se reduce el número de figuras: es lo que más pesa en la GPU. */
-const NAZARENOS_MOVIL = 14;
-const NAZARENOS_AHORRO = 8;
 
 /** Filas en que marcha el cortejo y separación entre ellas, en metros. */
 const FILAS = 2;
@@ -186,8 +181,7 @@ export function useModelos3D({
   activo,
   visible,
   ahorro = false,
-  onListo,
-  onError,
+  maxNazarenos,
 }: {
   map: MapLibreMap | null;
   vivos: CofradiaEnVivo[];
@@ -196,46 +190,44 @@ export function useModelos3D({
   visible: boolean;
   /** Modo ahorro: todavía menos figuras y sin repintados continuos. */
   ahorro?: boolean;
-  /** Avisa cuando los modelos están cargados (para retirar el respaldo extruido). */
-  onListo?: () => void;
-  /** Avisa si los GLB no se han podido cargar, para informar al usuario. */
-  onError?: () => void;
-}) {
+  /** Posiciones a lo largo del recorrido; la 3D las reparte en dos filas. */
+  maxNazarenos?: number;
+}): { listo: boolean; error: boolean } {
   /** Función publicada por el efecto de MapLibre para reconstruir al cambiar la hora. */
   const reconstruirRef = useRef<((cortejos: CortejoInstancias[]) => void) | null>(null);
   const [modelosListos, setModelosListos] = useState(false);
-  // Los callbacks que pasa LiveMap son closures nuevas en cada render: si
-  // entraran en las dependencias del efecto se recargarían los GLB cada vez.
-  const onListoRef = useRef(onListo);
-  const onErrorRef = useRef(onError);
-  useEffect(() => {
-    onListoRef.current = onListo;
-    onErrorRef.current = onError;
-  });
+  const [errorModelos, setErrorModelos] = useState(false);
 
-  const maxNazarenos = ahorro
-    ? NAZARENOS_AHORRO
-    : typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
-      ? NAZARENOS_MOVIL
-      : NAZARENOS_POR_CORTEJO;
+  const cantidadNazarenos =
+    maxNazarenos ??
+    nazarenosVisibles(
+      typeof window !== "undefined" ? window.innerWidth : 1024,
+      ahorro,
+    );
 
-  const cortejos = useMemo(() => vivos.map((vivo) => {
-    const tipos = new Map(vivo.cofradia.pasos.map((paso) => [paso.id, paso.tipo]));
-    return {
-      tunica: vivo.cofradia.colores.tunica,
-      capirote: vivo.cofradia.colores.capirote,
-      acento: vivo.cofradia.colores.acento,
-      nazarenos: getNazarenoPositions(vivo.cofradia, now, maxNazarenos).map(
-        (posicion) => ({ lon: posicion.lon, lat: posicion.lat, angulo: posicion.angulo }),
-      ),
-      pasos: getPosicionesPasos(vivo.cofradia, now).map((paso) => ({
-        lon: paso.lon,
-        lat: paso.lat,
-        angulo: paso.angulo,
-        tipo: ((tipos.get(paso.pasoId) ?? "palio") === "palio" ? "palio" : "cristo") as TipoPaso,
-      })),
-    };
-  }), [vivos, now, maxNazarenos]);
+  const cortejos = useMemo(
+    () =>
+      activo
+        ? vivos.map((vivo) => {
+            const tipos = new Map(vivo.cofradia.pasos.map((paso) => [paso.id, paso.tipo]));
+            return {
+              tunica: vivo.cofradia.colores.tunica,
+              capirote: vivo.cofradia.colores.capirote,
+              acento: vivo.cofradia.colores.acento,
+              nazarenos: getNazarenoPositions(vivo.cofradia, now, cantidadNazarenos).map(
+                (posicion) => ({ lon: posicion.lon, lat: posicion.lat, angulo: posicion.angulo }),
+              ),
+              pasos: getPosicionesPasos(vivo.cofradia, now).map((paso) => ({
+                lon: paso.lon,
+                lat: paso.lat,
+                angulo: paso.angulo,
+                tipo: ((tipos.get(paso.pasoId) ?? "palio") === "palio" ? "palio" : "cristo") as TipoPaso,
+              })),
+            };
+          })
+        : [],
+    [activo, vivos, now, cantidadNazarenos],
+  );
 
   useEffect(() => {
     if (!map || !activo || !visible) return;
@@ -278,12 +270,12 @@ export function useModelos3D({
           pasoCristo: cristo.scene,
         };
         setModelosListos(true);
-        onListoRef.current?.();
+        setErrorModelos(false);
       })
       .catch((error) => {
         // Sin modelos, el mapa sigue funcionando con la simbología plana.
         registrar("mapa.modelos3d.error", "warn", { motivo: motivo(error) });
-        onErrorRef.current?.();
+        setErrorModelos(true);
       });
 
     /** Material de una prenda: `rol` decide si es túnica (mate) o capirote. */
@@ -505,4 +497,6 @@ export function useModelos3D({
     reconstruirRef.current?.(cortejos);
     map.triggerRepaint();
   }, [map, activo, visible, modelosListos, cortejos]);
+
+  return { listo: modelosListos, error: errorModelos };
 }

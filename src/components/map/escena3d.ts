@@ -32,38 +32,10 @@ export function aplicarVista3d(
       activa ? ["case", ["get", "sel"], 2.2, 1.2] : ["case", ["get", "sel"], 5, 1.8],
     );
   }
-  // Cirios y pasos se leen mejor como luces sobre la ciudad; los edificios
-  // bajan de opacidad para que no oculten el cortejo a pie de calle.
-  if (map.getLayer("nazarenos-puntos")) {
-    map.setPaintProperty(
-      "nazarenos-puntos",
-      "circle-color",
-      activa ? "#ffd489" : ["get", "color"],
-    );
-    map.setPaintProperty("nazarenos-puntos", "circle-radius", activa ? 3.2 : 2.1);
-  }
-  if (map.getLayer("pasos-circulo")) {
-    map.setPaintProperty("pasos-circulo", "circle-radius", activa ? 8 : 5.5);
-  }
+  // Los edificios bajan de opacidad para no ocultar el cortejo a pie de calle.
+  // Las capas 2D del cortejo se ocultan cuando la vista 3D está activa, así
+  // que no se repintan aquí: sus colores siguen siendo los de la hermandad.
   if (map.getLayer(IDS.edificios3d)) {
     map.setPaintProperty(IDS.edificios3d, "fill-extrusion-opacity", activa ? 0.55 : 0.94);
   }
-}
-
-/**
- * Inclina la cámara. Se aplica también al terminar de cargar el estilo: si el
- * usuario pulsa «3D» antes de que las teselas estén listas, el efecto todavía
- * no tiene mapa utilizable y, si no, la capa se vería desde arriba en plano.
- */
-export function aplicarInclinacion(
-  map: MapLibreMap,
-  activa: boolean,
-  duracion: number,
-): void {
-  map.easeTo({
-    pitch: activa ? 56 : 0,
-    zoom: activa ? Math.max(map.getZoom(), 16) : map.getZoom(),
-    duration: duracion,
-    essential: true,
-  });
 }
