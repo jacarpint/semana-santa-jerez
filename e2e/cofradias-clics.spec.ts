@@ -38,6 +38,21 @@ test("la ficha de una cofradía no muestra imágenes rotas", async ({ page }) =>
 
   const rotas = page.locator('img:not([src^="data:"])');
   const total = await rotas.count();
+  // En producción las imágenes optimizadas pueden tardar un poco más que el
+  // HTML: se espera a que terminen de cargar antes de comprobar naturalWidth.
+  await expect
+    .poll(
+      () =>
+        rotas.evaluateAll((nodos) =>
+          nodos.every(
+            (nodo) =>
+              (nodo as HTMLImageElement).complete &&
+              (nodo as HTMLImageElement).naturalWidth > 0,
+          ),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   for (let i = 0; i < total; i++) {
     const imagen = rotas.nth(i);
     const cargada = await imagen.evaluate((nodo: HTMLImageElement) => nodo.naturalWidth > 0);

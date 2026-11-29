@@ -34,8 +34,12 @@ test("la búsqueda global encuentra hermandades y páginas sin tildes", async ({
   await page.goto("/buscar?q=xyz-no-existe");
   await expect(page.getByText("No encontramos nada")).toBeVisible();
 
-  // Atajo Ctrl+K.
+  // Atajo Ctrl+K. En producción la página tarda un poco en hidratarse: abrir
+  // y cerrar el reloj demuestra que los listeners de cliente ya están vivos.
   await page.goto("/");
+  await page.getByRole("button", { name: /Abrir el reloj de la Semana Santa/ }).click();
+  await expect(page.getByRole("dialog", { name: "Reloj de la Semana Santa" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
   await expect(page).toHaveURL(/\/buscar$/);
 });
