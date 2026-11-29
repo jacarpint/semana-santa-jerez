@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { VisitorGuidePage } from "@/components/i18n/VisitorGuidePage";
+import { getCofradiasRuntime } from "@/lib/data/runtime";
+
+// El programa debe reflejar lo que publica el panel, no el dataset del build.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Semaine Sainte à Jerez : guide du visiteur",
@@ -11,6 +15,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function FrenchGuidePage() {
-  return <VisitorGuidePage locale="fr" />;
+export default async function FrenchGuidePage() {
+  return <VisitorGuidePage locale="fr" cofradias={await getCofradiasRuntime()} />;
 }

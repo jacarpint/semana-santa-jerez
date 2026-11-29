@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCofradia } from "../data/cofradias";
+import { COFRADIAS, getCofradia } from "../data/cofradias";
 import { getNotificaciones } from "../notifications/engine";
 import { getRiesgoCofradia } from "../weather-risk";
 import type { WeatherHour, WeatherNow } from "../types";
@@ -60,6 +60,7 @@ describe("riesgo de lluvia y avisos", () => {
       now: ahora,
       favoritos: ["las-angustias"],
       weather: null,
+      cofradias: COFRADIAS,
     });
     expect(avisos.some((aviso) => aviso.tipo === "salida")).toBe(true);
     expect(avisos[0]?.prioridad).toBe("alta");
@@ -70,6 +71,7 @@ describe("riesgo de lluvia y avisos", () => {
       now: new Date(2027, 2, 21, 18, 20, 0, 0),
       favoritos: [],
       weather: null,
+      cofradias: COFRADIAS,
     });
     expect(avisos).toHaveLength(0);
   });

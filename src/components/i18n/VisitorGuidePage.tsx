@@ -5,11 +5,17 @@ import {
   GUIAS_VISITANTE,
   type LocaleVisitante,
 } from "@/lib/i18n/guia-visitante";
-import { COFRADIAS } from "@/lib/data/cofradias";
+import type { Cofradia } from "@/lib/types";
 import { DEMO_DAYS } from "@/lib/demo-clock";
 
 /** Guía breve para visitantes; el detalle operativo sigue en español. */
-export function VisitorGuidePage({ locale }: { locale: LocaleVisitante }) {
+export function VisitorGuidePage({
+  locale,
+  cofradias,
+}: {
+  locale: LocaleVisitante;
+  cofradias: readonly Cofradia[];
+}) {
   const guia = GUIAS_VISITANTE[locale];
   const otros =
     locale === "en"
@@ -80,20 +86,20 @@ export function VisitorGuidePage({ locale }: { locale: LocaleVisitante }) {
         </div>
         <div className="space-y-2">
           {DEMO_DAYS.map((dia) => {
-            const cofradias = COFRADIAS.filter((c) => c.dia === dia.id).sort((a, b) =>
+            const cofradiasDelDia = cofradias.filter((c) => c.dia === dia.id).sort((a, b) =>
               a.horario.salida.localeCompare(b.horario.salida),
             );
-            if (cofradias.length === 0) return null;
+            if (cofradiasDelDia.length === 0) return null;
             return (
               <details key={dia.id} className="surface group px-4 py-3">
                 <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg font-medium text-cream [&::-webkit-details-marker]:hidden">
                   <span>{guia.programa.dias[dia.id] ?? dia.nombre}</span>
                   <span className="text-sm tabular-nums text-gold-300">
-                    {cofradias.length}
+                    {cofradiasDelDia.length}
                   </span>
                 </summary>
                 <ul className="mt-3 divide-y divide-white/[0.07] border-t border-white/[0.07]">
-                  {cofradias.map((cofradia) => (
+                  {cofradiasDelDia.map((cofradia) => (
                     <li
                       key={cofradia.id}
                       className="grid gap-1 py-2 text-sm sm:grid-cols-4 sm:items-center sm:gap-3"

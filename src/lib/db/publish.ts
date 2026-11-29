@@ -1,5 +1,4 @@
 import fs from "node:fs/promises";
-import path from "node:path";
 import { desc } from "drizzle-orm";
 import type { Cofradia } from "@/lib/types";
 import { getDb } from "./client";
@@ -12,12 +11,56 @@ import {
   normalizarControlesLegado,
   normalizarHorarioLegado,
 } from "@/lib/horario-legado";
-import { motivo, registrar } from "@/lib/log";
 
 const YEAR = 2027;
 
 /** Intentos para reservar versión si otra publicación se adelanta. */
 const MAX_INTENTOS_VERSION = 5;
+
+/**
+ * Guarda los slugs que han cambiado para que los enlaces ya compartidos,
+ * impresos o guardados sigan resolviendo. Se empareja por `id` y, si no, por
+ * el nombre completo de la hermandad: el slug es lo que cambia, no la entidad.
+ */
+export async function aliasesDePublicacionActual(
+  nuevas: Cofradia[],
+): Promise<Record<string, string>> {
+  try {
+    const texto = await fs.readFile(/* turbopackIgnore: true */ latestFile(), "utf8");
+    const anterior = JSON.parse(texto) as {
+      cofradias?: { slug?: unknown; id?: unknown; nombre?: unknown }[];
+      aliases?: Record<string, string>;
+    };
+    const aliases: Record<string, string> = {};
+    for (const [viejo, actual] of Object.entries(anterior.aliases ?? {})) {
+      if (typeof actual === "string" && actual) aliases[viejo] = actual;
+    }
+    if (!Array.isArray(anterior.cofradias)) return aliases;
+
+    const porId = new Map(nuevas.map((cofradia) => [cofradia.id, cofradia.slug]));
+    const porNombre = new Map(nuevas.map((cofradia) => [cofradia.nombre, cofradia.slug]));
+    const cambios: Record<string, string> = {};
+    for (const vieja of anterior.cofradias) {
+      if (typeof vieja.slug !== "string") continue;
+      const destino =
+        (typeof vieja.id === "string" ? porId.get(vieja.id) : undefined) ??
+        (typeof vieja.nombre === "string" ? porNombre.get(vieja.nombre) : undefined);
+      if (destino && destino !== vieja.slug) cambios[vieja.slug] = destino;
+    }
+
+    // Un alias anterior puede apuntar a un slug que acaba de cambiar: se
+    // reescribe para que todos los enlaces lleguen directamente al actual.
+    for (const [viejo, actual] of Object.entries({ ...aliases, ...cambios })) {
+      let destino = actual;
+      for (let i = 0; i < 10 && cambios[destino]; i++) destino = cambios[destino];
+      aliases[viejo] = destino;
+    }
+    return aliases;
+  } catch {
+    // Sin publicación anterior no hay slugs que redirigir.
+    return {};
+  }
+}
 
 export interface PublishResult {
   year: number;
@@ -191,6 +234,7 @@ async function crearVersion({
     generatedBy: actor,
     note: nota ?? null,
     restoredFrom: restoredFrom ?? null,
+    aliases: await aliasesDePublicacionActual(cofradiasNormalizadas),
     cofradias: cofradiasNormalizadas,
   };
 
@@ -204,21 +248,10 @@ async function crearVersion({
   await escribirAtomico(latestFile(), serialized);
   invalidarDatosRuntime();
 
-  let dataPath: string | null = null;
-  const regenerarSemilla =
-    (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test") ||
-    process.env.CARRERA_PUBLISH_TS === "1";
-  if (regenerarSemilla) {
-    dataPath = path.join(process.cwd(), "src", "lib", "data", "cofradias.ts");
-    try {
-      await actualizarCofradiasTs(dataPath, cofradiasNormalizadas);
-    } catch (error) {
-      // En un despliegue de solo lectura esto no debe impedir publicar: la app
-      // ya lee el JSON. Solo avisamos por consola.
-      registrar("publicacion.regeneracion_ts_fallida", "warn", { motivo: motivo(error) });
-      dataPath = null;
-    }
-  }
+  // La semilla TS ya no se reescribe: todas las vistas leen el JSON publicado
+  // a través de `getCofradiasRuntime`. `dataPath` se mantiene en el contrato
+  // por compatibilidad con el panel, pero siempre es null.
+  const dataPath: string | null = null;
 
   return {
     year: YEAR,
@@ -245,22 +278,3 @@ async function escribirAtomico(file: string, contenido: string): Promise<void> {
   }
 }
 
-/** Sustituye el array `COFRADIAS` del fichero generado sin tocar sus helpers. */
-async function actualizarCofradiasTs(file: string, cofradiasData: Cofradia[]): Promise<void> {
-  const source = await fs.readFile(file, "utf8");
-  const real = "export const COFRADIAS: Cofradia[] = ";
-  const start = source.indexOf(real);
-  if (start < 0) throw new Error("No se encontró COFRADIAS en cofradias.ts");
-
-  const lf = source.indexOf(";\n", start);
-  const crlf = source.indexOf(";\r\n", start);
-  const end = lf >= 0 ? lf : crlf;
-  if (end < 0) throw new Error("No se encontró el cierre del array COFRADIAS");
-
-  const next =
-    source.slice(0, start) +
-    real +
-    JSON.stringify(cofradiasData) +
-    source.slice(end);
-  await escribirAtomico(file, next);
-}

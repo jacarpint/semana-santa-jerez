@@ -7,7 +7,6 @@ import {
   edgeMidpoint,
   nearestNode,
 } from "./data/streets";
-import { COFRADIAS } from "./data/cofradias";
 import { getEdgesBloqueados } from "./cortes";
 
 const VELOCIDAD_M_MIN = 75; // ~4,5 km/h andando entre la multitud
@@ -23,8 +22,8 @@ interface Opciones {
   modo?: ModoRuta;
   /** Margen de los cortes dinámicos; si falta, el valor de entorno. */
   margenCorteMin?: number;
-  /** Cofradías que pueden estar en la calle; por defecto, todas. */
-  cofradias?: readonly Cofradia[];
+  /** Cofradías que pueden estar en la calle (dataset publicado). */
+  cofradias: readonly Cofradia[];
 }
 
 interface DijkstraResult {
@@ -130,7 +129,7 @@ export function planificarRuta({
   when,
   modo = "peatonal",
   margenCorteMin,
-  cofradias = COFRADIAS,
+  cofradias,
 }: Opciones): RutaPlan | null {
   const origen = nearestNode(from);
   const destino = nearestNode(to);

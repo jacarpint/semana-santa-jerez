@@ -1,4 +1,3 @@
-import { getCofradia } from "@/lib/data/cofradias";
 import { getVentana } from "@/lib/horario";
 import { getRiesgoCofradia } from "@/lib/weather-risk";
 import type { Cofradia, WeatherNow } from "@/lib/types";
@@ -29,8 +28,8 @@ interface Options {
   weather: WeatherNow | null;
   /** Minutos de antelación para los avisos de hitos. Por defecto, 60. */
   leadMinutes?: number;
-  /** Dataset publicado; si falta, se usa el generado. */
-  cofradias?: readonly Cofradia[];
+  /** Dataset publicado (nunca el generado: el panel debe mandar). */
+  cofradias: readonly Cofradia[];
 }
 
 /**
@@ -51,7 +50,7 @@ export function getNotificaciones({
   const vistos = new Set<string>();
 
   for (const slug of favoritos) {
-    const cofradia = cofradias?.find((c) => c.slug === slug || c.id === slug) ?? getCofradia(slug);
+    const cofradia = cofradias.find((c) => c.slug === slug || c.id === slug);
     if (!cofradia) continue;
     const ventana = getVentana(cofradia);
 
