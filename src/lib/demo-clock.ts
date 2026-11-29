@@ -230,6 +230,80 @@ export function momentoDeJornada(day: DayId, time: string, seconds = 0): Date {
   return instanteDeJornada(day, desplazamiento, seconds);
 }
 
+/** Zona horaria de referencia de la Semana Santa de Jerez. */
+export const ZONA_JEREZ = "Europe/Madrid";
+
+/** Desfase de una zona respecto a UTC en un instante concreto, en ms. */
+function desfaseZona(instante: Date, timeZone: string): number {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(instante);
+  const mapa: Record<string, string> = {};
+  for (const parte of partes) mapa[parte.type] = parte.value;
+  const comoUtc = Date.UTC(
+    Number(mapa.year),
+    Number(mapa.month) - 1,
+    Number(mapa.day),
+    Number(mapa.hour),
+    Number(mapa.minute),
+    Number(mapa.second),
+  );
+  return comoUtc - instante.getTime();
+}
+
+/**
+ * Instante absoluto de un minuto de calendario en una zona concreta, sin
+ * depender de la zona del dispositivo ni del servidor. Se resuelve con dos
+ * pasadas para acertar también en el cambio de hora.
+ */
+export function instanteEnZona(
+  day: DayId,
+  minutos: number,
+  seconds = 0,
+  timeZone = ZONA_JEREZ,
+): Date {
+  const base = dayDate(day);
+  const diaExtra = Math.floor(minutos / 1440);
+  const resto = ((minutos % 1440) + 1440) % 1440;
+  const objetivo = Date.UTC(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + diaExtra,
+    Math.floor(resto / 60),
+    resto % 60,
+    seconds,
+  );
+  let utc = objetivo;
+  for (let i = 0; i < 2; i++) {
+    utc = objetivo - desfaseZona(new Date(utc), timeZone);
+  }
+  return new Date(utc);
+}
+
+/**
+ * Como `momentoDeJornada`, pero interpretando la hora de pared en la zona de
+ * Jerez. Es la versión que deben usar las APIs para que un cliente en otra
+ * zona horaria no desplace los cortes ni los avisos.
+ */
+export function momentoDeJornadaEnZona(
+  day: DayId,
+  time: string,
+  seconds = 0,
+  timeZone = ZONA_JEREZ,
+): Date {
+  const minutos = minutesOfDay(time);
+  const desplazamiento =
+    minutos < minutesOfDay(JORNADA_CORTE[day]) ? minutos + 1440 : minutos;
+  return instanteEnZona(day, desplazamiento, seconds, timeZone);
+}
+
 /**
  * Minutos de calendario entre dos instantes, contando cada día como 1440
  * minutos aunque el día real tenga 23 o 25 horas por el cambio de hora.

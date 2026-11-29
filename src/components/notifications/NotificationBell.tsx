@@ -35,7 +35,7 @@ const ICONOS: Record<TipoNotificacion, LucideIcon> = {
 const HORA = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
 
 export function NotificationBell() {
-  const { now, clock, isDemo } = useSimClockMinute();
+  const { now, clock, day, mode, isDemo } = useSimClockMinute();
   const favoritos = usePlanIds();
   const [open, setOpen] = useState(false);
   const [leidas, setLeidas] = useState<string[]>([]);
@@ -56,7 +56,13 @@ export function NotificationBell() {
     fetch("/api/notificaciones", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ favoritos, when: now.toISOString() }),
+      body: JSON.stringify({
+        favoritos,
+        when: now.toISOString(),
+        day,
+        time: clock,
+        mode,
+      }),
       signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : []))
@@ -66,8 +72,9 @@ export function NotificationBell() {
       });
     return () => controller.abort();
     // `now` viene del contexto de minuto: es estable dentro del minuto y no
-    // provoca una petición por cada tick del reloj.
-  }, [favoritos, now]);
+    // provoca una petición por cada tick del reloj. `day`/`mode`/`clock`
+    // viajan para que el servidor interprete la hora de pared en Jerez.
+  }, [favoritos, now, day, clock, mode]);
 
   const noLeidas = notificaciones.filter((notificacion) => !leidas.includes(notificacion.id));
 

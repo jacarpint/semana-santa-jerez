@@ -12,6 +12,7 @@ import {
   jornadaDeMomento,
   minutesOfDay,
   momentoDeJornada,
+  momentoDeJornadaEnZona,
   nextSemanaSanta,
   palmSunday,
   timeFromMinutes,
@@ -111,6 +112,17 @@ describe("calendario litúrgico", () => {
     // sigue activo; a las 05:00 ya es Sábado Santo.
     expect(dayIdOfDate(new Date(2027, 2, 27, 2, 0))).toBe("viernes-santo");
     expect(dayIdOfDate(new Date(2027, 2, 27, 5, 0))).toBe("sabado-santo");
+  });
+
+  it("construye el instante en la zona de Jerez desde cualquier dispositivo", () => {
+    // 21:10 del 27-mar-2027 en Madrid es CET (UTC+1).
+    expect(momentoDeJornadaEnZona("sabado-santo", "21:10").toISOString()).toBe(
+      "2027-03-27T20:10:00.000Z",
+    );
+    // 10:30 del 28-mar-2027 ya es CEST (UTC+2), tras el cambio de hora.
+    expect(
+      momentoDeJornadaEnZona("domingo-resurreccion", "10:30").toISOString(),
+    ).toBe("2027-03-28T08:30:00.000Z");
   });
 
   it("calcula la cuenta atrás hasta el próximo Domingo de Ramos", () => {

@@ -279,6 +279,20 @@ export function crearOpenApi(base: string) {
                       description: "Slugs o ids de las cofradías guardadas en «Mi plan».",
                     },
                     when: { type: "string", format: "date-time" },
+                    day: {
+                      type: "string",
+                      description: "En simulación, día de la Semana Santa.",
+                    },
+                    time: {
+                      type: "string",
+                      pattern: "^([01]\\d|2[0-3]):[0-5]\\d$",
+                      description: "En simulación, hora de pared en Europe/Madrid (HH:MM).",
+                    },
+                    mode: {
+                      type: "string",
+                      enum: ["real", "simulado"],
+                      description: "Si es simulado, day+time mandan sobre when.",
+                    },
                   },
                 },
               },
@@ -917,6 +931,17 @@ export function crearOpenApi(base: string) {
             from: { $ref: "#/components/schemas/LatLng" },
             to: { $ref: "#/components/schemas/LatLng" },
             when: { type: "string", format: "date-time" },
+            day: { type: "string", description: "En simulación, día de la Semana Santa." },
+            time: {
+              type: "string",
+              pattern: "^([01]\\d|2[0-3]):[0-5]\\d$",
+              description: "En simulación, hora de pared en Europe/Madrid (HH:MM).",
+            },
+            mode: {
+              type: "string",
+              enum: ["real", "simulado"],
+              description: "Si es simulado, day+time mandan sobre when.",
+            },
             modo: { type: "string", enum: ["peatonal", "silla-ruedas"] },
           },
         },

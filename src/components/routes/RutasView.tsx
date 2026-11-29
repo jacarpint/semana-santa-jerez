@@ -53,7 +53,7 @@ const PRESETS: { id: string; etiqueta: string; desde: string; hasta: string }[] 
 ];
 
 export function RutasView() {
-  const { now, label, mode: clockMode } = useSimClockMinute();
+  const { now, label, clock, day, mode: clockMode } = useSimClockMinute();
   const { advanceMinutes, resetToNow } = useSimClockActions();
 
   const [desde, setDesde] = useState<ExtremoRuta | null>(() => extremoDePunto(getPoint("p-parking-alameda")));
@@ -106,7 +106,15 @@ export function RutasView() {
         const response = await fetch("/api/rutas", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from: desde, to: hasta, when: cuando.toISOString(), modo }),
+          body: JSON.stringify({
+            from: desde,
+            to: hasta,
+            when: cuando.toISOString(),
+            day,
+            time: clock,
+            mode: clockMode,
+            modo,
+          }),
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -131,7 +139,7 @@ export function RutasView() {
       controller.abort();
       window.clearTimeout(temporizador);
     };
-  }, [desde, hasta, modo, cuando, intento]);
+  }, [desde, hasta, modo, cuando, intento, day, clock, clockMode]);
 
   const aplicarPunto = (punto: Punto) => {
     const extremo = extremoDePunto(punto);

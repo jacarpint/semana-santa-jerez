@@ -3,6 +3,7 @@ import { NotificacionesSchema, validarRespuesta } from "@/lib/api/contracts";
 import { getNotificaciones } from "@/lib/notifications/engine";
 import { getWeather } from "@/lib/weather";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
+import { resolverMomento } from "@/lib/api/momento";
 import { ipDe, permitir } from "@/lib/rate-limit";
 import { registrar } from "@/lib/log";
 
@@ -11,6 +12,10 @@ export const runtime = "nodejs";
 interface Body {
   favoritos?: unknown;
   when?: unknown;
+  /** En simulación, día y hora de pared en Jerez. */
+  day?: unknown;
+  time?: unknown;
+  mode?: unknown;
 }
 
 /** Tope de cuerpo y de favoritas: el dataset tiene 46 hermandades. */
@@ -57,8 +62,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     : [];
   if (favoritos.length === 0) return NextResponse.json([]);
 
-  const when = typeof body?.when === "string" ? new Date(body.when) : new Date();
-  const now = Number.isNaN(when.getTime()) ? new Date() : when;
+  const now = resolverMomento(body);
   const weather = await getWeather();
   const cofradias = await getCofradiasRuntime();
   const notificaciones = getNotificaciones({ now, favoritos, weather, cofradias });

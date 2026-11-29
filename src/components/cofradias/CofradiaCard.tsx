@@ -3,7 +3,8 @@ import { ArrowRight, Church, Clock3, Footprints, Users } from "lucide-react";
 import { fmtNumero } from "@/lib/format";
 import type { StatusCofradia } from "@/lib/status";
 import type { CofradiaResumen } from "@/lib/types";
-import { EscudoCofradia, FranjaColores } from "./EscudoCofradia";
+import { FranjaColores } from "./EscudoCofradia";
+import { CofradiaTitulo } from "./CofradiaTitulo";
 import { StatusChip } from "./StatusChip";
 
 /** Tarjeta de cofradía para el listado: nombre, templo y tres datos. */
@@ -25,21 +26,16 @@ export function CofradiaCard({
     >
       <FranjaColores cofradia={cofradia} className="absolute inset-x-0 top-0" />
 
-      <div className="flex items-start gap-3">
-        <EscudoCofradia cofradia={cofradia} tamano="md" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="font-display text-[1.0625rem] font-semibold leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg">
-              {cofradia.nombreCorto}
-            </h3>
-            <StatusChip status={status} className="py-0.5 text-[0.6875rem]" />
-          </div>
-          <p className="mt-1 flex items-center gap-1 text-sm text-cream/80">
-            <Church className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{cofradia.templo}</span>
-          </p>
-        </div>
-      </div>
+      <CofradiaTitulo
+        cofradia={cofradia}
+        tituloClassName="font-display text-[1.0625rem] font-semibold leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg"
+        accion={<StatusChip status={status} className="py-0.5 text-[0.6875rem]" />}
+      >
+        <p className="mt-1 flex items-center gap-1 text-sm text-cream/80">
+          <Church className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{cofradia.templo}</span>
+        </p>
+      </CofradiaTitulo>
 
       <dl className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-cream/85">
         <div className="flex items-center gap-1.5">

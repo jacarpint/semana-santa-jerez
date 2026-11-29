@@ -110,6 +110,24 @@ test.describe("en móvil", () => {
     expect(despues).not.toBeNull();
     expect(despues!.y).toBeGreaterThan(antes!.y);
   });
+
+  test("arrastrar el tirador hacia arriba abre la ficha", async ({ page }) => {
+    await page.goto("/mapa");
+
+    const tirador = page.locator('[aria-controls="panel-vivo"]');
+    await expect(tirador).toBeVisible();
+    const caja = await tirador.boundingBox();
+    expect(caja).not.toBeNull();
+
+    const x = caja!.x + caja!.width / 2;
+    const y = caja!.y + caja!.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 120, { steps: 6 });
+    await page.mouse.up();
+
+    await expect(page.getByRole("button", { name: "Ampliar la ficha" })).toBeVisible();
+  });
 });
 
 test("un enlace con punto abre el popup del mapa", async ({ page }) => {

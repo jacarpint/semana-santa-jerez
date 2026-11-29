@@ -140,6 +140,9 @@ function MapaContenido() {
   const errorTimeoutRef = useRef<number | null>(null);
   const barraTiempoRef = useRef<HTMLDivElement | null>(null);
   const hojaRef = useRef<HTMLElement | null>(null);
+  const dragInicioRef = useRef<number | null>(null);
+  const dragDeltaRef = useRef(0);
+  const suprimirClicRef = useRef(false);
   const [paddingMapa, setPaddingMapa] = useState<PaddingCamara | null>(null);
 
   const [vista, dispatch] = useReducer(reducerVistaMapa, undefined, () =>
@@ -780,7 +783,41 @@ function MapaContenido() {
             {/* Tirador / resumen (solo móvil) */}
             <button
               type="button"
-              onClick={() =>
+              onPointerDown={(evento) => {
+                dragInicioRef.current = evento.clientY;
+                dragDeltaRef.current = 0;
+                suprimirClicRef.current = false;
+                evento.currentTarget.setPointerCapture(evento.pointerId);
+              }}
+              onPointerMove={(evento) => {
+                if (dragInicioRef.current === null) return;
+                dragDeltaRef.current = evento.clientY - dragInicioRef.current;
+              }}
+              onPointerUp={() => {
+                const delta = dragDeltaRef.current;
+                dragInicioRef.current = null;
+                if (delta < -36) {
+                  suprimirClicRef.current = true;
+                  dispatch({
+                    tipo: "setHojaSnap",
+                    snap: hojaSnap === "peek" ? "media" : "completa",
+                  });
+                } else if (delta > 36) {
+                  suprimirClicRef.current = true;
+                  dispatch({
+                    tipo: "setHojaSnap",
+                    snap: hojaSnap === "completa" ? "media" : "peek",
+                  });
+                }
+              }}
+              onPointerCancel={() => {
+                dragInicioRef.current = null;
+              }}
+              onClick={() => {
+                if (suprimirClicRef.current) {
+                  suprimirClicRef.current = false;
+                  return;
+                }
                 dispatch({
                   tipo: "setHojaSnap",
                   snap:
@@ -789,8 +826,8 @@ function MapaContenido() {
                       : hojaSnap === "media"
                         ? "completa"
                         : "peek",
-                })
-              }
+                });
+              }}
               aria-expanded={hojaAbierta}
               aria-controls="panel-vivo"
               title={
@@ -800,7 +837,7 @@ function MapaContenido() {
                     ? "Ampliar la ficha"
                     : "Cerrar la ficha"
               }
-              className="focus-ring w-full shrink-0 text-left lg:hidden"
+              className="focus-ring w-full shrink-0 touch-none text-left lg:hidden"
             >
               <span className="mx-auto mt-1.5 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
               <span className="flex items-center gap-3 px-5 pb-2 pt-2">

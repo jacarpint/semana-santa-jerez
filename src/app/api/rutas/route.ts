@@ -4,6 +4,7 @@ import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { cortesConTrazado } from "@/lib/data/streets";
 import { getAjustes } from "@/lib/db/ajustes";
 import { dayIdOfDate } from "@/lib/demo-clock";
+import { resolverMomento } from "@/lib/api/momento";
 import { getPasosPorPunto } from "@/lib/live/tiempo-paso";
 import { planificarRuta } from "@/lib/routing";
 import { getCachedRoute, routeCacheKey, setCachedRoute } from "@/lib/routing/cache";
@@ -25,6 +26,10 @@ interface RutaRequestBody {
   from?: LatLng;
   to?: LatLng;
   when?: string;
+  /** En simulación, día y hora de pared en Jerez. */
+  day?: string;
+  time?: string;
+  mode?: "real" | "simulado";
   modo?: ModoRuta;
 }
 
@@ -90,8 +95,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   const from = body.from;
   const to = body.to;
   const modo: ModoRuta = body.modo === "silla-ruedas" ? "silla-ruedas" : "peatonal";
-  const when = body.when ? new Date(body.when) : new Date();
-  const fecha = Number.isNaN(when.getTime()) ? new Date() : when;
+  // En simulación se interpreta day+time en Europe/Madrid; en directo, `when`.
+  const fecha = resolverMomento(body);
   // Una fecha disparatada (años de diferencia) genera cortes irreales y trabajo
   // inútil en los proveedores externos: se acota a ±1 año.
   const unAnio = 365 * 24 * 60 * 60 * 1000;

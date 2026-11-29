@@ -14,7 +14,7 @@ import type { CofradiaEnVivo } from "@/lib/types";
 import { fmtMinutos } from "@/lib/format";
 import { getCuentaAtras } from "@/lib/status";
 import { Progress } from "@/components/ui";
-import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
+import { CofradiaTitulo } from "@/components/cofradias/CofradiaTitulo";
 import { cn } from "@/lib/cn";
 import { StatusDot } from "./StatusDot";
 
@@ -46,14 +46,17 @@ export function CofradiaQuickCard({
       )}
     >
       <header className="flex items-center gap-3 p-4 pb-3">
-        <EscudoCofradia cofradia={cofradia} tamano="md" className="rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-xl leading-tight text-cream">{cofradia.nombreCorto}</h2>
+        <CofradiaTitulo
+          cofradia={cofradia}
+          tituloClassName="truncate font-display text-xl leading-tight text-cream"
+          escudoClassName="rounded-xl"
+          className="flex-1"
+        >
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-cream/90">
             <StatusDot estado={estado} />
             <span className="tabular-nums">{getCuentaAtras(vivo)}</span>
           </div>
-        </div>
+        </CofradiaTitulo>
         <button
           type="button"
           onClick={onCerrar}
