@@ -42,7 +42,7 @@ import { CORTEJO_3D_LAYER, IDS, instalarCapas } from "./capas";
 import { aplicarInclinacion, aplicarVista3d } from "./escena3d";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
-import { useModelos3D } from "./useModelos3D";
+import { useModelos3D } from "@/components/three-d/useModelos3D";
 import type { CapasVisibles } from "@/lib/map-view/capas";
 import type { PuntoMapa } from "@/lib/live/snapshot";
 import {
