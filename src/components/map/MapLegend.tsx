@@ -4,25 +4,11 @@ import { useState } from "react";
 import { Box, Layers, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ESTILOS_MAPA } from "./estilos";
+import type { CapasVisibles } from "@/lib/map-view/capas";
 
-export interface CapasVisibles {
-  recorridos: boolean;
-  cortejo: boolean;
-  cortes: boolean;
-  puntos: boolean;
-  templos: boolean;
-  servicios: boolean;
-}
-
-export const CAPAS_POR_DEFECTO: CapasVisibles = {
-  recorridos: true,
-  cortejo: true,
-  // Los cortes se usan al planificar rutas, pero no se dibujan en el mapa.
-  cortes: false,
-  puntos: true,
-  templos: true,
-  servicios: true,
-};
+// Compatibilidad: los consumidores históricos importaban estos tipos de aquí.
+export type { CapasVisibles } from "@/lib/map-view/capas";
+export { CAPAS_POR_DEFECTO } from "@/lib/map-view/capas";
 
 const FILAS: {
   clave: keyof CapasVisibles;

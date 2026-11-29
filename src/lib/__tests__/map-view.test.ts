@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  estadoInicialMapa,
+  parsearParametrosMapa,
+  reducerVistaMapa,
+} from "../map-view/store";
+
+describe("estado de la vista del mapa", () => {
+  it("seleccionar una cofradía abre la hoja y empieza a seguirla", () => {
+    const seleccionado = reducerVistaMapa(estadoInicialMapa(), {
+      tipo: "seleccionar",
+      id: "la-piedad",
+    });
+    expect(seleccionado.seleccionadaId).toBe("la-piedad");
+    expect(seleccionado.seguir).toBe(true);
+    expect(seleccionado.hojaAbierta).toBe(true);
+
+    const cerrado = reducerVistaMapa(seleccionado, { tipo: "seleccionar", id: null });
+    expect(cerrado.seguir).toBe(false);
+    expect(cerrado.hojaAbierta).toBe(false);
+  });
+
+  it("ocultar la cofradía seleccionada deja de seguirla", () => {
+    const estado = reducerVistaMapa(estadoInicialMapa(), {
+      tipo: "seleccionar",
+      id: "la-piedad",
+    });
+    const oculto = reducerVistaMapa(estado, { tipo: "alternarOculta", id: "la-piedad" });
+    expect(oculto.ocultas).toContain("la-piedad");
+    expect(oculto.seleccionadaId).toBeNull();
+    expect(oculto.seguir).toBe(false);
+  });
+
+  it("cambiar de día descarta una selección que ya no existe", () => {
+    const estado = { ...estadoInicialMapa(), seleccionadaId: "el-nazareno", seguir: true };
+    const validado = reducerVistaMapa(estado, {
+      tipo: "validarSeleccion",
+      idsDelDia: ["la-caridad"],
+    });
+    expect(validado.seleccionadaId).toBeNull();
+    expect(validado.seguir).toBe(false);
+  });
+
+  it("alternar capas no toca el resto del estado", () => {
+    const estado = estadoInicialMapa(1024);
+    const otro = reducerVistaMapa(estado, { tipo: "alternarCapa", clave: "cortes" });
+    expect(otro.capas.cortes).toBe(true);
+    expect(otro.capas.recorridos).toBe(estado.capas.recorridos);
+  });
+
+  it("valida los parametros compartidos", () => {
+    const params = new URLSearchParams("dia=madrugada&hora=06:50&vista=3d&point=p-arenal");
+    expect(parsearParametrosMapa(params)).toEqual({
+      dia: "madrugada",
+      hora: "06:50",
+      cofradia: undefined,
+      point: "p-arenal",
+      vista3d: true,
+    });
+    const malos = new URLSearchParams("hora=25:99&vista=2d");
+    expect(parsearParametrosMapa(malos).hora).toBeUndefined();
+    expect(parsearParametrosMapa(malos).vista3d).toBe(false);
+  });
+});

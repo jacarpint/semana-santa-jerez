@@ -37,7 +37,7 @@ import { MapPopupContent, type ContenidoPopup } from "./MapPopupContent";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "./useModelos3D";
-import type { CapasVisibles } from "./MapLegend";
+import type { CapasVisibles } from "@/lib/map-view/capas";
 import type { PuntoMapa } from "@/lib/live/snapshot";
 import {
   cortejo3DGeoJSON,
