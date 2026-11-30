@@ -201,6 +201,9 @@ export default function LiveMap({
   useEffect(() => {
     onPitchChangeRef.current = onPitchChange;
   });
+  // `pitchend` también salta al terminar una animación programática; no debe
+  // devolver su valor intermedio al reducer como si fuera un gesto del usuario.
+  const pitchProgramaticoRef = useRef(false);
 
   const maxNazarenos = useMemo(
     () => nazarenosVisibles(viewport.ancho, ahorro),
@@ -455,13 +458,20 @@ export default function LiveMap({
     const map = mapa;
     if (!map || !estiloListoRef.current) return;
     if (Math.abs(map.getPitch() - pitch) < 0.5) return;
+    pitchProgramaticoRef.current = true;
     map.easeTo({ pitch, duration: duracionCamara(420), essential: true });
   }, [mapa, pitch, versionMapa]);
 
   useEffect(() => {
     const map = mapa;
     if (!map) return;
-    const alTerminar = () => onPitchChangeRef.current?.(map.getPitch());
+    const alTerminar = () => {
+      if (pitchProgramaticoRef.current) {
+        pitchProgramaticoRef.current = false;
+        return;
+      }
+      onPitchChangeRef.current?.(map.getPitch());
+    };
     map.on("pitchend", alTerminar);
     return () => {
       map.off("pitchend", alTerminar);
