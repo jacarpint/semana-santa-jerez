@@ -99,8 +99,11 @@ export function TopMoreMenu() {
   );
 }
 
-/** Celda «Más» de la navegación inferior, con hoja agrupada. */
-export function BottomMoreMenu() {
+/**
+ * Menú de herramientas en móvil. Vive en la cabecera (la barra inferior tiene
+ * solo los tres destinos), pero conserva el nombre accesible «Más secciones».
+ */
+export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean }) {
   const [abierto, setAbierto] = useState(false);
   const [montado, setMontado] = useState(false);
   const pathname = usePathname();
@@ -167,28 +170,40 @@ export function BottomMoreMenu() {
         aria-controls="menu-mas-movil"
         aria-label="Más secciones"
         className={cn(
-          "focus-ring relative flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 text-[0.7rem] font-semibold tracking-wide transition",
-          abierto
+          enCabecera
+            ? "focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/85 transition hover:bg-white/[0.07] hover:text-cream lg:hidden"
+            : "focus-ring relative flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 text-xs font-semibold tracking-wide transition",
+          abierto && !enCabecera
             ? "bg-gold-400/[0.12] text-gold-200 ring-1 ring-inset ring-gold-400/25"
-            : "text-cream/75 active:bg-white/[0.05] active:text-cream",
+            : !enCabecera && "text-cream/85 active:bg-white/[0.05] active:text-cream",
         )}
       >
+        {!enCabecera && (
+          <span
+            className={cn(
+              "absolute inset-x-3 top-0 h-0.5 rounded-full transition",
+              abierto ? "bg-gold-300" : "bg-transparent",
+            )}
+            aria-hidden
+          />
+        )}
         <span
           className={cn(
-            "absolute inset-x-3 top-0 h-0.5 rounded-full transition",
-            abierto ? "bg-gold-300" : "bg-transparent",
-          )}
-          aria-hidden
-        />
-        <span
-          className={cn(
-            "grid h-6 w-6 place-items-center rounded-lg border transition",
-            abierto ? "border-gold-400/50 bg-gold-400/10" : "border-white/20",
+            enCabecera
+              ? "grid h-11 w-11 place-items-center rounded-full"
+              : cn(
+                  "grid h-6 w-6 place-items-center rounded-lg border transition",
+                  abierto ? "border-gold-400/50 bg-gold-400/10" : "border-white/20",
+                ),
           )}
         >
-          <MoreHorizontal className="h-4 w-4" aria-hidden />
+          {enCabecera ? (
+            <MoreHorizontal className="h-[1.125rem] w-[1.125rem]" aria-hidden />
+          ) : (
+            <MoreHorizontal className="h-4 w-4" aria-hidden />
+          )}
         </span>
-        Más
+        {!enCabecera && "Más"}
       </button>
 
       {abierto && montado && createPortal(

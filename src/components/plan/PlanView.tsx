@@ -510,7 +510,7 @@ export function PlanView({
                 <a
                   href={`/api/calendario?cofradias=${favoritas.map((cofradia) => cofradia.slug).join(",")}`}
                   download="mi-plan-semana-santa-jerez.ics"
-                  className="btn-outline"
+                  className="btn-ghost"
                 >
                   <CalendarDays className="h-4 w-4" aria-hidden />
                   Calendario

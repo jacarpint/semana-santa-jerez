@@ -3,7 +3,7 @@
 /* Separaciones de la interfaz del mapa respecto a la barra inferior y a la
    hoja de seguimiento. Antes eran números mágicos repetidos en el JSX. */
 :root {
-  --mapa-nav: calc(3.75rem + env(safe-area-inset-bottom));
+  --mapa-nav: calc(3.5rem + env(safe-area-inset-bottom));
   --mapa-herramientas: calc(8.5rem + env(safe-area-inset-bottom));
   --mapa-ubicacion: calc(14rem + env(safe-area-inset-bottom));
 }
@@ -15,20 +15,20 @@
  /* existentes: cambia el valor, no la API.                                   */
  /* ------------------------------------------------------------------------ */
  @theme {
-   --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
-   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+   --font-display: var(--fuente-display), "Cormorant Garamond", ui-serif, Georgia, serif;
+   --font-sans: var(--fuente-sans), "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-   --color-night-950: #08060d;
-   --color-night-900: #100b1c;
-   --color-night-850: #171029;
-   --color-night-800: #201639;
-   --color-night-700: #2c1e47;
-   --color-night-600: #3b2a58;
+   --color-night-950: #08070d;
+   --color-night-900: #0f0d18;
+   --color-night-850: #161324;
+   --color-night-800: #1e1a30;
+   --color-night-700: #2a2440;
+   --color-night-600: #373052;
 
-   --color-plum-600: #5b2b83;
-   --color-plum-500: #7438a6;
-   --color-plum-400: #9b5fc9;
-   --color-plum-300: #c894e6;
+   --color-plum-600: #57307d;
+   --color-plum-500: #70429f;
+   --color-plum-400: #986ac4;
+   --color-plum-300: #c49be0;
 
    --color-gold-500: #c8a052;
    --color-gold-400: #e7c274;
@@ -112,7 +112,7 @@
 
    /* --- Texto ---------------------------------------------------------- */
    .eyebrow {
-     @apply text-xs font-semibold uppercase tracking-[0.22em] text-gold-300;
+     @apply text-xs font-semibold uppercase tracking-[0.16em] text-gold-300;
    }
 
    .label {
@@ -132,19 +132,19 @@
    }
 
    .text-lead {
-     @apply text-base leading-[1.7] text-cream/90 sm:text-lg;
+     @apply text-base leading-[1.7] text-cream/95 sm:text-lg;
    }
 
    .text-body {
-     @apply text-base leading-[1.7] text-cream/85 sm:text-[1rem];
+     @apply text-base leading-[1.7] text-cream/92 sm:text-[1rem];
    }
 
    .text-small {
-     @apply text-base leading-relaxed text-cream/82;
+     @apply text-base leading-relaxed text-cream/90;
    }
 
    .text-muted {
-     @apply text-cream/82;
+     @apply text-cream/90;
    }
 
    /* --- Botones y controles -------------------------------------------- */
@@ -235,7 +235,34 @@
      @apply flex snap-x gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
    }
 
-   .safe-bottom {
+   /* Tirador de las hojas inferiores: una sola señal táctil en toda la app. */
+    .sheet-grip {
+      @apply mx-auto block h-1.5 w-11 shrink-0 rounded-full bg-white/30;
+    }
+
+    /* Selector segmentado: una sola elección entre dos o tres opciones. */
+    .segmented {
+      @apply inline-flex min-h-11 w-full items-center gap-1 rounded-2xl border border-white/12 bg-white/[0.05] p-1;
+    }
+
+    .segmented > button {
+      @apply min-h-9 flex-1 rounded-xl px-3 text-sm font-semibold text-cream/80 transition outline-none focus-visible:ring-2 focus-visible:ring-gold-300/80;
+    }
+
+    .segmented > button[aria-pressed="true"],
+    .segmented > button[aria-selected="true"] {
+      @apply bg-gold-400/18 text-gold-200 shadow-[0_2px_12px_-6px_rgba(231,194,116,0.8)];
+    }
+
+    .no-scrollbar {
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .safe-bottom {
      padding-bottom: env(safe-area-inset-bottom);
    }
  }
@@ -244,7 +271,9 @@
    /* Suelo de lectura: ningún texto de interfaz heredado baja de 12 px y
       el cuerpo secundario se lee a 14 px en móvil. Antes había chips de
       11 px y párrafos de 13 px que se leían mal en la calle. */
-   .text-\[0\.6875rem\] { font-size: 0.75rem; }
+   .text-\[0\.625rem\] { font-size: 0.75rem; }
+    .text-\[0\.7rem\] { font-size: 0.8125rem; }
+    .text-\[0\.6875rem\] { font-size: 0.75rem; }
    .text-\[0\.75rem\] { font-size: 0.8125rem; }
    .text-\[0\.8125rem\] { font-size: 0.875rem; }
 

@@ -56,11 +56,11 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 |---|---|
 | ![Ficha](docs/capturas/05-ficha-cofradia.png) | ![Hermandades](docs/capturas/06-hermandades.png) |
 
-| Mapa en móvil |
-|---|
-| ![Mapa móvil](docs/capturas/07-mapa-movil.png) |
+| Mapa en móvil | Horarios en móvil |
+|---|---|
+| ![Mapa móvil](docs/capturas/07-mapa-movil.png) | ![Horarios de paso en móvil](docs/capturas/08-horarios.png) |
 
-> Capturas reales del prototipo (Chrome headless, 28/11/2026), regeneradas con `node scripts/diseno/capturas-readme.mjs`. El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
+> Capturas reales del prototipo (Chrome headless, 30/11/2026), regeneradas con `node scripts/diseno/capturas-readme.mjs`. El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
 ## Funcionalidades clave
 
 | Funcionalidad | Estado |
@@ -91,7 +91,9 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Historial de publicaciones con comparación y restauración (`/admin/publicaciones`) | ✅ |
 | Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 10 días, y riesgo de lluvia por cofradía | ✅ |
 | PWA instalable con service worker y offline avanzado: agenda y recorridos guardables; cada build registra el SW con una versión nueva y avisa al usuario antes de recargar (nunca mezcla builds) | ✅ |
-| **Navegación enfocada**: cuatro destinos (Inicio, En vivo, Hermandades, Mi plan), buscador y un único menú «Más» con guía, rutas, programa, accesibilidad, idiomas y créditos. Barra inferior solo en móvil | ✅ |
+| **Navegación enfocada**: tres destinos (En vivo, Horarios, Mi plan), buscador y un único panel de herramientas en la cabecera con guía, rutas, programa, accesibilidad, idiomas y créditos. Barra inferior solo en móvil | ✅ |
+| **Horarios de paso por puntos**: vista rápida «Puntos» dentro del mapa y destino `/horarios` con vistas «por punto» y «por día». Distingue controles oficiales de tiempos estimados; API en `/api/horarios` | ✅ |
+| **Interfaz preparada para GPS**: insignia única de procedencia (`simulado`, `en directo`, `dato antiguo`, `sin conexión`) y fuente de posiciones desacoplada del mapa | ✅ |
 | **Poda de funcionalidades secundarias**: pasaporte, QR, kiosco, AR, radar, avisos, calle, familia, lectura fácil, cómo llegar y KML se retiraron con redirección permanente (ver `next.config.ts`); quedan 14 rutas públicas frente a 28 | ✅ |
 | Modo calle: un solo interruptor que mantiene la pantalla encendida, espacia el reloj y quita animaciones; el ahorro automático sigue activándose al 20 % | ✅ |
 | SEO técnico: metadata, Open Graph, `robots.txt`, `sitemap.xml`, 404 temática | ✅ |
@@ -128,7 +130,7 @@ La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADE
 | [Vitest](https://vitest.dev/) | 5.1.1 | Tests unitarios |
 | Estado | — | `Context` para el reloj (`useSyncExternalStore`/contextos separados) y `useReducer` puro para la vista del mapa; sin Zustand |
 
-Fuentes: Cormorant Garamond (títulos) y Manrope (texto), cargadas desde Google Fonts.
+Fuentes: Cormorant Garamond (títulos) y Manrope (texto), autoalojadas con `next/font` (sin peticiones a Google, también offline).
 Tema visual: **"Noche de cirios editorial"** — fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel, con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
 
 ---
@@ -360,6 +362,7 @@ carrera-oficial-jerez/
 │   │   ├── admin/               Panel: login, dashboard, editor de ficha y trazado
 │   │   ├── cofradias/           Listado, ficha [slug] y ficha de bolsillo [slug]/imprimir
 │   │   ├── mapa/                Mapa en vivo (2D + «Ciudad en 3D»)
+│   │   ├── horarios/            Horarios de paso por puntos y programa del día
 │   │   ├── rutas/               Planificador de rutas
 │   │   ├── guia/  plan/         Guía práctica y "mi plan"
 │   │   ├── api/                 Route handlers: positions, closures, cofradias, mapa, salud…

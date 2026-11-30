@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BottomMoreMenu } from "./MoreMenu";
 import { cn } from "@/lib/cn";
 import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /**
- * Navegación inferior: solo en móvil. En escritorio la cabecera ya ofrece los
- * mismos cuatro destinos y duplicarlos solo añadía ruido.
+ * Navegación inferior: solo en móvil y con los tres destinos esenciales. Las
+ * herramientas secundarias se abren desde la cabecera para no robar altura al
+ * mapa, que es la pantalla principal.
  */
 export function BottomNav() {
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export function BottomNav() {
       className="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.1] glass lg:hidden"
       aria-label="Navegación inferior"
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2">
+      <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-2">
         {NAV_PRINCIPAL.map((item) => {
           const active = esDestinoActivo(item.href, pathname);
           const Icon = item.icon;
@@ -28,7 +28,7 @@ export function BottomNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "focus-ring relative flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 text-xs font-semibold tracking-wide transition",
+                "focus-ring relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-xs font-semibold tracking-wide transition",
                 active
                   ? "bg-gold-400/[0.12] text-gold-200 ring-1 ring-inset ring-gold-400/25"
                   : "text-cream/85 active:bg-white/[0.06] active:text-cream",
@@ -41,12 +41,11 @@ export function BottomNav() {
                 )}
                 aria-hidden
               />
-              <Icon className="h-6 w-6" aria-hidden strokeWidth={active ? 2 : 1.6} />
+              <Icon className="h-5 w-5" aria-hidden strokeWidth={active ? 2.2 : 1.7} />
               {item.label}
             </Link>
           );
         })}
-        <BottomMoreMenu />
       </div>
     </nav>
   );

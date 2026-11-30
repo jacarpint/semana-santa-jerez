@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { SimClockProvider } from "@/lib/sim-clock";
 import { SaveModeProvider } from "@/lib/save-mode";
@@ -15,6 +16,24 @@ import { SITE_URL } from "@/lib/site-url";
 import { scriptPreferenciasLectura } from "@/lib/display-prefs";
 
 const SITE = "Carrera Oficial · Semana Santa de Jerez";
+
+/**
+ * Fuentes autoalojadas: la app se usa en la calle y debe leerse igual sin red.
+ * Las variables se consumen desde @theme en globals.css.
+ */
+const fuenteDisplay = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--fuente-display",
+  display: "swap",
+});
+
+const fuenteSans = Manrope({
+  subsets: ["latin"],
+  variable: "--fuente-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -100,18 +119,17 @@ const SCRIPT_RECUPERACION_SW = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="es"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${fuenteDisplay.variable} ${fuenteSans.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_RECUPERACION_SW }} />
         <script
           // Aplica alto contraste / texto grande antes del primer pintado.
           dangerouslySetInnerHTML={{ __html: scriptPreferenciasLectura() }}
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
         />
       </head>
       <body className="min-h-dvh bg-night-950 bg-aurora">

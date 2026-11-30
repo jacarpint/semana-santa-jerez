@@ -42,6 +42,12 @@ const CAPTURAS = [
   { archivo: "05-ficha-cofradia.png", ruta: "/cofradias/la-soledad", contexto: escritorio, full: true },
   { archivo: "06-hermandades.png", ruta: "/cofradias", contexto: escritorio, full: true },
   { archivo: "07-mapa-movil.png", ruta: "/mapa", contexto: movil, full: false },
+  {
+    archivo: "08-horarios.png",
+    ruta: "/horarios?dia=sabado-santo&hora=21:10&punto=catedral",
+    contexto: movil,
+    full: false,
+  },
 ];
 
 for (const captura of CAPTURAS) {

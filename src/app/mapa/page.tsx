@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
+  CalendarClock,
   Check,
   ChevronDown,
   ChevronUp,
@@ -67,6 +68,8 @@ import type { PaddingCamara } from "@/lib/map-view/camara";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
 import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import { MapQuickLegend } from "@/components/map/MapQuickLegend";
+import { PanelPuntos } from "@/components/map/PanelPuntos";
+import { FuenteDatos } from "@/components/map/FuenteDatos";
 import type { LiveMapHandle } from "@/components/map/LiveMap";
 
 const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
@@ -152,6 +155,7 @@ function MapaContenido() {
     seleccionadaId,
     seguir,
     hojaSnap,
+    pestañaHoja,
     herramientasAbiertas,
     capas,
     estiloIndex,
@@ -637,7 +641,10 @@ function MapaContenido() {
               hojaAbierta && "max-lg:inset-x-3",
             )}
           >
-            <OfflineNotice compacto />
+            <div className="flex items-center gap-2">
+              <FuenteDatos className="shrink-0" />
+              <OfflineNotice compacto />
+            </div>
             <TimeScrubber
               compacto={hojaAbierta}
               rutaCompleta={rutaCompleta}
@@ -849,13 +856,13 @@ function MapaContenido() {
                     {cofradiaSeleccionada
                       ? cofradiaSeleccionada.nombreCorto
                       : `${snapshot.vivos.length} ${snapshot.vivos.length === 1 ? "cofradía" : "cofradías"} en la calle`}
-                    <span className="ml-1.5 align-middle text-[0.625rem] font-medium uppercase tracking-wider text-gold-200/75">
+                    <span className="ml-1.5 align-middle text-xs font-medium uppercase tracking-wide text-gold-200">
                       estimado
                     </span>
                   </span>
                   <span className="mt-1 block truncate text-sm text-cream/85">
                     {snapshot.siguiente
-                      ? `Siguiente: ${snapshot.siguiente.descripcion} · ${fmtHora(snapshot.siguiente.hora)}`
+                      ? `${snapshot.siguiente.descripcion} · ${fmtMinutos(snapshot.siguiente.minutos)}`
                       : "Mueve el reloj para ver la próxima salida"}
                   </span>
                 </span>
@@ -874,7 +881,42 @@ function MapaContenido() {
                 hojaSnap === "peek" && "hidden lg:flex",
               )}
             >
-              <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">
+              <div className="mb-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Contenido del panel">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={pestañaHoja === "cortejos"}
+                  onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" })}
+                  className={cn(
+                    "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
+                    pestañaHoja === "cortejos"
+                      ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                      : "border-white/15 bg-white/[0.05] text-cream/85",
+                  )}
+                >
+                  <Radio className="h-4 w-4" aria-hidden /> En la calle
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={pestañaHoja === "puntos"}
+                  onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "puntos" })}
+                  className={cn(
+                    "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
+                    pestañaHoja === "puntos"
+                      ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                      : "border-white/15 bg-white/[0.05] text-cream/85",
+                  )}
+                >
+                  <CalendarClock className="h-4 w-4" aria-hidden /> Puntos
+                </button>
+              </div>
+
+              {pestañaHoja === "puntos" ? (
+                <PanelPuntos cofradias={cofradiasDelDia} day={day} now={now} hora={clock} />
+              ) : (
+              <>
+                <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">
                 <div>
                   <p className="eyebrow">Panel en vivo</p>
                   <p className="display mt-1 text-xl leading-tight text-cream">{label}</p>
@@ -995,6 +1037,8 @@ function MapaContenido() {
                   </div>
                 </details>
               </div>
+              </>
+              )}
             </div>
           </aside>
         </div>

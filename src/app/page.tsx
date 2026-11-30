@@ -29,11 +29,11 @@ export default async function HomePage() {
   }));
 
   return (
-    <div className="space-y-14 sm:space-y-16">
+    <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16">
       {/* ---------------------------------------------------------------- */}
       {/* Portada: una fotografía, una acción principal y tres datos        */}
       {/* ---------------------------------------------------------------- */}
-      <div>
+      <div className="order-2 lg:order-1">
         <HeroFoto
           fotoId="cirios"
           eyebrow="Jerez · Semana Santa 2027"
@@ -49,8 +49,8 @@ export default async function HomePage() {
               <Link href="/mapa" className="btn-primary">
                 <MapPinned className="h-4 w-4" aria-hidden /> Ver en vivo
               </Link>
-              <Link href="/plan" className="btn-outline">
-                <CalendarDays className="h-4 w-4" aria-hidden /> Mi plan
+              <Link href="/horarios" className="btn-outline">
+                <CalendarDays className="h-4 w-4" aria-hidden /> Horarios de hoy
               </Link>
             </>
           }
@@ -86,7 +86,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* Ahora mismo: lo que está pasando y lo que viene                   */}
       {/* ---------------------------------------------------------------- */}
-      <section className="grid gap-5 lg:grid-cols-[1.55fr_1fr] lg:items-start" aria-label="Ahora mismo">
+      <section className="order-1 grid gap-5 lg:order-2 lg:grid-cols-[1.55fr_1fr] lg:items-start" aria-label="Ahora mismo">
         <NowPanel cofradias={cofradias.map(resumirAgenda)} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
           <Countdown />
@@ -97,7 +97,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* La semana, día a día                                              */}
       {/* ---------------------------------------------------------------- */}
-      <section aria-labelledby="titulo-semana">
+      <section className="order-3" aria-labelledby="titulo-semana">
         <SectionTitle
           eyebrow="Calendario"
           title={<span id="titulo-semana">La semana, día a día</span>}
@@ -143,7 +143,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* Dónde colocarte                                                   */}
       {/* ---------------------------------------------------------------- */}
-      <section aria-labelledby="titulo-puntos">
+      <section className="order-4" aria-labelledby="titulo-puntos">
         <SectionTitle
           eyebrow="Dónde colocarte"
           title={<span id="titulo-puntos">Tres sitios que no fallan</span>}
@@ -173,7 +173,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <DemoNotice compact />
+      <DemoNotice compact className="order-5" />
     </div>
   );
 }

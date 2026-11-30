@@ -77,6 +77,32 @@ export default async function CofradiaPage({ params }: PageProps) {
     <div className="space-y-12">
       <CofradiaHero cofradia={cofradia} />
 
+      {/* En móvil, lo que importa en la calle va antes que la lectura larga. */}
+      <section className="card p-5 lg:hidden" aria-label="Consulta rápida de la cofradía">
+        <p className="eyebrow">Cuándo pasa</p>
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          {[
+            { etiqueta: "Salida", hora: cofradia.horario.salida },
+            { etiqueta: "Carrera", hora: cofradia.horario.carreraInicio },
+            { etiqueta: "Estación", hora: cofradia.horario.estacion },
+            { etiqueta: "Recogida", hora: cofradia.horario.recogida },
+          ].map(({ etiqueta, hora }) => (
+            <div key={etiqueta} className="surface px-3 py-2">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-cream/80">{etiqueta}</dt>
+              <dd className="kpi mt-1 text-xl text-gold-200">{hora}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={`/mapa?cofradia=${cofradia.slug}&dia=${cofradia.dia}`} className="btn-primary px-4">
+            <MapPinned className="h-4 w-4" aria-hidden /> Ver en el mapa
+          </Link>
+          <Link href="#donde-verla" className="btn-outline px-4">
+            <MapPin className="h-4 w-4" aria-hidden /> Dónde verla
+          </Link>
+        </div>
+      </section>
+
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Columna principal: horario, recorrido, pasos */}
         <div className="space-y-12">
@@ -182,7 +208,7 @@ export default async function CofradiaPage({ params }: PageProps) {
             </ul>
           </section>
 
-          <section className="card p-5">
+          <section id="donde-verla" className="card scroll-mt-24 p-5">
             <p className="eyebrow flex items-center gap-2">
               <Compass className="h-3.5 w-3.5" aria-hidden />
               Dónde verla

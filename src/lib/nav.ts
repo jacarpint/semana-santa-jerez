@@ -1,4 +1,4 @@
-import { Church, House, Radio, Star, type LucideIcon } from "lucide-react";
+import { CalendarClock, Radio, Star, type LucideIcon } from "lucide-react";
 
 export interface DestinoNav {
   href: string;
@@ -7,14 +7,14 @@ export interface DestinoNav {
 }
 
 /**
- * Los cuatro destinos principales. Es la única lista: la cabecera de
- * escritorio, la barra inferior móvil y cualquier otro consumidor leen de
- * aquí, así añadir una sección no obliga a editar dos arrays.
+ * Tres destinos, una sola fuente de verdad. El seguimiento en vivo manda; los
+ * horarios son el segundo destino y «Mi plan» guarda lo que sigue el usuario.
+ * La portada queda como entrada de marca/SEO, enlazada desde el logotipo, y el
+ * resto de secciones viven en el menú de herramientas.
  */
 export const NAV_PRINCIPAL: readonly DestinoNav[] = [
-  { href: "/", label: "Inicio", icon: House },
   { href: "/mapa", label: "En vivo", icon: Radio },
-  { href: "/cofradias", label: "Hermandades", icon: Church },
+  { href: "/horarios", label: "Horarios", icon: CalendarClock },
   { href: "/plan", label: "Mi plan", icon: Star },
 ];
 

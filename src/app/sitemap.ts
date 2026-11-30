@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const estaticas = [
     "",
     "/mapa",
+    "/horarios",
     "/cofradias",
     "/plan",
     "/guia",

@@ -79,15 +79,14 @@ export default function PlanoPage() {
               peatones señalizados. Las zonas PMR y los aparcamientos son de referencia: confirma
               con el Ayuntamiento.
             </p>
-            <p className="no-print">
-              <Link className="underline" href="/accesible">
-                Ver información accesible completa
+            <div className="no-print flex flex-wrap gap-2">
+              <Link className="focus-ring inline-flex min-h-11 items-center rounded-full border border-night-950/25 px-3 text-[0.8125rem] font-semibold" href="/accesible">
+                Información accesible
               </Link>
-              {" · "}
-              <Link className="underline" href="/guia">
+              <Link className="focus-ring inline-flex min-h-11 items-center rounded-full border border-night-950/25 px-3 text-[0.8125rem] font-semibold" href="/guia">
                 Guía práctica
               </Link>
-            </p>
+            </div>
           </div>
         </section>
       </article>

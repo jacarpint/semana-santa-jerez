@@ -42,8 +42,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const SECCIONES = [
-  { id: "llegar", label: "Cómo llegar" },
   { id: "puntos", label: "Dónde ver" },
+  { id: "llegar", label: "Cómo llegar" },
   { id: "consejos", label: "Consejos" },
   { id: "glosario", label: "Glosario" },
   { id: "tiempo", label: "El tiempo" },
@@ -262,7 +262,7 @@ export default async function GuiaPage() {
               <Footprints className="h-4 w-4" aria-hidden />
               Rutas sin cortes
             </Link>
-            <Link href="/plan" className="btn-outline">
+            <Link href="/plan" className="btn-ghost">
               Mi plan <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </>

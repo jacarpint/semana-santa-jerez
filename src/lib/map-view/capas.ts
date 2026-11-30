@@ -27,6 +27,9 @@ export const CAPAS_MOVIL: CapasVisibles = {
   ...CAPAS_POR_DEFECTO,
   puntos: false,
   templos: false,
+  // Los puntos azules de servicios llenaban el móvil de marcas sin contexto.
+  // Se consultan desde Herramientas cuando se necesitan.
+  servicios: false,
 };
 
 /** Estado inicial de capas según el ancho de la ventana (solo en cliente). */

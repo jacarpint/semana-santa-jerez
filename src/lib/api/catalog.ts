@@ -64,6 +64,25 @@ export const ENDPOINTS_API: EndpointApi[] = [
   },
   {
     metodo: "GET",
+    ruta: "/api/horarios",
+    titulo: "Horarios de paso por puntos",
+    descripcion:
+      "Próximas hermandades por Aladro, Asunción, Catedral, Arenal o Larga, con hora de cruz y último paso. Distingue controles oficiales de tiempos estimados.",
+    parametros: [
+      {
+        nombre: "punto",
+        tipo: "string",
+        descripcion: "aladro | asuncion | catedral | arenal | larga (por defecto catedral)",
+        obligatorio: false,
+      },
+      { nombre: "dia", tipo: "string", descripcion: "Día de la Semana Santa", obligatorio: false },
+      { nombre: "hora", tipo: "HH:MM", descripcion: "Momento de referencia", obligatorio: false },
+    ],
+    ejemplo: `curl "{{base}}/api/horarios?punto=catedral&dia=${DIA}&hora=21:10"`,
+    cache: "Sin caché",
+  },
+  {
+    metodo: "GET",
     ruta: "/api/positions",
     titulo: "Posiciones simuladas",
     descripcion:

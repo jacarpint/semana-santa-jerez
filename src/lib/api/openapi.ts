@@ -116,6 +116,48 @@ export function crearOpenApi(base: string) {
           },
         },
       },
+      "/api/horarios": {
+        get: {
+          tags: ["vivo"],
+          operationId: "getHorarios",
+          summary: "Horarios de paso por puntos",
+          description:
+            "Próximos cortejos por Aladro, Asunción, Catedral, Arenal o Calle Larga. Cada paso indica si la hora procede de un control oficial o de una estimación.",
+          parameters: [
+            {
+              name: "punto",
+              in: "query",
+              required: false,
+              description: "aladro | asuncion | catedral | arenal | larga",
+              schema: { type: "string", default: "catedral" },
+            },
+            { $ref: "#/components/parameters/Day" },
+            { $ref: "#/components/parameters/Time" },
+          ],
+          responses: {
+            "200": {
+              description: "Horarios ordenados por proximidad al momento pedido.",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      source: { type: "string" },
+                      version: { type: "string" },
+                      punto: { type: "object" },
+                      dia: { type: "string" },
+                      total: { type: "integer" },
+                      pasos: { type: "array", items: { type: "object" } },
+                    },
+                  },
+                },
+              },
+            },
+            "400": { description: "Día desconocido." },
+            "404": { description: "Punto desconocido." },
+          },
+        },
+      },
       "/api/positions": {
         get: {
           tags: ["vivo"],

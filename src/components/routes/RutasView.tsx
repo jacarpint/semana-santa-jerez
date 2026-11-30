@@ -187,11 +187,11 @@ export function RutasView() {
         compacta
         acciones={
           <>
-            <Link href="/mapa" className="btn-primary">
+            <Link href="#tu-ruta" className="btn-primary">
               <MapPinned className="h-4 w-4" aria-hidden />
-              Mapa en vivo
+              Calcular mi ruta
             </Link>
-            <Link href="/rutas/tematicas" className="btn-outline">
+            <Link href="/rutas/tematicas" className="btn-ghost">
               <Sparkles className="h-4 w-4" aria-hidden />
               Rutas temáticas
             </Link>
@@ -201,7 +201,7 @@ export function RutasView() {
 
       {/* El mapa manda: primero se ve la ciudad, después se elige la ruta. */}
       <div>
-        <div className="h-[320px] sm:h-[420px] lg:h-[500px]">
+        <div className="h-[260px] sm:h-[420px] lg:h-[500px]">
           <RouteMap
             ruta={plan}
             desde={desde}
@@ -215,19 +215,31 @@ export function RutasView() {
             onElegirCoordenada={aplicarCoordenada}
           />
         </div>
-        <p className="mt-3 flex items-start gap-2 px-1 text-[0.8125rem] leading-relaxed text-cream/65">
+        <p className="mt-3 flex items-start gap-2 px-1 text-[0.8125rem] leading-relaxed text-cream/90">
           <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
           La ruta se dibuja en dorado y los cortes activos a las {horaSalida}: rojo discontinuo para
           los fijos y naranja para el paso de cofradías. Activa «Elegir en el mapa» para tocar un
           punto directamente.
         </p>
+        {plan && (
+          <a
+            href="#resultado"
+            className="focus-ring surface-strong sticky top-[4.75rem] z-20 mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium text-cream shadow-lg shadow-black/40 lg:hidden"
+          >
+            <span className="kpi text-lg text-gold-200">{plan.minutos} min</span>
+            <span className="min-w-0 flex-1 text-cream/90">
+              {(plan.distanciaM / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} km · sin cortes
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+          </a>
+        )}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------------------ */}
         {/* Formulario                                                   */}
         {/* ------------------------------------------------------------ */}
-        <div className="space-y-5">
+        <div id="tu-ruta" className="scroll-mt-24 space-y-5">
           <Card className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -366,7 +378,7 @@ export function RutasView() {
                   <span className="sr-only">Calcular la ruta dentro de una hora</span>
                 </button>
               </div>
-              <p className="mt-2 text-[0.75rem] text-cream/55">
+              <p className="mt-2 text-[0.75rem] text-cream/85">
                 {label} · la ruta se recalcula con los cortes previstos para esa hora.
               </p>
             </div>
@@ -405,7 +417,7 @@ export function RutasView() {
         {/* ------------------------------------------------------------ */}
         {/* Resultado                                                    */}
         {/* ------------------------------------------------------------ */}
-        <div className="space-y-4">
+        <div id="resultado" className="scroll-mt-24 space-y-4">
           <RouteResult
             plan={plan}
             cargando={cargando}

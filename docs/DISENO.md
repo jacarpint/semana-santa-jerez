@@ -66,16 +66,20 @@ intención) o en el pie.
 
 | Nivel | Rutas | Para qué |
 |---|---|---|
-| Navegación principal | `/`, `/mapa`, `/cofradias`, `/plan` | Ver qué pasa, dónde, quién sale y guardar tu semana |
+| Navegación principal | `/mapa`, `/horarios`, `/plan` | Ver dónde está cada cortejo, cuándo pasa y guardar tu semana |
+| Entrada de marca / SEO | `/` (desde el logotipo) | Portada con «Ahora / Dónde / Cuándo» en el primer viewport |
 | Buscador | `/buscar` (`Ctrl/Cmd+K`) | Llegar a una hermandad o a una página en dos toques |
-| Menú «Más» | `/rutas`, `/programa`, `/guia`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, entender la calle, leer en otro idioma |
+| Herramientas (cabecera) | `/rutas`, `/programa`, `/plano`, `/guia`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, entender la calle, leer en otro idioma |
 | Pie | `/api`, `/creditos`, navegación secundaria | Datos abiertos y transparencia |
 | Panel | `/admin/*` | Edición y publicación (no es público) |
 
+Los horarios son el segundo destino: `/horarios` ofrece vista «por punto» (Aladro, Asunción, Catedral, Arenal y Larga) y «por día» (programa filtrable). La pestaña «Puntos» de la hoja del mapa es el acceso rápido a la misma información.`
+
 Reglas que se derivan de esto:
 
-1. **La barra inferior solo existe en móvil.** En escritorio la cabecera ya ofrece
-   los mismos cuatro destinos; duplicarlos era ruido.
+1. **La barra inferior solo existe en móvil y tiene tres destinos.** La cabecera
+   ofrece los mismos destinos en escritorio; las herramientas secundarias se
+   abren desde un único botón en la cabecera, no desde una quinta pestaña.
 2. **Un héroe compacto por página.** `HeroFoto` con `compacta` en todas las
    páginas interiores: el contenido empieza a la vista en un móvil de 390 px.
 3. **Las cifras van en Manrope.** La serif editorial (Cormorant) confunde los
@@ -88,7 +92,7 @@ Reglas que se derivan de esto:
 
 ### Rutas retiradas
 
-`/pasaporte`, `/qr`, `/kiosco`, `/3d`, `/3d/ar`, `/calle`, `/cerca`,
+`/pasaporte`, `/qr`, `/kiosco`, `/3d`, `/3d/ar`, `/calle` (sustituida por `/horarios`), `/cerca`,
 `/reportes`, `/familia`, `/facil`, `/llegar`, `/kml` y `/docs/*` se retiraron en
 la simplificación. Sus enlaces siguen funcionando con redirección 308 a la
 sección equivalente (plan, programa, mapa, buscar, guía, accesible o API).
@@ -170,6 +174,12 @@ La vista `/mapa` es la pantalla principal y debe dejar ver la ciudad. Reglas:
 4. **Posiciones calculadas.** Nada de `top-[286px]` ni `bottom-[168px]`: se
    usan `env(safe-area-inset-bottom)` y la altura real de la hoja.
 5. **Atajos.** Espacio reproduce/pausa; las flechas mueven ±5 minutos.
+6. **Hoja con dos pestañas.** «En la calle» muestra el estado de cada cortejo;
+   «Puntos» abre los próximos pasos por Aladro, Asunción, Catedral, Arenal o
+   Larga. El botón «Ver todos los horarios» lleva a `/horarios`.
+7. **Procedencia honesta.** Una única insignia distingue «Simulado · sin GPS»,
+   «En directo», «Dato antiguo» y «Sin conexión». `src/lib/live/positions-source.ts`
+   prepara la interfaz para conectar un backend GPS sin cambiar el mapa.
 
 ### Vocabulario cofrade
 

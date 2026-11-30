@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { ClockBarChip } from "./ClockBar";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { TopMoreMenu } from "./MoreMenu";
+import { BottomMoreMenu, TopMoreMenu } from "./MoreMenu";
 import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /** Marca propia: cirio encendido, sin dependencias ni emoji. */
@@ -81,6 +81,7 @@ export function TopNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+          <BottomMoreMenu enCabecera />
           <Link
             href="/buscar"
             aria-label="Buscar en la app"

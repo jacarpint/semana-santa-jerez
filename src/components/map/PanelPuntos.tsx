@@ -1,0 +1,115 @@
+"use client";
+
+/**
+ * Pestaña «Puntos» de la hoja del mapa: respuesta rápida a «¿quién pasa por
+ * aquí y cuándo?». La vista completa vive en /horarios.
+ */
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
+import type { Cofradia, DayId } from "@/lib/types";
+import { fmtMinutos } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { Badge } from "@/components/ui";
+import {
+  getHorariosDelPunto,
+  PUNTOS_HORARIO,
+} from "@/lib/live/horarios-punto";
+
+export function PanelPuntos({
+  cofradias,
+  day,
+  now,
+  hora,
+}: {
+  cofradias: Cofradia[];
+  day: DayId;
+  now: Date;
+  hora: string;
+}) {
+  const [puntoId, setPuntoId] = useState("catedral");
+  const punto = PUNTOS_HORARIO.find((entrada) => entrada.id === puntoId) ?? PUNTOS_HORARIO[2];
+
+  // El reloj late cada segundo, pero los horarios no cambian hasta el minuto.
+  const minuto = Math.floor(now.getTime() / 60_000);
+  const horarios = useMemo(
+    () => getHorariosDelPunto(cofradias, punto, day, new Date(minuto * 60_000)),
+    [cofradias, punto, day, minuto],
+  );
+
+  const proximos = horarios.pasos.filter((paso) => !paso.yaPasado).slice(0, 5);
+
+  return (
+    <div className="space-y-3" aria-label="Próximos horarios de paso">
+      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Punto de paso">
+        {PUNTOS_HORARIO.map((entrada) => (
+          <button
+            key={entrada.id}
+            type="button"
+            onClick={() => setPuntoId(entrada.id)}
+            aria-pressed={entrada.id === puntoId}
+            className={cn(
+              "focus-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition",
+              entrada.id === puntoId
+                ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                : "border-white/15 bg-white/[0.05] text-cream/85",
+            )}
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden />
+            {entrada.nombreCorto}
+          </button>
+        ))}
+      </div>
+
+      <div className="surface px-4 py-3">
+        <p className="eyebrow">{punto.nombre}</p>
+        {proximos.length === 0 ? (
+          <p className="text-small mt-2">
+            No quedan cofradías por pasar hoy. Mueve el reloj a otra jornada.
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {proximos.map((paso) => (
+              <li key={paso.cofradiaId} className="flex items-center gap-3">
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold"
+                  style={{ backgroundColor: `${paso.tunica}30`, color: paso.acento }}
+                  aria-hidden
+                >
+                  {paso.emblema || paso.nombreCorto.charAt(0)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <Link
+                    href={`/cofradias/${paso.slug}`}
+                    className="focus-ring block truncate text-sm font-semibold text-cream hover:text-gold-200"
+                  >
+                    {paso.nombreCorto}
+                  </Link>
+                  <span className="block text-xs text-cream/75">
+                    {paso.fuente === "oficial" ? "Control oficial" : "Estimado"}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-sans text-base font-semibold tabular-nums text-gold-200">
+                    {paso.horaCabeza}
+                  </span>
+                  <Badge tone={paso.pasandoAhora ? "green" : "gold"} className="px-1.5 py-0">
+                    {paso.pasandoAhora ? "Pasando" : fmtMinutos(paso.minutosParaCabeza)}
+                  </Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Link
+        href={`/horarios?dia=${day}&punto=${puntoId}&hora=${hora}`}
+        className="focus-ring inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/35 bg-gold-400/[0.08] text-sm font-semibold text-gold-200 transition hover:bg-gold-400/15"
+      >
+        Ver todos los horarios <ArrowRight className="h-4 w-4" aria-hidden />
+      </Link>
+    </div>
+  );
+}

@@ -6,6 +6,24 @@ import {
 } from "../map-view/store";
 
 describe("estado de la vista del mapa", () => {
+  it("la pestaña de puntos abre la hoja sin cambiar la selección", () => {
+    const inicial = estadoInicialMapa();
+    const conPuntos = reducerVistaMapa(inicial, {
+      tipo: "setPestañaHoja",
+      pestaña: "puntos",
+    });
+    expect(conPuntos.pestañaHoja).toBe("puntos");
+    expect(conPuntos.hojaSnap).toBe("media");
+    expect(conPuntos.seleccionadaId).toBeNull();
+
+    const vuelta = reducerVistaMapa(conPuntos, {
+      tipo: "setPestañaHoja",
+      pestaña: "cortejos",
+    });
+    expect(vuelta.pestañaHoja).toBe("cortejos");
+    expect(vuelta.hojaSnap).toBe("media");
+  });
+
   it("seleccionar una cofradía abre la hoja y empieza a seguirla", () => {
     const seleccionado = reducerVistaMapa(estadoInicialMapa(), {
       tipo: "seleccionar",

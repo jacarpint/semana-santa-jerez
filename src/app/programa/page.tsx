@@ -108,7 +108,16 @@ export default async function ProgramaPage() {
                 </p>
               </div>
 
-              <table className="mt-2 w-full border-collapse text-left text-[0.8125rem]">
+              <p className="no-print mt-2 text-[0.8125rem] font-medium text-night-950 sm:hidden">
+                Desliza para ver todos los horarios →
+              </p>
+              <div
+                className="max-sm:no-scrollbar mt-2 max-sm:overflow-x-auto"
+                role="region"
+                tabIndex={0}
+                aria-label={`Horarios del ${info.nombre}, desplazables horizontalmente`}
+              >
+              <table className="w-full border-collapse text-left text-[0.8125rem] max-sm:min-w-[38rem]">
                 <caption className="sr-only">
                   Programa del {info.nombre}, {fechaLarga(info.fecha)}
                 </caption>
@@ -155,6 +164,7 @@ export default async function ProgramaPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </section>
           ))}
         </div>

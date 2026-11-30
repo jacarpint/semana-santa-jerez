@@ -12,6 +12,9 @@ export interface PuntoDestacado {
   recomendado?: PuntoRecomendado;
 }
 
+/** Contenido de la hoja inferior: cortejos en la calle o horarios por punto. */
+export type PestañaHoja = "cortejos" | "puntos";
+
 /** Altura de la hoja inferior en móvil. */
 export type HojaSnap = "peek" | "media" | "completa";
 
@@ -20,6 +23,7 @@ export interface EstadoVistaMapa {
   seguir: boolean;
   /** `peek` deja el mapa protagonista; `media` y `completa` muestran la ficha. */
   hojaSnap: HojaSnap;
+  pestañaHoja: PestañaHoja;
   herramientasAbiertas: boolean;
   capas: CapasVisibles;
   estiloIndex: number;
@@ -36,6 +40,7 @@ export type AccionVistaMapa =
   | { tipo: "dejarDeSeguir" }
   | { tipo: "alternarSeguir" }
   | { tipo: "setHojaSnap"; snap: HojaSnap }
+  | { tipo: "setPestañaHoja"; pestaña: PestañaHoja }
   | { tipo: "alternarHerramientas" }
   | { tipo: "cerrarHerramientas" }
   | { tipo: "alternarCapa"; clave: keyof CapasVisibles }
@@ -53,6 +58,7 @@ export function estadoInicialMapa(ancho?: number): EstadoVistaMapa {
     seleccionadaId: null,
     seguir: false,
     hojaSnap: "peek",
+    pestañaHoja: "cortejos",
     herramientasAbiertas: false,
     capas: capasIniciales(ancho),
     estiloIndex: 0,
@@ -83,6 +89,12 @@ export function reducerVistaMapa(
       return { ...estado, seguir: !estado.seguir };
     case "setHojaSnap":
       return { ...estado, hojaSnap: accion.snap };
+    case "setPestañaHoja":
+      return {
+        ...estado,
+        pestañaHoja: accion.pestaña,
+        hojaSnap: accion.pestaña === "puntos" ? "media" : estado.hojaSnap,
+      };
     case "alternarHerramientas":
       return { ...estado, herramientasAbiertas: !estado.herramientasAbiertas };
     case "cerrarHerramientas":

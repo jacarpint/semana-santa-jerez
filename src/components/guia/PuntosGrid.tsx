@@ -98,7 +98,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
             </button>
           ))}
         </div>
-        <p className="text-[0.8125rem] text-cream/60" aria-live="polite">
+        <p className="text-[0.8125rem] text-cream/90" aria-live="polite">
           {filtrados.length} {filtrados.length === 1 ? "punto" : "puntos"}
         </p>
       </div>
@@ -117,7 +117,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                   <h3 className="font-display text-lg leading-tight text-cream">
                     {punto.nombre}
                   </h3>
-                  <p className="mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-cream/55">
+                  <p className="mt-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-cream/85">
                     {TIPO_LABEL[punto.tipo]}
                   </p>
                 </div>
