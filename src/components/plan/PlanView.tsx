@@ -35,6 +35,7 @@ import {
 import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
 import { CercaDeMi } from "@/components/plan/CercaDeMi";
 import { CalendarSubscribe } from "@/components/plan/CalendarSubscribe";
+import { MiPuntoCard } from "@/components/plan/MiPuntoCard";
 import { StatusChip } from "@/components/cofradias/StatusChip";
 import { fechaCorta } from "@/components/cofradias/utils";
 import { getDay } from "@/lib/demo-clock";
@@ -237,7 +238,7 @@ export function PlanView({
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: "Mi plan de la Semana Santa de Jerez",
+          title: "Mi Semana Santa de Jerez",
           text: texto,
           url,
         });
@@ -275,8 +276,8 @@ export function PlanView({
       tono: "ok",
       texto:
         nuevas.length === 0
-          ? "Esas hermandades ya estaban en tu plan"
-          : `${nuevas.length} ${nuevas.length === 1 ? "hermandad añadida" : "hermandades añadidas"} a tu plan`,
+          ? "Esas hermandades ya estaban en Mi Semana"
+          : `${nuevas.length} ${nuevas.length === 1 ? "hermandad añadida" : "hermandades añadidas"} a Mi Semana`,
     });
     setEnlace(null);
     limpiarParametroEnlace();
@@ -347,9 +348,9 @@ export function PlanView({
     <div className="space-y-10">
       <HeroFoto
         fotoId="consuelo"
-        eyebrow="Mi plan · guardado en este dispositivo"
+        eyebrow="Mi Semana · guardado en este dispositivo"
         titulo="Tu Semana Santa, a tu manera"
-        descripcion="Guarda las hermandades que no te quieres perder y consulta tu semana ordenada por días y horas, con una cuenta atrás para cada salida. Sin cuentas ni registro: el plan vive solo en tu navegador."
+        descripcion="Guarda las hermandades que no te quieres perder y consulta tu semana por días y horas. Sin cuentas: vive solo en tu navegador."
         compacta
         acciones={
           <Link href="/cofradias" className="btn-primary">
@@ -358,6 +359,8 @@ export function PlanView({
           </Link>
         }
       />
+
+      <MiPuntoCard />
 
       {montado && enlace && (
         <Card as="section" className="border-gold-400/25 bg-gold-400/[0.05] p-5 sm:p-6">
@@ -372,14 +375,14 @@ export function PlanView({
                 {enlace.slugs.length === 1 ? "hermandad en este enlace" : "hermandades en este enlace"}
               </h2>
               <p className="text-body mt-2">
-                {nombresEnlace}. Añádelas a tu plan cuando quieras: el enlace no modifica nada
+                {nombresEnlace}. Añádelas a Mi Semana cuando quieras: el enlace no modifica nada
                 hasta que lo confirmes.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={aceptarEnlace} className="btn-primary">
                 <Heart className="h-4 w-4" aria-hidden />
-                Añadir a mi plan
+                Añadir a Mi Semana
               </button>
               <button type="button" onClick={descartarEnlace} className="btn-ghost">
                 Descartar
@@ -390,7 +393,7 @@ export function PlanView({
       )}
 
       {!montado ? (
-        <div className="space-y-4" aria-busy="true" aria-label="Cargando tu plan">
+        <div className="space-y-4" aria-busy="true" aria-label="Cargando Mi Semana">
           <div className="grid gap-3 sm:grid-cols-3">
             <Skeleton className="h-20" />
             <Skeleton className="h-20" />
@@ -403,8 +406,8 @@ export function PlanView({
         <div className="space-y-6">
           <EmptyState
             icon={<Heart className="h-5 w-5" aria-hidden />}
-            title="Tu plan está vacío"
-            description="Aún no has guardado ninguna hermandad. Entra en el listado, abre las fichas que te interesen y pulsa «Añadir a mi plan». Aquí verás tu semana ordenada con las horas de cada salida."
+            title="Tu Semana está vacía"
+            description="Aún no has guardado ninguna hermandad. Entra en el listado, abre las fichas que te interesen y pulsa «Añadir a Mi Semana». Aquí verás tu semana ordenada con las horas de cada salida."
             action={
               <div className="mt-1 flex flex-wrap justify-center gap-2">
                 <Link href="/cofradias" className="btn-primary">
@@ -453,13 +456,13 @@ export function PlanView({
                           anadirAlPlan(cofradia.slug);
                           setAviso({
                             tono: "ok",
-                            texto: `${cofradia.nombreCorto} añadida a tu plan`,
+                            texto: `${cofradia.nombreCorto} añadida a Mi Semana`,
                           });
                         }}
                         className="btn-outline mt-auto w-full px-3"
                       >
                         <Heart className="h-4 w-4" aria-hidden />
-                        Añadir al plan
+                        Añadir a Mi Semana
                       </button>
                     </li>
                   );
@@ -505,7 +508,7 @@ export function PlanView({
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" onClick={compartir} className="btn-primary">
                   <Share2 className="h-4 w-4" aria-hidden />
-                  Compartir mi plan
+                  Compartir Mi Semana
                 </button>
                 <a
                   href={`/api/calendario?cofradias=${favoritas.map((cofradia) => cofradia.slug).join(",")}`}
@@ -644,7 +647,7 @@ export function PlanView({
                         </div>
                         <p className="text-small mt-1">
                           {grupo.cofradias.length}{" "}
-                          {grupo.cofradias.length === 1 ? "hermandad" : "hermandades"} en tu plan
+                          {grupo.cofradias.length === 1 ? "hermandad" : "hermandades"} en Mi Semana
                         </p>
                       </div>
                     </div>
@@ -680,8 +683,8 @@ export function PlanView({
                                 type="button"
                                 onClick={() => quitarDelPlan(cofradia.slug)}
                                 className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-red-200"
-                                aria-label={`Quitar ${cofradia.nombreCorto} de mi plan`}
-                                title="Quitar del plan"
+                                aria-label={`Quitar ${cofradia.nombreCorto} de Mi Semana`}
+                                title="Quitar de Mi Semana"
                               >
                                 <X className="h-4 w-4" aria-hidden />
                               </button>

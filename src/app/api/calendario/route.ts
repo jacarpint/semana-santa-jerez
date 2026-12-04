@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  *
  * - `?cofradia=las-angustias`
  * - `?dia=domingo-ramos`
- * - `?cofradias=slug1,slug2` (para "Mi plan")
+ * - `?cofradias=slug1,slug2` (para "Mi Semana")
  */
 export async function GET(request: Request): Promise<NextResponse> {
   const acceso = await comprobarAccesoApi(request, "calendario");
@@ -56,8 +56,8 @@ export async function GET(request: Request): Promise<NextResponse> {
     if (cofradias.length === 0) {
       return NextResponse.json({ error: "No hay hermandades seleccionadas." }, { status: 404 });
     }
-    nombre = "Mi plan · Semana Santa de Jerez";
-    descripcion = "Agenda de las hermandades guardadas en Mi plan.";
+    nombre = "Mi Semana · Semana Santa de Jerez";
+    descripcion = "Agenda de las hermandades guardadas en Mi Semana.";
     archivo = "mi-plan-semana-santa-jerez.ics";
   } else if (semana) {
     cofradias = todas;

@@ -50,6 +50,11 @@ export const ESTILOS_MAPA: EstiloMapa[] = [
     style: ESTILO_NOCHE_COFRADE,
   },
   {
+    id: "dia-cal",
+    label: "Día de cal",
+    url: "https://tiles.openfreemap.org/styles/positron",
+  },
+  {
     id: "liberty",
     label: "OpenFreeMap",
     url: "https://tiles.openfreemap.org/styles/liberty",

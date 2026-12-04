@@ -29,12 +29,12 @@ export default async function CofradiasPage() {
         fotoId="nazarenos"
         eyebrow="Hermandades · Semana Santa 2027"
         titulo="Las cofradías de la Semana Santa de Jerez"
-        descripcion={`${cofradias.length} hermandades repartidas en ${COFRADIA_DAYS.length} días de carrera oficial. Horarios, templos, pasos e historia de cada una, y un toque para añadirla a tu plan.`}
+        descripcion={`${cofradias.length} hermandades en ${COFRADIA_DAYS.length} días de carrera oficial. Horarios, templos, pasos e historia de cada una.`}
         compacta
         acciones={
           <>
             <Link href="/plan" className="btn-primary">
-              Mi plan <ArrowRight className="h-4 w-4" aria-hidden />
+              Mi Semana <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             <a
               href="/api/calendario?semana=1"
@@ -42,7 +42,8 @@ export default async function CofradiasPage() {
               className="btn-outline"
             >
               <CalendarDays className="h-4 w-4" aria-hidden />
-              Calendario (.ics)
+              <span className="sm:hidden">Calendario</span>
+              <span className="hidden sm:inline">Calendario (.ics)</span>
             </a>
           </>
         }
@@ -50,17 +51,19 @@ export default async function CofradiasPage() {
 
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <Stat
+          compacto
           label="Hermandades"
           value={cofradias.length}
           hint={`${COFRADIA_DAYS.length} días de carrera oficial`}
         />
         <Stat
+          compacto
           label="Nazarenos"
           value={`≈${fmtNumero(totalNazarenos)}`}
           hint="en los cortejos de la semana"
         />
-        <Stat label="Pasos" value={totalPasos} hint="imágenes y misterios" />
-        <Stat label="Hermanos" value={fmtNumero(totalHermanos)} hint="de las corporaciones" />
+        <Stat compacto label="Pasos" value={totalPasos} hint="imágenes y misterios" />
+        <Stat compacto label="Hermanos" value={fmtNumero(totalHermanos)} hint="de las corporaciones" />
       </div>
 
       <DemoNotice compact />
@@ -75,13 +78,13 @@ export default async function CofradiasPage() {
           <div>
             <p className="font-display text-lg text-cream">¿Preparando tu semana?</p>
             <p className="mt-0.5 text-sm text-cream/70">
-              Guarda tus hermandades favoritas en «Mi plan» y consulta tu itinerario con la hora de
+              Guarda tus hermandades favoritas en «Mi Semana» y consulta tu itinerario con la hora de
               cada salida.
             </p>
           </div>
         </div>
         <Link href="/plan" className="btn-primary shrink-0">
-          Abrir mi plan <ArrowRight className="h-4 w-4" aria-hidden />
+          Abrir Mi Semana <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </section>
     </div>

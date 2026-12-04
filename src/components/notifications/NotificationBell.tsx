@@ -137,7 +137,7 @@ export function NotificationBell() {
                     ? `${noLeidas.length} sin leer`
                     : favoritos.length > 0
                       ? "Todo al día"
-                      : "Sin cofradías en Mi plan"}
+                      : "Sin cofradías en Mi Semana"}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -164,7 +164,7 @@ export function NotificationBell() {
 
             {favoritos.length === 0 ? (
               <div className="px-4 py-6 text-center">
-                <p className="text-sm text-cream/90">Añade cofradías a Mi plan</p>
+                <p className="text-sm text-cream/90">Añade cofradías a Mi Semana</p>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/90">
                   Los avisos se calculan para tus cofradías favoritas: salida, carrera, estación,
                   recogida y riesgo de lluvia.

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Contrast, Type } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { guardarTema } from "@/lib/tema";
+import { useTema } from "./TemaToggle";
 import {
   aplicarPreferenciasLectura,
   guardarPreferenciasLectura,
@@ -59,6 +61,7 @@ function Interruptor({
  */
 export function AjustesLectura({ compacto = false }: { compacto?: boolean }) {
   const [preferencias, setPreferencias] = useState<PreferenciasLectura>(LECTURA_DEFECTO);
+  const tema = useTema();
 
   useEffect(() => {
     const guardadas = leerPreferenciasLectura(window.localStorage);
@@ -82,7 +85,7 @@ export function AjustesLectura({ compacto = false }: { compacto?: boolean }) {
     >
       <p className="flex items-center gap-2 text-sm font-semibold text-cream">
         <Type className="h-4 w-4 text-gold-300" aria-hidden />
-        Lectura
+        Lectura y tema
       </p>
       <div className={cn("space-y-4", compacto ? "mt-3" : "mt-5")}>
         <Interruptor
@@ -97,6 +100,13 @@ export function AjustesLectura({ compacto = false }: { compacto?: boolean }) {
           descripcion="Fondos sólidos y texto más brillante."
           activo={preferencias.contraste}
           onChange={() => cambiar("contraste")}
+        />
+        <div className="divider" />
+        <Interruptor
+          etiqueta="Tema de día"
+          descripcion="Fondo de papel y tinta para leer a pleno sol."
+          activo={tema === "dia"}
+          onChange={() => guardarTema(tema === "dia" ? "noche" : "dia")}
         />
       </div>
       <p className="mt-5 flex items-center gap-2 text-[0.8125rem] text-cream/75">

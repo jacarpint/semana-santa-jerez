@@ -82,7 +82,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
       </Link>
 
       <div
-        className="relative overflow-hidden rounded-3xl border border-white/10 p-5 sm:p-7 lg:p-8"
+        className="foto-oscura relative overflow-hidden rounded-3xl border border-white/10 p-4 sm:p-7 lg:p-8"
         style={{
           backgroundImage: [
             `radial-gradient(120% 130% at 12% 0%, color-mix(in srgb, ${tunica} 42%, transparent) 0%, transparent 58%)`,
@@ -118,7 +118,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
                 {cofradia.nombreCorto}
               </h1>
               <p
-                className="mt-2 max-w-2xl text-[0.8125rem] leading-relaxed text-cream/80 sm:text-sm"
+                className="mt-2 hidden max-w-2xl text-[0.8125rem] leading-relaxed text-cream/80 sm:block sm:text-sm"
                 title={cofradia.nombre}
               >
                 {cofradia.nombre}
@@ -157,7 +157,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
               {/* Las cuatro horas que importan, numeradas y en el mismo sitio. */}
               <ol
-                className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                className="mt-4 hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-4"
                 aria-label="Horas clave de la cofradía"
               >
                 {[
@@ -193,7 +193,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
         <EstadoEnVivoPanel cofradia={cofradia} className="relative mt-5" />
 
-        <dl className="relative mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="relative mt-5 hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-5">
           {CIFRAS(cofradia, distancia).map((cifra) => (
             <div
               key={cifra.label}

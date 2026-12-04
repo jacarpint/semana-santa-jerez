@@ -56,7 +56,7 @@ export const PAGINAS_BUSCABLES: PaginaBuscable[] = [
   },
   {
     href: "/plan",
-    titulo: "Mi plan",
+    titulo: "Mi Semana",
     descripcion: "Guarda tus cofradías, tramos a pie y calendario.",
     claves: ["plan", "favoritos", "agenda", "calendario", "itinerario"],
   },

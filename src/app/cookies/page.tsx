@@ -29,7 +29,7 @@ export default function CookiesPage() {
       <section className="surface p-6 text-body">
         <h2 className="section-title mb-3">Almacenamiento en tu dispositivo</h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>«Mi plan»: lista de hermandades guardadas.</li>
+          <li>«Mi Semana»: lista de hermandades guardadas.</li>
           <li>Pasaporte cofrade: sellos y logros locales.</li>
           <li>Preferencias de lectura, ahorro de batería, modo calle y suscripción push.</li>
           <li>Caché de la PWA: páginas y fichas para consultarlas sin conexión.</li>

@@ -87,19 +87,34 @@ export function Stat({
   value,
   hint,
   className,
+  compacto = false,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   className?: string;
+  /** En móvil reduce altura ocultando la ayuda: útil antes de una lista. */
+  compacto?: boolean;
 }) {
   return (
-    <div className={cn("card px-4 py-3.5", className)}>
+    <div
+      className={cn(
+        "card px-4 py-3.5",
+        compacto && "max-sm:px-3 max-sm:py-2.5",
+        className,
+      )}
+    >
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cream/85">
         {label}
       </p>
-      <p className="kpi mt-1.5 text-2xl sm:text-3xl">{value}</p>
-      {hint && <p className="mt-1 text-sm leading-tight text-cream/85">{hint}</p>}
+      <p className={cn("kpi mt-1.5 text-2xl sm:text-3xl", compacto && "max-sm:mt-1 max-sm:text-xl")}>
+        {value}
+      </p>
+      {hint && (
+        <p className={cn("mt-1 text-sm leading-tight text-cream/85", compacto && "max-sm:hidden")}>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Mi plan estima los tramos a pie y enlaza con la ruta real", async ({ page }) => {
+test("Mi Semana estima los tramos a pie y enlaza con la ruta real", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       "carrera-oficial:plan:cofradias:v1",

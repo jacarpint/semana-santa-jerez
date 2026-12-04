@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /**
- * Navegación inferior: solo en móvil y con los tres destinos esenciales. Las
+ * Navegación inferior: solo en móvil y con los cuatro destinos esenciales. Las
  * herramientas secundarias se abren desde la cabecera para no robar altura al
  * mapa, que es la pantalla principal.
  */
@@ -15,10 +15,10 @@ export function BottomNav() {
 
   return (
     <nav
-      className="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.1] glass lg:hidden"
+      className="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.1] bg-night-950/95 backdrop-blur-xl lg:hidden"
       aria-label="Navegación inferior"
     >
-      <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-2">
+      <div className="mx-auto grid max-w-lg grid-cols-4 gap-0.5 px-1.5">
         {NAV_PRINCIPAL.map((item) => {
           const active = esDestinoActivo(item.href, pathname);
           const Icon = item.icon;

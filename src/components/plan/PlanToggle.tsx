@@ -29,10 +29,10 @@ export function PlanToggle({
       aria-pressed={guardada}
       aria-label={
         guardada
-          ? `En mi plan: quitar ${nombreCorto}`
-          : `Añadir a mi plan: ${nombreCorto}`
+          ? `En Mi Semana: quitar ${nombreCorto}`
+          : `Añadir a Mi Semana: ${nombreCorto}`
       }
-      title={guardada ? "Quitar de mi plan" : "Añadir a mi plan"}
+      title={guardada ? "Quitar de Mi Semana" : "Añadir a Mi Semana"}
       className={cn(
         "focus-ring inline-flex items-center justify-center gap-2 rounded-full border text-sm font-medium transition",
         compacto ? "min-h-11 px-4 text-sm" : "min-h-11 px-5",
@@ -46,7 +46,7 @@ export function PlanToggle({
         className={cn("h-4 w-4 transition", guardada && "scale-110 fill-current")}
         aria-hidden
       />
-      {guardada ? "En mi plan" : "Añadir a mi plan"}
+      {guardada ? "En Mi Semana" : "Añadir a Mi Semana"}
     </button>
   );
 }

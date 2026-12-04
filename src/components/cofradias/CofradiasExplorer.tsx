@@ -152,8 +152,8 @@ export function CofradiasExplorer({
               )}
             >
               <Star className={cn("h-3.5 w-3.5", soloPlan && "fill-current")} aria-hidden />
-              <span className="hidden sm:inline">En mi plan</span>
-              <span className="sm:hidden">Mi plan</span>
+              <span className="hidden sm:inline">En Mi Semana</span>
+              <span className="sm:hidden">Mi Semana</span>
               <Badge tone={soloPlan ? "gold" : "outline"} className="px-1.5 py-0 text-[0.6875rem]">
                 {planIds.length}
               </Badge>
@@ -306,7 +306,7 @@ export function CofradiasExplorer({
             soloCalle
               ? "Según el reloj de la aplicación, ahora mismo no hay ninguna cofradía en la calle con estos filtros. Abre el reloj (arriba a la derecha) o quita el filtro."
               : soloPlan
-                ? "Todavía no hay hermandades guardadas en Mi plan, o ninguna coincide con los demás filtros. Añádelas desde el botón «Añadir a mi plan» de cada ficha."
+                ? "Todavía no hay hermandades guardadas en Mi Semana, o ninguna coincide con los demás filtros. Añádelas desde el botón «Añadir a Mi Semana» de cada ficha."
                 : "Prueba con otro nombre, templo, paso o día. También puedes limpiar los filtros para volver a ver todas las hermandades."
           }
           action={

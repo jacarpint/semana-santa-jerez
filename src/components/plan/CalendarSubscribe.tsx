@@ -55,7 +55,7 @@ export function CalendarSubscribe({ slugs }: { slugs: string[] }) {
             Calendario suscribible
           </p>
           <p className="text-body mt-2 max-w-2xl">
-            Añade tu plan a Google Calendar, Apple Calendar u Outlook. El calendario se actualiza
+            Añade Mi Semana a Google Calendar, Apple Calendar u Outlook. El calendario se actualiza
             solo cuando cambian los horarios publicados.
           </p>
         </div>

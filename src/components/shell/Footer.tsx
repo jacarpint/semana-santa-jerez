@@ -7,7 +7,7 @@ const SECCIONES = [
     enlaces: [
       { href: "/mapa", label: "Seguimiento en vivo" },
       { href: "/cofradias", label: "Las 46 hermandades" },
-      { href: "/plan", label: "Mi plan" },
+      { href: "/plan", label: "Mi Semana" },
       { href: "/programa", label: "Programa de mano" },
     ],
   },

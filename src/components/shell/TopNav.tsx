@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { ClockBarChip } from "./ClockBar";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { BottomMoreMenu, TopMoreMenu } from "./MoreMenu";
+import { TemaToggle } from "./TemaToggle";
 import { esDestinoActivo, NAV_PRINCIPAL } from "@/lib/nav";
 
 /** Marca propia: cirio encendido, sin dependencias ni emoji. */
@@ -82,6 +83,9 @@ export function TopNav() {
 
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
           <BottomMoreMenu enCabecera />
+          <span className="hidden lg:block">
+            <TemaToggle compacto />
+          </span>
           <Link
             href="/buscar"
             aria-label="Buscar en la app"

@@ -16,6 +16,7 @@ import {
   Clock3,
   MapPin,
   Share2,
+  Star,
   Users,
 } from "lucide-react";
 import { useSimClockActions, useSimClockMinute } from "@/lib/sim-clock";
@@ -30,6 +31,7 @@ import {
   type PasoPorPuntoHorario,
 } from "@/lib/live/horarios-punto";
 import type { Cofradia, CofradiaAgenda, DayId } from "@/lib/types";
+import { guardarMiPunto, leerMiPunto } from "@/lib/mi-punto";
 
 type Datos = {
   cofradias: Cofradia[];
@@ -41,6 +43,7 @@ export default function HorariosPage() {
   const { setSimulated } = useSimClockActions();
   const [vista, setVista] = useState<"punto" | "dia">("punto");
   const [puntoId, setPuntoId] = useState("catedral");
+  const [miPunto, setMiPunto] = useState<string | null>(null);
   const [datos, setDatos] = useState<Datos | null>(null);
   const [copiado, setCopiado] = useState(false);
   const enlaceAplicado = useRef(false);
@@ -61,8 +64,13 @@ export default function HorariosPage() {
     ) {
       setSimulated({ day: diaParam as DayId, time: horaParam });
     }
+    const guardado = leerMiPunto(window.localStorage);
+    setMiPunto(guardado);
     if (puntoParam && PUNTOS_HORARIO.some((entrada) => entrada.id === puntoParam)) {
       setPuntoId(puntoParam);
+    } else if (guardado && PUNTOS_HORARIO.some((entrada) => entrada.id === guardado)) {
+      // Sin enlace explícito, Horarios abre en el punto que el usuario eligió.
+      setPuntoId(guardado);
     }
   }, [setSimulated]);
 
@@ -85,11 +93,18 @@ export default function HorariosPage() {
   }, [copiado]);
 
   const punto = PUNTOS_HORARIO.find((entrada) => entrada.id === puntoId) ?? PUNTOS_HORARIO[2];
+  const esMiPunto = miPunto === puntoId;
   const horarios = useMemo(
     () =>
       datos ? getHorariosDelPunto(datos.cofradias, punto, day as DayId, now) : null,
     [datos, punto, day, now],
   );
+
+  const alternarMiPunto = () => {
+    const siguiente = esMiPunto ? null : puntoId;
+    guardarMiPunto(window.localStorage, siguiente);
+    setMiPunto(siguiente);
+  };
 
   const compartir = async () => {
     const url = new URL(window.location.href);
@@ -111,6 +126,7 @@ export default function HorariosPage() {
         eyebrow="Cuándo pasan"
         title="Horarios de paso"
         description="Elige un punto de la carrera y mira quién llega, a qué hora y cuánto falta. También puedes consultar el programa completo del día."
+        className="mb-0"
       />
 
       <div className="segmented max-w-md" role="tablist" aria-label="Vista de horarios">
@@ -136,7 +152,7 @@ export default function HorariosPage() {
         <div className="space-y-5">
           <SelectorDia day={day} onCambiar={(id) => setSimulated({ day: id })} />
 
-          <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Punto de la carrera">
+          <div className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Punto de la carrera">
             {PUNTOS_HORARIO.map((entrada) => {
               const activo = entrada.id === puntoId;
               return (
@@ -159,6 +175,17 @@ export default function HorariosPage() {
             })}
           </div>
 
+          {miPunto && (
+            <p className="flex flex-wrap items-center gap-2 text-small">
+              <Star className="h-4 w-4 fill-current text-gold-300" aria-hidden />
+              Tu punto es{" "}
+              <strong className="font-semibold text-cream">
+                {PUNTOS_HORARIO.find((entrada) => entrada.id === miPunto)?.nombre ?? miPunto}
+              </strong>
+              . Se recuerda solo en este dispositivo.
+            </p>
+          )}
+
           <section className="card overflow-hidden" aria-label={`Horarios en ${punto.nombre}`}>
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-6">
               <div className="min-w-0">
@@ -166,10 +193,31 @@ export default function HorariosPage() {
                 <h2 className="display mt-1 text-2xl text-cream sm:text-3xl">{punto.nombre}</h2>
                 <p className="text-small mt-1.5 max-w-xl">{punto.descripcion}</p>
               </div>
-              <button type="button" onClick={compartir} className="btn-outline px-4">
-                {copiado ? <Check className="h-4 w-4 text-emerald-300" aria-hidden /> : <Share2 className="h-4 w-4 text-gold-300" aria-hidden />}
-                {copiado ? "Enlace copiado" : "Compartir momento"}
-              </button>
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                <button
+                  type="button"
+                  onClick={alternarMiPunto}
+                  aria-pressed={esMiPunto}
+                  className={cn(
+                    "btn-outline px-3 sm:px-4",
+                    esMiPunto && "border-gold-400/55 bg-gold-400/15 text-gold-200",
+                  )}
+                >
+                  <Star
+                    className={cn("h-4 w-4", esMiPunto && "fill-current text-gold-300")}
+                    aria-hidden
+                  />
+                  {esMiPunto ? "Es mi punto" : "Guardar punto"}
+                </button>
+                <button
+                  type="button"
+                  onClick={compartir}
+                  className="btn-outline px-3 sm:px-4"
+                >
+                  {copiado ? <Check className="h-4 w-4 text-emerald-300" aria-hidden /> : <Share2 className="h-4 w-4 text-gold-300" aria-hidden />}
+                  {copiado ? "Copiado" : "Compartir"}
+                </button>
+              </div>
             </div>
 
             {!horarios ? (
@@ -214,13 +262,20 @@ export default function HorariosPage() {
 }
 
 function SelectorDia({ day, onCambiar }: { day: DayId; onCambiar: (id: DayId) => void }) {
+  const activoRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    activoRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [day]);
+
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Día de la Semana Santa">
+    <div className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Día de la Semana Santa">
       {DEMO_DAYS.map((entrada) => {
         const activo = entrada.id === day;
         return (
           <button
             key={entrada.id}
+            ref={activo ? activoRef : undefined}
             type="button"
             onClick={() => onCambiar(entrada.id)}
             aria-pressed={activo}

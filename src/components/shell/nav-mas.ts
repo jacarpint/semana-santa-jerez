@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Accessibility,
-  BookOpen,
   CalendarDays,
   Languages,
   MapPinned,
@@ -60,15 +59,9 @@ export const HERRAMIENTAS: GrupoHerramientas[] = [
     titulo: "Para entenderla",
     enlaces: [
       {
-        href: "/guia",
-        label: "Guía práctica",
-        descripcion: "Dónde colocarte y qué saber",
-        icon: BookOpen,
-      },
-      {
         href: "/accesible",
         label: "Accesibilidad",
-        descripcion: "Zonas PMR y lectura cómoda",
+        descripcion: "Zonas PMR, lectura y tema de día",
         icon: Accessibility,
       },
     ],

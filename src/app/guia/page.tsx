@@ -263,7 +263,7 @@ export default async function GuiaPage() {
               Rutas sin cortes
             </Link>
             <Link href="/plan" className="btn-ghost">
-              Mi plan <ArrowRight className="h-4 w-4" aria-hidden />
+              Mi Semana <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </>
         }

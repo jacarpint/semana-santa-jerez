@@ -89,7 +89,7 @@ export default function AccesiblePage() {
       />
 
       {/* Un solo punto de entrada para las formas de hacer la semana más cómoda. */}
-      <nav aria-label="Opciones de accesibilidad" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+      <nav aria-label="Opciones de accesibilidad" className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {[
           { href: "#ajustes-lectura", label: "Ajustes de lectura", texto: "Texto grande y alto contraste." },
           { href: "/rutas?modo=silla-ruedas", label: "Ruta en silla", texto: "Itinerarios sin escalones." },
@@ -121,8 +121,8 @@ export default function AccesiblePage() {
             Ajustes de lectura
           </h2>
           <p className="mt-1 max-w-3xl text-body text-cream/90">
-            Aumenta el texto o sube el contraste en toda la app. Se guarda en este dispositivo y
-            también está disponible desde el reloj, en la cabecera.
+            Aumenta el texto, sube el contraste o cambia entre noche y día. Se guarda en este
+            dispositivo y también está disponible desde el reloj, en la cabecera.
           </p>
         </div>
         <div className="max-w-2xl">

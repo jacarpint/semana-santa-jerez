@@ -17,7 +17,7 @@ const PAGINAS = [
   { ruta: "/rutas", nombre: "planificador de rutas", espera: "Muévete sin cortes" },
   { ruta: "/rutas/tematicas", nombre: "rutas temáticas", espera: "Cinco formas de recorrer" },
   { ruta: "/mapa?vista=3d", nombre: "vista 3D", espera: "Seguimiento en vivo" },
-  { ruta: "/plan", nombre: "mi plan", espera: "Tu Semana Santa" },
+  { ruta: "/plan", nombre: "mi semana", espera: "Tu Semana Santa" },
   { ruta: "/buscar?q=angustias", nombre: "buscador", espera: "Resultados para" },
   { ruta: "/guia", nombre: "guía práctica", espera: "La guía para vivir" },
   { ruta: "/accesible", nombre: "semana santa accesible", espera: "Semana Santa accesible" },

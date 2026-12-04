@@ -20,7 +20,7 @@ test("un enlace compartido se añade al plan, persiste y se puede volver a copia
     .analyze();
   expect(auditoria.violations).toEqual([]);
 
-  await page.getByRole("button", { name: "Añadir a mi plan" }).click();
+  await page.getByRole("button", { name: "Añadir a Mi Semana" }).click();
   await expect(page.getByText("Plan compartido")).toBeHidden();
   await expect(page.getByText("hermandades guardadas")).toBeVisible();
 

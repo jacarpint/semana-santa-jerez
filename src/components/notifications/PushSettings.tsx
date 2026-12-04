@@ -151,7 +151,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
     };
   }, []);
 
-  // Si el usuario añade o quita cofradías de Mi plan, actualiza la suscripción.
+  // Si el usuario añade o quita cofradías de Mi Semana, actualiza la suscripción.
   useEffect(() => {
     if (estado !== "subscribed" || !registro) return;
     let activo = true;
@@ -174,7 +174,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
     setMensaje(null);
     setConfirmando(false);
     if (favoritos.length === 0) {
-      setMensaje("Añade cofradías a Mi plan antes de activar los avisos.");
+      setMensaje("Añade cofradías a Mi Semana antes de activar los avisos.");
       return;
     }
     setEstado("loading");
@@ -282,7 +282,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
         <div className="surface mb-2 rounded-xl px-3 py-2.5" role="group" aria-label="Consentimiento para avisos push">
           <p className="text-[0.75rem] leading-relaxed text-cream/90">
             Al activarlos, guardamos en nuestro servidor el identificador de tu navegador, las
-            hermandades de Mi plan, la antelación y la franja de no molestar. Puedes darte de baja
+            hermandades de Mi Semana, la antelación y la franja de no molestar. Puedes darte de baja
             en un toque. Más detalles en la{" "}
             <Link className="text-gold-300 underline" href="/privacidad">política de privacidad</Link>.
           </p>

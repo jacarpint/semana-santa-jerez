@@ -32,6 +32,7 @@ import {
 } from "@/lib/live/geojson-ruta";
 import { ESTILOS_MAPA } from "@/components/map/estilos";
 import BaseMap from "@/components/map/BaseMap";
+import { useTema } from "@/components/shell/TemaToggle";
 import { COLOR_CARRERA, COLOR_CREMA } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
 
@@ -96,8 +97,17 @@ export default function RouteMap({
   const estiloListoRef = useRef(false);
   const popupRef = useRef<Popup | null>(null);
   const ultimoEncuadreRef = useRef<string>("");
-  const [estiloIndex, setEstiloIndex] = useState(0);
+  const tema = useTema();
+  const indiceEstiloTema = ESTILOS_MAPA.findIndex(
+    (estilo) => estilo.id === (tema === "dia" ? "dia-cal" : "noche-cofrade"),
+  );
+  const [estiloIndex, setEstiloIndex] = useState(indiceEstiloTema);
   const [versionMapa, setVersionMapa] = useState(0);
+
+  // El plano de rutas acompaña al tema igual que el mapa en vivo.
+  useEffect(() => {
+    if (indiceEstiloTema >= 0) setEstiloIndex(indiceEstiloTema);
+  }, [indiceEstiloTema]);
 
   const callbacksRef = useRef({ onElegirPunto, onElegirCoordenada, modoSeleccion, lugares });
   callbacksRef.current = { onElegirPunto, onElegirCoordenada, modoSeleccion, lugares };

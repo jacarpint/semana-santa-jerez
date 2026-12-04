@@ -328,7 +328,7 @@ function ClockPanel({
             className="focus-ring flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm text-cream/80 transition hover:bg-white/[0.05] hover:text-cream"
           >
             <Accessibility className="h-4 w-4 text-gold-300" aria-hidden />
-            Texto grande y contraste
+            Texto, contraste y tema
           </Link>
         </div>
       </div>

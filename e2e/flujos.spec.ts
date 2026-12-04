@@ -2,18 +2,18 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Flujos de producto que no cubre la suite del panel:
- *  - guardar una hermandad en Mi plan desde su ficha y verla en el plan;
+ *  - guardar una hermandad en Mi Semana desde su ficha y verla en el plan;
  *  - calcular una ruta con el planificador (API simulada, sin depender de red).
  */
 
-test("una hermandad se guarda en Mi plan desde su ficha", async ({ page }) => {
+test("una hermandad se guarda en Mi Semana desde su ficha", async ({ page }) => {
   await page.goto("/cofradias/la-entrega");
 
-  const anadir = page.getByRole("button", { name: /Añadir a mi plan/ });
+  const anadir = page.getByRole("button", { name: /Añadir a Mi Semana/ });
   await expect(anadir).toBeVisible();
   await anadir.click();
 
-  await expect(page.getByRole("button", { name: /En mi plan.*quitar La Entrega/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /En Mi Semana.*quitar La Entrega/ })).toBeVisible();
   const guardadas = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("carrera-oficial:plan:cofradias:v1") ?? "[]"),
   );
@@ -21,12 +21,12 @@ test("una hermandad se guarda en Mi plan desde su ficha", async ({ page }) => {
 
   await page.goto("/plan");
   await expect(page.getByRole("link", { name: /La Entrega/ }).first()).toBeVisible();
-  await expect(page.getByText(/Tu plan está vacío/)).toHaveCount(0);
+  await expect(page.getByText(/Tu Semana está vacía/)).toHaveCount(0);
 
   // Limpieza: quitar del plan devuelve el estado vacío.
   await page.goto("/cofradias/la-entrega");
-  await page.getByRole("button", { name: /En mi plan.*quitar La Entrega/ }).click();
-  await expect(page.getByRole("button", { name: /Añadir a mi plan/ })).toBeVisible();
+  await page.getByRole("button", { name: /En Mi Semana.*quitar La Entrega/ }).click();
+  await expect(page.getByRole("button", { name: /Añadir a Mi Semana/ })).toBeVisible();
   const despues = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("carrera-oficial:plan:cofradias:v1") ?? "[]"),
   );

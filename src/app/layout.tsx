@@ -14,6 +14,7 @@ import { PwaUpdateNotice } from "@/components/shell/PwaUpdateNotice";
 import { AtajoBusqueda } from "@/components/shell/AtajoBusqueda";
 import { SITE_URL } from "@/lib/site-url";
 import { scriptPreferenciasLectura } from "@/lib/display-prefs";
+import { scriptTemaInicial } from "@/lib/tema";
 
 const SITE = "Carrera Oficial · Semana Santa de Jerez";
 
@@ -70,7 +71,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 /**
@@ -130,6 +131,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           // Aplica alto contraste / texto grande antes del primer pintado.
           dangerouslySetInnerHTML={{ __html: scriptPreferenciasLectura() }}
+        />
+        <script
+          // Aplica el tema día/noche antes del primer pintado.
+          dangerouslySetInnerHTML={{ __html: scriptTemaInicial() }}
         />
       </head>
       <body className="min-h-dvh bg-night-950 bg-aurora">

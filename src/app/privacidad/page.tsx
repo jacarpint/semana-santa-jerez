@@ -30,7 +30,7 @@ export default function PrivacidadPage() {
       <section className="surface p-6 text-body">
         <h2 className="section-title mb-3">Datos que no se envían</h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>No hay cuentas de usuario: «Mi plan» y el pasaporte cofrade viven solo en tu dispositivo (localStorage).</li>
+          <li>No hay cuentas de usuario: «Mi Semana» y el pasaporte cofrade viven solo en tu dispositivo (localStorage).</li>
           <li>La geolocalización se calcula en el navegador. No se almacena ni se envía a nuestro servidor.</li>
           <li>No se usan cookies de publicidad ni servicios de analítica de terceros.</li>
         </ul>

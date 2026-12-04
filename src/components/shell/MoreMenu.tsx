@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown, MoreHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { HERRAMIENTAS } from "./nav-mas";
+import { TemaToggle } from "./TemaToggle";
 
 /** Enlaces secundarios en una sola lista, para recorrerlos de un vistazo. */
 function Enlaces({ alNavegar, compacto = false }: { alNavegar: () => void; compacto?: boolean }) {
@@ -101,7 +102,7 @@ export function TopMoreMenu() {
 
 /**
  * Menú de herramientas en móvil. Vive en la cabecera (la barra inferior tiene
- * solo los tres destinos), pero conserva el nombre accesible «Más secciones».
+ * solo los cuatro destinos), pero conserva el nombre accesible «Más secciones».
  */
 export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean }) {
   const [abierto, setAbierto] = useState(false);
@@ -237,6 +238,17 @@ export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean })
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
+
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+              <span>
+                <span className="block text-sm font-medium leading-snug text-cream">Tema</span>
+                <span className="mt-0.5 block text-[0.8125rem] leading-snug text-cream/70">
+                  Noche de cirios o día de cal.
+                </span>
+              </span>
+              <TemaToggle />
+            </div>
+
             <Enlaces alNavegar={() => setAbierto(false)} compacto />
           </div>
         </>,

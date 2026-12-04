@@ -43,7 +43,7 @@ export default async function HomePage() {
               <span className="text-gold-300">en tu mano</span>.
             </>
           }
-          descripcion="Mira dónde está cada cortejo, consulta los horarios y guarda tus hermandades en tu plan. Desde el móvil, sin instalar nada."
+          descripcion="Mira dónde está cada cortejo, consulta los horarios y guarda tus hermandades en Mi Semana. Desde el móvil, sin instalar nada."
           acciones={
             <>
               <Link href="/mapa" className="btn-primary">

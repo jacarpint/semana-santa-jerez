@@ -1,4 +1,4 @@
-# Diseño · Noche de cirios editorial
+# Diseño · Dos luces: noche de cirios y día de cal
 
 Guía visual y de implementación del rediseño aplicado a todas las rutas de Carrera Oficial. Se puede leer desde la propia app en `/docs/DISENO.md`.
 
@@ -56,6 +56,7 @@ Si se retira una foto, hay que quitarla de la selección en `scripts/diseno/desc
 
 - `prefers-reduced-motion` y el modo ahorro (`data-ahorro="1"`) desactivan animaciones y fondos decorativos.
 - Texto grande (`data-texto="grande"`) y alto contraste (`data-contraste="1"`) se aplican antes del primer pintado desde `src/lib/display-prefs.ts`. En alto contraste, cualquier texto atenuado pasa a blanco o a oro claro.
+- Tema (`data-tema="dia"`) desde `src/lib/tema.ts`: “Noche de cirios” por defecto y “Día de cal” con papel cálido, tinta oscura y oro rebajado para leer a pleno sol. Se aplica antes del primer pintado y el mapa cambia al estilo claro «Día de cal».
 - Objetivo: WCAG 2.2 AA. Verificación con axe en E2E y Lighthouse en móvil y escritorio.
 
 ## Arquitectura de información
@@ -66,7 +67,7 @@ intención) o en el pie.
 
 | Nivel | Rutas | Para qué |
 |---|---|---|
-| Navegación principal | `/mapa`, `/horarios`, `/plan` | Ver dónde está cada cortejo, cuándo pasa y guardar tu semana |
+| Navegación principal | `/mapa`, `/horarios`, `/plan`, `/guia` | Ver dónde está cada cortejo, cuándo pasa, guardar tu semana y entender la calle |
 | Entrada de marca / SEO | `/` (desde el logotipo) | Portada con «Ahora / Dónde / Cuándo» en el primer viewport |
 | Buscador | `/buscar` (`Ctrl/Cmd+K`) | Llegar a una hermandad o a una página en dos toques |
 | Herramientas (cabecera) | `/rutas`, `/programa`, `/plano`, `/guia`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, entender la calle, leer en otro idioma |
@@ -77,9 +78,10 @@ Los horarios son el segundo destino: `/horarios` ofrece vista «por punto» (Ala
 
 Reglas que se derivan de esto:
 
-1. **La barra inferior solo existe en móvil y tiene tres destinos.** La cabecera
+1. **La barra inferior solo existe en móvil y tiene cuatro destinos.** La cabecera
    ofrece los mismos destinos en escritorio; las herramientas secundarias se
    abren desde un único botón en la cabecera, no desde una quinta pestaña.
+   La portada queda como entrada de marca desde el logotipo, no como pestaña.
 2. **Un héroe compacto por página.** `HeroFoto` con `compacta` en todas las
    páginas interiores: el contenido empieza a la vista en un móvil de 390 px.
 3. **Las cifras van en Manrope.** La serif editorial (Cormorant) confunde los

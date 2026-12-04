@@ -51,7 +51,7 @@ import { getSnapshotDelMapa, type PuntoMapa } from "@/lib/live/snapshot";
 import { filtrarCortesPorOcultas } from "@/lib/cortes";
 import { MARGEN_CORTE_MIN } from "@/lib/config/cortes";
 import { fmtHora, fmtMinutos } from "@/lib/format";
-import { Badge, DemoNotice } from "@/components/ui";
+import { DemoNotice } from "@/components/ui";
 import { OfflineNotice } from "@/components/shell/OfflineNotice";
 import { cn } from "@/lib/cn";
 import { resolverAlias } from "@/lib/slug-alias";
@@ -70,6 +70,8 @@ import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import { MapQuickLegend } from "@/components/map/MapQuickLegend";
 import { PanelPuntos } from "@/components/map/PanelPuntos";
 import { FuenteDatos } from "@/components/map/FuenteDatos";
+import { ESTILOS_MAPA } from "@/components/map/estilos";
+import { useTema } from "@/components/shell/TemaToggle";
 import type { LiveMapHandle } from "@/components/map/LiveMap";
 
 const LiveMap = dynamic(() => import("@/components/map/LiveMap"), {
@@ -147,10 +149,25 @@ function MapaContenido() {
   const dragDeltaRef = useRef(0);
   const suprimirClicRef = useRef(false);
   const [paddingMapa, setPaddingMapa] = useState<PaddingCamara | null>(null);
+  const tema = useTema();
+  const temaAnteriorRef = useRef<string | null>(null);
 
   const [vista, dispatch] = useReducer(reducerVistaMapa, undefined, () =>
     estadoInicialMapa(typeof window === "undefined" ? undefined : window.innerWidth),
   );
+
+  // El mapa acompaña al tema: de noche, «Noche cofrade»; de día, un estilo
+  // claro con edificios para seguir leyendo las calles a pleno sol.
+  useEffect(() => {
+    if (temaAnteriorRef.current === tema) return;
+    const primeraVez = temaAnteriorRef.current === null;
+    temaAnteriorRef.current = tema;
+    const indice = ESTILOS_MAPA.findIndex((estilo) => estilo.id === (tema === "dia" ? "dia-cal" : "noche-cofrade"));
+    if (indice < 0) return;
+    // En el primer render de noche el reducer ya parte del estilo nocturno.
+    if (primeraVez && tema === "noche") return;
+    dispatch({ tipo: "setEstilo", indice });
+  }, [tema]);
   const {
     seleccionadaId,
     seguir,
@@ -665,7 +682,7 @@ function MapaContenido() {
                 fijo. En escritorio se coloca junto a la columna del reloj. */}
             <MapQuickLegend
               cortesVisibles={capas.cortes}
-              className="relative z-20 lg:absolute lg:left-[calc(100%+3.5rem)] lg:top-0"
+              className="relative z-20 hidden lg:absolute lg:left-[calc(100%+3.5rem)] lg:top-0 lg:block"
             />
           </div>
 
@@ -728,6 +745,9 @@ function MapaContenido() {
                     >
                       <X className="h-4 w-4" aria-hidden />
                     </button>
+                  </div>
+                  <div className="mb-3 lg:hidden">
+                    <MapQuickLegend cortesVisibles={capas.cortes} />
                   </div>
                   <div className="space-y-2">
                     <PanelCapas
@@ -921,7 +941,6 @@ function MapaContenido() {
                   <p className="eyebrow">Panel en vivo</p>
                   <p className="display mt-1 text-xl leading-tight text-cream">{label}</p>
                 </div>
-                <Badge tone={isDemo ? "gold" : "green"}>{isDemo ? "Simulación 2027" : "En directo"}</Badge>
               </div>
 
               <div className="mb-3 ml-auto flex items-center gap-1 lg:hidden">

@@ -172,7 +172,7 @@ export function CercaDeMi({
             Cerca de mí
           </h2>
           <p className="text-body mt-2 max-w-xl">
-            Vibra y muestra un aviso cuando una cofradía de tu plan pasa a menos de{" "}
+            Vibra y muestra un aviso cuando una cofradía de Mi Semana pasa a menos de{" "}
             {RADIO_CERCA_M} m. Solo funciona con la app abierta y la ubicación activa; la ubicación
             no sale de tu dispositivo.
           </p>

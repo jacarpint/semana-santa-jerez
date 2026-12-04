@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Mi plan ofrece una URL de calendario suscribible", async ({ page, request }) => {
+test("Mi Semana ofrece una URL de calendario suscribible", async ({ page, request }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       "carrera-oficial:plan:cofradias:v1",
