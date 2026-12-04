@@ -546,6 +546,11 @@ html[data-tema="dia"] [class*=" text-red-"] {
   color: #9b1c2c;
 }
 
+html[data-tema="dia"] [class^="text-orange-"],
+html[data-tema="dia"] [class*=" text-orange-"] {
+  color: #8a4b00;
+}
+
 /* Día + alto contraste: papel blanco, tinta negra y bordes sólidos. El bloque
    de alto contraste nocturno fija texto blanco, así que hay que reafirmarlo
    aquí para que ambas preferencias no se anulen. */

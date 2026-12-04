@@ -66,6 +66,7 @@ import {
 } from "@/lib/map-view/store";
 import type { PaddingCamara } from "@/lib/map-view/camara";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
+import { ListaEnLaCalle } from "@/components/map/ListaEnLaCalle";
 import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import { MapQuickLegend } from "@/components/map/MapQuickLegend";
 import { PanelPuntos } from "@/components/map/PanelPuntos";
@@ -644,6 +645,10 @@ function MapaContenido() {
           }
           rutaCompleta={rutaCompleta}
           onInteraccion={() => dispatch({ tipo: "dejarDeSeguir" })}
+          onAbrirLista={() => {
+            dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" });
+            dispatch({ tipo: "setHojaSnap", snap: "media" });
+          }}
         />
 
         {/* ------------------------------------------------------------ */}
@@ -715,8 +720,9 @@ function MapaContenido() {
             </>
           )}
 
-          {/* Móvil: un solo botón abre todas las herramientas del mapa. */}
-          {!escritorio && (
+          {/* Móvil: un solo botón abre todas las herramientas del mapa. Con la
+              hoja desplegada se oculta para no tapar la lista. */}
+          {!escritorio && !hojaAbierta && (
             <>
               <button
                 type="button"
@@ -901,34 +907,44 @@ function MapaContenido() {
                 hojaSnap === "peek" && "hidden lg:flex",
               )}
             >
-              <div className="mb-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Contenido del panel">
+              <div className="mb-3 flex items-stretch gap-2">
+                <div className="grid flex-1 grid-cols-2 gap-2" role="tablist" aria-label="Contenido del panel">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={pestañaHoja === "cortejos"}
+                    onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" })}
+                    className={cn(
+                      "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
+                      pestañaHoja === "cortejos"
+                        ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                        : "border-white/15 bg-white/[0.05] text-cream/85",
+                    )}
+                  >
+                    <Radio className="h-4 w-4" aria-hidden /> En la calle
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={pestañaHoja === "puntos"}
+                    onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "puntos" })}
+                    className={cn(
+                      "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
+                      pestañaHoja === "puntos"
+                        ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                        : "border-white/15 bg-white/[0.05] text-cream/85",
+                    )}
+                  >
+                    <CalendarClock className="h-4 w-4" aria-hidden /> Puntos
+                  </button>
+                </div>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={pestañaHoja === "cortejos"}
-                  onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" })}
-                  className={cn(
-                    "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
-                    pestañaHoja === "cortejos"
-                      ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                      : "border-white/15 bg-white/[0.05] text-cream/85",
-                  )}
+                  onClick={() => dispatch({ tipo: "setHojaSnap", snap: "peek" })}
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-white/[0.05] text-cream/90 transition hover:text-cream lg:hidden"
+                  aria-label="Cerrar el panel"
                 >
-                  <Radio className="h-4 w-4" aria-hidden /> En la calle
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={pestañaHoja === "puntos"}
-                  onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "puntos" })}
-                  className={cn(
-                    "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition",
-                    pestañaHoja === "puntos"
-                      ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
-                      : "border-white/15 bg-white/[0.05] text-cream/85",
-                  )}
-                >
-                  <CalendarClock className="h-4 w-4" aria-hidden /> Puntos
+                  <X className="h-4 w-4" aria-hidden />
                 </button>
               </div>
 
@@ -943,34 +959,6 @@ function MapaContenido() {
                 </div>
               </div>
 
-              <div className="mb-3 ml-auto flex items-center gap-1 lg:hidden">
-                <button
-                  type="button"
-                  onClick={() =>
-                    dispatch({
-                      tipo: "setHojaSnap",
-                      snap: hojaSnap === "completa" ? "media" : "completa",
-                    })
-                  }
-                  className="focus-ring grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream"
-                  aria-label={hojaSnap === "completa" ? "Reducir la ficha" : "Ampliar la ficha"}
-                >
-                  {hojaSnap === "completa" ? (
-                    <ChevronDown className="h-4 w-4" aria-hidden />
-                  ) : (
-                    <ChevronUp className="h-4 w-4" aria-hidden />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ tipo: "setHojaSnap", snap: "peek" })}
-                  className="focus-ring grid h-11 w-11 place-items-center rounded-xl text-cream/90 transition hover:text-cream"
-                  aria-label="Cerrar el panel"
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-
               {vivoSeleccionada ? (
                 <CofradiaQuickCard
                   vivo={vivoSeleccionada}
@@ -980,14 +968,28 @@ function MapaContenido() {
                   onCerrar={() => seleccionar(null)}
                 />
               ) : (
-                <div className="surface flex shrink-0 flex-wrap items-center gap-3 px-4 py-4">
-                  <p className="min-w-0 flex-1 text-sm leading-snug text-cream/90">
-                    Toca una etiqueta del mapa para ver su ficha.
-                  </p>
-                  <Link href="/cofradias" className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-gold-300 hover:text-gold-200">
-                    Hermandades <ArrowRight className="h-4 w-4" aria-hidden />
+                <>
+                  {snapshot.vivos.length > 0 ? (
+                    <ListaEnLaCalle
+                      vivos={snapshot.vivos}
+                      onSeleccionar={seleccionar}
+                      miUbicacion={miUbicacion}
+                    />
+                  ) : (
+                    <div className="surface flex shrink-0 flex-wrap items-center gap-3 px-4 py-4">
+                      <p className="min-w-0 flex-1 text-sm leading-snug text-cream/90">
+                        Ahora mismo no hay ninguna cofradía en la calle. Mueve el reloj o consulta
+                        el próximo hito.
+                      </p>
+                    </div>
+                  )}
+                  <Link
+                    href="/cofradias"
+                    className="focus-ring mt-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 px-1 text-sm font-medium text-gold-300 hover:text-gold-200"
+                  >
+                    Ver todas las hermandades <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
-                </div>
+                </>
               )}
 
               {snapshot.siguiente && (

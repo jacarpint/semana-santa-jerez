@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   type GeoJSONSource,
   type Map as MapLibreMap,
@@ -122,6 +123,8 @@ export interface LiveMapProps {
   rutaCompleta?: boolean;
   /** El usuario ha movido el mapa a mano (para dejar de seguir la cabeza). */
   onInteraccion?: () => void;
+  /** Sin mapa disponible, abre la hoja con la lista de cofradías en la calle. */
+  onAbrirLista?: () => void;
   className?: string;
   /** Referencia mutable donde el mapa publica sus acciones de cámara. */
   apiRef?: { current: LiveMapHandle | null };
@@ -149,6 +152,7 @@ export default function LiveMap({
   onPitchChange,
   rutaCompleta = false,
   onInteraccion,
+  onAbrirLista,
   className,
   apiRef,
 }: LiveMapProps) {
@@ -634,7 +638,7 @@ export default function LiveMap({
   /* ------------------------------------------------------------------ */
 
   return (
-    <div className={cn("relative h-full w-full overflow-hidden bg-night-900", className)}>
+    <div className={cn("bg-grid relative h-full w-full overflow-hidden bg-night-900", className)}>
       <BaseMap
         className="absolute inset-0"
         center={CENTRO_JEREZ}
@@ -647,6 +651,7 @@ export default function LiveMap({
         onStyleReady={alEstiloListo}
         onMapReady={alMapaListo}
         onStyleError={setErrorEstilo}
+        onAbrirLista={onAbrirLista}
         ariaLabel="Mapa del seguimiento en vivo de la Semana Santa de Jerez"
       />
       {sinEdificios && (
@@ -659,11 +664,26 @@ export default function LiveMap({
           </p>
         </div>
       )}
-      {errorEstilo && (
+      {errorEstilo && !panelAbierto && (
         <div className="pointer-events-none absolute inset-x-3 top-1/2 z-10 flex -translate-y-1/2 justify-center">
-          <p role="alert" className="surface-strong max-w-md rounded-2xl px-5 py-4 text-center text-sm text-cream shadow-2xl shadow-black/60">
-            {errorEstilo} Los horarios y las fichas siguen disponibles.
-          </p>
+          <div
+            role="alert"
+            className="surface-strong pointer-events-auto max-w-md rounded-2xl px-5 py-4 text-center shadow-2xl shadow-black/60"
+          >
+            <p className="text-sm leading-relaxed text-cream">
+              {errorEstilo} Los horarios y las fichas siguen disponibles.
+            </p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {onAbrirLista && (
+                <button type="button" onClick={onAbrirLista} className="btn-primary px-4">
+                  Abrir lista en vivo
+                </button>
+              )}
+              <Link href="/horarios" className="btn-outline px-4">
+                Ver horarios
+              </Link>
+            </div>
+          </div>
         </div>
       )}
       {modelosError && vista3d && (

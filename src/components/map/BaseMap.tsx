@@ -23,6 +23,7 @@ import {
   setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import Link from "next/link";
 import { ESTILOS_MAPA, type EstiloMapa } from "./estilos";
 import { cn } from "@/lib/cn";
 
@@ -282,6 +283,8 @@ export interface BaseMapProps {
   onMapReady?: (map: MapLibreMap) => void;
   /** Ningún estilo de la cascada ha podido cargar: la página debe avisar. */
   onStyleError?: (mensaje: string) => void;
+  /** Sin WebGL, la página puede ofrecer la lista como alternativa al mapa. */
+  onAbrirLista?: () => void;
   interactive?: boolean;
   ariaLabel?: string;
 }
@@ -299,6 +302,7 @@ export default function BaseMap({
   onStyleReady,
   onMapReady,
   onStyleError,
+  onAbrirLista,
   interactive = true,
   ariaLabel = "Mapa de Jerez de la Frontera",
 }: BaseMapProps) {
@@ -518,7 +522,22 @@ export default function BaseMap({
       >
         {errorInicio && (
           <div className="grid h-full w-full place-items-center bg-night-900 p-6 text-center">
-            <p className="max-w-sm text-sm leading-relaxed text-cream/90">{errorInicio}</p>
+            <div
+              role="alert"
+              className="surface-strong max-w-md rounded-2xl px-5 py-4 shadow-2xl shadow-black/60"
+            >
+              <p className="text-sm leading-relaxed text-cream/90">{errorInicio}</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {onAbrirLista && (
+                  <button type="button" onClick={onAbrirLista} className="btn-primary px-4">
+                    Abrir lista en vivo
+                  </button>
+                )}
+                <Link href="/horarios" className="btn-outline px-4">
+                  Ver horarios
+                </Link>
+              </div>
+            </div>
           </div>
         )}
       </div>

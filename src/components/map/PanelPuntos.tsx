@@ -5,9 +5,9 @@
  * aquí y cuándo?». La vista completa vive en /horarios.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, MapPin, Star } from "lucide-react";
 import type { Cofradia, DayId } from "@/lib/types";
 import { fmtMinutos } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,7 @@ import {
   getHorariosDelPunto,
   PUNTOS_HORARIO,
 } from "@/lib/live/horarios-punto";
+import { leerMiPunto } from "@/lib/mi-punto";
 
 export function PanelPuntos({
   cofradias,
@@ -29,6 +30,22 @@ export function PanelPuntos({
   hora: string;
 }) {
   const [puntoId, setPuntoId] = useState("catedral");
+  const [miPunto, setMiPunto] = useState<string | null>(null);
+  const activoRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    activoRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [puntoId]);
+
+  // Si la persona guardó un punto en Horarios, la hoja del mapa abre ahí.
+  useEffect(() => {
+    const guardado = leerMiPunto(window.localStorage);
+    if (guardado && PUNTOS_HORARIO.some((entrada) => entrada.id === guardado)) {
+      setMiPunto(guardado);
+      setPuntoId(guardado);
+    }
+  }, []);
+
   const punto = PUNTOS_HORARIO.find((entrada) => entrada.id === puntoId) ?? PUNTOS_HORARIO[2];
 
   // El reloj late cada segundo, pero los horarios no cambian hasta el minuto.
@@ -42,10 +59,11 @@ export function PanelPuntos({
 
   return (
     <div className="space-y-3" aria-label="Próximos horarios de paso">
-      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Punto de paso">
+      <div className="scroll-fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Punto de paso">
         {PUNTOS_HORARIO.map((entrada) => (
           <button
             key={entrada.id}
+            ref={entrada.id === puntoId ? activoRef : undefined}
             type="button"
             onClick={() => setPuntoId(entrada.id)}
             aria-pressed={entrada.id === puntoId}
@@ -56,14 +74,26 @@ export function PanelPuntos({
                 : "border-white/15 bg-white/[0.05] text-cream/85",
             )}
           >
-            <MapPin className="h-3.5 w-3.5" aria-hidden />
+            {entrada.id === miPunto ? (
+              <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
+            ) : (
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
+            )}
             {entrada.nombreCorto}
+            {entrada.id === miPunto && <span className="sr-only"> (mi punto)</span>}
           </button>
         ))}
       </div>
 
       <div className="surface px-4 py-3">
-        <p className="eyebrow">{punto.nombre}</p>
+        <p className="eyebrow flex items-center gap-1.5">
+          {punto.nombre}
+          {puntoId === miPunto && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold-400/15 px-2 py-0.5 text-[0.625rem] text-gold-200">
+              <Star className="h-2.5 w-2.5 fill-current" aria-hidden /> Mi punto
+            </span>
+          )}
+        </p>
         {proximos.length === 0 ? (
           <p className="text-small mt-2">
             No quedan cofradías por pasar hoy. Mueve el reloj a otra jornada.

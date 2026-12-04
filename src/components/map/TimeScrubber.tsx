@@ -134,7 +134,7 @@ export function TimeScrubber({
     >
       {/* ---------------------------- Móvil ---------------------------- */}
       <div className="lg:hidden">
-        <div className="flex items-center gap-2 px-3 py-2">
+        <div className="flex items-center gap-2 px-2.5 py-1.5">
           <button
             type="button"
             onClick={() => setAbierta((valor) => !valor)}
@@ -143,19 +143,19 @@ export function TimeScrubber({
             className="focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-1 text-left"
           >
             <span className="min-w-0 flex-1">
-              <span className="mb-0.5 flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5">
                 <span className={cn(
-                  "rounded-full border px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wider",
+                  "shrink-0 rounded-full border px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wider",
                   mode === "simulado"
                     ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
                     : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
                 )}>
                   {mode === "simulado" ? "Demo" : "Real"}
                 </span>
-              </span>
-              <span className="block truncate text-[0.8125rem] text-cream/85">{dia.nombreCorto}</span>
-              <span className="block font-sans text-lg font-semibold tabular-nums leading-tight text-gold-200">
-                {clock}
+                <span className="truncate text-[0.8125rem] text-cream/85">{dia.nombreCorto}</span>
+                <span className="ml-auto shrink-0 font-sans text-lg font-semibold tabular-nums leading-none text-gold-200">
+                  {clock}
+                </span>
               </span>
             </span>
             <ChevronDown className={cn("h-4 w-4 shrink-0 text-gold-300 transition", abierta && "rotate-180")} aria-hidden />
@@ -174,7 +174,7 @@ export function TimeScrubber({
 
         {abierta && (
           <div id="tiempo-movil-detalle" className="hairline space-y-3 px-3 pb-3 pt-3">
-            <div className="scroll-x -mx-1 flex gap-1.5 px-1" role="group" aria-label="Día de la Semana Santa">
+            <div className="scroll-fade-x scroll-x -mx-1 flex gap-1.5 px-1" role="group" aria-label="Día de la Semana Santa">
               {DEMO_DAYS.map((opcion) => (
                 <button
                   key={opcion.id}

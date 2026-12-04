@@ -33,12 +33,12 @@ function etiquetaDirecto(segundos: number): FuentePosiciones {
 
 /**
  * Estado de procedencia para la interfaz. Sin backend devuelve siempre
- * «Simulado · sin GPS»; con backend consulta la frescura cada 15 segundos.
+ * «Estimado · sin GPS»; con backend consulta la frescura cada 15 segundos.
  */
 export function useFuentePosiciones(activo = true): FuentePosiciones {
   const [estado, setEstado] = useState<FuentePosiciones>({
     estado: "simulado",
-    etiqueta: "Simulado · sin GPS",
+    etiqueta: "Estimado · sin GPS",
     detalle: "Posiciones calculadas a partir de los horarios oficiales.",
     actualizado: null,
   });
