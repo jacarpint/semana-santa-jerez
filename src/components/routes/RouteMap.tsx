@@ -103,6 +103,10 @@ export default function RouteMap({
   );
   const [estiloIndex, setEstiloIndex] = useState(indiceEstiloTema);
   const [versionMapa, setVersionMapa] = useState(0);
+  // En móvil el mapa mide 260 px: la leyenda arranca cerrada y se abre a mano.
+  const [leyendaAbierta, setLeyendaAbierta] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches,
+  );
 
   // El plano de rutas acompaña al tema igual que el mapa en vivo.
   useEffect(() => {
@@ -347,39 +351,51 @@ export default function RouteMap({
       )}
 
       {/* Leyenda del modelo */}
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-col items-start gap-1.5">
-        <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900 px-2.5 py-2 text-[0.75rem] text-cream/90 shadow-lg shadow-black/40">
-          <p className="mb-1 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-cream/85">Leyenda</p>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
-            <li className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 rounded-full bg-gold-300" aria-hidden />{" "}
-              {modo === "silla-ruedas" ? "Ruta accesible" : "Ruta a pie"}
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full border border-night-950 bg-emerald-300" aria-hidden /> Origen
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full border border-night-950 bg-gold-300" aria-hidden /> Destino
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 rounded-full bg-red-500" aria-hidden /> Corte fijo
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 border-t-2 border-dashed border-orange-400" aria-hidden /> Paso cofradía
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-plum-400" aria-hidden /> Punto del mapa
-            </li>
-          </ul>
-        </div>
+      <div className="pointer-events-none absolute inset-x-2 bottom-8 z-10 flex flex-col items-start gap-1.5">
+        {leyendaAbierta && (
+          <div className="pointer-events-auto rounded-xl border border-white/10 bg-night-900 px-2.5 py-2 text-[0.75rem] text-cream/90 shadow-lg shadow-black/40">
+            <p className="mb-1 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-cream/85">Leyenda</p>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
+              <li className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 rounded-full bg-gold-300" aria-hidden />{" "}
+                {modo === "silla-ruedas" ? "Ruta accesible" : "Ruta a pie"}
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full border border-night-950 bg-emerald-300" aria-hidden /> Origen
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full border border-night-950 bg-gold-300" aria-hidden /> Destino
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 rounded-full bg-red-500" aria-hidden /> Corte fijo
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 border-t-2 border-dashed border-orange-400" aria-hidden /> Paso cofradía
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-plum-400" aria-hidden /> Punto del mapa
+              </li>
+            </ul>
+          </div>
+        )}
 
-        <button
-          type="button"
-          onClick={() => setEstiloIndex((indice) => (indice + 1) % ESTILOS_MAPA.length)}
-          className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
-        >
-          Mapa base: {estilo.label}
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setLeyendaAbierta((valor) => !valor)}
+            aria-expanded={leyendaAbierta}
+            className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
+          >
+            {leyendaAbierta ? "Ocultar leyenda" : "Leyenda"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEstiloIndex((indice) => (indice + 1) % ESTILOS_MAPA.length)}
+            className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
+          >
+            Mapa base: {estilo.label}
+          </button>
+        </div>
       </div>
     </div>
   );

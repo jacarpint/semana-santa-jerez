@@ -681,6 +681,15 @@ html[data-tema="dia"] ::selection {
   color: #fffaf1;
 }
 
+/* El programa es una hoja de papel: dentro de él la tinta vuelve a ser oscura
+   aunque el tema general sea «Día de cal». */
+html[data-tema="dia"] .programa {
+  --color-night-950: #08070d;
+  --color-night-900: #0b0b0b;
+  --color-cream: #1d1626;
+  color: #1d1626;
+}
+
  /*
   * Programa imprimible: blanco, sin shell y sin sombras.
   */

@@ -9,7 +9,7 @@ import {
   SquareParking,
   Toilet,
 } from "lucide-react";
-import { Badge, Card, HeroFoto } from "@/components/ui";
+import { Card, HeroFoto } from "@/components/ui";
 import { AjustesLectura } from "@/components/shell/AjustesLectura";
 import {
   ASEOS_ADAPTADOS,
@@ -83,7 +83,6 @@ export default function AccesiblePage() {
               <RouteIcon className="h-4 w-4" aria-hidden />
               Planificador en silla
             </Link>
-            <Badge tone="outline">Datos municipales 2026</Badge>
           </>
         }
       />
@@ -109,13 +108,12 @@ export default function AccesiblePage() {
       <div className="flex items-start gap-2 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-[0.8125rem] leading-relaxed text-amber-100">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <span>
-          Son puntos de referencia del mapa municipal de 2026, no una reserva ni una plaza
-          garantizada. Las zonas y plazas pueden cambiar cada año; comprueba la señalización en la
-          calle y las indicaciones del Ayuntamiento.
+          Puntos de referencia del mapa municipal de 2026, no una reserva. Comprueba la
+          señalización en la calle y las indicaciones del Ayuntamiento.
         </span>
       </div>
 
-      <section aria-labelledby="ajustes-lectura" className="space-y-3">
+      <section aria-labelledby="ajustes-lectura" className="scroll-mt-28 space-y-3">
         <div>
           <h2 id="ajustes-lectura" className="section-title">
             Ajustes de lectura

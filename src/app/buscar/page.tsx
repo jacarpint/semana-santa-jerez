@@ -67,7 +67,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             className="field pl-11 text-base"
           />
         </div>
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary w-full sm:w-auto">
           Buscar
         </button>
         {consulta && (
@@ -143,7 +143,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {cofradias.map(({ cofradia }) => (
-                  <li key={cofradia.slug}>
+                  <li key={cofradia.slug} className="min-w-0">
                     <Link
                       href={`/cofradias/${cofradia.slug}`}
                       className="card card-hover flex items-start gap-3 p-4"
@@ -182,7 +182,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {paginas.map(({ pagina }) => (
-                  <li key={pagina.href}>
+                  <li key={pagina.href} className="min-w-0">
                     <Link
                       href={pagina.href}
                       className="card card-hover flex items-start gap-3 p-4"
