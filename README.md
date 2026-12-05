@@ -154,7 +154,7 @@ npm run dev                     # http://localhost:3000
 
 ```bash
 npm run typecheck      # tsc --noEmit (sin emitir ficheros)
-npm test               # vitest run (317 tests del núcleo)
+npm test               # vitest run (333 tests del núcleo)
 npm run datos:validate # valida las 46 fichas y los controles oficiales
 npm run build          # build de producción
 npm start              # servir el build
@@ -172,6 +172,28 @@ Notas:
 - Los modelos 3D viven en `public/models` y se cargan en el cliente. No hay `postinstall` que copie assets de terceros.
 - No ejecutes `next dev` y `next build` a la vez sobre el mismo directorio: comparten `.next` y pueden corromperse.
 - El gestor de paquetes de referencia del proyecto es **npm** (hay `package-lock.json`).
+
+### Ver la app desde el móvil con OpenTunnel
+
+Si trabajas en remoto con OpenCode mobile y no quieres montar una VPN:
+
+```bash
+npm run dev:tunnel
+```
+
+Elige un puerto libre (3000 por defecto), arranca Next, crea una ruta temporal
+de OpenTunnel y la destruye al pulsar `Ctrl+C` o al terminar el servidor. La
+primera vez descarga el CLI con `npx` y crea el perfil `dev-preview`; puede
+tardar un poco en validar el certificado. Para preferir otro puerto:
+
+```bash
+PORT=4000 npm run dev:tunnel
+```
+
+La URL es aleatoria y **no tiene autenticación**: mientras el túnel está activo,
+cualquiera que la conozca puede abrir la app. Es para previsualización, no para
+dejarla publicada. El `next.config.ts` permite los orígenes `**.opentunnel.xyz`
+solo en desarrollo para que funcionen los assets y el HMR.
 
 ---
 

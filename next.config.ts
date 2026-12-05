@@ -17,9 +17,14 @@ const BUILD_ID = createHash("sha1")
   .digest("hex")
   .slice(0, 12);
 
+const esDesarrollo = process.env.NODE_ENV !== "production";
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   reactStrictMode: true,
+  // El túnel de desarrollo usa un subdominio aleatorio de OpenTunnel en cada
+  // arranque. Solo se permite en desarrollo; en producción no se expone.
+  allowedDevOrigins: esDesarrollo ? ["**.opentunnel.xyz"] : undefined,
   // PGlite incluye WASM y debe ejecutarse en Node, no empaquetarse en el bundle
   // del servidor como si fuera JS normal.
   serverExternalPackages: ["@electric-sql/pglite"],
@@ -28,6 +33,11 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: false },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    // Las Server Actions también comprueban el Origin; el túnel debe estar
+    // permitido para que los formularios funcionen a través de la URL pública.
+    serverActions: esDesarrollo
+      ? { allowedOrigins: ["**.opentunnel.xyz"] }
+      : undefined,
     // El build usa hilos en lugar de procesos hijos (más compatible con
     // sandboxes restrictivos). En un CI convencional puede eliminarse.
     cpus: 1,
