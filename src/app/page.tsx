@@ -33,7 +33,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* Portada: una fotografía, una acción principal y tres datos        */}
       {/* ---------------------------------------------------------------- */}
-      <div className="order-2 lg:order-1">
+      <div className="order-1">
         <HeroFoto
           fotoId="cirios"
           eyebrow="Jerez · Semana Santa 2027"
@@ -50,13 +50,22 @@ export default async function HomePage() {
                 <MapPinned className="h-4 w-4" aria-hidden /> Ver en vivo
               </Link>
               <Link href="/horarios" className="btn-outline">
-                <CalendarDays className="h-4 w-4" aria-hidden /> Horarios de hoy
+                <CalendarDays className="h-4 w-4" aria-hidden />
+                <span className="sm:hidden">Horarios</span>
+                <span className="hidden sm:inline">Horarios de hoy</span>
               </Link>
             </>
           }
         />
 
-        <dl className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3">
+        <p className="mt-3 text-[0.8125rem] text-cream/80 sm:hidden">
+          <strong className="font-semibold text-cream">{cofradias.length}</strong> hermandades ·{" "}
+          <strong className="font-semibold text-cream">
+            ≈{totalNazarenos.toLocaleString("es-ES")}
+          </strong>{" "}
+          nazarenos · <strong className="font-semibold text-cream">{resumen.length}</strong> días
+        </p>
+        <dl className="mt-3 hidden grid-cols-3 gap-2.5 sm:grid sm:gap-3">
           {[
             { label: "Hermandades", value: cofradias.length, hint: "en 10 días" },
             {
@@ -86,7 +95,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* Ahora mismo: lo que está pasando y lo que viene                   */}
       {/* ---------------------------------------------------------------- */}
-      <section className="order-1 grid gap-5 lg:order-2 lg:grid-cols-[1.55fr_1fr] lg:items-start" aria-label="Ahora mismo">
+      <section className="order-2 grid gap-5 lg:grid-cols-[1.55fr_1fr] lg:items-start" aria-label="Ahora mismo">
         <NowPanel cofradias={cofradias.map(resumirAgenda)} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
           <Countdown />

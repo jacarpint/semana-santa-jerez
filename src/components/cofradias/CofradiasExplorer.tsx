@@ -91,8 +91,8 @@ export function CofradiasExplorer({
           parte alta de las tarjetas y sus clics. En escritorio sí es útil. */}
       <div className="relative z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:sticky lg:top-[4.5rem] lg:-mx-8 lg:px-8">
         <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:flex-1">
               <label htmlFor="buscar-cofradia" className="sr-only">
                 Buscar hermandad por nombre, templo o paso
               </label>
@@ -160,7 +160,7 @@ export function CofradiasExplorer({
             </button>
           </div>
 
-          <div className="scroll-x items-center gap-1.5">
+          <div className="scroll-fade-x scroll-x items-center gap-1.5">
             <button
               type="button"
               onClick={() => setDia("todos")}

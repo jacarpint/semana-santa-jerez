@@ -8,6 +8,7 @@ import { estaEnLaCalle, getEstadoResumen, getProximoHito } from "@/lib/simulator
 import { fmtMinutos, fmtRelativo } from "@/lib/format";
 import type { CofradiaAgenda } from "@/lib/types";
 import { Badge, Progress } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 /**
@@ -70,10 +71,13 @@ export function NowPanel({ cofradias }: { cofradias: CofradiaAgenda[] }) {
 
       {activas.length > 0 ? (
         <ul className="relative mt-5 space-y-2.5">
-          {activas.slice(0, 3).map((vivo) => (
+          {activas.slice(0, 3).map((vivo, indice) => (
             <li
               key={vivo.cofradia.id}
-              className="surface relative p-4 transition hover:border-gold-400/40"
+              className={cn(
+                "surface relative p-4 transition hover:border-gold-400/40",
+                indice === 2 && "hidden sm:block",
+              )}
             >
               <div className="flex items-center gap-3.5">
                 <span

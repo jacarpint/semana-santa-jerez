@@ -29,7 +29,7 @@ export default async function CofradiasPage() {
         fotoId="nazarenos"
         eyebrow="Hermandades · Semana Santa 2027"
         titulo="Las cofradías de la Semana Santa de Jerez"
-        descripcion={`${cofradias.length} hermandades en ${COFRADIA_DAYS.length} días de carrera oficial. Horarios, templos, pasos e historia de cada una.`}
+        descripcion={`${cofradias.length} hermandades en ${COFRADIA_DAYS.length} días: horarios, templos, pasos e historia de cada una.`}
         compacta
         acciones={
           <>
@@ -49,7 +49,7 @@ export default async function CofradiasPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+      <div className="hidden grid-cols-2 gap-2.5 sm:grid sm:gap-3 lg:grid-cols-4">
         <Stat
           compacto
           label="Hermandades"
@@ -65,6 +65,12 @@ export default async function CofradiasPage() {
         <Stat compacto label="Pasos" value={totalPasos} hint="imágenes y misterios" />
         <Stat compacto label="Hermanos" value={fmtNumero(totalHermanos)} hint="de las corporaciones" />
       </div>
+
+      <p className="text-[0.8125rem] text-cream/80 sm:hidden">
+        <strong className="font-semibold text-cream">{cofradias.length}</strong> hermandades ·{" "}
+        <strong className="font-semibold text-cream">≈{fmtNumero(totalNazarenos)}</strong>{" "}
+        nazarenos · <strong className="font-semibold text-cream">{totalPasos}</strong> pasos
+      </p>
 
       <DemoNotice compact />
 
