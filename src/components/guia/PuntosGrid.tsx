@@ -9,6 +9,7 @@ import {
   Eye,
   Landmark,
   MapPinned,
+  Users,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -80,7 +81,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="scroll-x gap-1.5" role="group" aria-label="Filtrar puntos por aforo">
+        <div className="scroll-fade-x scroll-x gap-1.5" role="group" aria-label="Filtrar puntos por aforo">
           {FILTROS.map((filtro) => (
             <button
               key={filtro.id}
@@ -104,9 +105,16 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {filtrados.map(({ recomendado, punto }) => {
+        {filtrados.map(({ recomendado, punto, cofradias }) => {
           const aforoInfo = AFORO_INFO[recomendado.aforo];
           const Icono = TIPO_ICONO[punto.tipo];
+          const nombres =
+            cofradias.length > 2
+              ? `${cofradias
+                  .slice(0, 2)
+                  .map((cofradia) => cofradia.nombreCorto)
+                  .join(", ")} y ${cofradias.length - 2} más`
+              : cofradias.map((cofradia) => cofradia.nombreCorto).join(" y ");
           return (
             <article key={recomendado.id} className="card flex flex-col p-4">
               <div className="flex items-start gap-2.5">
@@ -129,6 +137,15 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               <p className="mt-2.5 line-clamp-3 text-[0.8125rem] leading-relaxed text-cream/75">
                 {recomendado.porque}
               </p>
+
+              {cofradias.length > 0 && (
+                <p className="mt-2 flex items-start gap-1.5 text-[0.75rem] leading-relaxed text-cream/75">
+                  <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
+                  <span>
+                    Pasan <span className="font-medium text-cream">{nombres}</span>
+                  </span>
+                </p>
+              )}
 
               <div className="mt-auto flex items-center justify-end gap-2 border-t border-white/[0.06] pt-3">
                 <Link
