@@ -649,6 +649,23 @@ html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) {
   color: #faf5ec;
 }
 
+/* Los botones sobre foto recuperan su cristal claro aunque el resto de la
+   página sea papel. */
+html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) .btn-outline {
+  border-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #faf5ec;
+}
+
+html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) .btn-ghost {
+  color: rgba(250, 245, 236, 0.86);
+}
+
+html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
 html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) [class^="border-white/"],
 html[data-tema="dia"] :is(.photo-hero, .photo-frame, .foto-oscura) [class*=" border-white/"] {
   border-color: rgba(255, 255, 255, 0.16);

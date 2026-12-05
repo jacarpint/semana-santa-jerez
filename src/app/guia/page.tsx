@@ -273,7 +273,7 @@ export default async function GuiaPage() {
         aria-label="Secciones de la guía"
         className="sticky top-[4.25rem] z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:top-[4.5rem] lg:-mx-8 lg:px-8"
       >
-        <ul className="scroll-x gap-1.5">
+        <ul className="scroll-fade-x scroll-x gap-1.5">
           {SECCIONES.map((seccion) => (
             <li key={seccion.id} className="shrink-0">
               <Link
@@ -286,6 +286,30 @@ export default async function GuiaPage() {
           ))}
         </ul>
       </nav>
+
+      {/* ---------------------------------------------------------------- */}
+      {/* Puntos recomendados                                              */}
+      {/* ---------------------------------------------------------------- */}
+      <section id="puntos" className="scroll-mt-36">
+        <SectionTitle
+          eyebrow="Dónde colocarte"
+          title="Puntos recomendados para ver el paso"
+          description="Cada sitio tiene su carácter: la solemnidad de la Catedral, el bullicio del Arenal o el silencio de una plaza de barrio."
+        />
+        <div className="mt-5">
+          <PuntosGrid puntos={puntos} />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+          <Landmark className="h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+          <p className="flex-1 text-[0.8125rem] leading-relaxed text-cream/75">
+            En la carrera oficial, las sillas y palcos se compran al Consejo Local; las aceras son
+            de acceso libre hasta que el cortejo llega.
+          </p>
+          <Link href="/mapa" className="btn-outline shrink-0 px-4 text-[0.8125rem]">
+            Abrir el mapa <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </div>
+      </section>
 
       {/* ---------------------------------------------------------------- */}
       {/* Llegar y moverte                                                  */}
@@ -341,30 +365,6 @@ export default async function GuiaPage() {
           </p>
           <Link href="/mapa" className="btn-outline shrink-0 px-4 text-[0.8125rem]">
             Ver en el mapa <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Puntos recomendados                                              */}
-      {/* ---------------------------------------------------------------- */}
-      <section id="puntos" className="scroll-mt-36">
-        <SectionTitle
-          eyebrow="Dónde colocarte"
-          title="Puntos recomendados para ver el paso"
-          description="Cada sitio tiene su carácter: la solemnidad de la Catedral, el bullicio del Arenal o el silencio de una plaza de barrio."
-        />
-        <div className="mt-5">
-          <PuntosGrid puntos={puntos} />
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
-          <Landmark className="h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-          <p className="flex-1 text-[0.8125rem] leading-relaxed text-cream/75">
-            En la carrera oficial, las sillas y palcos se compran al Consejo Local; las aceras son
-            de acceso libre hasta que el cortejo llega.
-          </p>
-          <Link href="/mapa" className="btn-outline shrink-0 px-4 text-[0.8125rem]">
-            Abrir el mapa <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </div>
       </section>
