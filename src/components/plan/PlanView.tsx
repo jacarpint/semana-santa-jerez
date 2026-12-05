@@ -54,7 +54,8 @@ import {
   PLAN_SLUGS_PARAM,
 } from "@/lib/plan-link";
 import { getCofradiaStatus } from "@/lib/status";
-import { fmtRelativo } from "@/lib/format";
+import { fmtHora, fmtRelativo } from "@/lib/format";
+import { cn } from "@/lib/cn";
 import { PWA_CACHE, refrescarCacheSiCambioVersion } from "@/lib/pwa";
 import {
   anadirAlPlan,
@@ -350,17 +351,15 @@ export function PlanView({
         fotoId="consuelo"
         eyebrow="Mi Semana · guardado en este dispositivo"
         titulo="Tu Semana Santa, a tu manera"
-        descripcion="Guarda las hermandades que no te quieres perder y consulta tu semana por días y horas. Sin cuentas: vive solo en tu navegador."
+        descripcion="Guarda tus hermandades y consulta la semana por días y horas. Sin cuentas: vive en tu navegador."
         compacta
         acciones={
           <Link href="/cofradias" className="btn-primary">
             <Church className="h-4 w-4" aria-hidden />
-            Elegir hermandades
+            {montado && favoritas.length > 0 ? "Añadir hermandades" : "Elegir hermandades"}
           </Link>
         }
       />
-
-      <MiPuntoCard />
 
       {montado && enlace && (
         <Card as="section" className="border-gold-400/25 bg-gold-400/[0.05] p-5 sm:p-6">
@@ -469,40 +468,97 @@ export function PlanView({
                 })}
             </ul>
           </section>
+
+          <MiPuntoCard />
         </div>
       ) : (
         <div className="space-y-10">
           {/* Resumen y acciones */}
           <section className="space-y-5">
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="stat-tile p-5">
-                <dt className="label">Cofradías</dt>
-                <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums text-gold-200 sm:text-4xl">
-                  {favoritas.length}
-                </dd>
-                <dd className="text-small mt-1">
-                  {favoritas.length === 1 ? "hermandad guardada" : "hermandades guardadas"}
-                </dd>
-              </div>
-              <div className="stat-tile p-5">
-                <dt className="label">Días</dt>
-                <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums text-gold-200 sm:text-4xl">
-                  {porDia.length}
-                </dd>
-                <dd className="text-small mt-1">jornadas con plan</dd>
-              </div>
-              <div className="stat-tile col-span-2 p-5">
-                <dt className="label">Próxima cita</dt>
-                <dd className="mt-2 truncate font-display text-2xl font-semibold text-cream sm:text-3xl">
-                  {proxima ? proxima.cofradia.nombreCorto : "Toda la semana por delante"}
-                </dd>
-                <dd className="text-small mt-1">
-                  {proxima
-                    ? `${proxima.hito.etiqueta} · ${fmtRelativo(proxima.hito.minutos)}`
-                    : "El reloj ya ha pasado por todas tus cofradías"}
-                </dd>
-              </div>
-            </dl>
+            <section
+              className="card overflow-hidden border-gold-400/25 bg-gold-400/[0.055] p-5 sm:p-6"
+              aria-label="Próxima cita de Mi Semana"
+            >
+              {proxima ? (
+                <>
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-4">
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-400/15 text-gold-200 ring-1 ring-inset ring-gold-400/25">
+                        <CalendarClock className="h-6 w-6" aria-hidden />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="eyebrow">Próxima cita</p>
+                          <Badge tone="gold" className="shrink-0">
+                            {fmtRelativo(proxima.hito.minutos)}
+                          </Badge>
+                        </div>
+                        <h2 className="display mt-1 text-3xl leading-tight text-cream sm:text-4xl">
+                          {proxima.cofradia.nombreCorto}
+                        </h2>
+                        <p className="text-body mt-1.5">
+                          {proxima.hito.etiqueta} ·{" "}
+                          <span className="font-semibold tabular-nums text-gold-200">
+                            {fmtHora(proxima.hito.hora)}
+                          </span>
+                        </p>
+                        <p className="text-small mt-1">
+                          {getDay(proxima.cofradia.dia).nombreCorto} · {proxima.cofradia.templo}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href={`/cofradias/${proxima.cofradia.slug}`}
+                        className="btn-primary"
+                      >
+                        Ver ficha <ArrowRight className="h-4 w-4" aria-hidden />
+                      </Link>
+                      <Link
+                        href={`/mapa?cofradia=${proxima.cofradia.slug}`}
+                        className="btn-outline"
+                      >
+                        <MapPinned className="h-4 w-4" aria-hidden />
+                        En el mapa
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="hairline mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-sm text-cream/80">
+                    <span>
+                      <strong className="font-semibold text-cream">{favoritas.length}</strong>{" "}
+                      hermandades
+                    </span>
+                    <span aria-hidden>·</span>
+                    <span>
+                      <strong className="font-semibold text-cream">{porDia.length}</strong>{" "}
+                      {porDia.length === 1 ? "jornada" : "jornadas"}
+                    </span>
+                    <a
+                      href="#mi-semana-dias"
+                      className="focus-ring ml-auto inline-flex min-h-11 items-center gap-1.5 font-medium text-gold-300 transition hover:text-gold-200"
+                    >
+                      Día a día <ArrowRight className="h-4 w-4" aria-hidden />
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="eyebrow">Próxima cita</p>
+                    <h2 className="display mt-1 text-3xl text-cream">
+                      Toda la semana por delante
+                    </h2>
+                    <p className="text-body mt-1.5">
+                      El reloj ya ha pasado por todas tus cofradías. Cambia la hora o añade otra
+                      jornada.
+                    </p>
+                  </div>
+                  <Link href="/cofradias" className="btn-outline">
+                    Explorar hermandades
+                  </Link>
+                </div>
+              )}
+            </section>
 
             <div className="surface-strong flex flex-wrap items-center gap-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-3">
@@ -603,9 +659,7 @@ export function PlanView({
             </p>
           </section>
 
-          <CalendarSubscribe slugs={favoritas.map((cofradia) => cofradia.slug)} />
-
-          <CercaDeMi favoritos={favoritas} dia={day} hora={clock} />
+          <MiPuntoCard />
 
           {/* Mi semana */}
           <section>
@@ -614,7 +668,39 @@ export function PlanView({
               title="Tus hermandades, día a día"
               description="Ordenadas por hora de salida. Cada tarjeta te dice qué está pasando y cuánto falta para el siguiente hito."
             />
-            <div className="mt-6 space-y-10">
+
+            {porDia.length > 1 && (
+              <nav
+                aria-label="Ir a un día de Mi Semana"
+                className="scroll-fade-x no-scrollbar -mx-4 mt-5 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+              >
+                {porDia.map((grupo) => {
+                  const activo = grupo.dayId === day;
+                  return (
+                    <a
+                      key={grupo.dayId}
+                      href={`#plan-${grupo.dayId}`}
+                      className={cn(
+                        "focus-ring inline-flex min-h-11 shrink-0 snap-start flex-col items-start rounded-2xl border px-3.5 py-2 text-left transition",
+                        activo
+                          ? "border-gold-400/55 bg-gold-400/15 text-gold-200"
+                          : "border-white/15 bg-white/[0.05] text-cream/85 hover:border-gold-400/35",
+                      )}
+                      aria-current={activo ? "date" : undefined}
+                    >
+                      <span className="text-xs font-medium opacity-80">
+                        {fechaCorta(grupo.info.fecha)}
+                      </span>
+                      <span className="text-sm font-semibold">
+                        {grupo.info.nombreCorto} · {grupo.cofradias.length}
+                      </span>
+                    </a>
+                  );
+                })}
+              </nav>
+            )}
+
+            <div id="mi-semana-dias" className="mt-6 scroll-mt-24 space-y-10">
               {porDia.map((grupo) => {
                 const siguiente = proximosDelDia(grupo.cofradias);
                 return (
@@ -652,18 +738,26 @@ export function PlanView({
                       </div>
                     </div>
 
-                    <ul className="mt-5 grid gap-4 lg:grid-cols-2">
+                    <ol className="mt-5 space-y-4 border-l border-white/15 pl-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:border-l-0 lg:pl-0">
                       {grupo.cofradias.map((cofradia) => {
                         const status = getCofradiaStatus(cofradia, now);
                         const vivo = getEstadoResumen(cofradia, now);
                         const hito = proximoHito(cofradia, now);
                         const enMarcha = estaEnLaCalle(vivo.estado);
                         return (
-                          <li key={cofradia.id} className="card card-hover p-5">
+                          <li key={cofradia.id} className="card card-hover relative p-5">
+                            <span
+                              className="absolute -left-[1.625rem] top-6 h-3 w-3 rounded-full ring-4 ring-night-950 lg:hidden"
+                              style={{ backgroundColor: grupo.info.color }}
+                              aria-hidden
+                            />
                             <div className="flex items-start gap-4">
                               <EscudoCofradia cofradia={cofradia} tamano="sm" />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                  <span className="rounded-full bg-gold-400/10 px-2 py-0.5 font-sans text-sm font-semibold tabular-nums text-gold-200">
+                                    {cofradia.horario.salida}
+                                  </span>
                                   <Link
                                     href={`/cofradias/${cofradia.slug}`}
                                     className="font-display text-xl leading-tight text-cream transition hover:text-gold-200"
@@ -690,15 +784,20 @@ export function PlanView({
                               </button>
                             </div>
 
-                            <div className="surface mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-sm text-cream/90">
-                              <span className="inline-flex items-center gap-1.5">
-                                <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
-                                Cruz {cofradia.horario.salida}
+                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream/85">
+                              <span>
+                                Último paso{" "}
+                                <span className="tabular-nums text-cream">
+                                  {cofradia.horario.salidaUltimoPaso}
+                                </span>
                               </span>
                               <span aria-hidden>·</span>
-                              <span>Último paso {cofradia.horario.salidaUltimoPaso}</span>
-                              <span aria-hidden>·</span>
-                              <span>Recogida {cofradia.horario.recogida}</span>
+                              <span>
+                                Recogida{" "}
+                                <span className="tabular-nums text-cream">
+                                  {cofradia.horario.recogida}
+                                </span>
+                              </span>
                               <span aria-hidden>·</span>
                               <span>
                                 {cofradia.numeroPasos}{" "}
@@ -753,10 +852,22 @@ export function PlanView({
                           </li>
                         );
                       })}
-                    </ul>
+                    </ol>
                   </section>
                 );
               })}
+            </div>
+          </section>
+
+          <section>
+            <SectionTitle
+              eyebrow="Herramientas de Mi Semana"
+              title="Calendario y avisos"
+              description="Suscríbete a los horarios y recibe un aviso cuando una de tus cofradías pase cerca."
+            />
+            <div className="mt-6 space-y-5">
+              <CalendarSubscribe slugs={favoritas.map((cofradia) => cofradia.slug)} />
+              <CercaDeMi favoritos={favoritas} dia={day} hora={clock} />
             </div>
           </section>
 
