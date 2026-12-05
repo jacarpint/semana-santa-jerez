@@ -48,7 +48,7 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | Panel de administración y publicación en vivo | ✅ MVP | `src/app/admin/`, `src/lib/db/`, `src/lib/data/runtime.ts` |
 | Historial de publicaciones con comparación y restauración | ✅ MVP | `src/app/admin/(protected)/publicaciones/`, `src/lib/db/publicaciones.ts`, `src/lib/temporada-diff.ts` |
 | Registro de auditoría visible y filtrable | ✅ MVP | `src/app/admin/(protected)/auditoria/`, `src/lib/db/auditoria.ts`, `src/lib/auditoria.ts` |
-| Enlaces para compartir Mi plan | ✅ | `src/lib/plan-link.ts`, `src/components/plan/PlanView.tsx` |
+| Enlaces para compartir Mi Semana | ✅ | `src/lib/plan-link.ts`, `src/components/plan/PlanView.tsx` |
 | Tokens de API con límites y revocación | ✅ | `src/lib/api/token-format.ts`, `src/lib/api/acceso.ts`, `src/lib/db/tokens.ts`, `src/app/admin/(protected)/tokens/` |
 | Ajustes de lectura (texto grande y contraste) | ✅ | `src/lib/display-prefs.ts`, `src/components/shell/AjustesLectura.tsx`, `src/app/globals.css` |
 | Modelos GLB del cortejo | ✅ | `public/models/`, `src/components/three-d/useModelos3D.ts` |
@@ -56,7 +56,7 @@ El principio rector es **"sin backend obligatorio"**: todo funciona con datos de
 | PWA (manifest + service worker) | ✅ Implementado | `src/app/manifest.ts`, `public/sw.js`, `PwaRegister.tsx` |
 | SEO técnico (robots, sitemap, metadata) | ✅ Implementado | `src/app/robots.ts`, `sitemap.ts`, `layout.tsx` |
 | Listado y ficha de hermandades | ✅ Implementado | `src/app/cofradias/` |
-| Guía práctica y "Mi plan" | ✅ Implementado | `src/app/guia/`, `src/app/plan/` |
+| Guía práctica y "Mi Semana" | ✅ Implementado | `src/app/guia/`, `src/app/plan/` |
 | Mapa 2D en vivo | ✅ Implementado | `src/app/mapa/page.tsx`, `src/components/map/LiveMap.tsx` |
 | Rutas (página) | ✅ Implementado | `src/app/rutas/page.tsx`, `src/components/routes/` |
 | 3D sobre MapLibre + Three.js | ✅ Implementado | `src/app/mapa/page.tsx`, `src/components/map/capas.ts`, `src/components/three-d/useModelos3D.ts` |
@@ -239,7 +239,7 @@ flowchart TB
 | `src/components/map/` | `BaseMap` (MapLibre con cascada de estilos y fallback nocturno), `LiveMap`, `MapLegend`, `MapQuickLegend`, `CofradiaLegend`, `TimeScrubber`, `CofradiaQuickCard` | Capa 2D en vivo |
 | `src/components/three-d/` | `useModelos3D`: capa personalizada de Three.js que comparte el contexto WebGL de MapLibre y coloca los GLB del cortejo | Vista 3D de `/mapa` |
 | `src/components/routes/` | `PointSelect`, `RouteMap`, `RouteResult`: selección de extremos, mapa de la ruta y resultado con avisos | Vista `/rutas` |
-| `src/components/plan/` | `PlanToggle`, `PlanView`: "Mi plan" | `src/lib/plan-store.ts` |
+| `src/components/plan/` | `PlanToggle`, `PlanView`: "Mi Semana" | `src/lib/plan-store.ts` |
 | `src/lib/live/` | `getDiaSnapshot(day, when)`: una sola llamada que agrupa cofradías del día, cortes, puntos y próximo hito para mapa y rutas | Punto único para sustituir el simulador por datos reales |
 | `src/lib/three-d/` | `plan.ts`: descripción **pura** de la escena 3D (piezas deterministas), sin dependencias del navegador | Se testea sin navegador |
 | `src/lib/` | Dominio puro | Ver §3 de [DATOS.md](./DATOS.md) |
@@ -491,7 +491,7 @@ Formato ADR resumido. "Alternativa" se desarrolla en §10.
 | D6 | **Sin backend obligatorio** (modo demo) | Publicable ya, evaluable por el Consejo, cero coste de infraestructura | El GPS real es una mejora, no un requisito; hay que mantener dos caminos y probarlos |
 | D7 | **ORS/Valhalla como motores reales + Dijkstra local como fallback** | ORS aporta perfiles peatonal/silla y `avoid_polygons`; Valhalla cubre el caso sin clave con el callejero de OSM; el fallback mantiene la app operativa si ambos fallan | ORS hosted tiene cuotas y requiere clave; Valhalla público limita `exclude_polygons` a 100 vértices; el fallback de 45 nodos es orientativo |
 | D8 | **Tailwind v4 + tokens CSS** con tema "noche cofrade" | Diseño rápido y coherente, sin CSS-in-JS, con utilidades propias (`.card`, `.glass`, `.btn-*`) | Dependencia de Tailwind; los estilos viven en `globals.css` |
-| D9 | **`useSyncExternalStore`** para "Mi plan" en lugar de Zustand | Evita un provider y funciona con SSR; es el patrón idiomático de React 19 | Sin dependencia de Zustand; el estado del plan es un store externo mínimo |
+| D9 | **`useSyncExternalStore`** para "Mi Semana" en lugar de Zustand | Evita un provider y funciona con SSR; es el patrón idiomático de React 19 | Sin dependencia de Zustand; el estado del plan es un store externo mínimo |
 | D10 | **Service worker propio mínimo** en `public/sw.js` | Offline básico sin dependencias ni plugin de PWA; control total de la estrategia | Hay que mantenerlo a mano; sin *workbox* ni precache automático del build |
 | D11 | **Reloj centralizado** (`useSimClock`) | Evita hidratación inconsistente y permite viajar en el tiempo con una sola fuente | Todo componente que necesite "ahora" debe usar el hook; es una regla fácil de romper |
 | D12 | **TypeScript estricto** (`strict: true`) | Datos y dominio complejos; el tipado es la documentación ejecutable | Más fricción al escribir datos demo; sin `any` injustificados |

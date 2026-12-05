@@ -75,11 +75,11 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Planificador de rutas peatonales con ORS/Valhalla (callejero real) y fallback local | ✅ |
 | «Llegar a tiempo»: hora de paso del cortejo por el destino y recomendación de salida | ✅ |
 | Exportación a calendario `.ics` por cofradía, día, plan o semana completa | ✅ |
-| Calendario suscribible de Mi plan (URL `https`/`webcal` y refresco cada 6 h) | ✅ |
+| Calendario suscribible de Mi Semana (URL `https`/`webcal` y refresco cada 6 h) | ✅ |
 | Modo silla de ruedas con perfil `wheelchair` y avisos de accesibilidad | ✅ |
 | Riesgo de lluvia por cofradía, ventana seca y semáforo diario | ✅ |
 | Avisos in-app y Web Push por cofradía favorita | ✅ |
-| "Mi plan": guardar cofradías favoritas en el dispositivo, con tramos a pie, enlace para compartir y aviso si no llegas | ✅ |
+| "Mi Semana": guardar cofradías favoritas en el dispositivo, con tramos a pie, enlace para compartir y aviso si no llegas | ✅ |
 | Aviso «Cerca de mí»: vibración y aviso visual cuando una cofradía del plan pasa cerca | ✅ |
 | Semana Santa accesible (`/accesible`): zonas PMR, aparcamientos, aseos, pasos de peatones y ajustes de lectura | ✅ |
 | Búsqueda global (`/buscar`, Ctrl/Cmd+K): hermandades por nombre, templo, día o paso y páginas de la app | ✅ |
@@ -91,7 +91,7 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Historial de publicaciones con comparación y restauración (`/admin/publicaciones`) | ✅ |
 | Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 10 días, y riesgo de lluvia por cofradía | ✅ |
 | PWA instalable con service worker y offline avanzado: agenda y recorridos guardables; cada build registra el SW con una versión nueva y avisa al usuario antes de recargar (nunca mezcla builds) | ✅ |
-| **Navegación enfocada**: tres destinos (En vivo, Horarios, Mi plan), buscador y un único panel de herramientas en la cabecera con guía, rutas, programa, accesibilidad, idiomas y créditos. Barra inferior solo en móvil | ✅ |
+| **Navegación enfocada**: cuatro destinos (Ahora, Horarios, Mi Semana, Guía), buscador y un único panel de herramientas en la cabecera con rutas, programa, accesibilidad, idiomas y créditos. La portada queda como entrada de marca. Barra inferior solo en móvil | ✅ |
 | **Horarios de paso por puntos**: vista rápida «Puntos» dentro del mapa y destino `/horarios` con vistas «por punto» y «por día». Distingue controles oficiales de tiempos estimados; API en `/api/horarios` | ✅ |
 | **Interfaz preparada para GPS**: insignia única de procedencia (`simulado`, `en directo`, `dato antiguo`, `sin conexión`) y fuente de posiciones desacoplada del mapa | ✅ |
 | **Poda de funcionalidades secundarias**: pasaporte, QR, kiosco, AR, radar, avisos, calle, familia, lectura fácil, cómo llegar y KML se retiraron con redirección permanente (ver `next.config.ts`); quedan 14 rutas públicas frente a 28 | ✅ |
@@ -103,7 +103,7 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Tests unitarios de calendario, simulador, rutas, búsqueda y API | ✅ |
 | Auditoría automática WCAG 2.2 AA con axe-core en las páginas públicas, integrada en CI | ✅ |
 | Mapa 2D en vivo con MapLibre (`/mapa`) | ✅ |
-| Guía práctica (`/guia`) y vista de "Mi plan" (`/plan`) | ✅ |
+| Guía práctica (`/guia`) y vista de "Mi Semana" (`/plan`) | ✅ |
 | Planificador de rutas interactivo con mapa y resultado (`/rutas`) | ✅ |
 | Cinco rutas temáticas a pie con paradas, consejos y enlaces al mapa y al planificador (`/rutas/tematicas`) | ✅ |
 | Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. En esa vista los nazarenos son el modelo real decimado de MakerWorld, marchan en dos filas paralelas y se pintan con los colores documentados de túnica y capirote de cada hermandad; los pasos son maquetas a escala real (`paso-palio.glb`, `paso-cristo.glb`) según el tipo de cada paso. El mapa permite acercarse hasta zoom 21 y girar, orientar al norte o inclinar la cámara desde sus controles. `/3d` redirige a `/mapa?vista=3d` | ✅ |
@@ -131,7 +131,7 @@ La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADE
 | Estado | — | `Context` para el reloj (`useSyncExternalStore`/contextos separados) y `useReducer` puro para la vista del mapa; sin Zustand |
 
 Fuentes: Cormorant Garamond (títulos) y Manrope (texto), autoalojadas con `next/font` (sin peticiones a Google, también offline).
-Tema visual: **"Noche de cirios editorial"** — fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel, con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
+Tema visual: **«Dos luces»** — «Noche de cirios» (fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel) y «Día de cal» (papel cálido, tinta oscura y oro rebajado para leer a pleno sol), con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
 
 ---
 
@@ -249,10 +249,10 @@ npm run datos:seed-admin
 - **Rutas:** con `ORS_API_KEY` (o `ORS_BASE_URL` para una instancia propia), `/api/rutas` usa ORS con perfiles `foot-walking` y `wheelchair`. Sin clave, usa **Valhalla** (servidor público o `VALHALLA_URL`) con perfil peatonal/silla. El grafo local solo aparece si ambos motores fallan, marcado como "ruta simplificada". El navegador no descarga las geometrías: el servidor devuelve los cortes con su trazado y las cofradías que pasan cerca del destino.
 - **Cortes:** el tramo real de cada cortejo y la carrera oficial (con huecos en pasos de peatones) se convierten en polígonos de exclusión. El margen antes/después se edita en `/admin/ajustes`.
 - **Meteo:** Open-Meteo con 10 días de previsión horaria. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027.
-- **Avisos:** campana in-app para las cofradías de "Mi plan" (salida, carrera, estación, recogida y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
+- **Avisos:** campana in-app para las cofradías de "Mi Semana" (salida, carrera, estación, recogida y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
 - **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
-- **Cerca de mí:** desde Mi plan se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
-- **Tramos a pie de Mi plan:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
+- **Cerca de mí:** desde Mi Semana se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
+- **Tramos a pie de Mi Semana:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
 - **Compartir el plan:** «Copiar enlace» (o Compartir en el móvil) genera `/plan?cofradias=…`. Quien lo abre ve las hermandades y decide si las añade; el enlace no modifica su plan ni guarda nada hasta confirmarlo. Los slugs desconocidos se ignoran.
 - **Semana Santa accesible:** `/accesible` reúne las zonas reservadas PMR, los aparcamientos adaptados, los aseos con cabina PMR y los pasos de peatones habilitados, con enlaces al mapa y al planificador en silla de ruedas. Son datos municipales de 2026 y se pide comprobarlos en la calle. Incluye **ajustes de lectura** (texto grande y alto contraste) que se guardan en el dispositivo y también están en el panel del reloj.
 - **Búsqueda global:** `/buscar` encuentra hermandades por nombre, templo, día o paso y páginas por título o palabras clave. Ignora tildes («coronacion» encuentra La Coronación) y se abre con **Ctrl/Cmd+K** desde cualquier página.
@@ -260,7 +260,7 @@ npm run datos:seed-admin
 - **Programa de mano:** `/programa` genera un programa blanco por días con salida, carrera, recogida y pasos, un QR al mapa y un botón de impresión. El CSS `@media print` oculta la shell y separa cada día en una página; sirve para bares, hoteles y hermandades.
 - **Analítica de avisos:** `/admin/analitica` resume los avisos de los últimos siete días por tipo, estado, punto, hora y día, con tasa de aprobación. Son recuentos anónimos, sin nombres ni IP.
 - **Historial de versiones:** `/admin/publicaciones` lista cada publicación con fecha, autor, nota y número de hermandades. Permite comparar dos versiones campo a campo y **restaurar** una anterior creando una versión nueva (con auditoría), sin borrar el historial. Al restaurar, el borrador del panel también vuelve a ese contenido, para que una publicación posterior no recupere los cambios descartados.
-- **Calendario:** `/api/calendario` genera un `.ics` por cofradía, día, plan o semana completa. En «Mi plan» hay una **URL suscribible** (https y `webcal`) con refresco cada 6 horas, además de la descarga manual. Se enlaza desde la ficha de cada hermandad, el listado y "Mi plan".
+- **Calendario:** `/api/calendario` genera un `.ics` por cofradía, día, plan o semana completa. En «Mi Semana» hay una **URL suscribible** (https y `webcal`) con refresco cada 6 horas, además de la descarga manual. Se enlaza desde la ficha de cada hermandad, el listado y "Mi Semana".
 
 ```bash
 npm run push:keys
@@ -444,7 +444,7 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 
 | Documento | Para qué |
 |---|---|
-| [docs/DISENO.md](docs/DISENO.md) | Sistema de diseño «Noche de cirios editorial», componentes, tokens y licencias de fotografía. |
+| [docs/DISENO.md](docs/DISENO.md) | Sistema de diseño «Dos luces» (noche y día), componentes, tokens y licencias de fotografía. |
 | [docs/PLAN-TECNICO.md](docs/PLAN-TECNICO.md) | Plan técnico completo: objetivos, personas, arquitectura, simulación, rutas, 3D, backend, riesgos y KPIs. **Empieza por aquí.** |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Diagramas de contexto, contenedores, flujos y decisiones técnicas. |
 | [docs/DATOS.md](docs/DATOS.md) | Modelo de datos, reglas de negocio, validación y licencias. |
@@ -467,9 +467,9 @@ Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazare
 
 | Área | Estado |
 |---|---|
-| Rediseño «Noche de cirios editorial» | ✅ Sistema de diseño nuevo, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
+| Rediseño «Dos luces» | ✅ Sistema de diseño con tema noche/día, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
 | Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (317 tests) |
-| Portada, hermandades, mapa en vivo, rutas, 3D, guía y plan | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
+| Portada, hermandades, mapa en vivo, rutas, 3D, guía y Mi Semana | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
 | Mapa en vivo | ✅ Línea de tiempo compacta, leyenda con interruptor por cofradía, 3D/Capas arriba a la derecha, sin cortes ni carrera dibujados (pero activos en el planificador), ruta pendiente con opción de verla completa, etiquetas con escudo, panel minimalista y modelos 3D reales de nazareno y paso en la vista 3D |
 | Panel de administración PGlite + Drizzle | ✅ MVP: edición, importación JSON, auditoría y publicación en vivo |
