@@ -132,6 +132,7 @@ export function PlanView({
   const [montado, setMontado] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [confirmarVaciado, setConfirmarVaciado] = useState(false);
+  const [guardandoOffline, setGuardandoOffline] = useState(false);
   const [enlace, setEnlace] = useState<{
     slugs: string[];
     nombres: string[];
@@ -140,6 +141,15 @@ export function PlanView({
   useEffect(() => {
     setMontado(true);
   }, []);
+
+  // Los enlaces profundos (#plan-sabado-santo, #itinerario-...) llegan antes
+  // de que React pinte la agenda; una vez montada, los llevamos a su sitio.
+  useEffect(() => {
+    if (!montado || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const destino = document.getElementById(id);
+    destino?.scrollIntoView();
+  }, [montado]);
 
   useEffect(() => {
     // Publicar desde el panel no cambia el build: sin esto, las copias offline
@@ -296,10 +306,12 @@ export function PlanView({
   };
 
   const guardarOffline = async () => {
-    if (favoritas.length === 0) return;
+    if (favoritas.length === 0 || guardandoOffline) return;
+    setGuardandoOffline(true);
     await refrescarCacheSiCambioVersion();
     if (typeof caches === "undefined") {
       setAviso({ tono: "error", texto: "Tu navegador no permite guardar datos sin conexión." });
+      setGuardandoOffline(false);
       return;
     }
 
@@ -327,6 +339,8 @@ export function PlanView({
       });
     } catch {
       setAviso({ tono: "error", texto: "No se ha podido guardar. Prueba con conexión." });
+    } finally {
+      setGuardandoOffline(false);
     }
   };
 
@@ -578,6 +592,15 @@ export function PlanView({
                   <Link2 className="h-4 w-4" aria-hidden />
                   Copiar enlace
                 </button>
+                <button
+                  type="button"
+                  onClick={guardarOffline}
+                  disabled={guardandoOffline}
+                  className="btn-outline"
+                >
+                  <Download className="h-4 w-4" aria-hidden />
+                  {guardandoOffline ? "Guardando…" : "Guardar offline"}
+                </button>
               </div>
 
               <details className="group ml-auto">
@@ -593,15 +616,6 @@ export function PlanView({
                   >
                     <ClipboardCopy className="h-4 w-4" aria-hidden />
                     Copiar texto
-                  </button>
-                  <button
-                    type="button"
-                    onClick={guardarOffline}
-                    disabled={favoritas.length === 0}
-                    className="btn-outline"
-                  >
-                    <Download className="h-4 w-4" aria-hidden />
-                    Guardar offline
                   </button>
                   {confirmarVaciado ? (
                     <>
@@ -662,7 +676,7 @@ export function PlanView({
           <MiPuntoCard />
 
           {/* Mi semana */}
-          <section>
+          <section id="mi-semana-dias" className="scroll-mt-24">
             <SectionTitle
               eyebrow="Mi semana"
               title="Tus hermandades, día a día"
@@ -700,13 +714,19 @@ export function PlanView({
               </nav>
             )}
 
-            <div id="mi-semana-dias" className="mt-6 scroll-mt-24 space-y-10">
+            <div className="mt-6 space-y-10">
               {porDia.map((grupo) => {
                 const siguiente = proximosDelDia(grupo.cofradias);
+                const resumenTramos = resumirItinerario(grupo.itinerario);
+                const paseoMin = grupo.itinerario.tramos.reduce(
+                  (total, tramo) => total + (tramo.paseoMin ?? 0),
+                  0,
+                );
                 return (
                   <section
                     key={grupo.dayId}
-                    aria-labelledby={`plan-${grupo.dayId}`}
+                    id={`plan-${grupo.dayId}`}
+                    aria-labelledby={`plan-title-${grupo.dayId}`}
                     className="scroll-mt-24"
                   >
                     <div className="flex flex-wrap items-center gap-4">
@@ -718,7 +738,7 @@ export function PlanView({
                       <div>
                         <div className="flex flex-wrap items-center gap-3">
                           <h3
-                            id={`plan-${grupo.dayId}`}
+                            id={`plan-title-${grupo.dayId}`}
                             className="display text-3xl text-cream sm:text-4xl"
                           >
                             {grupo.info.nombre}
@@ -730,6 +750,20 @@ export function PlanView({
                               {fmtRelativo(siguiente.minutos)}
                             </Badge>
                           )}
+                          <Link
+                            href={`#itinerario-${grupo.dayId}`}
+                            title="Ver los tramos a pie de este día"
+                            className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-cream/85 transition hover:border-gold-400/40 hover:text-gold-200"
+                          >
+                            <Footprints className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                            {paseoMin > 0 ? `${paseoMin} min a pie` : "Tramos a pie"}
+                            {resumenTramos.imposibles > 0 && (
+                              <span className="text-red-300">
+                                · {resumenTramos.imposibles}{" "}
+                                {resumenTramos.imposibles === 1 ? "no llega" : "no llegan"}
+                              </span>
+                            )}
+                          </Link>
                         </div>
                         <p className="text-small mt-1">
                           {grupo.cofradias.length}{" "}
@@ -885,7 +919,7 @@ export function PlanView({
                 const { tramos } = grupo.itinerario;
                 const resumenTramos = resumirItinerario(grupo.itinerario);
                 return (
-                  <Card as="article" key={grupo.dayId} className="card-hover p-5 sm:p-6">
+                  <Card as="article" id={`itinerario-${grupo.dayId}`} key={grupo.dayId} className="scroll-mt-24 card-hover p-5 sm:p-6">
                     <div
                       className={
                         resumenTramos.imposibles > 0

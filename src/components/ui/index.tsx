@@ -10,12 +10,19 @@ export function Card({
   className,
   children,
   as: Tag = "div",
+  id,
 }: {
   className?: string;
   children: ReactNode;
   as?: "div" | "article" | "section" | "li";
+  /** Ancla estable para enlaces internos (p. ej. desde la agenda al itinerario). */
+  id?: string;
 }) {
-  return <Tag className={cn("card p-5", className)}>{children}</Tag>;
+  return (
+    <Tag id={id} className={cn("card p-5", className)}>
+      {children}
+    </Tag>
+  );
 }
 
 export function CardTitle({ children, className }: { children: ReactNode; className?: string }) {
