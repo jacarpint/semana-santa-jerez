@@ -2,11 +2,18 @@
 
 export interface CapasVisibles {
   recorridos: boolean;
+  carrera: boolean;
   cortejo: boolean;
   cortes: boolean;
   puntos: boolean;
   templos: boolean;
   servicios: boolean;
+  /** Zonas y estacionamientos para personas con movilidad reducida. */
+  pmr: boolean;
+  /** Radar de lluvia (RainViewer, datos reales). */
+  radar: boolean;
+  /** Flechas de viento (Open-Meteo, datos reales). */
+  viento: boolean;
 }
 
 /**
@@ -16,11 +23,17 @@ export interface CapasVisibles {
  */
 export const CAPAS_POR_DEFECTO: CapasVisibles = {
   recorridos: true,
+  carrera: true,
   cortejo: true,
   cortes: false,
   puntos: true,
   templos: true,
-  servicios: true,
+  // Los servicios son útiles, pero llenan el mapa de puntos azules y tapan
+  // los cortejos. Se activan bajo demanda desde la leyenda.
+  servicios: false,
+  pmr: false,
+  radar: false,
+  viento: false,
 };
 
 export const CAPAS_MOVIL: CapasVisibles = {

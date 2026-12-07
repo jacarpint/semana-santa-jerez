@@ -2,14 +2,13 @@
  * Interacción del mapa en vivo: resolución de clics, cursor y popups.
  *
  * Vive fuera de `LiveMap` para que el componente solo componga capas y
- * efectos. Las funciones de lectura (`leerCapas`, `leerVivos`) evitan que el
- * módulo conozca los refs del componente.
+ * efectos. Las funciones de lectura (`leerCapas`) evitan que el módulo
+ * conozca los refs del componente.
  */
 
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent, Popup } from "maplibre-gl";
 import type { CapasVisibles } from "@/lib/map-view/capas";
-import type { CofradiaEnVivo } from "@/lib/types";
 import { MapPopupContent, type ContenidoPopup } from "./MapPopupContent";
 
 export function propsDe(feature: MapGeoJSONFeature): Record<string, unknown> {
@@ -30,7 +29,6 @@ interface Opciones {
   map: MapLibreMap;
   popup: Popup;
   leerCapas: () => CapasVisibles;
-  leerVivos: () => CofradiaEnVivo[];
   onSeleccionar: (id: string | null) => void;
   onInteraccion: () => void;
 }
@@ -40,7 +38,6 @@ export function adjuntarInteracciones({
   map,
   popup,
   leerCapas,
-  leerVivos,
   onSeleccionar,
   onInteraccion,
 }: Opciones): () => void {
@@ -65,19 +62,24 @@ export function adjuntarInteracciones({
       }
     }
 
-    // 2. Si varias rutas se solapan en la carrera oficial, gana la de un
-    //    cortejo que esté ahora en la calle, no la primera del render.
-    if (capasAhora.recorridos) {
-      const lineas = buscar("recorridos-hit");
-      const idsEnCalle = new Set(leerVivos().map((vivo) => vivo.cofradia.id));
-      const linea =
-        lineas.find((entrada) => idsEnCalle.has(texto(propsDe(entrada), "id"))) ?? lineas[0];
-      if (linea) {
-        onSeleccionar(texto(propsDe(linea), "id") || null);
+    // 2. Los pasos son círculos de color sobre el recorrido. Antes no se
+    //    atendían: el clic caía en la línea de la ruta, seleccionaba la
+    //    cofradía y (con el seguimiento automático) la cámara saltaba a la
+    //    cruz de guía. Ahora identifican el paso y abren su ficha.
+    if (capasAhora.cortejo) {
+      const paso = buscar("pasos-circulo")[0];
+      if (paso) {
+        onSeleccionar(texto(propsDe(paso), "id") || null);
+        popup
+          .setLngLat(event.lngLat)
+          .setHTML(htmlDe({ tipo: "paso", props: propsDe(paso) }))
+          .addTo(map);
         return;
       }
     }
 
+    // 3. Puntos y servicios antes que las rutas: si un punto cae sobre una
+    //    línea, el toque debe abrir el punto, no seleccionar la cofradía.
     if (capasAhora.puntos) {
       const puntoRecomendado = buscar("puntos-circulo")[0];
       if (puntoRecomendado) {
@@ -111,6 +113,17 @@ export function adjuntarInteracciones({
       }
     }
 
+    // 4. Solo el tramo que ocupa el cortejo ahora mismo es clicable. El resto
+    //    del recorrido se ve, pero no selecciona: tocar una calle por la que
+    //    la hermandad pasó (o pasará) ya no abre su ficha por error.
+    if (capasAhora.cortejo) {
+      const tramo = buscar("tramo-cortejo-hit")[0];
+      if (tramo) {
+        onSeleccionar(texto(propsDe(tramo), "id") || null);
+        return;
+      }
+    }
+
     onSeleccionar(null);
   };
 
@@ -120,8 +133,9 @@ export function adjuntarInteracciones({
     if (capasAhora.puntos) candidatas.push("puntos-circulo");
     if (capasAhora.servicios) candidatas.push("servicios-circulo");
     if (capasAhora.cortes) candidatas.push("cortes-hit");
-    if (capasAhora.recorridos) candidatas.push("recorridos-hit");
-    if (capasAhora.cortejo) candidatas.push("cabeza-circulo");
+    if (capasAhora.cortejo) {
+      candidatas.push("tramo-cortejo-hit", "pasos-circulo", "cabeza-circulo");
+    }
     const disponibles = candidatas.filter((capa) => map.getLayer(capa));
     if (disponibles.length === 0) return;
     const features = map.queryRenderedFeatures(event.point, { layers: disponibles });

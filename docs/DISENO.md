@@ -6,9 +6,10 @@ Guía visual y de implementación del rediseño aplicado a todas las rutas de Ca
 
 1. **Legible en la calle.** Cuerpo de texto ≥ 16 px en móvil, secundario ≥ 14 px, etiquetas ≥ 12 px (`globals.css` fija un suelo para las clases heredadas de 11/12/13 px). Ningún texto importante por debajo del 80 % de opacidad sobre el fondo oscuro. Todos los botones y enlaces táctiles tienen al menos 44 px de alto y foco visible.
 2. **Una acción principal por pantalla.** El resto de acciones son secundarias o se agrupan en `Herramientas`.
-3. **Fotografía con sentido.** La imagen acompaña y da contexto; nunca sustituye a un dato. Siempre lleva crédito visible y se identifica como ilustración.
-4. **Datos por encima de la decoración.** El degradado de las fotos existe para que el texto se lea, no al revés.
-5. **Coherencia.** Se cambia el sistema, no cada página: los mismos tokens, componentes y ritmo en las ~40 rutas, incluido el panel de administración.
+3. **La hora y la posición mandan.** Cada tarjeta de cortejo responde, en este orden, a «dónde va», «cuál es el próximo control», «a qué hora llega» y «cuánto tarda en pasar». La identidad editorial acompaña; nunca tapa el dato.
+4. **Fotografía con sentido.** La imagen acompaña y da contexto; nunca sustituye a un dato. Siempre lleva crédito visible y se identifica como ilustración.
+5. **Datos por encima de la decoración.** El degradado de las fotos existe para que el texto se lea, no al revés.
+6. **Coherencia.** Se cambia el sistema, no cada página: los mismos tokens, componentes y ritmo en las rutas públicas, incluido el panel de administración.
 
 ## Tokens
 
@@ -56,41 +57,65 @@ Si se retira una foto, hay que quitarla de la selección en `scripts/diseno/desc
 
 - `prefers-reduced-motion` y el modo ahorro (`data-ahorro="1"`) desactivan animaciones y fondos decorativos.
 - Texto grande (`data-texto="grande"`) y alto contraste (`data-contraste="1"`) se aplican antes del primer pintado desde `src/lib/display-prefs.ts`. En alto contraste, cualquier texto atenuado pasa a blanco o a oro claro.
-- Tema (`data-tema="dia"`) desde `src/lib/tema.ts`: “Noche de cirios” por defecto y “Día de cal” con papel cálido, tinta oscura y oro rebajado para leer a pleno sol. Se aplica antes del primer pintado y el mapa cambia al estilo claro «Día de cal».
+- Tema (`data-tema="dia"`) desde `src/lib/tema.ts`: **automático por hora** («Día de cal» de 08:00 a 20:00 y «Noche de cirios» el resto), con elección manual que manda sobre el automático. Se aplica antes del primer pintado, así que no hay parpadeo, y el mapa cambia al estilo claro «Día de cal» u oscuro «Noche cofrade» con él.
 - Objetivo: WCAG 2.2 AA. Verificación con axe en E2E y Lighthouse en móvil y escritorio.
 
 ## Arquitectura de información
 
-La app se organiza en **cuatro destinos y un menú**. Todo lo que no ayuda a seguir
-la Semana Santa en la calle vive en `Más` (una sola entrada, agrupada por
-intención) o en el pie.
+La app se organiza en **cuatro destinos y un menú**. «Ahora» es la portada en vivo; el
+mapa es un modo de esa misma pantalla y conserva su ruta para enlaces profundos.
 
 | Nivel | Rutas | Para qué |
 |---|---|---|
-| Navegación principal | `/mapa`, `/horarios`, `/plan`, `/guia` | Ver dónde está cada cortejo, cuándo pasa, guardar tu semana y entender la calle |
-| Entrada de marca / SEO | `/` (desde el logotipo) | Portada con «Ahora / Dónde / Cuándo» en el primer viewport |
+| Navegación principal | `/` (Ahora), `/horarios`, `/plan`, `/guia` | Ver dónde está cada cortejo y cuándo pasa, guardar tu semana y entender la calle |
+| Modo de «Ahora» / enlace profundo | `/mapa` | La misma información sobre el mapa a pantalla completa; acepta `?cofradia=`, `?point=`, `?dia=`, `?hora=` y `?vista=3d` |
+| Directorio | `/cofradias`, `/cofradias/[slug]` | Las 46 hermandades y su ficha, con «Dónde está ahora» y horarios de paso |
 | Buscador | `/buscar` (`Ctrl/Cmd+K`) | Llegar a una hermandad o a una página en dos toques |
-| Herramientas (cabecera) | `/rutas`, `/programa`, `/plano`, `/guia`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, entender la calle, leer en otro idioma |
+| Herramientas (cabecera) | `/rutas`, `/programa`, `/plano`, `/meteo`, `/accesible`, `/en`, `/fr`, `/creditos` | Planificar la salida, imprimir, accesibilidad e idiomas |
 | Pie | `/api`, `/creditos`, navegación secundaria | Datos abiertos y transparencia |
 | Panel | `/admin/*` | Edición y publicación (no es público) |
 
-Los horarios son el segundo destino: `/horarios` ofrece vista «por punto» (Aladro, Asunción, Catedral, Arenal y Larga) y «por día» (programa filtrable). La pestaña «Puntos» de la hoja del mapa es el acceso rápido a la misma información.`
+Horarios ofrece **tres vistas** del mismo modelo: «por punto» (línea de tiempo del día en
+Aladro, Asunción, Catedral, Arenal y Larga), «tablón» (matriz cofradías × controles) y
+«por día» (programa completo). El tablón reproduce la tabla del programa oficial, pero en
+vivo y con la hora actual marcada.
 
 Reglas que se derivan de esto:
 
 1. **La barra inferior solo existe en móvil y tiene cuatro destinos.** La cabecera
    ofrece los mismos destinos en escritorio; las herramientas secundarias se
    abren desde un único botón en la cabecera, no desde una quinta pestaña.
-   La portada queda como entrada de marca desde el logotipo, no como pestaña.
-2. **Un héroe compacto por página.** `HeroFoto` con `compacta` en todas las
-   páginas interiores: el contenido empieza a la vista en un móvil de 390 px.
+2. **Un héroe compacto por página.** `HeroFoto` con `compacta` en las páginas
+   interiores: el contenido empieza a la vista en un móvil de 390 px. La portada
+   no usa héroe fotográfico: abre con el momento y los cortejos en la calle.
 3. **Las cifras van en Manrope.** La serif editorial (Cormorant) confunde los
    dígitos a tamaños grandes (`1` se lee como `I`, `0` como `O`): cualquier dato
-   numérico usa `.kpi` o `font-sans tabular-nums`.
+   numérico usa `.kpi`, `.num` o `font-sans tabular-nums`.
 4. **Nada por debajo del 70 % de opacidad si es información.** Los textos
    atenuados son solo decorativos o de apoyo.
 5. **Las funciones retiradas dejan redirección permanente** (`next.config.ts`)
    para no romper enlaces compartidos, QR impresos ni marcadores.
+
+### Línea de control y tablón
+
+Las piezas nuevas que concentran el producto:
+
+- **`getLineaControl`** (`src/lib/live/linea-control.ts`) es la única fuente de la
+  posición horaria: control anterior y siguiente, minutos y hora prevista de cruz
+  y último paso, estado de cada parada, calle actual/siguiente y tiempo de paso.
+  Acepta la cofradía completa o el resumen ligero y admite `retrasoMin` para el
+  GPS futuro (las horas del programa no se reescriben).
+- **`ControlStepper`** dibuja esa línea (Salida · Aladro · Asunción · Catedral ·
+  Recogida) y se usa en la portada, el mapa, la ficha y el tablón. La salida de
+  la Catedral se integra en la parada de la Catedral para no partir la lectura.
+- **`PuntoTimeline`** muestra la ventana de cada cortejo en un punto sobre el
+  mismo eje horario, con la línea del ahora; **`Tablon`** es la matriz
+  cofradías × controles, con cabecera fija y celdas de cruz/último paso.
+- La misma línea se reutiliza en **Mi Semana** (cada tarjeta guardada) y en la
+  **Guía**, donde cada punto recomendado enlaza con su horario de paso.
+
+Los puntos canónicos viven en `src/lib/control-points.ts` (Aladro, Asunción,
+Catedral, Arenal y Larga, con su origen oficial o estimado).
 
 ### Rutas retiradas
 
@@ -160,12 +185,12 @@ Los modelos se regeneran con `python scripts/3d/convertir-modelos.py`.
 
 ## Mapa y tiempo en móvil
 
-La vista `/mapa` es la pantalla principal y debe dejar ver la ciudad. Reglas:
+La vista `/mapa` es el modo de mapa de «Ahora» y debe dejar ver la ciudad. Reglas:
 
 1. **Una sola barra de momento.** En móvil muestra día, hora, modo y
    reproducción en una línea; el selector de día, el scrub y los saltos se
    despliegan solo al tocar. En escritorio se mantiene la línea de tiempo
-   completa. La simulación avanzada vive en el panel del reloj (`ClockBar`).
+   completa. El panel del reloj (`ClockBar`) permite elegir día y hora.
 2. **Un único acceso a herramientas.** No hay botones flotantes de capas,
    leyenda, 3D ni cámara compitiendo con el mapa. Todo entra por «Herramientas»
    y se cierra al tocar una cofradía.
@@ -176,12 +201,14 @@ La vista `/mapa` es la pantalla principal y debe dejar ver la ciudad. Reglas:
 4. **Posiciones calculadas.** Nada de `top-[286px]` ni `bottom-[168px]`: se
    usan `env(safe-area-inset-bottom)` y la altura real de la hoja.
 5. **Atajos.** Espacio reproduce/pausa; las flechas mueven ±5 minutos.
-6. **Hoja con dos pestañas.** «En la calle» muestra el estado de cada cortejo;
-   «Puntos» abre los próximos pasos por Aladro, Asunción, Catedral, Arenal o
-   Larga. El botón «Ver todos los horarios» lleva a `/horarios`.
-7. **Procedencia honesta.** Una única insignia distingue «Simulado · sin GPS»,
-   «En directo», «Dato antiguo» y «Sin conexión». `src/lib/live/positions-source.ts`
-   prepara la interfaz para conectar un backend GPS sin cambiar el mapa.
+6. **Hoja con tarjetas en vivo.** «En la calle» usa `LiveCofradiaCard`: calle
+   actual, próximo control con hora y cuenta atrás, tiempo de paso y stepper.
+   «Puntos» abre los próximos pasos por los cinco puntos canónicos. El botón
+   «Ver todos los horarios» lleva a `/horarios`.
+7. **Procedencia honesta.** Una única insignia distingue «Posición estimada»,
+   «En directo», «Dato antiguo» y «Sin conexión». El reloj habla de «Ahora» o
+   «Vista previa», no de «demo». `src/lib/live/positions-source.ts` prepara la
+   interfaz para conectar un backend GPS sin cambiar el mapa.
 
 ### Vocabulario cofrade
 

@@ -205,8 +205,13 @@ export const CofradiaSchema = z
   .passthrough() satisfies z.ZodType<Cofradia>;
 
 export const ControlResumenSchema = z.object({
+  id: z.string().min(1).optional(),
   nombre: z.string().min(1),
+  tipo: z.enum(["salida", "carrera", "estacion", "recogida"]).optional(),
+  horaCabeza: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+  horaCola: z.string().regex(/^\d{1,2}:\d{2}$/).nullable().optional(),
   minutoCabeza: z.number().int(),
+  minutoCola: z.number().int().nullable().optional(),
 });
 
 /**
@@ -227,6 +232,7 @@ export const CofradiaResumenSchema = z
     colores: ColoresCofradiaSchema,
     hermanos: z.number().int().nonnegative(),
     nazarenos: z.number().int().nonnegative(),
+    tiempoPasoMin: z.number().int().positive().optional(),
     numeroPasos: z.number().int().nonnegative(),
     pasosNombres: z.array(z.string()).max(10),
     horario: HorarioSchema,
@@ -436,11 +442,14 @@ export const CofradiaAgendaSchema = z
     colores: z
       .object({
         tunica: z.string().min(1),
+        capirote: z.string().min(1),
         acento: z.string().min(1),
       })
       .passthrough(),
     emblema: z.string(),
     horario: HorarioSchema,
+    tiempoPasoMin: z.number().int().positive().optional(),
+    nazarenos: z.number().int().nonnegative().optional(),
     controles: z.array(ControlResumenSchema).max(20),
     duracionRecorridoMin: z.number().int().positive(),
   })

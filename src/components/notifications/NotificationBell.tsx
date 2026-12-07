@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useSimClockMinute } from "@/lib/sim-clock";
 import { usePlanIds } from "@/lib/plan-store";
+import { useWeather } from "@/lib/use-weather";
+import { getRiesgoAhora } from "@/lib/weather-nowcast";
 import type { Notificacion, TipoNotificacion } from "@/lib/notifications/engine";
 import { guardarLeidas, leerLeidas } from "@/lib/notifications/store";
 import { PushSettings } from "./PushSettings";
@@ -37,6 +39,7 @@ const HORA = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digi
 export function NotificationBell() {
   const { now, clock, day, mode, isDemo } = useSimClockMinute();
   const favoritos = usePlanIds();
+  const { weather } = useWeather();
   const [open, setOpen] = useState(false);
   const [leidas, setLeidas] = useState<string[]>([]);
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
@@ -76,10 +79,26 @@ export function NotificationBell() {
     // viajan para que el servidor interprete la hora de pared en Jerez.
   }, [favoritos, now, day, clock, mode]);
 
-  const noLeidas = notificaciones.filter((notificacion) => !leidas.includes(notificacion.id));
+  // Aviso de lluvia real: independiente de las favoritas y de la simulación.
+  const riesgoLluvia = weather ? getRiesgoAhora(weather) : null;
+  const avisoLluvia: Notificacion | null =
+    riesgoLluvia && riesgoLluvia.nivel !== "bajo" && riesgoLluvia.ventana
+      ? {
+          id: `lluvia-${riesgoLluvia.ventana.inicio}`,
+          tipo: "lluvia",
+          titulo: riesgoLluvia.titulo,
+          cuerpo: `${riesgoLluvia.resumen} ${riesgoLluvia.recomendacion}`,
+          prioridad: "alta",
+          fecha: riesgoLluvia.ventana.inicio,
+          href: "/meteo",
+        }
+      : null;
+  const todas = avisoLluvia ? [avisoLluvia, ...notificaciones] : notificaciones;
+
+  const noLeidas = todas.filter((notificacion) => !leidas.includes(notificacion.id));
 
   const marcarTodas = () => {
-    const nuevas = Array.from(new Set([...leidas, ...notificaciones.map((n) => n.id)]));
+    const nuevas = Array.from(new Set([...leidas, ...todas.map((n) => n.id)]));
     setLeidas(nuevas);
     guardarLeidas(nuevas);
   };
@@ -135,9 +154,11 @@ export function NotificationBell() {
                 <p className="mt-0.5 text-[0.8125rem] text-cream/90">
                   {noLeidas.length > 0
                     ? `${noLeidas.length} sin leer`
-                    : favoritos.length > 0
+                    : todas.length > 0
                       ? "Todo al día"
-                      : "Sin cofradías en Mi Semana"}
+                      : favoritos.length > 0
+                        ? "No hay avisos próximos"
+                        : "Sin cofradías en Mi Semana"}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -162,7 +183,7 @@ export function NotificationBell() {
               </div>
             </div>
 
-            {favoritos.length === 0 ? (
+            {favoritos.length === 0 && todas.length === 0 ? (
               <div className="px-4 py-6 text-center">
                 <p className="text-sm text-cream/90">Añade cofradías a Mi Semana</p>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/90">
@@ -177,7 +198,7 @@ export function NotificationBell() {
                   Explorar hermandades
                 </Link>
               </div>
-            ) : notificaciones.length === 0 ? (
+            ) : todas.length === 0 ? (
               <div className="px-4 py-6 text-center">
                 <p className="text-sm text-cream/90">No hay avisos próximos</p>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-cream/90">
@@ -187,7 +208,7 @@ export function NotificationBell() {
               </div>
             ) : (
               <ul className="max-h-[60vh] divide-y divide-white/[0.05] overflow-y-auto">
-                {notificaciones.map((notificacion) => {
+                {todas.map((notificacion) => {
                   const Icono = ICONOS[notificacion.tipo];
                   const leida = leidas.includes(notificacion.id);
                   return (
@@ -236,7 +257,7 @@ export function NotificationBell() {
               <p className="text-[0.75rem] leading-relaxed text-cream/85">
                 Avisos in-app mientras la app está abierta; activa push para recibirlos con la app
                 cerrada.
-                {isDemo ? ` Ahora: simulación ${clock}.` : ""}
+                {isDemo ? ` Ahora: vista previa ${clock}.` : ""} El aviso de lluvia usa la previsión real, no la simulación.
               </p>
             </div>
           </div>

@@ -2,9 +2,15 @@
 
 /**
  * Segundo destino de la app: cuándo pasa cada cofradía.
- * Dos vistas complementarias: por punto (rápida, en la calle) y por día
- * (programa completo). Los datos se calculan en cliente con el mismo reloj
- * que el mapa, así que mover la hora actualiza al instante los minutos.
+ *
+ * Tres vistas del mismo modelo:
+ *  - «Por punto»: la línea de tiempo del día en Aladro, la Asunción, la
+ *    Catedral, el Arenal o Larga, con la ventana de paso de cada cortejo.
+ *  - «Tablón»: la matriz cofradías × controles del programa, en vivo.
+ *  - «Por día»: el programa completo de la jornada.
+ *
+ * Los datos se calculan en cliente con el mismo reloj que el mapa, así que
+ * mover la hora actualiza al instante los minutos y los estados.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -27,28 +33,40 @@ import { Badge, DemoNotice } from "@/components/ui";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
   getHorariosDelPunto,
-  PUNTOS_HORARIO,
+  getPuntoControl,
+  resumirPunto,
+  PUNTOS_CONTROL,
   type PasoPorPuntoHorario,
 } from "@/lib/live/horarios-punto";
 import type { Cofradia, CofradiaAgenda, DayId } from "@/lib/types";
 import { guardarMiPunto, leerMiPunto } from "@/lib/mi-punto";
+import { PuntoTimeline } from "@/components/horarios/PuntoTimeline";
+import { Tablon } from "@/components/horarios/Tablon";
+
+type Vista = "punto" | "tablon" | "dia";
 
 type Datos = {
   cofradias: Cofradia[];
   agenda: CofradiaAgenda[];
 };
 
+const VISTAS: { id: Vista; label: string }[] = [
+  { id: "punto", label: "Por punto" },
+  { id: "tablon", label: "Tablón" },
+  { id: "dia", label: "Por día" },
+];
+
 export default function HorariosPage() {
-  const { now, day, clock, isDemo, label } = useSimClockMinute();
+  const { now, day, clock, label } = useSimClockMinute();
   const { setSimulated } = useSimClockActions();
-  const [vista, setVista] = useState<"punto" | "dia">("punto");
+  const [vista, setVista] = useState<Vista>("punto");
   const [puntoId, setPuntoId] = useState("catedral");
   const [miPunto, setMiPunto] = useState<string | null>(null);
   const [datos, setDatos] = useState<Datos | null>(null);
   const [copiado, setCopiado] = useState(false);
   const enlaceAplicado = useRef(false);
 
-  // Enlaces compartidos: /horarios?dia=sabado-santo&hora=21:10&punto=catedral
+  // Enlaces compartidos: /horarios?dia=sabado-santo&hora=21:10&punto=catedral&vista=tablon
   useEffect(() => {
     if (enlaceAplicado.current) return;
     enlaceAplicado.current = true;
@@ -56,20 +74,25 @@ export default function HorariosPage() {
     const diaParam = params.get("dia");
     const horaParam = params.get("hora");
     const puntoParam = params.get("punto");
-    if (
-      diaParam &&
-      DEMO_DAYS.some((entrada) => entrada.id === diaParam) &&
-      horaParam &&
-      /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam)
-    ) {
-      setSimulated({ day: diaParam as DayId, time: horaParam });
+    const vistaParam = params.get("vista");
+
+    const diaValido = DEMO_DAYS.some((entrada) => entrada.id === diaParam);
+    const horaValida = Boolean(horaParam && /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam));
+    if (diaValido || horaValida) {
+      setSimulated({
+        ...(diaValido ? { day: diaParam as DayId } : {}),
+        ...(horaValida ? { time: horaParam! } : {}),
+      });
     }
+    if (vistaParam === "tablon" || vistaParam === "dia" || vistaParam === "punto") {
+      setVista(vistaParam);
+    }
+
     const guardado = leerMiPunto(window.localStorage);
     setMiPunto(guardado);
-    if (puntoParam && PUNTOS_HORARIO.some((entrada) => entrada.id === puntoParam)) {
+    if (puntoParam && PUNTOS_CONTROL.some((entrada) => entrada.id === puntoParam)) {
       setPuntoId(puntoParam);
-    } else if (guardado && PUNTOS_HORARIO.some((entrada) => entrada.id === guardado)) {
-      // Sin enlace explícito, Horarios abre en el punto que el usuario eligió.
+    } else if (guardado && PUNTOS_CONTROL.some((entrada) => entrada.id === guardado)) {
       setPuntoId(guardado);
     }
   }, [setSimulated]);
@@ -92,13 +115,13 @@ export default function HorariosPage() {
     return () => window.clearTimeout(temporizador);
   }, [copiado]);
 
-  const punto = PUNTOS_HORARIO.find((entrada) => entrada.id === puntoId) ?? PUNTOS_HORARIO[2];
+  const punto = getPuntoControl(puntoId) ?? PUNTOS_CONTROL[2]!;
   const esMiPunto = miPunto === puntoId;
   const horarios = useMemo(
-    () =>
-      datos ? getHorariosDelPunto(datos.cofradias, punto, day as DayId, now) : null,
+    () => (datos ? getHorariosDelPunto(datos.cofradias, punto, day as DayId, now) : null),
     [datos, punto, day, now],
   );
+  const resumen = horarios ? resumirPunto(horarios) : null;
 
   const alternarMiPunto = () => {
     const siguiente = esMiPunto ? null : puntoId;
@@ -110,10 +133,15 @@ export default function HorariosPage() {
     const url = new URL(window.location.href);
     url.searchParams.set("dia", day);
     url.searchParams.set("hora", clock);
-    url.searchParams.set("punto", puntoId);
+    if (vista === "punto") url.searchParams.set("punto", puntoId);
+    else url.searchParams.delete("punto");
+    url.searchParams.set("vista", vista);
     try {
-      if (navigator.share) await navigator.share({ title: "Horarios de paso · Jerez", url: url.toString() });
-      else await navigator.clipboard.writeText(url.toString());
+      if (navigator.share) {
+        await navigator.share({ title: "Horarios de paso · Jerez", url: url.toString() });
+      } else {
+        await navigator.clipboard.writeText(url.toString());
+      }
       setCopiado(true);
     } catch {
       // El usuario canceló la hoja de compartir: no hay nada que anunciar.
@@ -125,35 +153,36 @@ export default function HorariosPage() {
       <PageHeader
         eyebrow="Cuándo pasan"
         title="Horarios de paso"
-        description="Elige un punto de la carrera y mira quién llega, a qué hora y cuánto falta. También puedes consultar el programa completo del día."
+        description="Quién pasa por Aladro, la Asunción y la Catedral, a qué hora y cuánto tarda en desfilar."
         className="mb-0"
       />
 
-      <div className="segmented max-w-md" role="tablist" aria-label="Vista de horarios">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={vista === "punto"}
-          onClick={() => setVista("punto")}
-        >
-          Por punto
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={vista === "dia"}
-          onClick={() => setVista("dia")}
-        >
-          Por día
-        </button>
+      <div className="segmented max-w-xl" role="tablist" aria-label="Vista de horarios">
+        {VISTAS.map((entrada) => (
+          <button
+            key={entrada.id}
+            type="button"
+            role="tab"
+            aria-selected={vista === entrada.id}
+            onClick={() => setVista(entrada.id)}
+          >
+            {entrada.label}
+          </button>
+        ))}
       </div>
 
-      {vista === "punto" ? (
-        <div className="space-y-5">
-          <SelectorDia day={day} onCambiar={(id) => setSimulated({ day: id })} />
+      {(vista === "punto" || vista === "tablon" || vista === "dia") && (
+        <SelectorDia day={day} onCambiar={(id) => setSimulated({ day: id })} />
+      )}
 
-          <div className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Punto de la carrera">
-            {PUNTOS_HORARIO.map((entrada) => {
+      {vista === "punto" && (
+        <div className="space-y-5">
+          <div
+            className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+            role="group"
+            aria-label="Punto de la carrera"
+          >
+            {PUNTOS_CONTROL.map((entrada) => {
               const activo = entrada.id === puntoId;
               return (
                 <button
@@ -170,59 +199,129 @@ export default function HorariosPage() {
                 >
                   <MapPin className="h-3.5 w-3.5" aria-hidden />
                   {entrada.nombreCorto}
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      entrada.tipo === "oficial" ? "bg-emerald-400" : "bg-cream/40",
+                    )}
+                    title={entrada.tipo === "oficial" ? "Control oficial" : "Hora estimada"}
+                    aria-hidden
+                  />
+                  <span className="sr-only">
+                    {entrada.tipo === "oficial" ? "Control oficial" : "Hora estimada"}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {miPunto && (
-            <p className="flex flex-wrap items-center gap-2 text-small">
-              <Star className="h-4 w-4 fill-current text-gold-300" aria-hidden />
-              Tu punto es{" "}
-              <strong className="font-semibold text-cream">
-                {PUNTOS_HORARIO.find((entrada) => entrada.id === miPunto)?.nombre ?? miPunto}
-              </strong>
-              . Se recuerda solo en este dispositivo.
-            </p>
-          )}
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-cream/75">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
+              Control oficial
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-cream/40" aria-hidden />
+              Hora estimada
+            </span>
+            {miPunto && (
+              <span className="inline-flex items-center gap-1.5 text-gold-200">
+                <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
+                Tu punto: {PUNTOS_CONTROL.find((p) => p.id === miPunto)?.nombreCorto}
+              </span>
+            )}
+          </p>
 
           <section className="card overflow-hidden" aria-label={`Horarios en ${punto.nombre}`}>
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-6">
-              <div className="min-w-0">
-                <p className="eyebrow">{getDay(day).nombre} · {clock}</p>
-                <h2 className="display mt-1 text-2xl text-cream sm:text-3xl">{punto.nombre}</h2>
-                <p className="text-small mt-1.5 max-w-xl">{punto.descripcion}</p>
+            <div className="border-b border-white/10 px-5 py-5 sm:px-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="eyebrow">
+                    {getDay(day).nombre} · {clock}
+                  </p>
+                  <h2 className="display mt-1 text-2xl text-cream sm:text-3xl">{punto.nombre}</h2>
+                  <p className="text-small mt-1.5 max-w-xl">{punto.descripcion}</p>
+                </div>
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                  <button
+                    type="button"
+                    onClick={alternarMiPunto}
+                    aria-pressed={esMiPunto}
+                    className={cn(
+                      "btn-outline px-3 sm:px-4",
+                      esMiPunto && "border-gold-400/55 bg-gold-400/15 text-gold-200",
+                    )}
+                  >
+                    <Star
+                      className={cn("h-4 w-4", esMiPunto && "fill-current text-gold-300")}
+                      aria-hidden
+                    />
+                    {esMiPunto ? "Es mi punto" : "Guardar punto"}
+                  </button>
+                  <button type="button" onClick={compartir} className="btn-outline px-3 sm:px-4">
+                    {copiado ? (
+                      <Check className="h-4 w-4 text-emerald-300" aria-hidden />
+                    ) : (
+                      <Share2 className="h-4 w-4 text-gold-300" aria-hidden />
+                    )}
+                    {copiado ? "Copiado" : "Compartir"}
+                  </button>
+                </div>
               </div>
-              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-                <button
-                  type="button"
-                  onClick={alternarMiPunto}
-                  aria-pressed={esMiPunto}
+
+              {horarios && (
+                <div
                   className={cn(
-                    "btn-outline px-3 sm:px-4",
-                    esMiPunto && "border-gold-400/55 bg-gold-400/15 text-gold-200",
+                    "mt-4 rounded-2xl border px-4 py-3",
+                    resumen?.pasando
+                      ? "border-gold-400/40 bg-gold-400/[0.1]"
+                      : "border-white/[0.1] bg-white/[0.04]",
                   )}
                 >
-                  <Star
-                    className={cn("h-4 w-4", esMiPunto && "fill-current text-gold-300")}
-                    aria-hidden
-                  />
-                  {esMiPunto ? "Es mi punto" : "Guardar punto"}
-                </button>
-                <button
-                  type="button"
-                  onClick={compartir}
-                  className="btn-outline px-3 sm:px-4"
-                >
-                  {copiado ? <Check className="h-4 w-4 text-emerald-300" aria-hidden /> : <Share2 className="h-4 w-4 text-gold-300" aria-hidden />}
-                  {copiado ? "Copiado" : "Compartir"}
-                </button>
-              </div>
+                  {resumen?.pasando ? (
+                    <p className="text-sm text-cream/95">
+                      <span className="font-semibold text-gold-200">
+                        {resumen.pasando.nombreCorto}
+                      </span>{" "}
+                      está pasando ahora. La cruz llegó a las{" "}
+                      <span className="font-semibold text-cream">
+                        {resumen.pasando.horaCabeza}
+                      </span>{" "}
+                      y el último paso sale a las{" "}
+                      <span className="font-semibold text-cream">
+                        {resumen.pasando.horaCola}
+                      </span>
+                      .
+                    </p>
+                  ) : resumen?.siguiente ? (
+                    <p className="text-sm text-cream/95">
+                      Ahora no pasa nadie. La próxima es{" "}
+                      <span className="font-semibold text-gold-200">
+                        {resumen.siguiente.nombreCorto}
+                      </span>{" "}
+                      a las {resumen.siguiente.horaCabeza} · en{" "}
+                      {fmtMinutos(Math.max(0, resumen.siguiente.minutosParaCabeza))}.
+                    </p>
+                  ) : (
+                    <p className="text-sm text-cream/85">
+                      No quedan cortejos hoy por este punto. Prueba otro día o consulta el tablón.
+                    </p>
+                  )}
+                  {resumen && (
+                    <p className="mt-1 text-[0.75rem] text-cream/75">
+                      Quedan {resumen.quedan} de {horarios.total} cortejos por pasar.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {!horarios ? (
               <div className="flex items-center gap-3 px-6 py-10 text-sm text-cream/85">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent"
+                  aria-hidden
+                />
                 Cargando los horarios del día…
               </div>
             ) : horarios.pasos.length === 0 ? (
@@ -231,45 +330,115 @@ export default function HorariosPage() {
                 <p className="text-small mt-2">Prueba con otro día o con la Catedral.</p>
               </div>
             ) : (
-              <ol className="divide-y divide-white/[0.08]">
-                {horarios.pasos.map((paso) => (
-                  <FilaPaso key={paso.cofradiaId} paso={paso} punto={puntoId} />
-                ))}
-              </ol>
+              <>
+                <div className="px-5 pb-2 pt-5 sm:px-6">
+                  <PuntoTimeline
+                    pasos={horarios.pasos}
+                    ahora={now}
+                    puntoNombre={punto.nombreCorto}
+                  />
+                </div>
+                <ol className="mt-2 divide-y divide-white/[0.08] border-t border-white/[0.08]">
+                  {horarios.pasos.map((paso) => (
+                    <FilaPaso key={paso.cofradiaId} paso={paso} punto={puntoId} />
+                  ))}
+                </ol>
+              </>
             )}
           </section>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={`/mapa?point=${punto.pointId ?? ""}&dia=${day}&hora=${clock}`} className="btn-primary">
+            <Link
+              href={`/mapa?point=${punto.pointId ?? ""}&dia=${day}&hora=${clock}`}
+              className="btn-primary"
+            >
               <MapPin className="h-4 w-4" aria-hidden /> Verlo en el mapa
             </Link>
-            <span className="text-small">
-              {isDemo ? `Momento simulado · ${label}` : `Momento actual · ${label}`}
-            </span>
+            <span className="text-small">{label}</span>
           </div>
 
           <DemoNotice compact />
           <p className="text-small">
-            Las horas de los controles publicados son del programa de 2026 aplicado a 2027. Los tiempos
-            intermedios se estiman a partir del recorrido y pueden variar. Consulta el programa oficial.
+            Las horas de los controles publicados son del programa de 2026 aplicado a 2027. Los
+            tiempos intermedios se estiman a partir del recorrido y pueden variar. Consulta el
+            programa oficial.
           </p>
         </div>
-      ) : (
-        <VistaDia datos={datos} day={day} />
       )}
+
+      {vista === "tablon" && (
+        <section className="card p-5 sm:p-6" aria-label="Tablón de horarios del día">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="eyebrow">Tablón de la jornada</p>
+              <h2 className="display mt-1 text-2xl text-cream sm:text-3xl">{getDay(day).nombre}</h2>
+              <p className="text-small mt-1">
+                Cruz de guía y último paso de cada cofradía por los controles, con la hora actual
+                marcada.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            {!datos ? (
+              <div className="flex items-center gap-3 py-10 text-sm text-cream/85">
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent"
+                  aria-hidden
+                />
+                Cargando el tablón…
+              </div>
+            ) : (
+              <Tablon cofradias={datos.cofradias} ahora={now} />
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Link href="/mapa" className="btn-primary">
+              <MapPin className="h-4 w-4" aria-hidden /> Ver en el mapa
+            </Link>
+            <Link href={`/horarios?dia=${day}&hora=${clock}&vista=punto`} className="btn-outline">
+              <ArrowRight className="h-4 w-4" aria-hidden /> Ver por punto
+            </Link>
+            <Link href="/programa" className="btn-ghost">
+              <CalendarClock className="h-4 w-4 text-gold-300" aria-hidden />
+              Programa imprimible
+            </Link>
+          </div>
+          <DemoNotice compact className="mt-4" />
+        </section>
+      )}
+
+      {vista === "dia" && (
+        <VistaDia datos={datos} day={day} onCompartir={compartir} copiado={copiado} />
+      )}
+
+      {vista === "dia" && <DemoNotice compact />}
     </div>
   );
 }
 
 function SelectorDia({ day, onCambiar }: { day: DayId; onCambiar: (id: DayId) => void }) {
   const activoRef = useRef<HTMLButtonElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    activoRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    // Centrar el día activo dentro de SU fila. `scrollIntoView` también movía
+    // el documento en horizontal en móvil y dejaba la página desplazada.
+    const boton = activoRef.current;
+    const scroller = scrollerRef.current;
+    if (!boton || !scroller) return;
+    const izquierda = boton.offsetLeft - (scroller.clientWidth - boton.offsetWidth) / 2;
+    scroller.scrollTo({ left: Math.max(0, izquierda), behavior: "smooth" });
   }, [day]);
 
   return (
-    <div className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Día de la Semana Santa">
+    <div
+      ref={scrollerRef}
+      className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+      role="group"
+      aria-label="Día de la Semana Santa"
+    >
       {DEMO_DAYS.map((entrada) => {
         const activo = entrada.id === day;
         return (
@@ -286,7 +455,9 @@ function SelectorDia({ day, onCambiar }: { day: DayId; onCambiar: (id: DayId) =>
                 : "border-white/15 bg-white/[0.05] text-cream/85 hover:border-gold-400/35",
             )}
           >
-            <span className="text-xs font-medium opacity-80">{entrada.fecha.slice(5).replace("-", "/")}</span>
+            <span className="text-xs font-medium opacity-80">
+              {entrada.fecha.slice(5).replace("-", "/")}
+            </span>
             <span className="text-sm font-semibold">{entrada.nombreCorto}</span>
           </button>
         );
@@ -295,13 +466,7 @@ function SelectorDia({ day, onCambiar }: { day: DayId; onCambiar: (id: DayId) =>
   );
 }
 
-function FilaPaso({
-  paso,
-  punto,
-}: {
-  paso: PasoPorPuntoHorario;
-  punto: string;
-}) {
+function FilaPaso({ paso, punto }: { paso: PasoPorPuntoHorario; punto: string }) {
   const estado = paso.pasandoAhora
     ? { texto: "Pasando ahora", tono: "green" as const }
     : paso.yaPasado
@@ -325,7 +490,7 @@ function FilaPaso({
           {paso.nombreCorto}
         </Link>
         <p className="text-small truncate">
-          Último paso {paso.horaCola} · {paso.lugar}
+          Cruz {paso.horaCabeza} · último paso {paso.horaCola} · {paso.lugar}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
@@ -333,10 +498,12 @@ function FilaPaso({
         <Badge tone={estado.tono}>{estado.texto}</Badge>
       </div>
       <div className="flex w-full items-center justify-between gap-2 pl-15 sm:w-auto">
-        <span className={cn(
-          "text-xs font-medium uppercase tracking-wide",
-          paso.fuente === "oficial" ? "text-emerald-300/90" : "text-cream/70",
-        )}>
+        <span
+          className={cn(
+            "text-xs font-medium uppercase tracking-wide",
+            paso.fuente === "oficial" ? "text-emerald-300/90" : "text-cream/70",
+          )}
+        >
           {paso.fuente === "oficial" ? "Control oficial" : "Estimado"}
         </span>
         <Link
@@ -350,7 +517,17 @@ function FilaPaso({
   );
 }
 
-function VistaDia({ datos, day }: { datos: Datos | null; day: DayId }) {
+function VistaDia({
+  datos,
+  day,
+  onCompartir,
+  copiado,
+}: {
+  datos: Datos | null;
+  day: DayId;
+  onCompartir: () => void;
+  copiado: boolean;
+}) {
   const agenda = useMemo(
     () => (datos?.agenda ?? []).filter((entrada) => entrada.dia === day),
     [datos, day],
@@ -363,25 +540,40 @@ function VistaDia({ datos, day }: { datos: Datos | null; day: DayId }) {
           <p className="eyebrow">Programa del día</p>
           <h2 className="display mt-1 text-2xl text-cream sm:text-3xl">{getDay(day).nombre}</h2>
         </div>
-        <Link href="/programa" className="btn-outline px-4">
-          <CalendarClock className="h-4 w-4 text-gold-300" aria-hidden /> Imprimir programa
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={onCompartir} className="btn-outline px-4">
+            {copiado ? (
+              <Check className="h-4 w-4 text-emerald-300" aria-hidden />
+            ) : (
+              <Share2 className="h-4 w-4 text-gold-300" aria-hidden />
+            )}
+            {copiado ? "Copiado" : "Compartir"}
+          </button>
+          <Link href="/programa" className="btn-outline px-4">
+            <CalendarClock className="h-4 w-4 text-gold-300" aria-hidden /> Imprimir programa
+          </Link>
+        </div>
       </div>
 
       {!datos ? (
         <div className="flex items-center gap-3 px-6 py-10 text-sm text-cream/85">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent" aria-hidden />
+          <span
+            className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300/70 border-t-transparent"
+            aria-hidden
+          />
           Cargando el programa…
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <caption className="sr-only">Horarios de salida, carrera, estación y recogida de {getDay(day).nombre}</caption>
+            <caption className="sr-only">
+              Horarios de salida, carrera, estación y recogida de {getDay(day).nombre}
+            </caption>
             <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-gold-300/90">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">Hermandad</th>
                 <th scope="col" className="px-3 py-3 font-semibold">Salida</th>
-                <th scope="col" className="px-3 py-3 font-semibold">Carrera</th>
+                <th scope="col" className="px-3 py-3 font-semibold">Aladro</th>
                 <th scope="col" className="px-3 py-3 font-semibold">Estación</th>
                 <th scope="col" className="px-5 py-3 font-semibold">Recogida</th>
               </tr>
@@ -390,15 +582,26 @@ function VistaDia({ datos, day }: { datos: Datos | null; day: DayId }) {
               {agenda.map((entrada) => (
                 <tr key={entrada.id} className="transition hover:bg-white/[0.035]">
                   <th scope="row" className="px-5 py-3 font-medium">
-                    <Link href={`/cofradias/${entrada.slug}`} className="focus-ring inline-flex min-h-11 items-center gap-2 hover:text-gold-200">
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: entrada.colores.acento }} aria-hidden />
+                    <Link
+                      href={`/cofradias/${entrada.slug}`}
+                      className="focus-ring inline-flex min-h-11 items-center gap-2 hover:text-gold-200"
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: entrada.colores.acento }}
+                        aria-hidden
+                      />
                       {entrada.nombreCorto}
                     </Link>
                   </th>
                   <td className="px-3 py-3 tabular-nums text-cream/90">{entrada.horario.salida}</td>
-                  <td className="px-3 py-3 tabular-nums text-cream/90">{entrada.horario.carreraInicio}</td>
+                  <td className="px-3 py-3 tabular-nums text-cream/90">
+                    {entrada.horario.carreraInicio}
+                  </td>
                   <td className="px-3 py-3 tabular-nums text-cream/90">{entrada.horario.estacion}</td>
-                  <td className="px-5 py-3 tabular-nums text-cream/90">{entrada.horario.recogida}</td>
+                  <td className="px-5 py-3 tabular-nums text-cream/90">
+                    {entrada.horario.recogida}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -411,7 +614,8 @@ function VistaDia({ datos, day }: { datos: Datos | null; day: DayId }) {
       <div className="hairline flex flex-wrap items-center gap-2 px-5 py-4 text-small sm:px-6">
         <Users className="h-4 w-4 text-gold-300" aria-hidden />
         {agenda.length} {agenda.length === 1 ? "hermandad" : "hermandades"} ·{" "}
-        <Clock3 className="h-4 w-4 text-gold-300" aria-hidden /> horas del programa 2026 aplicadas a 2027.
+        <Clock3 className="h-4 w-4 text-gold-300" aria-hidden /> horas del programa 2026 aplicadas a
+        2027.
       </div>
     </section>
   );

@@ -3,9 +3,12 @@
  *
  * Dos fuentes, siempre distinguidas en la interfaz:
  *  - `oficial`: controles publicados en el programa (Aladro, Asunción,
- *    Catedral, salida de Catedral…), con hora de cruz y de último paso.
+ *    Catedral, salida de la Catedral…), con hora de cruz y de último paso.
  *  - `estimado`: proyección del trazado sobre la calle, calculada por
- *    `getPasosPorPunto` a partir de los hitos interpolados entre controles.
+ *    `getPasosPorPunto` a partir de los hitos interpolados.
+ *
+ * Los puntos viven en `control-points.ts` para que mapa, horarios, tarjetas y
+ * tablón compartan el mismo listado y la misma procedencia.
  *
  * El módulo es puro para poder testearlo sin servidor ni navegador.
  */
@@ -13,72 +16,23 @@
 import type { Cofradia, DayId, LatLng } from "@/lib/types";
 import { instanteDeJornada } from "@/lib/demo-clock";
 import { fmtHora } from "@/lib/format";
+import { duracionCortejoMin } from "@/lib/horario";
+import {
+  PUNTOS_CONTROL,
+  PUNTOS_HORARIO,
+  etiquetaControl,
+  getPuntoControl,
+  getPuntoHorario,
+  type PuntoControl,
+  type TipoPuntoControl,
+} from "@/lib/control-points";
 import { getPasosPorPunto } from "./tiempo-paso";
 
-export interface PuntoHorario {
-  id: string;
-  nombre: string;
-  nombreCorto: string;
-  descripcion: string;
-  posicion: LatLng;
-  /** Id del control oficial del programa, cuando el punto lo tiene. */
-  controlId?: string;
-  /** Enlace al punto del mapa, si existe en el dataset editorial. */
-  pointId?: string;
-}
+/** Alias histórico del punto de control. */
+export type PuntoHorario = PuntoControl;
 
-/**
- * Los puntos que la gente usa de referencia en la calle. Aladro, Asunción y
- * Catedral son controles oficiales; Arenal y Larga son hitos del itinerario y
- * por eso sus horas son estimaciones.
- */
-export const PUNTOS_HORARIO: readonly PuntoHorario[] = [
-  {
-    id: "aladro",
-    nombre: "Plaza Aladro",
-    nombreCorto: "Aladro",
-    descripcion: "Entrada en la carrera oficial. Primer control publicado.",
-    posicion: { lat: 36.686972, lon: -6.13663 },
-    controlId: "aladro",
-  },
-  {
-    id: "asuncion",
-    nombre: "Plaza de la Asunción",
-    nombreCorto: "Asunción",
-    descripcion: "Paso por el Ayuntamiento, dentro de la carrera oficial.",
-    posicion: { lat: 36.683335, lon: -6.138764 },
-    controlId: "asuncion",
-  },
-  {
-    id: "catedral",
-    nombre: "Catedral",
-    nombreCorto: "Catedral",
-    descripcion: "Estación de penitencia. Momento más solemne del recorrido.",
-    posicion: { lat: 36.682322, lon: -6.141115 },
-    controlId: "catedral",
-    pointId: "p-catedral",
-  },
-  {
-    id: "arenal",
-    nombre: "Plaza del Arenal",
-    nombreCorto: "Arenal",
-    descripcion: "Corazón de la carrera oficial, junto a la Catedral.",
-    posicion: { lat: 36.681525, lon: -6.13829 },
-    pointId: "p-arenal",
-  },
-  {
-    id: "larga",
-    nombre: "Calle Larga",
-    nombreCorto: "Larga",
-    descripcion: "La recta más larga: permite ver desfilar el cortejo completo.",
-    posicion: { lat: 36.686124, lon: -6.137214 },
-    pointId: "p-larga",
-  },
-];
-
-export function getPuntoHorario(id: string): PuntoHorario | undefined {
-  return PUNTOS_HORARIO.find((punto) => punto.id === id);
-}
+export { PUNTOS_CONTROL, PUNTOS_HORARIO, getPuntoControl, getPuntoHorario };
+export { type PuntoControl, type TipoPuntoControl };
 
 export interface PasoPorPuntoHorario {
   cofradiaId: string;
@@ -97,6 +51,11 @@ export interface PasoPorPuntoHorario {
   yaPasado: boolean;
   fuente: "oficial" | "estimado";
   lugar: string;
+  /** Id del control oficial cuando la hora procede del programa. */
+  controlId?: string;
+  /** Instantes absolutos: permiten dibujar la línea de tiempo del día. */
+  cabezaMs: number;
+  colaMs: number;
 }
 
 export interface HorariosDelPunto {
@@ -105,6 +64,33 @@ export interface HorariosDelPunto {
   actualizado: string;
   total: number;
   pasos: PasoPorPuntoHorario[];
+}
+
+/**
+ * Ventana de paso de una cofradía por un punto oficial.
+ *
+ * La cabeza es el control publicado. La cola es el control de salida cuando
+ * el punto lo declara (la Catedral) o la llegada del último paso del propio
+ * control; si el programa no la publica, se suma el tiempo de paso oficial.
+ */
+function ventanaOficial(
+  cofradia: Cofradia,
+  punto: PuntoControl,
+): { cabeza: Date; cola: Date } | null {
+  if (!punto.controlId) return null;
+  const cabezaControl = cofradia.controles.find((control) => control.id === punto.controlId);
+  if (!cabezaControl) return null;
+
+  const colaControl =
+    (punto.controlColaId &&
+      cofradia.controles.find((control) => control.id === punto.controlColaId)) ||
+    cabezaControl;
+
+  const cabeza = instanteDeJornada(cofradia.dia, cabezaControl.minutoCabeza);
+  const minutoCola =
+    colaControl.minutoCola ??
+    colaControl.minutoCabeza + duracionCortejoMin(cofradia);
+  return { cabeza, cola: instanteDeJornada(cofradia.dia, minutoCola) };
 }
 
 /**
@@ -124,10 +110,9 @@ export function getHorariosDelPunto(
 
   if (punto.controlId) {
     for (const cofradia of delDia) {
-      const control = cofradia.controles.find((entrada) => entrada.id === punto.controlId);
-      if (!control) continue;
-      const cabeza = instanteDeJornada(dia, control.minutoCabeza);
-      const cola = instanteDeJornada(dia, control.minutoCola ?? control.minutoCabeza + 8);
+      const ventana = ventanaOficial(cofradia, punto);
+      if (!ventana) continue;
+      const { cabeza, cola } = ventana;
       const minutosParaCabeza = Math.round((cabeza.getTime() - ahoraMs) / 60_000);
       const minutosParaCola = Math.round((cola.getTime() - ahoraMs) / 60_000);
       porId.set(cofradia.id, {
@@ -146,7 +131,10 @@ export function getHorariosDelPunto(
         pasandoAhora: minutosParaCabeza <= 0 && minutosParaCola >= 0,
         yaPasado: minutosParaCola < 0,
         fuente: "oficial",
-        lugar: control.nombre,
+        lugar: punto.nombre,
+        controlId: punto.controlId,
+        cabezaMs: cabeza.getTime(),
+        colaMs: cola.getTime(),
       });
     }
   }
@@ -173,6 +161,8 @@ export function getHorariosDelPunto(
       yaPasado: paso.yaPasado,
       fuente: "estimado",
       lugar: paso.lugar,
+      cabezaMs: paso.cabeza.getTime(),
+      colaMs: paso.cola.getTime(),
     });
   }
 
@@ -187,4 +177,43 @@ export function getHorariosDelPunto(
     total: pasos.length,
     pasos,
   };
+}
+
+/**
+ * Titular del punto para la cabecera de la vista: quién está pasando, quién
+ * llega después y qué hueco queda. Es la lectura de tres segundos que se hace
+ * de pie en la calle, sin abrir la lista completa.
+ */
+export interface ResumenPunto {
+  pasando: PasoPorPuntoHorario | null;
+  siguiente: PasoPorPuntoHorario | null;
+  /** Minutos hasta la cabeza del siguiente cortejo (null si no queda). */
+  minutosHastaSiguiente: number | null;
+  /** Minutos de calle libre hasta que llega el siguiente cortejo. */
+  huecoMin: number | null;
+  quedan: number;
+}
+
+export function resumirPunto(horarios: HorariosDelPunto): ResumenPunto {
+  const pasando = horarios.pasos.find((paso) => paso.pasandoAhora) ?? null;
+  const siguiente =
+    horarios.pasos.find((paso) => paso.minutosParaCabeza > 0) ?? null;
+  return {
+    pasando,
+    siguiente,
+    minutosHastaSiguiente: siguiente?.minutosParaCabeza ?? null,
+    // Hueco real de calle: solo tiene sentido cuando ahora mismo no pasa nadie.
+    huecoMin: pasando ? null : (siguiente?.minutosParaCabeza ?? null),
+    quedan: horarios.pasos.filter((paso) => paso.minutosParaCola >= 0).length,
+  };
+}
+
+/** Etiqueta corta del punto para chips y cabeceras. */
+export function etiquetaPunto(punto: PuntoHorario): string {
+  return punto.nombreCorto || etiquetaControl({ nombre: punto.nombre });
+}
+
+/** Posición del punto para el mapa (evita repetir el acceso en la UI). */
+export function posicionPunto(punto: PuntoHorario): LatLng {
+  return punto.posicion;
 }

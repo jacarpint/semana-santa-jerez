@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui";
 import {
   getHorariosDelPunto,
+  resumirPunto,
   PUNTOS_HORARIO,
 } from "@/lib/live/horarios-punto";
 import { leerMiPunto } from "@/lib/mi-punto";
@@ -32,9 +33,14 @@ export function PanelPuntos({
   const [puntoId, setPuntoId] = useState("catedral");
   const [miPunto, setMiPunto] = useState<string | null>(null);
   const activoRef = useRef<HTMLButtonElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    activoRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    const boton = activoRef.current;
+    const scroller = scrollerRef.current;
+    if (!boton || !scroller) return;
+    const izquierda = boton.offsetLeft - (scroller.clientWidth - boton.offsetWidth) / 2;
+    scroller.scrollTo({ left: Math.max(0, izquierda), behavior: "smooth" });
   }, [puntoId]);
 
   // Si la persona guardó un punto en Horarios, la hoja del mapa abre ahí.
@@ -56,10 +62,16 @@ export function PanelPuntos({
   );
 
   const proximos = horarios.pasos.filter((paso) => !paso.yaPasado).slice(0, 5);
+  const resumen = resumirPunto(horarios);
 
   return (
     <div className="space-y-3" aria-label="Próximos horarios de paso">
-      <div className="scroll-fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="group" aria-label="Punto de paso">
+      <div
+        ref={scrollerRef}
+        className="scroll-fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1"
+        role="group"
+        aria-label="Punto de paso"
+      >
         {PUNTOS_HORARIO.map((entrada) => (
           <button
             key={entrada.id}
@@ -88,10 +100,31 @@ export function PanelPuntos({
       <div className="surface px-4 py-3">
         <p className="eyebrow flex items-center gap-1.5">
           {punto.nombre}
-          {puntoId === miPunto && (
+          {punto.id === miPunto && (
             <span className="inline-flex items-center gap-1 rounded-full bg-gold-400/15 px-2 py-0.5 text-[0.625rem] text-gold-200">
               <Star className="h-2.5 w-2.5 fill-current" aria-hidden /> Mi punto
             </span>
+          )}
+        </p>
+        <p className="mt-1.5 text-sm text-cream/90">
+          {resumen.pasando ? (
+            <>
+              <strong className="font-semibold text-gold-200">
+                {resumen.pasando.nombreCorto}
+              </strong>{" "}
+              pasa ahora · último paso {resumen.pasando.horaCola}
+            </>
+          ) : resumen.siguiente ? (
+            <>
+              Nadie pasa ahora ·{" "}
+              <strong className="font-semibold text-gold-200">
+                {resumen.siguiente.nombreCorto}
+              </strong>{" "}
+              a las {resumen.siguiente.horaCabeza} (en{" "}
+              {fmtMinutos(Math.max(0, resumen.siguiente.minutosParaCabeza))})
+            </>
+          ) : (
+            "No quedan cofradías por pasar hoy."
           )}
         </p>
         {proximos.length === 0 ? (

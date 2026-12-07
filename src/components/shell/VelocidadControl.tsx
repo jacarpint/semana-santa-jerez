@@ -12,15 +12,19 @@ import { cn } from "@/lib/cn";
 const AVANCES = VELOCIDADES_SIM.filter((v) => v > 0);
 
 /**
- * Reproducción continua del modo simulado. Dos controles: play/pausa y
- * velocidad (x1, x2, x4, x8 o x16). Se usa en el reloj y en el mapa.
+ * Reproducción continua del modo simulado.
+ *
+ * - `normal`: play/pausa + velocidad que cicla (poco descubrible).
+ * - `compacto`: solo icono y xN, para la barra de tiempo del mapa.
+ * - `chips`: una opción visible por velocidad; se usa en el panel del reloj
+ *   para que no haya que adivinar qué hace el botón.
  */
 export function VelocidadControl({
   className,
-  compacto = false,
+  variante = "normal",
 }: {
   className?: string;
-  compacto?: boolean;
+  variante?: "normal" | "compacto" | "chips";
 }) {
   const { velocidad } = useSimClockSpeed();
   const { setVelocidad, setSimulated } = useSimClockActions();
@@ -33,6 +37,54 @@ export function VelocidadControl({
   const activarSimulacion = () => {
     if (mode !== "simulado") setSimulated({});
   };
+
+  if (variante === "chips") {
+    return (
+      <div
+        className={cn("flex flex-wrap items-center gap-1.5", className)}
+        role="group"
+        aria-label="Velocidad de la simulación"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            activarSimulacion();
+            setVelocidad(0);
+          }}
+          aria-pressed={velocidad === 0}
+          className={cn(
+            "focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-[0.8125rem] font-semibold transition",
+            velocidad === 0
+              ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+              : "border-white/15 bg-white/[0.04] text-cream/85 hover:border-gold-400/35",
+          )}
+        >
+          <Pause className="h-3.5 w-3.5" aria-hidden />
+          Pausa
+        </button>
+        {AVANCES.map((valor) => (
+          <button
+            key={valor}
+            type="button"
+            onClick={() => {
+              activarSimulacion();
+              setVelocidad(valor);
+            }}
+            aria-pressed={velocidad === valor}
+            className={cn(
+              "focus-ring min-h-11 min-w-11 rounded-xl border px-2.5 text-[0.8125rem] font-semibold tabular-nums transition",
+              velocidad === valor
+                ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                : "border-white/15 bg-white/[0.04] text-cream/85 hover:border-gold-400/35",
+            )}
+          >
+            x{valor}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
   const alternar = () => {
     activarSimulacion();
     setVelocidad(reproduciendo ? 0 : 1);
@@ -42,6 +94,7 @@ export function VelocidadControl({
     setVelocidad(AVANCES[(indice + 1) % AVANCES.length]!);
   };
 
+  const compacto = variante === "compacto";
   const base = cn(
     "focus-ring inline-flex items-center justify-center gap-1.5 rounded-full border transition",
     compacto

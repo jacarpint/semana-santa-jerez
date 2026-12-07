@@ -45,9 +45,13 @@ import { nazarenosVisibles } from "@/lib/live/detalle";
 import BaseMap from "./BaseMap";
 import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "@/components/three-d/useModelos3D";
+import { RadarLayer } from "./RadarLayer";
+import { VientoLayer } from "./VientoLayer";
+import type { VientoPunto } from "@/lib/weather-layers";
 import type { CapasVisibles } from "@/lib/map-view/capas";
 import type { PuntoMapa } from "@/lib/live/snapshot";
 import {
+  carreraOficialGeoJSON,
   cortejo3DGeoJSON,
   cortejoGeoJSON,
   cortesGeoJSON,
@@ -56,6 +60,7 @@ import {
   recorridosGeoJSON,
   serviciosGeoJSON,
   templosGeoJSON,
+  tramosCortejoGeoJSON,
   type CapasCortejo,
   type FeatureCollectionLineas,
   type FeatureCollectionPoligonos,
@@ -64,6 +69,8 @@ import {
 
 export interface LiveMapHandle {
   centrarEnJerez: () => void;
+  /** Encuadra las posiciones de todos los cortejos en la calle. */
+  encuadrarCortejos: () => void;
   zoom: (delta: number) => void;
   encuadrarSeleccion: () => void;
   centrarEnCorte: (corte: CorteActivo) => void;
@@ -75,6 +82,8 @@ export interface LiveMapHandle {
 
 interface DatosCapas {
   recorridos: FeatureCollectionLineas;
+  carrera: FeatureCollectionLineas;
+  tramos: FeatureCollectionLineas;
   cortejo: CapasCortejo;
   cortejo3d: FeatureCollectionPoligonos;
   cortes: FeatureCollectionLineas;
@@ -125,6 +134,10 @@ export interface LiveMapProps {
   onInteraccion?: () => void;
   /** Sin mapa disponible, abre la hoja con la lista de cofradías en la calle. */
   onAbrirLista?: () => void;
+  /** Frame de radar activo (teselas y hora) o null. */
+  radar?: { tiles: string; hora: string } | null;
+  /** Rejilla de viento para la capa de flechas. */
+  viento?: readonly VientoPunto[] | null;
   className?: string;
   /** Referencia mutable donde el mapa publica sus acciones de cámara. */
   apiRef?: { current: LiveMapHandle | null };
@@ -153,6 +166,8 @@ export default function LiveMap({
   rutaCompleta = false,
   onInteraccion,
   onAbrirLista,
+  radar = null,
+  viento = null,
   className,
   apiRef,
 }: LiveMapProps) {
@@ -175,6 +190,8 @@ export default function LiveMap({
   );
   const ultimaSeguidaRef = useRef<{ lat: number; lon: number } | null>(null);
   const [versionMapa, setVersionMapa] = useState(0);
+  /** Sube cuando el estilo base termina de cargar: las capas meteo se reinstalan. */
+  const [estiloVersion, setEstiloVersion] = useState(0);
   /** El estilo activo no trae huellas de edificio: hay que avisar al usuario. */
   const [sinEdificios, setSinEdificios] = useState(false);
   const [errorEstilo, setErrorEstilo] = useState<string | null>(null);
@@ -219,8 +236,6 @@ export default function LiveMap({
   const modelosListosRef = useRef(false);
 
   const onSeleccionarRef = useRef(onSeleccionarCofradia);
-  /** Los cortejos en la calle tienen prioridad al resolver clics en rutas solapadas. */
-  const vivosRef = useRef(vivos);
   const onInteraccionRef = useRef(onInteraccion);
 
   const seleccionada = seleccionadaId ? cofradias.find((c) => c.id === seleccionadaId) ?? null : null;
@@ -234,6 +249,8 @@ export default function LiveMap({
     () => recorridosGeoJSON(cofradias, seleccionadaId, rutaCompleta ? undefined : vivos),
     [cofradias, seleccionadaId, vivos, rutaCompleta],
   );
+  const carrera = useMemo(() => carreraOficialGeoJSON(), []);
+  const tramos = useMemo(() => tramosCortejoGeoJSON(vivos), [vivos]);
   const cortejo = useMemo(
     () => cortejoGeoJSON(vivos, now, seleccionadaId, maxNazarenos),
     [vivos, now, seleccionadaId, maxNazarenos],
@@ -288,6 +305,8 @@ export default function LiveMap({
 
   const datosRef = useRef<DatosCapas>({
     recorridos,
+    carrera,
+    tramos,
     cortejo,
     cortejo3d,
     cortes: cortesGeo,
@@ -303,10 +322,11 @@ export default function LiveMap({
   useEffect(() => {
     vista3dRef.current = vista3d;
     onSeleccionarRef.current = onSeleccionarCofradia;
-    vivosRef.current = vivos;
     onInteraccionRef.current = onInteraccion;
     datosRef.current = {
       recorridos,
+      carrera,
+      tramos,
       cortejo,
       cortejo3d,
       cortes: cortesGeo,
@@ -337,12 +357,24 @@ export default function LiveMap({
 
   const aplicarVisibilidad = useCallback((map: MapLibreMap, clave: keyof CapasVisibles) => {
     const grupos: Record<keyof CapasVisibles, string[]> = {
-      recorridos: ["recorridos-halo", "recorridos-linea", "recorridos-hit"],
-      cortejo: ["cortejo-espina", "nazarenos-puntos", "cabeza-halo", "cabeza-circulo", "pasos-halo", "pasos-circulo"],
+      recorridos: ["recorridos-halo", "recorridos-linea"],
+      carrera: ["carrera-oficial"],
+      cortejo: [
+        "cortejo-espina",
+        "tramo-cortejo-hit",
+        "nazarenos-puntos",
+        "cabeza-halo",
+        "cabeza-circulo",
+        "pasos-halo",
+        "pasos-circulo",
+      ],
       cortes: ["cortes-fijos", "cortes-dinamicos", "cortes-hit"],
       puntos: ["puntos-halo", "puntos-circulo"],
       servicios: ["servicios-circulo"],
+      pmr: ["pmr-circulo", "pmr-halo"],
       templos: ["templos-halo", "templos-circulo"],
+      radar: ["radar-lluvia"],
+      viento: ["viento-flechas"],
     };
     const visible = datosRef.current.capas[clave] && !(clave === "cortejo" && vista3dRef.current);
     for (const id of grupos[clave]) {
@@ -355,6 +387,7 @@ export default function LiveMap({
     (map: MapLibreMap) => {
       const datos = datosRef.current;
       actualizarFuente(map, IDS.espina, datos.cortejo.espina);
+      actualizarFuente(map, IDS.tramos, datos.tramos);
       if (vista3dRef.current) {
         actualizarFuente(map, IDS.cortejo3d, datos.cortejo3d);
       }
@@ -371,12 +404,21 @@ export default function LiveMap({
     (map: MapLibreMap) => {
       const datos = datosRef.current;
       actualizarFuente(map, IDS.recorridos, datos.recorridos);
+      actualizarFuente(map, IDS.carrera, datos.carrera);
       actualizarFuente(map, IDS.cortes, datos.cortes);
       actualizarFuente(map, IDS.puntos, datos.puntos);
       actualizarFuente(map, IDS.servicios, datos.servicios);
       actualizarFuente(map, IDS.templos, datos.templos);
       actualizarFuente(map, IDS.ubicacion, datos.ubicacion);
-      for (const clave of ["recorridos", "cortes", "puntos", "servicios", "templos"] as const) {
+      for (const clave of [
+        "recorridos",
+        "carrera",
+        "cortes",
+        "puntos",
+        "servicios",
+        "pmr",
+        "templos",
+      ] as const) {
         aplicarVisibilidad(map, clave);
       }
     },
@@ -405,7 +447,6 @@ export default function LiveMap({
       map,
       popup,
       leerCapas: () => datosRef.current.capas,
-      leerVivos: () => vivosRef.current,
       onSeleccionar: (id) => onSeleccionarRef.current(id),
       onInteraccion: () => onInteraccionRef.current?.(),
     });
@@ -420,6 +461,7 @@ export default function LiveMap({
       instalarCapas(map, vista3dRef.current);
       sincronizar(map);
       aplicarVista3d(map, vista3dRef.current, modelosListosRef.current);
+      setEstiloVersion((valor) => valor + 1);
     },
     [sincronizar],
   );
@@ -431,13 +473,23 @@ export default function LiveMap({
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
     sincronizarCortejo(map);
-  }, [cortejo, cortejo3d, sincronizarCortejo]);
+  }, [cortejo, cortejo3d, tramos, sincronizarCortejo]);
 
   useEffect(() => {
     const map = mapaRef.current;
     if (!map || !estiloListoRef.current) return;
     sincronizarEstaticos(map);
-  }, [recorridos, cortesGeo, puntosGeo, serviciosGeo, templosGeo, ubicacionGeo, capas, sincronizarEstaticos]);
+  }, [
+    recorridos,
+    carrera,
+    cortesGeo,
+    puntosGeo,
+    serviciosGeo,
+    templosGeo,
+    ubicacionGeo,
+    capas,
+    sincronizarEstaticos,
+  ]);
 
   // Ciudad en 3D: `alEstiloListo` ya instala y sincroniza las capas cuando el
   // estilo está listo. Aquí solo se alterna visibilidad e inclinación, para no
@@ -574,6 +626,26 @@ export default function LiveMap({
         const map = mapaRef.current;
         if (map) centrarEnJerez(map, padding);
       },
+      encuadrarCortejos() {
+        const map = mapaRef.current;
+        if (!map) return;
+        const puntos = vivos.flatMap((vivo) =>
+          [vivo.posicion, vivo.cola].filter((punto): punto is LatLng => punto !== null),
+        );
+        if (puntos.length < 2) {
+          centrarEnJerez(map, padding);
+          return;
+        }
+        const lons = puntos.map((punto) => punto.lon);
+        const lats = puntos.map((punto) => punto.lat);
+        map.fitBounds(
+          [
+            [Math.min(...lons), Math.min(...lats)],
+            [Math.max(...lons), Math.max(...lats)],
+          ],
+          { padding, duration: 900, maxZoom: 16.6 },
+        );
+      },
       zoom(delta: number) {
         const map = mapaRef.current;
         if (map) aplicarZoom(map, delta);
@@ -600,7 +672,7 @@ export default function LiveMap({
     return () => {
       if (apiRef) apiRef.current = null;
     };
-  }, [apiRef, seleccionada, padding]);
+  }, [apiRef, seleccionada, padding, vivos]);
 
   /* ------------------------------------------------------------------ */
   /* Etiquetas de cortejos (DOM sobre el mapa)                          */
@@ -653,6 +725,18 @@ export default function LiveMap({
         onStyleError={setErrorEstilo}
         onAbrirLista={onAbrirLista}
         ariaLabel="Mapa del seguimiento en vivo de la Semana Santa de Jerez"
+      />
+      <RadarLayer
+        map={mapa}
+        styleVersion={estiloVersion}
+        activo={capas.radar}
+        tiles={radar?.tiles ?? null}
+      />
+      <VientoLayer
+        map={mapa}
+        styleVersion={estiloVersion}
+        activo={capas.viento}
+        puntos={viento ?? []}
       />
       {sinEdificios && (
         <div className="pointer-events-none absolute inset-x-3 bottom-28 z-10 flex justify-center lg:bottom-10">

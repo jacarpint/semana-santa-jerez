@@ -1,7 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Accessibility,
+  BookOpen,
   CalendarDays,
+  CloudRain,
   Languages,
   MapPinned,
   Route,
@@ -58,6 +60,18 @@ export const HERRAMIENTAS: GrupoHerramientas[] = [
   {
     titulo: "Para entenderla",
     enlaces: [
+      {
+        href: "/guia",
+        label: "Guía práctica",
+        descripcion: "Cómo llegar, dónde colocarte y qué esperar",
+        icon: BookOpen,
+      },
+      {
+        href: "/meteo",
+        label: "Lluvia y viento",
+        descripcion: "Nowcast, radar y avisos de lluvia",
+        icon: CloudRain,
+      },
       {
         href: "/accesible",
         label: "Accesibilidad",

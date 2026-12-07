@@ -1,4 +1,4 @@
-import type { WeatherDay, WeatherHour, WeatherNow } from "./types";
+import type { WeatherDay, WeatherHour, WeatherMinuto, WeatherNow } from "./types";
 
 /**
  * Clima en Jerez con Open-Meteo (gratuito, sin clave).
@@ -39,11 +39,24 @@ export function descripcionClima(codigo: number): string {
 
 interface OpenMeteoResponse {
   current?: {
+    time?: string;
     temperature_2m?: number;
     apparent_temperature?: number;
     relative_humidity_2m?: number;
     weather_code?: number;
+    precipitation?: number;
     wind_speed_10m?: number;
+    wind_direction_10m?: number;
+    wind_gusts_10m?: number;
+  };
+  minutely_15?: {
+    time?: string[];
+    precipitation?: number[];
+    precipitation_probability?: number[];
+    weather_code?: number[];
+    wind_speed_10m?: number[];
+    wind_direction_10m?: number[];
+    wind_gusts_10m?: number[];
   };
   hourly?: {
     time?: string[];
@@ -52,6 +65,7 @@ interface OpenMeteoResponse {
     precipitation_probability?: number[];
     precipitation?: number[];
     wind_speed_10m?: number[];
+    wind_direction_10m?: number[];
     wind_gusts_10m?: number[];
   };
   daily?: {
@@ -73,9 +87,13 @@ function fallback(): WeatherNow {
     codigo: 0,
     descripcion: "Sin datos en tiempo real",
     viento: 8,
+    vientoDir: 0,
+    rachas: 0,
+    precipitacion: 0,
     humedad: 60,
     lluviaProb: 5,
     actualizado: new Date().toISOString(),
+    minutos: [],
     horas: [],
     dias: [],
   };
@@ -91,11 +109,15 @@ export async function getWeather(): Promise<WeatherNow> {
   url.searchParams.set("longitude", String(LON));
   url.searchParams.set(
     "current",
-    "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m",
+    "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+  );
+  url.searchParams.set(
+    "minutely_15",
+    "precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
   );
   url.searchParams.set(
     "hourly",
-    "temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m",
+    "temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
   );
   url.searchParams.set(
     "daily",
@@ -105,7 +127,7 @@ export async function getWeather(): Promise<WeatherNow> {
   url.searchParams.set("forecast_days", "10");
 
   try {
-    const res = await fetch(url, { next: { revalidate: 900 } });
+    const res = await fetch(url, { next: { revalidate: 300 } });
     if (!res.ok) return fallback();
     const data = (await res.json()) as OpenMeteoResponse;
     const current = data.current;
@@ -124,9 +146,28 @@ export async function getWeather(): Promise<WeatherNow> {
           lluviaProb: hourly.precipitation_probability?.[i] ?? 0,
           lluviaMm: Number((hourly.precipitation?.[i] ?? 0).toFixed(1)),
           viento: Math.round(hourly.wind_speed_10m?.[i] ?? 0),
+          vientoDir: Math.round(hourly.wind_direction_10m?.[i] ?? 0),
           rachas: Math.round(hourly.wind_gusts_10m?.[i] ?? 0),
         };
       }) ?? [];
+
+    const allMinutos: WeatherMinuto[] =
+      data.minutely_15?.time?.map((iso, i) => ({
+        fecha: iso.slice(0, 10),
+        hora: iso.slice(11, 16),
+        codigo: data.minutely_15?.weather_code?.[i] ?? 0,
+        lluviaProb: data.minutely_15?.precipitation_probability?.[i] ?? 0,
+        lluviaMm: Number((data.minutely_15?.precipitation?.[i] ?? 0).toFixed(2)),
+        viento: Math.round(data.minutely_15?.wind_speed_10m?.[i] ?? 0),
+        vientoDir: Math.round(data.minutely_15?.wind_direction_10m?.[i] ?? 0),
+        rachas: Math.round(data.minutely_15?.wind_gusts_10m?.[i] ?? 0),
+      })) ?? [];
+    const ahoraIso = current.time ?? "";
+    let indiceMinuto = allMinutos.findIndex(
+      (minuto) => `${minuto.fecha}T${minuto.hora}` >= ahoraIso,
+    );
+    if (indiceMinuto < 0) indiceMinuto = 0;
+    const minutos = allMinutos.slice(indiceMinuto, indiceMinuto + 8);
 
     // La UI muestra "próximas horas": empezamos en la hora actual de Madrid,
     // no a las 00:00 del primer día. No usamos la hora local del servidor
@@ -161,9 +202,13 @@ export async function getWeather(): Promise<WeatherNow> {
       codigo: current.weather_code ?? 0,
       descripcion: descripcionClima(current.weather_code ?? 0),
       viento: Math.round(current.wind_speed_10m ?? 0),
+      vientoDir: Math.round(current.wind_direction_10m ?? 0),
+      rachas: Math.round(current.wind_gusts_10m ?? 0),
+      precipitacion: Number((current.precipitation ?? 0).toFixed(2)),
       humedad: Math.round(current.relative_humidity_2m ?? 0),
       lluviaProb: horas[0]?.lluviaProb ?? 0,
       actualizado: new Date().toISOString(),
+      minutos,
       horas,
       dias,
     };

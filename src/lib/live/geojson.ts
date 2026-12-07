@@ -10,7 +10,7 @@
 import type { Feature, FeatureCollection, LineString, Point, Polygon } from "geojson";
 import type { Cofradia, CofradiaEnVivo, LatLng, Punto, RutaPlan } from "@/lib/types";
 import type { CorteActivo } from "@/lib/data/streets";
-import { getEdge, getNode } from "@/lib/data/streets";
+import { CARRERA_OFICIAL, getEdge, getNode } from "@/lib/data/streets";
 import { getNazarenoPositions, getPosicionesPasos, posicionEnMinuto } from "@/lib/simulator";
 import { consolidarIdaVuelta, distanceM, suavizarPolilinea, unirSaltosCortos } from "@/lib/geo";
 import { colorRutaMapa } from "@/lib/map/palette";
@@ -33,6 +33,20 @@ export function poligonosVacios(): FeatureCollectionPoligonos {
 
 export function lineasVacias(): FeatureCollectionLineas {
   return VACIA_LINEAS;
+}
+
+/** Eje oficial de la carrera, independiente de los cortes de cada hermandad. */
+export function carreraOficialGeoJSON(): FeatureCollectionLineas {
+  if (CARRERA_OFICIAL.length < 2) return VACIA_LINEAS;
+  return {
+    type: "FeatureCollection",
+    features: [
+      featureLinea(coordenadasSuaves(CARRERA_OFICIAL, 18), {
+        id: "carrera-oficial",
+        nombre: "Carrera oficial",
+      }),
+    ],
+  };
 }
 
 export function puntosVacios(): FeatureCollectionPuntos {
@@ -137,8 +151,11 @@ export function cortejoGeoJSON(
 
   for (const vivo of vivos) {
     const cofradia = vivo.cofradia;
-    const color = cofradia.colores.tunica;
-    const acento = cofradia.colores.acento;
+    // El color del mapa se asigna por día a partir del atuendo (y se separa
+    // del resto de cofradías que salen juntas). Usar la túnica literal hacía
+    // que varias hermandades de blanco se confundieran entre sí y con la cal.
+    const color = colorRutaMapa(cofradia);
+    const acento = color;
 
     const posiciones = getNazarenoPositions(cofradia, when, maxNazarenos).filter(
       (posicion) =>
@@ -155,6 +172,10 @@ export function cortejoGeoJSON(
         posiciones.slice().reverse(),
         10,
       );
+      // El suavizado recorta la última esquina y dejaba la cruz de guía
+      // flotando unos metros por delante del cuerpo. Se cierra el trazo
+      // exactamente en la posición real de la cabeza.
+      if (vivo.posicion) coordenadas.push(aCoordenada(vivo.posicion));
       espina.push(
         featureLinea(coordenadas, {
           id: cofradia.id,
@@ -204,6 +225,7 @@ export function cortejoGeoJSON(
       pasos.push(
         featurePunto([paso.lon, paso.lat], {
           id: cofradia.id,
+          slug: cofradia.slug,
           nombre: paso.nombre,
           cofradia: cofradia.nombreCorto,
           acento,
@@ -218,6 +240,36 @@ export function cortejoGeoJSON(
     extremos: { type: "FeatureCollection", features: extremos },
     pasos: { type: "FeatureCollection", features: pasos },
   };
+}
+
+/**
+ * Tramo que ocupa cada cortejo ahora mismo: de su posición actual al siguiente
+ * hito. Es la única parte del recorrido que responde al clic, para que tocar
+ * una calle por la que aún no pasa (o por la que ya pasó) no seleccione una
+ * hermandad por error.
+ */
+export function tramosCortejoGeoJSON(vivos: CofradiaEnVivo[]): FeatureCollectionLineas {
+  const features: Feature<LineString, Propiedades>[] = [];
+  for (const vivo of vivos) {
+    if (!vivo.posicion) continue;
+    const cofradia = vivo.cofradia;
+    const hitos = cofradia.recorrido.hitos;
+    if (hitos.length < 2) continue;
+    const actual = posicionEnMinuto(cofradia, Math.max(0, vivo.minuto));
+    const siguiente = hitos[actual.segmento + 1] ?? hitos[hitos.length - 1];
+    if (!siguiente) continue;
+    const desde = aCoordenada(vivo.posicion);
+    const hasta = aCoordenada(siguiente);
+    if (desde[0] === hasta[0] && desde[1] === hasta[1]) continue;
+    features.push(
+      featureLinea([desde, hasta], {
+        id: cofradia.id,
+        nombre: cofradia.nombreCorto,
+        color: colorRutaMapa(cofradia),
+      }),
+    );
+  }
+  return { type: "FeatureCollection", features };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -437,6 +489,15 @@ export function puntosGeoJSON(puntos: PuntoMapa[]): FeatureCollectionPuntos {
   };
 }
 
+/** Un punto PMR se reconoce por su descripción o por el icono municipal. */
+function esPuntoPmr(punto: Punto): boolean {
+  return (
+    /pmr/i.test(punto.descripcion) ||
+    punto.icono === "Accessibility" ||
+    punto.icono === "SquareParking"
+  );
+}
+
 /** Servicios municipales y desfibriladores del mapa del Ayuntamiento. */
 export function serviciosGeoJSON(puntos: Punto[]): FeatureCollectionPuntos {
   return {
@@ -448,6 +509,7 @@ export function serviciosGeoJSON(puntos: Punto[]): FeatureCollectionPuntos {
         nombre: punto.nombre,
         tipo: "servicio",
         descripcion: punto.descripcion,
+        pmr: esPuntoPmr(punto),
       }),
     ),
   };

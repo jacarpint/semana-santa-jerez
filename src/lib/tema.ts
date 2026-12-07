@@ -5,6 +5,9 @@
  * `<html>` antes del primer pintado (script del layout), de modo que no hay
  * parpadeo. El tema de día no es una inversión automática: cambia la paleta
  * cálida de papel y tinta para poder leer la app a pleno sol.
+ *
+ * Por defecto el tema es **automático**: de día se usa «Día de cal» y de noche
+ * «Noche de cirios». En cuanto la persona elige uno, se respeta su elección.
  */
 
 export type Tema = "noche" | "dia";
@@ -12,6 +15,10 @@ export type Tema = "noche" | "dia";
 export const TEMA_STORAGE_KEY = "carrera-oficial:tema:v1";
 export const TEMA_DEFECTO: Tema = "noche";
 export const EVENTO_TEMA = "carrera-oficial:tema";
+
+/** Franja en la que el tema automático usa el modo de día. */
+export const TEMA_DIA_DESDE = 8;
+export const TEMA_DIA_HASTA = 20;
 
 interface AlmacenTema {
   getItem(clave: string): string | null;
@@ -29,12 +36,23 @@ export function normalizarTema(valor: unknown): Tema {
   return valor === "dia" ? "dia" : "noche";
 }
 
-export function leerTema(almacen: AlmacenTema | null | undefined): Tema {
-  if (!almacen) return TEMA_DEFECTO;
+/** Tema que corresponde a una hora del día. */
+export function temaPorHora(hora: number): Tema {
+  return hora >= TEMA_DIA_DESDE && hora < TEMA_DIA_HASTA ? "dia" : "noche";
+}
+
+/**
+ * Tema efectivo: la elección guardada o, si nunca se eligió, el automático
+ * según la hora local.
+ */
+export function leerTema(almacen: AlmacenTema | null | undefined, hora = new Date().getHours()): Tema {
+  if (!almacen) return temaPorHora(hora);
   try {
-    return normalizarTema(almacen.getItem(TEMA_STORAGE_KEY));
+    const guardado = almacen.getItem(TEMA_STORAGE_KEY);
+    if (guardado === "dia" || guardado === "noche") return guardado;
+    return temaPorHora(hora);
   } catch {
-    return TEMA_DEFECTO;
+    return temaPorHora(hora);
   }
 }
 
@@ -60,7 +78,7 @@ export function guardarTema(tema: Tema, almacen?: AlmacenTema | null): void {
   window.dispatchEvent(new Event(EVENTO_TEMA));
 }
 
-/** Estado actual leído del DOM (el script del head ya lo aplicó). */
+/** Estado actual efectivo leído del DOM (el script del head ya lo aplicó). */
 export function temaActual(): Tema {
   if (typeof document === "undefined") return TEMA_DEFECTO;
   return normalizarTema(document.documentElement.dataset.tema);
@@ -77,11 +95,12 @@ export function suscribirTema(alCambiar: () => void): () => void {
 }
 
 /**
- * Script mínimo del `<head>`: aplica el tema guardado antes del primer pintado.
- * No contiene datos de usuario y tolera `localStorage` bloqueado.
+ * Script mínimo del `<head>`: aplica el tema guardado antes del primer
+ * pintado. Sin elección previa usa el automático por hora, para que a mediodía
+ * el papel claro sustituya al fondo nocturno. Tolera `localStorage` bloqueado.
  */
 export function scriptTemaInicial(): string {
   return `(function(){try{var t=localStorage.getItem(${JSON.stringify(
     TEMA_STORAGE_KEY,
-  )});if(t==="dia")document.documentElement.dataset.tema="dia";}catch(e){}})();`;
+  )});var h=new Date().getHours();var dia=t==="dia"||((t!=="noche")&&h>=${TEMA_DIA_DESDE}&&h<${TEMA_DIA_HASTA});if(dia)document.documentElement.dataset.tema="dia";}catch(e){}})();`;
 }

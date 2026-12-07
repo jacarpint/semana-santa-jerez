@@ -28,7 +28,7 @@ export function FuenteDatos({ className }: { className?: string }) {
       ) : (
         <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden />
       )}
-      <span className="truncate">{fuente.etiqueta}</span>
+      <span className="truncate">{enDirecto ? "En directo" : "Posición estimada"}</span>
       <span className="sr-only">. {fuente.detalle}</span>
     </span>
   );

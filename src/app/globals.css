@@ -45,9 +45,14 @@
    html {
      color-scheme: dark;
      scroll-behavior: smooth;
+     /* Mobile-first: una fila horizontal con scroll propio no debe arrastrar
+        toda la página. `clip` no crea un contenedor de scroll (sticky sigue
+        funcionando) y evita el desplazamiento lateral accidental. */
+     overflow-x: clip;
    }
 
    body {
+     overflow-x: clip;
      background-color: var(--color-night-950);
      color: var(--color-cream);
      font-family: var(--font-sans);
@@ -91,7 +96,16 @@
  @layer components {
    /* --- Superficies ---------------------------------------------------- */
    .card {
-     @apply rounded-[1.5rem] border border-white/[0.12] bg-gradient-to-br from-white/[0.075] to-white/[0.03] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.95)];
+     @apply min-w-0 rounded-[1.5rem] border border-white/[0.12] bg-gradient-to-br from-white/[0.075] to-white/[0.03] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.95)];
+   }
+
+   /* Los campos dentro de grids y flex no deben imponer su ancho intrínseco en
+      móvil: era la causa de que algunas tarjetas crecieran por encima del
+      viewport y apareciera scroll lateral. */
+   input,
+   select,
+   textarea {
+     min-width: 0;
    }
 
    .card-hover {
@@ -145,6 +159,14 @@
 
    .text-muted {
      @apply text-cream/90;
+   }
+
+   /* Etiquetas de la línea de control. Van a 11 px para que cinco paradas
+      quepan en una tarjeta estrecha sin pisarse; el detalle completo de cada
+      punto sigue en el texto accesible de la propia línea. */
+   .stepper-label {
+     font-size: 0.6875rem;
+     line-height: 1.05;
    }
 
    /* --- Botones y controles -------------------------------------------- */
@@ -549,6 +571,16 @@ html[data-tema="dia"] [class*=" text-red-"] {
 html[data-tema="dia"] [class^="text-orange-"],
 html[data-tema="dia"] [class*=" text-orange-"] {
   color: #8a4b00;
+}
+
+/* El morado de los chips de estado (Badge plum) es demasiado claro sobre
+   papel. Se oscurece solo dentro de los chips: el morado claro sigue siendo
+   correcto sobre las fotos oscuras y dentro del hero. */
+html[data-tema="dia"] .chip[class^="text-plum-"],
+html[data-tema="dia"] .chip[class*=" text-plum-"],
+html[data-tema="dia"] .chip[class^="bg-plum-"],
+html[data-tema="dia"] .chip[class*=" bg-plum-"] {
+  color: #4d2a6b;
 }
 
 /* Día + alto contraste: papel blanco, tinta negra y bordes sólidos. El bloque

@@ -1,8 +1,8 @@
 # Carrera Oficial · Semana Santa de Jerez
 
-**Guía ciudadana, seguimiento en vivo y experiencia 3D de la Semana Santa de Jerez de la Frontera.**
+**Guía ciudadana, programa en vivo y seguimiento de las cofradías de la Semana Santa de Jerez de la Frontera.**
 
-Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y cómo llegar sin cruzarte con un corte. Pensada para el móvil, para la calle y para una mano. Funciona **sin backend y sin claves** y se construye sobre el **programa oficial de la Semana Santa de Jerez 2026** (Unión de Hermandades) y el mapa de servicios del Ayuntamiento, aplicado al calendario de 2027.
+Aplicación web (PWA) para saber **dónde está cada cofradía ahora**, **a qué hora pasa por los puntos de control** (Salida, Plaza Aladro, Asunción, Catedral y Recogida) y **cuánto tarda en desfilar**. Pensada para el móvil, para la calle y para una mano. Funciona **sin backend y sin claves** y se construye sobre el **programa oficial de la Semana Santa de Jerez 2026** (Unión de Hermandades) y el mapa de servicios del Ayuntamiento, aplicado al calendario de 2027.
 
 > **Aviso.** Los horarios, calles y controles horarios parten del **programa oficial de 2026** publicado por la Unión de Hermandades de Jerez; se aplican al calendario de 2027. Los tiempos intermedios, los colores, la información artística y las cifras de nazarenos están interpolados o estimados. Antes de usar la información en la calle, consulta el programa oficial de 2027. Ver [Limitaciones y aviso legal](#limitaciones-y-aviso-legal).
 
@@ -31,14 +31,14 @@ Aplicación web (PWA) para saber qué cofradía sale, cuándo, por dónde va y c
 
 **Carrera Oficial** responde a cuatro preguntas que todo el mundo se hace en Semana Santa:
 
-1. **¿Dónde está ahora mi cofradía?** Mapa en vivo con la posición de cada cortejo, su progreso y el próximo hito (calle o plaza por la que va a pasar).
-2. **¿Cuándo sale y cuándo se recoge?** Ficha completa de cada hermandad: titulares, pasos, horarios, recorrido, historia, curiosidades y puntos recomendados.
+1. **¿Dónde está ahora mi cofradía y cuándo llega al siguiente control?** La portada «Ahora» muestra los cortejos en la calle, la calle por la que van, el próximo punto de control con su hora y el tiempo que tardan en pasar.
+2. **¿A qué hora pasa por Aladro, la Asunción o la Catedral?** Horarios por punto con la ventana completa de cada cortejo (cruz de guía → último paso) y el **tablón de la jornada**: la tabla del programa oficial, en vivo, con la hora actual marcada.
 3. **¿Por dónde voy sin cruzarme con un corte?** Planificador de rutas peatonales que evita las calles cortadas por la carrera oficial y por el paso de los cortejos, con modo específico para silla de ruedas.
 4. **¿Cómo se ve esto en 3D?** El mapa en vivo levanta los edificios reales y muestra nazarenos y pasos modelados en tres dimensiones, sin claves ni descargas externas.
 
-Y una idea de fondo: **la app debe ser útil sin GPS**. El seguimiento en vivo se calcula hoy con un simulador determinista a partir de los horarios; mañana se sustituirá por posiciones GPS reales sin tocar la interfaz (contrato en [docs/API-POSICIONES.md](docs/API-POSICIONES.md)).
+Y una idea de fondo: **la app debe ser útil sin GPS**. El seguimiento se calcula hoy con un simulador determinista a partir de los horarios y el tiempo de paso oficial; el modelo ya contempla el retraso (`retrasoMin`) para sustituirlo por posiciones GPS reales sin tocar la interfaz (contrato en [docs/API-POSICIONES.md](docs/API-POSICIONES.md)).
 
-La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y hora de la semana de demostración (2027). Es la pieza que hace posible enseñar y validar todo el producto en noviembre.
+La app tiene un "reloj de la Semana Santa" para viajar a cualquier día y hora de la semana de demostración (2027). En la calle abre siempre en **«Ahora»**; fuera de la semana real, el mismo control permite ver una **vista previa** de cualquier momento.
 
 ---
 
@@ -60,12 +60,23 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 |---|---|
 | ![Mapa móvil](docs/capturas/07-mapa-movil.png) | ![Horarios de paso en móvil](docs/capturas/08-horarios.png) |
 
-> Capturas reales del prototipo (Chrome headless, 30/11/2026), regeneradas con `node scripts/diseno/capturas-readme.mjs`. El reloj arranca en modo simulación sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla).
+| Lluvia y viento | Viento sobre el mapa |
+|---|---|
+| ![Meteo real](docs/capturas/09-meteo.png) | ![Flechas de viento](docs/capturas/10-mapa-viento.png) |
+
+> Capturas reales del prototipo (Chrome headless, 7/12/2026). El reloj arranca en «Vista previa» sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla). El tema claro apareció automáticamente por la hora; el mapa y el 3D se capturaron con el tema de noche. La meteo es real y no se mezcla con la simulación.
 ## Funcionalidades clave
 
 | Funcionalidad | Estado |
 |---|---|
-| Portada con "Ahora en la calle", progreso y próximo hito | ✅ |
+| **Portada «Ahora en la calle»**: cortejos en la calle, calle actual, próximo punto de control con hora y cuenta atrás, tiempo de paso y línea de control por cofradía | ✅ |
+| **Horarios por punto** con línea de tiempo del día (cruz de guía → último paso) y **tablón de la jornada** (cofradías × controles) con la hora actual marcada | ✅ |
+| **Ficha con «Dónde está ahora»**: posición en palabras, próximo control y horarios de paso por todos los controles | ✅ |
+| **Tema automático por hora** («Día de cal» de día, «Noche de cirios» de noche) en la app y en el mapa, con preferencia manual | ✅ |
+| **Mi Semana y Guía con la misma línea de control**: cada tarjeta guardada muestra la posición y el próximo control; cada punto recomendado de la guía enlaza con sus horarios de paso | ✅ |
+| **Mapa legible**: todas las capas en un panel (cortejos, carrera oficial, cortes, puntos, templos, servicios, PMR, radar y viento), visibilidad por cofradía, color asignado por día desde el atuendo, solo el tramo activo clicable, acceso 3D visible en móvil y selección sin vuelo de cámara | ✅ |
+| **Tiempo a mano**: play/pausa y velocidad en la barra del mapa; chips de velocidad (x1–x16) en el reloj | ✅ |
+| **Meteo real embebida**: radar de lluvia (RainViewer), flechas de viento (Open-Meteo), nowcast de 15 minutos, aviso de lluvia en portada y campana y página `/meteo` | ✅ |
 | Reloj de la Semana Santa con viaje en el tiempo (día + hora, ±15/30 min) | ✅ |
 | Calendario litúrgico calculado (Pascua → Domingo de Ramos → Resurrección) | ✅ |
 | Listado y ficha de las **46 hermandades** del programa 2026 (pasos, horarios, recorridos, historia) | ✅ |
@@ -91,8 +102,8 @@ La app tiene un "reloj de la Semana Santa" que permite viajar a cualquier día y
 | Historial de publicaciones con comparación y restauración (`/admin/publicaciones`) | ✅ |
 | Meteorología de Jerez (Open-Meteo) con pronóstico por horas y 10 días, y riesgo de lluvia por cofradía | ✅ |
 | PWA instalable con service worker y offline avanzado: agenda y recorridos guardables; cada build registra el SW con una versión nueva y avisa al usuario antes de recargar (nunca mezcla builds) | ✅ |
-| **Navegación enfocada**: cuatro destinos (Ahora, Horarios, Mi Semana, Guía), buscador y un único panel de herramientas en la cabecera con rutas, programa, accesibilidad, idiomas y créditos. La portada queda como entrada de marca. Barra inferior solo en móvil | ✅ |
-| **Horarios de paso por puntos**: vista rápida «Puntos» dentro del mapa y destino `/horarios` con vistas «por punto» y «por día». Distingue controles oficiales de tiempos estimados; API en `/api/horarios` | ✅ |
+| **Navegación enfocada**: cuatro destinos (Ahora, Horarios, Mi Semana, Guía), buscador y un único panel de herramientas en la cabecera con rutas, programa, meteo, accesibilidad, idiomas y créditos. **Ahora** es la portada en vivo; el mapa es un modo de esa misma pantalla y conserva su ruta para enlaces profundos. Barra inferior solo en móvil | ✅ |
+| **Horarios de paso por puntos**: vista rápida «Puntos» dentro del mapa y destino `/horarios` con tres vistas: «por punto» (Aladro, Asunción, Catedral, Arenal y Larga, más estación y salida de la Catedral en la línea de cada cofradía), «tablón» (cofradías × controles) y «por día». Distingue controles oficiales de tiempos estimados; API en `/api/horarios` | ✅ |
 | **Interfaz preparada para GPS**: insignia única de procedencia (`simulado`, `en directo`, `dato antiguo`, `sin conexión`) y fuente de posiciones desacoplada del mapa | ✅ |
 | **Poda de funcionalidades secundarias**: pasaporte, QR, kiosco, AR, radar, avisos, calle, familia, lectura fácil, cómo llegar y KML se retiraron con redirección permanente (ver `next.config.ts`); quedan 14 rutas públicas frente a 28 | ✅ |
 | Modo calle: un solo interruptor que mantiene la pantalla encendida, espacia el reloj y quita animaciones; el ahorro automático sigue activándose al 20 % | ✅ |
@@ -131,7 +142,7 @@ La lista completa y las 24 propuestas priorizadas están en [docs/FUNCIONALIDADE
 | Estado | — | `Context` para el reloj (`useSyncExternalStore`/contextos separados) y `useReducer` puro para la vista del mapa; sin Zustand |
 
 Fuentes: Cormorant Garamond (títulos) y Manrope (texto), autoalojadas con `next/font` (sin peticiones a Google, también offline).
-Tema visual: **«Dos luces»** — «Noche de cirios» (fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel) y «Día de cal» (papel cálido, tinta oscura y oro rebajado para leer a pleno sol), con fotografía de ambiente a sangre y texto muy legible. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
+Tema visual: **«Dos luces»** — «Noche de cirios» (fondo nocturno cálido, oro de cirio, morado nazareno y crema de papel) y «Día de cal» (papel cálido, tinta oscura y oro rebajado para leer a pleno sol), **automático según la hora** y con preferencia manual. Al cambiar el tema, el mapa cambia con él. La guía completa está en [docs/DISENO.md](docs/DISENO.md) y las fotos se acreditan en `/creditos`.
 
 ---
 
@@ -154,7 +165,7 @@ npm run dev                     # http://localhost:3000
 
 ```bash
 npm run typecheck      # tsc --noEmit (sin emitir ficheros)
-npm test               # vitest run (333 tests del núcleo)
+npm test               # vitest run (346 tests del núcleo)
 npm run datos:validate # valida las 46 fichas y los controles oficiales
 npm run build          # build de producción
 npm start              # servir el build
@@ -270,8 +281,8 @@ npm run datos:seed-admin
 
 - **Rutas:** con `ORS_API_KEY` (o `ORS_BASE_URL` para una instancia propia), `/api/rutas` usa ORS con perfiles `foot-walking` y `wheelchair`. Sin clave, usa **Valhalla** (servidor público o `VALHALLA_URL`) con perfil peatonal/silla. El grafo local solo aparece si ambos motores fallan, marcado como "ruta simplificada". El navegador no descarga las geometrías: el servidor devuelve los cortes con su trazado y las cofradías que pasan cerca del destino.
 - **Cortes:** el tramo real de cada cortejo y la carrera oficial (con huecos en pasos de peatones) se convierten en polígonos de exclusión. El margen antes/después se edita en `/admin/ajustes`.
-- **Meteo:** Open-Meteo con 10 días de previsión horaria. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027.
-- **Avisos:** campana in-app para las cofradías de "Mi Semana" (salida, carrera, estación, recogida y lluvia) y **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
+- **Meteo:** Open-Meteo (sin clave) para ahora, bloques de 15 minutos, previsión horaria y 10 días. `/meteo` resume si llueve en las próximas dos horas, cuándo llega, cuánto puede caer y cómo sopla el viento; el mapa pinta el **radar de lluvia de RainViewer** y **flechas de viento** embebidas, sin salir de la app. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027: la meteo se etiqueta siempre como real.
+- **Avisos:** campana in-app para las cofradías de "Mi Semana" (salida, carrera, estación, recogida y lluvia) y **aviso de lluvia próxima** con viento y rachas, independiente de las favoritas; además, **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
 - **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
 - **Cerca de mí:** desde Mi Semana se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
 - **Tramos a pie de Mi Semana:** el itinerario sugerido calcula la distancia estimada entre templos (línea recta × 1,3), los minutos de paseo a 4,2 km/h y el margen entre salidas. Marca cada tramo como **holgado**, **justo** o **no llega**, resume los conflictos del día y enlaza a la ruta real con cortes. Funciona sin red y ordena también las salidas de madrugada.
@@ -379,12 +390,13 @@ carrera-oficial-jerez/
 │   └── data/                    JSON intermedio, KML y caché de Valhalla
 ├── src/
 │   ├── app/                     Rutas (App Router)
-│   │   ├── page.tsx             Portada
+│   │   ├── page.tsx             Portada en vivo («Ahora»): cortejos, próximo control y punto
 │   │   ├── layout.tsx           Shell: reloj, navegación, footer, PWA, metadata
 │   │   ├── admin/               Panel: login, dashboard, editor de ficha y trazado
 │   │   ├── cofradias/           Listado, ficha [slug] y ficha de bolsillo [slug]/imprimir
-│   │   ├── mapa/                Mapa en vivo (2D + «Ciudad en 3D»)
-│   │   ├── horarios/            Horarios de paso por puntos y programa del día
+│   │   ├── mapa/                Mapa en vivo (modo de «Ahora», 2D + «Ciudad en 3D»)
+│   │   ├── horarios/            Por punto, tablón de la jornada y programa del día
+│   │   ├── meteo/               Lluvia y viento: nowcast, radar, avisos y fuentes
 │   │   ├── rutas/               Planificador de rutas
 │   │   ├── guia/  plan/         Guía práctica y "mi plan"
 │   │   ├── api/                 Route handlers: positions, closures, cofradias, mapa, salud…
@@ -395,7 +407,9 @@ carrera-oficial-jerez/
 │   │   ├── ui/                  Card, Badge, Button, Progress, DemoNotice…
 │   │   ├── admin/               CofradiaEditor y RouteEditor del panel
 │   │   ├── shell/               TopNav, BottomNav, Footer, ClockBar, PwaRegister
-│   │   ├── home/                NowPanel, Countdown, WeatherCard
+│   │   ├── home/                AhoraPanel, Countdown, WeatherCard
+│   │   ├── live/                EstadoTiempo, LiveCofradiaCard, ControlStepper
+│   │   ├── horarios/            PuntoTimeline y Tablon
 │   │   ├── cofradias/           Tarjetas, hero, timeline, explorador, ficha de bolsillo
 │   │   ├── map/                 BaseMap, LiveMap, MapLegend, TimeScrubber…
 │   │   ├── three-d/             Modelos GLB y escena 3D sobre MapLibre
@@ -405,14 +419,11 @@ carrera-oficial-jerez/
 │       ├── auth/                Sesión y hash de contraseña del administrador
 │       ├── db/                  PGlite + Drizzle: esquema, CRUD y publicación
 │       ├── data/                Datos demo: cofradías, lugares, puntos, grafo, cortes
-│       ├── live/                Snapshot del día para mapa y rutas
+│       ├── live/                Snapshot, línea de control, horarios por punto y tiempo de paso
 │       ├── three-d/             Plan de escena 3D (puro)
-│       ├── calle.ts             Paso de cofradías por calle
-│       ├── meeting-point.ts     Codec del punto de encuentro familiar
-│       ├── passport.ts          Sellos, logros y detección por cercanía
-│       ├── wake-lock.ts         Pantalla encendida durante el paso
+│       ├── control-points.ts    Puntos de control canónicos y columnas del tablón
 │       ├── salud.ts             Sonda agregada de /api/salud
-│       ├── __tests__/           Tests unitarios (317)
+│       ├── __tests__/           Tests unitarios (346)
 │       ├── types.ts             Contrato de datos del dominio
 │       ├── demo-clock.ts        Calendario litúrgico y utilidades de tiempo
 │       ├── sim-clock.tsx        Reloj de la aplicación (Context)
@@ -456,9 +467,10 @@ Para actualizar a la temporada 2027 basta con sustituir los PDF de entrada y eje
 npm run datos:todo     # descarga KML del diario, genera, fusiona y valida
 npm run datos          # genera, fusiona el KML ya descargado y valida
 npm run datos:validate # solo validación
+npm run colores:mapa   # reasigna los colores del mapa desde el atuendo de cada cofradía
 ```
 
-El generador y el validador viven en `scripts/datos/`. El modelo de datos y las reglas están en [docs/DATOS.md](docs/DATOS.md).
+El generador y el validador viven en `scripts/datos/`. El modelo de datos y las reglas están en [docs/DATOS.md](docs/DATOS.md). Los colores del mapa se generan aparte para garantizar que dos hermandades del mismo día no compartan un tono demasiado parecido.
 
 ---
 
@@ -485,19 +497,23 @@ Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazare
 
 ## Estado del proyecto
 
-**Snapshot:** 24 de noviembre de 2026 · versión `0.1.0` · documentación v1.2.
+**Snapshot:** 7 de diciembre de 2026 · versión `0.1.0` · documentación v1.3.
 
 | Área | Estado |
 |---|---|
+| **Portada «Ahora» y línea de control** | ✅ Cortejos en la calle con calle actual, próximo control, ETA, tiempo de paso y línea Salida → Aladro → Asunción → Catedral → Recogida, compartida por portada, mapa, ficha y tablón |
+| **Horarios por punto y tablón de la jornada** | ✅ Línea de tiempo del día con la ventana de cada cortejo, matriz cofradías × controles con la hora actual marcada y programa por día |
+| **Ficha «Dónde está ahora»** | ✅ Posición en palabras, próximo control con hora y cuenta atrás, stepper de controles y horarios de paso antes que la lectura editorial |
+| **Tema automático** | ✅ «Día de cal» de 08:00 a 20:00 y «Noche de cirios» de noche, con preferencia manual; el mapa sigue al tema |
 | Rediseño «Dos luces» | ✅ Sistema de diseño con tema noche/día, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
-| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (317 tests) |
+| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (346 tests) |
 | Portada, hermandades, mapa en vivo, rutas, 3D, guía y Mi Semana | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
-| Mapa en vivo | ✅ Línea de tiempo compacta, leyenda con interruptor por cofradía, 3D/Capas arriba a la derecha, sin cortes ni carrera dibujados (pero activos en el planificador), ruta pendiente con opción de verla completa, etiquetas con escudo, panel minimalista y modelos 3D reales de nazareno y paso en la vista 3D |
+| Mapa en vivo | ✅ Línea de tiempo con play/pausa y velocidad, panel único de capas y leyenda, visibilidad por cofradía, colores asignados por día desde el atuendo, carrera oficial y PMR como capas, solo el tramo activo clicable, radar/viento y acceso 3D visible en móvil |
 | Panel de administración PGlite + Drizzle | ✅ MVP: edición, importación JSON, auditoría y publicación en vivo |
 | Despliegue | ✅ Dockerfile multi-etapa, Compose con volumen persistente, healthcheck, `TZ` de Madrid y guía de producción |
 | Rutas ORS/Valhalla + fallback local, «llegar a tiempo», meteo por cofradía, avisos in-app y Web Push | ✅ MVP |
-| E2E y CI | ✅ 94 pruebas Playwright (71 funcionales + 23 de accesibilidad con axe), Lighthouse y workflow de GitHub Actions |
+| E2E y CI | ✅ Pruebas Playwright funcionales y de accesibilidad con axe en escritorio y móvil (incluye portada, tablón, mapa, ficha y panel), Lighthouse y workflow de GitHub Actions |
 | Lighthouse | ✅ Portada, mapa, rutas, programa y guía EN con 100 en accesibilidad, SEO y buenas prácticas; rendimiento 96–100 |
 | Seguridad de API | ✅ Límite por IP con proxy de confianza, validación de endpoints push (anti-SSRF), límite de cuerpo y zona horaria fija |
 | Ahorro de batería | ✅ Automático al 20 % o manual; reloj espaciado, sin animaciones y con la pestaña oculta en pausa |

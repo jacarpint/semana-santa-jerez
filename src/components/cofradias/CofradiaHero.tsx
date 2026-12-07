@@ -130,6 +130,8 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
                 </span>
               </p>
 
+              <EstadoEnVivoPanel cofradia={cofradia} className="mt-3" />
+
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone="gold">{dia.nombreCorto}</Badge>
                 {cofradia.horario.estimado && (
@@ -190,8 +192,6 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
 
           <CofradiaActions cofradia={cofradia} />
         </div>
-
-        <EstadoEnVivoPanel cofradia={cofradia} className="relative mt-5" />
 
         <dl className="relative mt-5 hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-5">
           {CIFRAS(cofradia, distancia).map((cifra) => (

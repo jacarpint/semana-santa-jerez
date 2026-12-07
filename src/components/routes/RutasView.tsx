@@ -239,7 +239,7 @@ export function RutasView() {
         {/* ------------------------------------------------------------ */}
         {/* Formulario                                                   */}
         {/* ------------------------------------------------------------ */}
-        <div id="tu-ruta" className="scroll-mt-24 space-y-5">
+        <div id="tu-ruta" className="min-w-0 scroll-mt-24 space-y-5">
           <Card className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>

@@ -26,9 +26,10 @@ export const COLORES_RUTA = [
 ] as const;
 
 /**
- * Color de trazado asignado por día: las cofradías que salen juntas tienen
- * colores distintos, así que nunca se confunden las unas con las otras.
- * El fichero se genera desde el dataset (máximo 7 cofradías por día).
+ * Color de trazado asignado por día a partir del atuendo: las cofradías que
+ * salen juntas tienen colores distintos y suficientemente separados, así que
+ * nunca se confunden las unas con las otras. El fichero se regenera con
+ * `node scripts/diseno/generar-colores-mapa.mjs` cuando cambia el dataset.
  */
 export function colorRutaMapa(cofradia: { id: string }): string {
   const asignado = (coloresPorSlug as Record<string, string>)[cofradia.id];

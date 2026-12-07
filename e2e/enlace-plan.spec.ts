@@ -20,9 +20,9 @@ test("un enlace compartido se añade al plan, persiste y se puede volver a copia
     .analyze();
   expect(auditoria.violations).toEqual([]);
 
-  await page.getByRole("button", { name: "Añadir a Mi Semana" }).click();
+  await page.getByRole("button", { name: "Añadir a Mi Semana" }).first().click();
   await expect(page.getByText("Plan compartido")).toBeHidden();
-  await expect(page.getByText("hermandades guardadas")).toBeVisible();
+  await expect(page.getByText(/hermandades en Mi Semana/)).toBeVisible();
 
   const guardadas = await page.evaluate((clave) => localStorage.getItem(clave), PLAN_KEY);
   expect(JSON.parse(guardadas ?? "[]")).toEqual(["la-borriquita", "las-angustias"]);
@@ -46,7 +46,7 @@ test("descartar un enlace no modifica el plan guardado", async ({ page }) => {
 
   await page.getByRole("button", { name: "Descartar" }).click();
   await expect(page.getByText("Plan compartido")).toBeHidden();
-  await expect(page.getByText("hermandad guardada")).toBeVisible();
+  await expect(page.getByText("El Nazareno").first()).toBeVisible();
 
   const guardadas = await page.evaluate((clave) => localStorage.getItem(clave), PLAN_KEY);
   expect(JSON.parse(guardadas ?? "[]")).toEqual(["el-nazareno"]);

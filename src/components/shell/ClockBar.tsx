@@ -27,7 +27,7 @@ export function openClockPanel() {
 
 /** Chip compacto que se muestra en la barra superior. */
 export function ClockBarChip() {
-  const { clock, mode, isDemo } = useSimClockMinute();
+  const { clock, mode } = useSimClockMinute();
   return (
     <button
       type="button"
@@ -43,9 +43,12 @@ export function ClockBarChip() {
       />
       <span className="font-sans text-lg font-semibold tabular-nums leading-none text-cream">{clock}</span>
       <span className="hidden text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gold-200 sm:inline">
-        {isDemo ? "Demo" : "En vivo"}
+        {mode === "simulado" ? "Vista previa" : "Ahora"}
       </span>
-      <span className="sr-only">Abrir el reloj de la Semana Santa</span>
+      <span className="sr-only">
+        {mode === "simulado" ? "Vista previa. " : "Ahora. "}
+        Abrir el reloj de la Semana Santa
+      </span>
       <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
     </button>
   );
@@ -164,7 +167,6 @@ function ClockPanel({
     clock,
     label,
     day,
-    isDemo,
     setMode,
     setSimulated,
     advanceMinutes,
@@ -185,7 +187,7 @@ function ClockPanel({
       <div className="surface-strong max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-[2rem] shadow-2xl shadow-black/70">
         <div className="hairline sticky top-0 z-10 flex items-start justify-between gap-3 bg-night-900/95 px-6 py-5 backdrop-blur-xl">
           <div className="min-w-0">
-            <p className="eyebrow">Reloj de la Semana Santa</p>
+            <p className="eyebrow">El momento</p>
             <p className="mt-3 font-sans text-5xl font-semibold tabular-nums leading-none text-gold-200 text-shadow-glow">
               {clock}
             </p>
@@ -193,12 +195,12 @@ function ClockPanel({
             <span
               className={cn(
                 "chip mt-3",
-                isDemo
+                mode === "simulado"
                   ? "bg-gold-400/15 text-gold-200 ring-gold-400/30"
                   : "bg-emerald-400/10 text-emerald-200 ring-emerald-400/25",
               )}
             >
-              {isDemo ? "Simulación" : "En directo"}
+              {mode === "simulado" ? "Vista previa" : "Ahora"}
             </span>
           </div>
           <button
@@ -225,7 +227,7 @@ function ClockPanel({
 
           <details className="surface group px-4 py-3">
             <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-sm font-semibold text-gold-200 [&::-webkit-details-marker]:hidden">
-              <span className="eyebrow">Explorar otra fecha y hora</span>
+              <span className="eyebrow">Elegir día y hora</span>
               <ChevronDown className="h-4 w-4 shrink-0 text-gold-300 transition group-open:rotate-180" aria-hidden />
             </summary>
 
@@ -244,7 +246,7 @@ function ClockPanel({
                     )}
                   >
                     <Radio className="h-4 w-4" aria-hidden />
-                    Hora real
+                    Ahora
                   </button>
                   <button
                     type="button"
@@ -257,7 +259,7 @@ function ClockPanel({
                     )}
                   >
                     <Clock3 className="h-4 w-4" aria-hidden />
-                    Simulación
+                    Elegir momento
                   </button>
                 </div>
               </div>
@@ -265,7 +267,7 @@ function ClockPanel({
               <div>
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="label">Día</p>
-                  <p className="text-xs text-cream/75">Datos de demostración 2027</p>
+                  <p className="text-xs text-cream/75">Calendario 2027</p>
                 </div>
                 <div className="scroll-x mt-2.5">
                   {DEMO_DAYS.map((opcion) => (
@@ -310,14 +312,21 @@ function ClockPanel({
                   <button type="button" className="btn-outline min-h-11 px-4 text-[0.8125rem]" onClick={() => advanceMinutes(15)}>
                     +15 min
                   </button>
-                  <VelocidadControl className="ml-auto" />
+                </div>
+                <div className="mt-4">
+                  <p className="label mb-2">Velocidad de la vista previa</p>
+                  <VelocidadControl variante="chips" />
+                  <p className="text-small mt-2">
+                    Solo afecta a la vista previa: acelera el cortejo en el mapa, no el reloj real.
+                  </p>
                 </div>
               </div>
 
               <p className="surface px-4 py-3 text-sm leading-relaxed text-cream/80">
-                {isDemo
-                  ? "Estás viendo una simulación calculada con los horarios y tiempos de paso."
-                  : "Seguimiento en directo sobre la Semana Santa real."}
+                {mode === "simulado"
+                  ? "Estás viendo una vista previa calculada con los horarios y tiempos de paso del programa."
+                  : "Sigues el momento actual sobre el calendario de la Semana Santa."}{" "}
+                Las posiciones se estiman a partir del horario: todavía no hay GPS.
               </p>
             </div>
           </details>

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  CalendarClock,
   Church,
   Compass,
   Eye,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Badge, type BadgeTone } from "@/components/ui";
+import { PUNTOS_CONTROL } from "@/lib/control-points";
 import { cn } from "@/lib/cn";
 import type { Aforo, Punto, PuntoRecomendado, TipoPunto } from "@/lib/types";
 
@@ -108,6 +110,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
         {filtrados.map(({ recomendado, punto, cofradias }) => {
           const aforoInfo = AFORO_INFO[recomendado.aforo];
           const Icono = TIPO_ICONO[punto.tipo];
+          const control = PUNTOS_CONTROL.find((entrada) => entrada.pointId === punto.id);
           const nombres =
             cofradias.length > 2
               ? `${cofradias
@@ -147,7 +150,18 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                 </p>
               )}
 
-              <div className="mt-auto flex items-center justify-end gap-2 border-t border-white/[0.06] pt-3">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+                {control ? (
+                  <Link
+                    href={`/horarios?vista=punto&punto=${control.id}`}
+                    className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-cream/85 transition hover:text-gold-200"
+                  >
+                    <CalendarClock className="h-3.5 w-3.5 text-gold-300" aria-hidden />
+                    Horarios de paso
+                  </Link>
+                ) : (
+                  <span aria-hidden />
+                )}
                 <Link
                   href={`/mapa?point=${punto.id}`}
                   className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"

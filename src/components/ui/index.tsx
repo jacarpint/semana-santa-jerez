@@ -231,7 +231,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+    <div className="card flex flex-col items-center gap-3 px-5 py-8 text-center sm:px-6 sm:py-12">
       {icon && <div className="grid h-12 w-12 place-items-center rounded-full bg-gold-400/10 text-gold-200">{icon}</div>}
       <p className="font-display text-2xl text-cream">{title}</p>
       {description && <p className="text-body max-w-md">{description}</p>}

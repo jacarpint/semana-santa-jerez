@@ -77,40 +77,22 @@ export default async function CofradiaPage({ params }: PageProps) {
     <div className="space-y-12">
       <CofradiaHero cofradia={cofradia} />
 
-      {/* En móvil, lo que importa en la calle va antes que la lectura larga. */}
-      <section className="card p-5 lg:hidden" aria-label="Consulta rápida de la cofradía">
-        <p className="eyebrow">Cuándo pasa</p>
-        <dl className="mt-3 grid grid-cols-2 gap-3">
-          {[
-            { etiqueta: "Salida", hora: cofradia.horario.salida },
-            { etiqueta: "Carrera", hora: cofradia.horario.carreraInicio },
-            { etiqueta: "Estación", hora: cofradia.horario.estacion },
-            { etiqueta: "Recogida", hora: cofradia.horario.recogida },
-          ].map(({ etiqueta, hora }) => (
-            <div key={etiqueta} className="surface px-3 py-2">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-cream/80">{etiqueta}</dt>
-              <dd className="kpi mt-1 text-xl text-gold-200">{hora}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/mapa?cofradia=${cofradia.slug}&dia=${cofradia.dia}`} className="btn-primary px-4">
-            <MapPinned className="h-4 w-4" aria-hidden /> Ver en el mapa
-          </Link>
-          <Link href="#donde-verla" className="btn-outline px-4">
-            <MapPin className="h-4 w-4" aria-hidden /> Dónde verla
-          </Link>
-        </div>
-      </section>
-
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Columna principal: horario, recorrido, pasos */}
         <div className="space-y-12">
           <section>
             <SectionTitle
-              eyebrow="Horario"
-              title="El día de la cofradía"
-              description={`Del templo a la carrera oficial y de vuelta a ${cofradia.templo}. Horas de salida, estación de penitencia y recogida.`}
+              eyebrow="Horarios"
+              title="Paso por los puntos de control"
+              description={`Salida, Aladro, la Asunción, la Catedral y la recogida, con la hora de la cruz de guía y del último paso. ${cofradia.nombreCorto} tarda ${cofradia.tiempoPasoMin ?? "unos"} minutos en pasar por un mismo punto.`}
+              action={
+                <Link
+                  href={`/horarios?vista=tablon&dia=${cofradia.dia}`}
+                  className="btn-outline"
+                >
+                  Tablón del día
+                </Link>
+              }
             />
             <div className="mt-5">
               <CofradiaTimeline cofradia={cofradia} />

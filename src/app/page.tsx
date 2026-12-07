@@ -1,19 +1,27 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Church, Footprints, MapPinned } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  Church,
+  Footprints,
+  MapPinned,
+} from "lucide-react";
 import { getWeather } from "@/lib/weather";
 import { getCofradiasRuntime, getResumenSemanaRuntime } from "@/lib/data/runtime";
 import { getPoint, PUNTOS_RECOMENDADOS } from "@/lib/data/places";
 import { resumirAgenda } from "@/lib/data/resumen";
 import { getDay } from "@/lib/demo-clock";
-import { Card, DemoNotice, HeroFoto, SectionTitle } from "@/components/ui";
-import { NowPanel } from "@/components/home/NowPanel";
+import { Card, DemoNotice, SectionTitle } from "@/components/ui";
+import { EstadoTiempo } from "@/components/live/EstadoTiempo";
+import { AhoraPanel } from "@/components/home/AhoraPanel";
+import { AvisoLluvia } from "@/components/weather/AvisoLluvia";
 import { Countdown } from "@/components/home/Countdown";
 import { WeatherCard } from "@/components/home/WeatherCard";
 
 export const metadata = {
-  title: "Semana Santa de Jerez en vivo",
+  title: "Semana Santa de Jerez, en vivo",
   description:
-    "Sigue la Semana Santa de Jerez: cofradías en la calle, horarios, rutas sin cortes y una representación 3D del centro.",
+    "Dónde está cada cofradía ahora y a qué hora pasa por la Plaza Aladro, la Asunción y la Catedral. Horarios de paso, mapa en vivo y programa de la Semana Santa de Jerez.",
 };
 
 export const dynamic = "force-dynamic";
@@ -23,6 +31,7 @@ export default async function HomePage() {
   const cofradias = await getCofradiasRuntime();
   const resumen = await getResumenSemanaRuntime();
   const totalNazarenos = cofradias.reduce((acc, c) => acc + c.nazarenos, 0);
+  const agenda = cofradias.map(resumirAgenda);
   const recomendados = PUNTOS_RECOMENDADOS.slice(0, 3).map((rec) => ({
     rec,
     punto: getPoint(rec.pointId),
@@ -31,121 +40,87 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16">
       {/* ---------------------------------------------------------------- */}
-      {/* Portada: una fotografía, una acción principal y tres datos        */}
+      {/* Cabecera de la herramienta: el momento, la procedencia y el mapa  */}
       {/* ---------------------------------------------------------------- */}
-      <div className="order-1">
-        <HeroFoto
-          fotoId="cirios"
-          eyebrow="Jerez · Semana Santa 2027"
-          titulo={
-            <>
-              La Semana Santa de Jerez,{" "}
-              <span className="text-gold-300">en tu mano</span>.
-            </>
-          }
-          descripcion="Mira dónde está cada cortejo, consulta los horarios y guarda tus hermandades en Mi Semana. Desde el móvil, sin instalar nada."
-          acciones={
-            <>
-              <Link href="/mapa" className="btn-primary">
-                <MapPinned className="h-4 w-4" aria-hidden /> Ver en vivo
-              </Link>
-              <Link href="/horarios" className="btn-outline">
-                <CalendarDays className="h-4 w-4" aria-hidden />
-                <span className="sm:hidden">Horarios</span>
-                <span className="hidden sm:inline">Horarios de hoy</span>
-              </Link>
-            </>
-          }
-        />
-
-        <p className="mt-3 text-[0.8125rem] text-cream/80 sm:hidden">
-          <strong className="font-semibold text-cream">{cofradias.length}</strong> hermandades ·{" "}
-          <strong className="font-semibold text-cream">
-            ≈{totalNazarenos.toLocaleString("es-ES")}
-          </strong>{" "}
-          nazarenos · <strong className="font-semibold text-cream">{resumen.length}</strong> días
+      <header className="order-1">
+        <p className="eyebrow">Semana Santa · Jerez de la Frontera · 2027</p>
+        <h1 className="display mt-2 text-balance text-3xl leading-[1.05] text-cream sm:text-4xl lg:text-5xl">
+          Ahora en la calle
+        </h1>
+        <p className="text-lead mt-2 max-w-2xl">
+          Dónde está cada cofradía y cuándo pasa por Aladro, la Asunción y la Catedral.
         </p>
-        <dl className="mt-3 hidden grid-cols-3 gap-2.5 sm:grid sm:gap-3">
-          {[
-            { label: "Hermandades", value: cofradias.length, hint: "en 10 días" },
-            {
-              label: "Nazarenos",
-              value: `≈${totalNazarenos.toLocaleString("es-ES")}`,
-              hint: "en los cortejos",
-            },
-            {
-              label: "Días de salida",
-              value: resumen.length,
-              hint: "de Ramos a Resurrección",
-            },
-          ].map((item) => (
-            <div key={item.label} className="stat-tile">
-              <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-cream/70 sm:text-xs">
-                {item.label}
-              </dt>
-              <dd className="kpi mt-1.5 text-2xl sm:text-3xl">{item.value}</dd>
-              <dd className="mt-0.5 text-[0.75rem] leading-tight text-cream/70 sm:text-[0.8125rem]">
-                {item.hint}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+        <EstadoTiempo className="mt-4" />
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Link href="/mapa" className="btn-primary">
+            <MapPinned className="h-4 w-4" aria-hidden />
+            Abrir el mapa
+          </Link>
+          <Link href="/horarios?vista=tablon" className="btn-outline">
+            <CalendarClock className="h-4 w-4" aria-hidden />
+            Tablón
+          </Link>
+        </div>
+      </header>
 
       {/* ---------------------------------------------------------------- */}
-      {/* Ahora mismo: lo que está pasando y lo que viene                   */}
+      {/* El corazón: cortejos en la calle, próximas salidas y mi punto     */}
       {/* ---------------------------------------------------------------- */}
-      <section className="order-2 grid gap-5 lg:grid-cols-[1.55fr_1fr] lg:items-start" aria-label="Ahora mismo">
-        <NowPanel cofradias={cofradias.map(resumirAgenda)} />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-          <Countdown />
-          <WeatherCard weather={weather} compacto />
-        </div>
+      <section className="order-2 space-y-5" aria-label="Estado en vivo de la Semana Santa">
+        <AvisoLluvia />
+        <AhoraPanel agenda={agenda} />
       </section>
 
       {/* ---------------------------------------------------------------- */}
-      {/* La semana, día a día                                              */}
+      {/* La semana, día a día + tiempo y cuenta atrás                      */}
       {/* ---------------------------------------------------------------- */}
       <section className="order-3" aria-labelledby="titulo-semana">
         <SectionTitle
           eyebrow="Calendario"
           title={<span id="titulo-semana">La semana, día a día</span>}
-          description={`${resumen.length} días y ${cofradias.length} hermandades: cada jornada tiene su carácter. Entra en un día para ver quién sale y a qué hora.`}
+          description={`${resumen.length} días y ${cofradias.length} hermandades · ≈${totalNazarenos.toLocaleString("es-ES")} nazarenos. Entra en un día para ver quién sale y a qué hora pasa.`}
           action={
             <Link href="/cofradias" className="btn-outline">
-              Ver todas <ArrowRight className="h-4 w-4" aria-hidden />
+              Las 46 hermandades <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           }
         />
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
-          {resumen.map((dia) => {
-            const info = getDay(dia.day);
-            return (
-              <Link
-                key={dia.day}
-                href={`/cofradias#${dia.day}`}
-                className="card card-hover group flex flex-col gap-1.5 p-4"
-              >
-                <span className="flex items-center gap-2">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: info.color }}
-                    aria-hidden
-                  />
-                  <span className="text-[0.75rem] font-medium uppercase tracking-[0.1em] text-cream/65">
-                    {info.fecha.slice(8)}/{info.fecha.slice(5, 7)}
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {resumen.map((dia) => {
+              const info = getDay(dia.day);
+              return (
+                <Link
+                  key={dia.day}
+                  href={`/horarios?dia=${dia.day}&vista=dia`}
+                  className="card card-hover group flex flex-col gap-1.5 p-4"
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: info.color }}
+                      aria-hidden
+                    />
+                    <span className="text-[0.75rem] font-medium uppercase tracking-[0.1em] text-cream/75">
+                      {info.fecha.slice(8)}/{info.fecha.slice(5, 7)}
+                    </span>
                   </span>
-                </span>
-                <span className="font-display text-[1.0625rem] leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg">
-                  {info.nombre}
-                </span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-[0.8125rem] text-cream/75">
-                  <Church className="h-3.5 w-3.5 text-gold-300/80" aria-hidden />
-                  {dia.cofradias} {dia.cofradias === 1 ? "hermandad" : "hermandades"}
-                </span>
-              </Link>
-            );
-          })}
+                  <span className="font-display text-[1.0625rem] leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg">
+                    {info.nombre}
+                  </span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-[0.8125rem] text-cream/80">
+                    <Church className="h-3.5 w-3.5 text-gold-300/80" aria-hidden />
+                    {dia.cofradias} {dia.cofradias === 1 ? "hermandad" : "hermandades"}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <Countdown />
+            <WeatherCard weather={weather} compacto />
+          </div>
         </div>
       </section>
 

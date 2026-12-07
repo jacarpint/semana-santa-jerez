@@ -24,14 +24,27 @@ describe("estado de la vista del mapa", () => {
     expect(vuelta.hojaSnap).toBe("media");
   });
 
-  it("seleccionar una cofradía abre la hoja y empieza a seguirla", () => {
+  it("seleccionar una cofradía abre su ficha pero no mueve la cámara", () => {
     const seleccionado = reducerVistaMapa(estadoInicialMapa(), {
       tipo: "seleccionar",
       id: "la-piedad",
     });
     expect(seleccionado.seleccionadaId).toBe("la-piedad");
-    expect(seleccionado.seguir).toBe(true);
+    // El seguimiento es explícito: tocar un cortejo o una ruta no debe lanzar
+    // la cámara a la cruz de guía.
+    expect(seleccionado.seguir).toBe(false);
     expect(seleccionado.hojaSnap).toBe("media");
+    expect(seleccionado.pestañaHoja).toBe("cortejos");
+
+    // Re-seleccionar la misma cofradía conserva el seguimiento si estaba activo.
+    const siguiendo = { ...seleccionado, seguir: true };
+    expect(
+      reducerVistaMapa(siguiendo, { tipo: "seleccionar", id: "la-piedad" }).seguir,
+    ).toBe(true);
+    // Elegir otra cofradía lo desactiva.
+    expect(
+      reducerVistaMapa(siguiendo, { tipo: "seleccionar", id: "la-caridad" }).seguir,
+    ).toBe(false);
 
     const cerrado = reducerVistaMapa(seleccionado, { tipo: "seleccionar", id: null });
     expect(cerrado.seguir).toBe(false);

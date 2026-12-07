@@ -12,8 +12,8 @@ export interface PuntoDestacado {
   recomendado?: PuntoRecomendado;
 }
 
-/** Contenido de la hoja inferior: cortejos en la calle o horarios por punto. */
-export type PestañaHoja = "cortejos" | "puntos";
+/** Contenido de la hoja inferior: cortejos, horarios por punto o mapa/leyenda. */
+export type PestañaHoja = "cortejos" | "puntos" | "mapa";
 
 /** Altura de la hoja inferior en móvil. */
 export type HojaSnap = "peek" | "media" | "completa";
@@ -79,8 +79,14 @@ export function reducerVistaMapa(
       return {
         ...estado,
         seleccionadaId: accion.id,
-        seguir: accion.id !== null,
+        // Seleccionar no mueve la cámara ni empieza a seguir: el mapa se queda
+        // donde está y la persona decide con el botón «Seguir». Antes, tocar un
+        // paso o una ruta lanzaba la cámara a la cruz de guía.
+        seguir:
+          accion.id !== null && accion.id === estado.seleccionadaId ? estado.seguir : false,
         hojaSnap: accion.id !== null ? "media" : "peek",
+        // Al elegir una cofradía, su ficha rápida vive en la pestaña de cortejos.
+        pestañaHoja: accion.id !== null ? "cortejos" : estado.pestañaHoja,
         herramientasAbiertas: false,
       };
     case "dejarDeSeguir":
@@ -93,7 +99,7 @@ export function reducerVistaMapa(
       return {
         ...estado,
         pestañaHoja: accion.pestaña,
-        hojaSnap: accion.pestaña === "puntos" ? "media" : estado.hojaSnap,
+        hojaSnap: accion.pestaña === "cortejos" ? estado.hojaSnap : "media",
       };
     case "alternarHerramientas":
       return { ...estado, herramientasAbiertas: !estado.herramientasAbiertas };

@@ -170,12 +170,22 @@ export interface CofradiaResumen {
   colores: ColoresCofradia;
   hermanos: number;
   nazarenos: number;
+  /** Tiempo de paso oficial, si el programa lo publica. */
+  tiempoPasoMin?: number;
   numeroPasos: number;
   /** Nombres de los pasos, solo para la búsqueda del listado. */
   pasosNombres: string[];
   horario: Horario;
-  /** Solo los campos que necesita el cálculo de estado en vivo. */
-  controles: { nombre: string; minutoCabeza: number }[];
+  /** Controles con lo mínimo para estado en vivo y línea de control. */
+  controles: {
+    id?: string;
+    nombre: string;
+    tipo?: TipoControlHorario;
+    horaCabeza?: string;
+    horaCola?: string | null;
+    minutoCabeza: number;
+    minutoCola?: number | null;
+  }[];
   /** Mismo denominador de progreso que `posicionEnMinuto`. */
   duracionRecorridoMin: number;
   emblema: string;
@@ -188,10 +198,21 @@ export interface CofradiaAgenda {
   nombreCorto: string;
   dia: DayId;
   templo: string;
-  colores: Pick<ColoresCofradia, "tunica" | "acento">;
+  colores: ColoresCofradia;
   emblema: string;
   horario: Horario;
-  controles: { nombre: string; minutoCabeza: number }[];
+  /** Tiempo de paso oficial, si el programa lo publica. */
+  tiempoPasoMin?: number;
+  nazarenos?: number;
+  controles: {
+    id?: string;
+    nombre: string;
+    tipo?: TipoControlHorario;
+    horaCabeza?: string;
+    horaCola?: string | null;
+    minutoCabeza: number;
+    minutoCola?: number | null;
+  }[];
   /** Duración del itinerario: evita dos denominadores de progreso distintos. */
   duracionRecorridoMin: number;
 }
@@ -365,6 +386,21 @@ export interface WeatherHour {
   lluviaProb: number;
   lluviaMm: number;
   viento: number;
+  /** Dirección desde la que sopla el viento, en grados. */
+  vientoDir?: number;
+  rachas: number;
+}
+
+/** Bloque de 15 minutos para el nowcast de lluvia. */
+export interface WeatherMinuto {
+  fecha: string;
+  hora: string;
+  codigo: number;
+  lluviaProb: number;
+  lluviaMm: number;
+  viento: number;
+  /** Dirección desde la que sopla el viento, en grados. */
+  vientoDir: number;
   rachas: number;
 }
 
@@ -384,9 +420,17 @@ export interface WeatherNow {
   codigo: number;
   descripcion: string;
   viento: number;
+  /** Dirección desde la que sopla el viento, en grados. */
+  vientoDir?: number;
+  /** Rachas actuales en km/h. */
+  rachas?: number;
+  /** Precipitación actual en mm. */
+  precipitacion?: number;
   humedad: number;
   lluviaProb: number;
   actualizado: string;
+  /** Bloques de 15 minutos de las próximas horas (nowcast). */
+  minutos?: WeatherMinuto[];
   /** Pronóstico horario desde la hora actual hasta 10 días. */
   horas: WeatherHour[];
   /** Pronóstico diario. */

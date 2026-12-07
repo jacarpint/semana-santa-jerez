@@ -28,11 +28,12 @@ import {
   DemoNotice,
   EmptyState,
   HeroFoto,
-  Progress,
   SectionTitle,
   Skeleton,
 } from "@/components/ui";
 import { EscudoCofradia } from "@/components/cofradias/EscudoCofradia";
+import { ControlStepper } from "@/components/live/ControlStepper";
+import { getLineaControl, posicionEnPalabras } from "@/lib/live/linea-control";
 import { CercaDeMi } from "@/components/plan/CercaDeMi";
 import { CalendarSubscribe } from "@/components/plan/CalendarSubscribe";
 import { MiPuntoCard } from "@/components/plan/MiPuntoCard";
@@ -666,7 +667,7 @@ export function PlanView({
 
             <p className="text-small flex flex-wrap items-center gap-2">
               <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
-              {isDemo ? "Reloj de demostración" : "Reloj en directo"} · {label}
+              {isDemo ? "Vista previa" : "Ahora"} · {label}
               <span>
                 · Cambia la hora desde el panel de tiempo para ver las cuentas atrás.
               </span>
@@ -775,9 +776,7 @@ export function PlanView({
                     <ol className="mt-5 space-y-4 border-l border-white/15 pl-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:border-l-0 lg:pl-0">
                       {grupo.cofradias.map((cofradia) => {
                         const status = getCofradiaStatus(cofradia, now);
-                        const vivo = getEstadoResumen(cofradia, now);
-                        const hito = proximoHito(cofradia, now);
-                        const enMarcha = estaEnLaCalle(vivo.estado);
+                        const linea = getLineaControl(cofradia, now);
                         return (
                           <li key={cofradia.id} className="card card-hover relative p-5">
                             <span
@@ -840,32 +839,31 @@ export function PlanView({
                             </div>
 
                             <div className="surface mt-4 px-4 py-3">
-                              {hito ? (
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <p className="text-sm text-cream/90">
-                                    {hito.etiqueta} ·{" "}
-                                    <span className="tabular-nums text-gold-200">
-                                      {String(hito.hora.getHours()).padStart(2, "0")}:
-                                      {String(hito.hora.getMinutes()).padStart(2, "0")}
+                              <p className="text-sm font-medium leading-snug text-cream">
+                                {posicionEnPalabras(linea)}
+                              </p>
+                              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <span className="text-cream/90">
+                                  {linea.pasandoAhora
+                                    ? linea.pasandoAhora.tipo === "recogida"
+                                      ? `Recogida en curso · hasta las ${linea.pasandoAhora.horaCola}`
+                                      : linea.pasandoAhora.tipo === "salida"
+                                        ? `Saliendo · hasta las ${linea.pasandoAhora.horaCola}`
+                                        : `Pasando por ${linea.pasandoAhora.nombreCorto} · hasta las ${linea.pasandoAhora.horaCola}`
+                                    : linea.siguiente
+                                      ? `Próximo control: ${linea.siguiente.nombreCorto} · ${linea.siguiente.horaCabeza}`
+                                      : linea.estado === "recogida"
+                                        ? "Recogida completada"
+                                        : "En la calle"}
+                                </span>
+                                {linea.minutosParaSiguiente !== null &&
+                                  linea.minutosParaSiguiente > 0 && (
+                                    <span className="font-semibold text-gold-300">
+                                      {fmtRelativo(linea.minutosParaSiguiente)}
                                     </span>
-                                  </p>
-                                  <p className="text-sm font-semibold text-gold-300">
-                                    {fmtRelativo(hito.minutos)}
-                                  </p>
-                                </div>
-                              ) : (
-                                <p className="text-small">
-                                  Esta cofradía ya ha completado su recorrido según el reloj.
-                                </p>
-                              )}
-                              {enMarcha && (
-                                <Progress
-                                  value={vivo.progreso}
-                                  label={`Progreso de ${cofradia.nombreCorto}`}
-                                  tone={vivo.estado === "en-carrera" ? "plum" : "gold"}
-                                  className="mt-2"
-                                />
-                              )}
+                                  )}
+                              </div>
+                              <ControlStepper linea={linea} className="mt-3" />
                             </div>
 
                             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">

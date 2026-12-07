@@ -78,7 +78,12 @@ test("la vista 3D instala los modelos de nazarenos y pasos", async ({ page }) =>
     .toBe("none");
 });
 
-test("el estilo por defecto es Noche cofrade sobre OpenFreeMap", async ({ page }) => {
+test("el estilo por defecto de noche es Noche cofrade sobre OpenFreeMap", async ({ page }) => {
+  // El tema es automático por hora; fijamos la noche para probar el estilo
+  // nocturno por defecto con independencia de cuándo se ejecute el test.
+  await page.addInitScript(() => {
+    localStorage.setItem("carrera-oficial:tema:v1", "noche");
+  });
   await page.goto("/mapa");
   await page.getByRole("button", { name: "Capas" }).click();
   await expect(

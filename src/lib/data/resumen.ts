@@ -10,8 +10,13 @@ import type { Cofradia, CofradiaAgenda, CofradiaResumen } from "@/lib/types";
 
 function controlesResumen(cofradia: Cofradia) {
   return cofradia.controles.map((control) => ({
+    id: control.id,
     nombre: control.nombre,
+    tipo: control.tipo,
+    horaCabeza: control.horaCabeza,
+    horaCola: control.horaCola,
     minutoCabeza: control.minutoCabeza,
+    minutoCola: control.minutoCola,
   }));
 }
 
@@ -29,6 +34,7 @@ export function resumirCofradia(cofradia: Cofradia): CofradiaResumen {
     colores: cofradia.colores,
     hermanos: cofradia.hermanos,
     nazarenos: cofradia.nazarenos,
+    tiempoPasoMin: cofradia.tiempoPasoMin,
     numeroPasos: cofradia.pasos.length,
     pasosNombres: cofradia.pasos.map((paso) => paso.nombre),
     horario: cofradia.horario,
@@ -50,12 +56,11 @@ export function resumirAgenda(cofradia: Cofradia): CofradiaAgenda {
     nombreCorto: cofradia.nombreCorto,
     dia: cofradia.dia,
     templo: cofradia.templo,
-    colores: {
-      tunica: cofradia.colores.tunica,
-      acento: cofradia.colores.acento,
-    },
+    colores: cofradia.colores,
     emblema: cofradia.emblema,
     horario: cofradia.horario,
+    tiempoPasoMin: cofradia.tiempoPasoMin,
+    nazarenos: cofradia.nazarenos,
     controles: controlesResumen(cofradia),
     duracionRecorridoMin: cofradia.recorrido.duracionTotalMin,
   };

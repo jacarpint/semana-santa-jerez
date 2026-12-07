@@ -9,11 +9,13 @@ import AxeBuilder from "@axe-core/playwright";
  */
 
 const PAGINAS = [
-  { ruta: "/", nombre: "portada", espera: "La Semana Santa de Jerez" },
+  { ruta: "/", nombre: "portada", espera: "Ahora en la calle" },
   { ruta: "/cofradias", nombre: "listado de hermandades", espera: "Las cofradías" },
   { ruta: "/cofradias/la-entrega", nombre: "ficha de hermandad", espera: "La Entrega" },
   { ruta: "/mapa", nombre: "mapa en vivo", espera: "Seguimiento en vivo" },
   { ruta: "/horarios", nombre: "horarios de paso", espera: "Horarios de paso" },
+  { ruta: "/horarios?vista=tablon", nombre: "tablón de horarios", espera: "Sábado Santo" },
+  { ruta: "/meteo", nombre: "lluvia y viento", espera: "Lluvia y viento" },
   { ruta: "/rutas", nombre: "planificador de rutas", espera: "Muévete sin cortes" },
   { ruta: "/rutas/tematicas", nombre: "rutas temáticas", espera: "Cinco formas de recorrer" },
   { ruta: "/mapa?vista=3d", nombre: "vista 3D", espera: "Seguimiento en vivo" },

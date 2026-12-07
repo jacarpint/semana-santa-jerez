@@ -50,7 +50,7 @@ test("el mapa permite alternar entre ruta pendiente y ruta completa", async ({ p
 test("la leyenda está visible y los cortes no se dibujan", async ({ page }) => {
   await page.goto("/mapa");
 
-  await expect(page.getByRole("button", { name: /Leyenda/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Capas", exact: true }).first()).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -60,7 +60,7 @@ test("la leyenda está visible y los cortes no se dibujan", async ({ page }) => 
     )
     .toBe("none");
 
-  await page.getByRole("button", { name: /Leyenda/ }).click();
+  await page.getByRole("button", { name: "Capas", exact: true }).first().click();
   const leyenda = page.locator("#leyenda-cofradias");
   await expect(leyenda).toBeVisible();
   await expect(
@@ -68,12 +68,53 @@ test("la leyenda está visible y los cortes no se dibujan", async ({ page }) => 
   ).toBeVisible();
 });
 
+test("cada elemento del mapa es una capa y solo el tramo actual es clicable", async ({ page }) => {
+  await page.goto("/mapa");
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Boolean(
+          (window as unknown as { __mapaPrueba?: { getLayer?: (id: string) => unknown } })
+            .__mapaPrueba?.getLayer?.("tramo-cortejo-hit"),
+        ),
+      ),
+    )
+    .toBe(true);
+
+  const capas = await page.evaluate(() => {
+    const mapa = (window as unknown as { __mapaPrueba?: { getLayer?: (id: string) => unknown } })
+      .__mapaPrueba;
+    return {
+      recorridosHit: Boolean(mapa?.getLayer?.("recorridos-hit")),
+      carrera: Boolean(mapa?.getLayer?.("carrera-oficial")),
+      pmr: Boolean(mapa?.getLayer?.("pmr-circulo")),
+      tramo: Boolean(mapa?.getLayer?.("tramo-cortejo-hit")),
+    };
+  });
+  expect(capas.recorridosHit).toBe(false);
+  expect(capas.carrera).toBe(true);
+  expect(capas.pmr).toBe(true);
+  expect(capas.tramo).toBe(true);
+
+  await page.getByRole("button", { name: "Capas", exact: true }).first().click();
+  await page.getByRole("button", { name: "Zonas y aparcamientos PMR" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { __mapaPrueba?: { getLayoutProperty?: (id: string, key: string) => string } })
+          .__mapaPrueba?.getLayoutProperty?.("pmr-circulo", "visibility"),
+      ),
+    )
+    .toBe("visible");
+});
+
 test("la leyenda permite ocultar y mostrar una cofradía", async ({ page }) => {
   await page.goto("/mapa");
 
   await expect(page.locator(".cortejo-marker").first()).toBeVisible({ timeout: 30_000 });
   const antes = await page.locator(".cortejo-marker").count();
-  await page.getByRole("button", { name: /Leyenda/ }).click();
+  await page.getByRole("button", { name: "Capas", exact: true }).first().click();
   const interruptor = page.locator("#leyenda-cofradias").getByRole("button", { name: /Ocultar/ }).first();
   await interruptor.click();
   await expect.poll(() => page.locator(".cortejo-marker").count()).toBeLessThan(antes);

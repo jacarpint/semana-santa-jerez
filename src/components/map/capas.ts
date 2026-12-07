@@ -22,6 +22,8 @@ import type {
 
 export const IDS = {
   recorridos: "recorridos",
+  carrera: "carrera-src",
+  tramos: "tramos-src",
   espina: "cortejo-espina-src",
   nazarenos: "nazarenos-src",
   extremos: "extremos-src",
@@ -51,6 +53,8 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
 
   anadirFuente(IDS.cortes, vaciaLineas);
   anadirFuente(IDS.recorridos, vaciaLineas);
+  anadirFuente(IDS.carrera, vaciaLineas);
+  anadirFuente(IDS.tramos, vaciaLineas);
   anadirFuente(IDS.templos, vaciaPuntos);
   anadirFuente(IDS.espina, vaciaLineas);
   anadirFuente(IDS.nazarenos, vaciaPuntos);
@@ -100,6 +104,21 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
     paint: { "line-color": "#000000", "line-width": 18, "line-opacity": 0.01 },
   });
 
+  // Eje oficial de la carrera: una sola línea dorada discontinua, distinta de
+  // los recorridos de colores y de los cortes rojos/naranjas.
+  capaLinea({
+    id: "carrera-oficial",
+    type: "line",
+    source: IDS.carrera,
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": COLOR_CARRERA,
+      "line-width": 3,
+      "line-opacity": 0.75,
+      "line-dasharray": [2, 1.4],
+    },
+  });
+
   capaLinea({
     id: "recorridos-halo",
     type: "line",
@@ -123,16 +142,6 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
       "line-opacity": ["case", ["get", "sel"], 0.98, 0.22],
     },
   });
-  // Zona sensible ancha: seleccionar una hermandad en el mapa no puede
-  // depender de acertar en una línea de 2 px entre cuatro superpuestas.
-  capaLinea({
-    id: "recorridos-hit",
-    type: "line",
-    source: IDS.recorridos,
-    layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": "#000000", "line-width": 22, "line-opacity": 0.01 },
-  });
-
   capaCirculo({
     id: "templos-halo",
     type: "circle",
@@ -164,6 +173,16 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
       "line-blur": 0.4,
     },
   });
+  // Solo el tramo que ocupa el cortejo ahora responde al clic. El recorrido
+  // completo se sigue viendo, pero no selecciona la hermandad.
+  capaLinea({
+    id: "tramo-cortejo-hit",
+    type: "line",
+    source: IDS.tramos,
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#000000", "line-width": 24, "line-opacity": 0.01 },
+  });
+
   capaCirculo({
     id: "nazarenos-puntos",
     type: "circle",
@@ -280,12 +299,35 @@ export function instalarCapas(map: MapLibreMap, vista3d: boolean): void {
     id: "servicios-circulo",
     type: "circle",
     source: IDS.servicios,
+    filter: ["!=", ["get", "pmr"], true],
     paint: {
       "circle-radius": 6,
       "circle-color": "#38bdf8",
       "circle-stroke-width": 2,
       "circle-stroke-color": "#06202c",
       "circle-opacity": 0.95,
+    },
+  });
+  // Capa propia para las zonas y estacionamientos PMR: se enciende por
+  // separado de los servicios (aseos, desfibriladores, puestos de comida).
+  capaCirculo({
+    id: "pmr-halo",
+    type: "circle",
+    source: IDS.servicios,
+    filter: ["==", ["get", "pmr"], true],
+    paint: { "circle-radius": 15, "circle-color": "#a78bfa", "circle-opacity": 0.16 },
+  });
+  capaCirculo({
+    id: "pmr-circulo",
+    type: "circle",
+    source: IDS.servicios,
+    filter: ["==", ["get", "pmr"], true],
+    paint: {
+      "circle-radius": 6.5,
+      "circle-color": "#a78bfa",
+      "circle-stroke-width": 2,
+      "circle-stroke-color": "#1e1b4b",
+      "circle-opacity": 0.98,
     },
   });
 

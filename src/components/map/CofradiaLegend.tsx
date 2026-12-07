@@ -8,6 +8,79 @@ import { colorRutaMapa } from "@/lib/map/palette";
 import { cn } from "@/lib/cn";
 
 /**
+ * Lista de cofradías con su color y su interruptor de visibilidad. Se usa
+ * dentro del panel de capas para que todos los elementos del mapa vivan en el
+ * mismo sitio.
+ */
+export function ContenidoCofradias({
+  cofradias,
+  ocultas,
+  onToggle,
+  id,
+}: {
+  cofradias: Cofradia[];
+  ocultas: string[];
+  onToggle: (id: string) => void;
+  id?: string;
+}) {
+  return (
+    <div id={id}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="eyebrow">Cofradías del día</p>
+        <span className="text-[0.6875rem] text-cream/70">{cofradias.length}</span>
+      </div>
+      <ul className="space-y-0.5">
+        {cofradias.map((cofradia) => {
+          const visible = !ocultas.includes(cofradia.id);
+          return (
+            <li key={cofradia.id} className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onToggle(cofradia.id)}
+                aria-pressed={visible}
+                className={cn(
+                  "focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]",
+                  visible ? "text-cream" : "text-cream/70",
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-3 w-3 shrink-0 rounded-full ring-2 ring-white/10",
+                    !visible && "opacity-30",
+                  )}
+                  style={{ backgroundColor: colorRutaMapa(cofradia) }}
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1 truncate text-sm">{cofradia.nombreCorto}</span>
+                {visible ? (
+                  <Eye className="h-3.5 w-3.5 shrink-0 text-gold-300/95" aria-hidden />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                )}
+                <span className="sr-only">
+                  {visible ? "Ocultar" : "Mostrar"} {cofradia.nombreCorto} en el mapa
+                </span>
+              </button>
+              <Link
+                href={`/cofradias/${cofradia.slug}`}
+                aria-label={`Ver ficha de ${cofradia.nombreCorto}`}
+                className="focus-ring grid h-11 w-9 shrink-0 place-items-center rounded-xl text-gold-200 transition hover:bg-gold-400/10"
+              >
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 px-2 text-[0.6875rem] leading-relaxed text-cream/60">
+        El color del mapa se asigna por día a partir del atuendo y se separa del resto de
+        cofradías que salen juntas.
+      </p>
+    </div>
+  );
+}
+
+/**
  * Leyenda compacta de colores. Permite mostrar u ocultar cada cofradía sobre
  * el mapa sin perder el resto de información (sus horarios siguen en el panel).
  */
@@ -64,12 +137,8 @@ export function CofradiaLegend({
       </button>
 
       {abierta && (
-        <div
-          id="leyenda-cofradias"
-          className="surface-strong mt-2 max-h-[min(46dvh,300px)] w-60 overflow-y-auto rounded-2xl p-2.5 shadow-2xl shadow-black/60"
-        >
-          <div className="mb-2 flex items-center justify-between px-1 py-1">
-            <p className="eyebrow">Cofradías del día</p>
+        <div className="surface-strong mt-2 max-h-[min(46dvh,300px)] w-60 overflow-y-auto rounded-2xl p-2.5 shadow-2xl shadow-black/60">
+          <div className="mb-1 flex items-center justify-end px-1">
             <button
               type="button"
               onClick={() => setAbierta(false)}
@@ -79,47 +148,12 @@ export function CofradiaLegend({
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
-          <ul className="space-y-1">
-            {cofradias.map((cofradia) => {
-              const visible = !ocultas.includes(cofradia.id);
-              return (
-                <li key={cofradia.id} className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onToggle(cofradia.id)}
-                    aria-pressed={visible}
-                    className={cn(
-                      "focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]",
-                      visible ? "text-cream" : "text-cream/70",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "h-3 w-3 shrink-0 rounded-full ring-2 ring-white/10",
-                        !visible && "opacity-30",
-                      )}
-                      style={{ backgroundColor: colorRutaMapa(cofradia) }}
-                      aria-hidden
-                    />
-                    <span className="min-w-0 flex-1 truncate text-sm">{cofradia.nombreCorto}</span>
-                    {visible ? (
-                      <Eye className="h-3.5 w-3.5 shrink-0 text-gold-300/95" aria-hidden />
-                    ) : (
-                      <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    )}
-                    <span className="sr-only">{visible ? "Ocultar" : "Mostrar"} {cofradia.nombreCorto} en el mapa</span>
-                  </button>
-                  <Link
-                    href={`/cofradias/${cofradia.slug}`}
-                    aria-label={`Ver ficha de ${cofradia.nombreCorto}`}
-                    className="focus-ring grid h-11 w-9 shrink-0 place-items-center rounded-xl text-gold-200 transition hover:bg-gold-400/10"
-                  >
-                    <ArrowUpRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <ContenidoCofradias
+            id="leyenda-cofradias"
+            cofradias={cofradias}
+            ocultas={ocultas}
+            onToggle={onToggle}
+          />
         </div>
       )}
     </div>

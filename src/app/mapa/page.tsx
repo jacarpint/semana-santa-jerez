@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
+  Box,
   CalendarClock,
   Check,
   ChevronDown,
@@ -22,6 +23,7 @@ import {
   Compass,
   Crosshair,
   LocateFixed,
+  Map as MapIcon,
   Maximize2,
   Minus,
   Plus,
@@ -31,16 +33,18 @@ import {
   RotateCw,
   Route,
   Share2,
-  SlidersHorizontal,
+  Users,
   X,
 } from "lucide-react";
 import { useSimClock } from "@/lib/sim-clock";
 import { getEstadoEnVivo } from "@/lib/simulator";
 import { DEMO_DAYS, getDay } from "@/lib/demo-clock";
 import { distanciaCortejo } from "@/lib/proximity";
+import { getLineaControl } from "@/lib/live/linea-control";
 import type {
   Cofradia,
   CofradiaAgenda,
+  CofradiaEnVivo,
   CorteActivo,
   DayId,
   LatLng,
@@ -67,10 +71,16 @@ import {
 import type { PaddingCamara } from "@/lib/map-view/camara";
 import { CofradiaQuickCard } from "@/components/map/CofradiaQuickCard";
 import { ListaEnLaCalle } from "@/components/map/ListaEnLaCalle";
-import { CofradiaLegend } from "@/components/map/CofradiaLegend";
 import { MapQuickLegend } from "@/components/map/MapQuickLegend";
 import { PanelPuntos } from "@/components/map/PanelPuntos";
+import { MeteoPanel } from "@/components/map/MeteoPanel";
 import { FuenteDatos } from "@/components/map/FuenteDatos";
+import {
+  horaFrameRadar,
+  radarTiles,
+  type RadarData,
+  type VientoData,
+} from "@/lib/weather-layers";
 import { ESTILOS_MAPA } from "@/components/map/estilos";
 import { useTema } from "@/components/shell/TemaToggle";
 import type { LiveMapHandle } from "@/components/map/LiveMap";
@@ -141,6 +151,7 @@ function MapaContenido() {
   const searchParams = useSearchParams();
   const cofradiaUrlAplicadaRef = useRef("");
   const puntoUrlAplicadoRef = useRef("");
+  const capaUrlAplicadaRef = useRef(false);
   const centrarUrlPendienteRef = useRef(false);
   const enlaceTimeoutRef = useRef<number | null>(null);
   const errorTimeoutRef = useRef<number | null>(null);
@@ -174,7 +185,6 @@ function MapaContenido() {
     seguir,
     hojaSnap,
     pestañaHoja,
-    herramientasAbiertas,
     capas,
     estiloIndex,
     vista3d,
@@ -193,6 +203,13 @@ function MapaContenido() {
   const [enlaceCopiado, setEnlaceCopiado] = useState(false);
   const [errorCompartir, setErrorCompartir] = useState(false);
   const [intentoCarga, setIntentoCarga] = useState(0);
+
+  // Capas meteo: el frame de radar y la rejilla de viento se cargan solo al
+  // activarlas; no pesan en la primera visita al mapa.
+  const [radar, setRadar] = useState<RadarData | null>(null);
+  const [radarFrame, setRadarFrame] = useState(0);
+  const [radarPlaying, setRadarPlaying] = useState(false);
+  const [viento, setViento] = useState<VientoData | null>(null);
 
   // Atajos de simulación: solo cuando el foco no está en un control.
   useEffect(() => {
@@ -328,6 +345,67 @@ function MapaContenido() {
       controller.abort();
     };
   }, [day, intentoCarga]);
+
+  // Radar: se pide solo al activar la capa. El último frame es la previsión
+  // más reciente; los anteriores sirven para el bucle.
+  useEffect(() => {
+    if (!capas.radar || radar) return;
+    let activo = true;
+    fetch("/api/radar")
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos: RadarData | null) => {
+        if (!activo) return;
+        const siguiente = datos ?? { host: null, generated: null, frames: [] };
+        setRadar(siguiente);
+        setRadarFrame(Math.max(0, siguiente.frames.length - 1));
+      })
+      .catch(() => {
+        if (activo) setRadar({ host: null, generated: null, frames: [] });
+      });
+    return () => {
+      activo = false;
+    };
+  }, [capas.radar, radar]);
+
+  // Viento: rejilla de Open-Meteo al activar la capa.
+  useEffect(() => {
+    if (!capas.viento || viento) return;
+    let activo = true;
+    fetch("/api/viento")
+      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+      .then((datos: VientoData | null) => {
+        if (activo) setViento(datos ?? { actualizado: "", puntos: [] });
+      })
+      .catch(() => {
+        if (activo) setViento({ actualizado: "", puntos: [] });
+      });
+    return () => {
+      activo = false;
+    };
+  }, [capas.viento, viento]);
+
+  // Bucle del radar. Se detiene al apagar la capa o al desmontar.
+  useEffect(() => {
+    if (!radarPlaying || !radar || radar.frames.length < 2) return;
+    const intervalo = window.setInterval(() => {
+      setRadarFrame((indice) => (indice + 1) % radar.frames.length);
+    }, 850);
+    return () => window.clearInterval(intervalo);
+  }, [radarPlaying, radar]);
+
+  useEffect(() => {
+    if (!capas.radar) setRadarPlaying(false);
+  }, [capas.radar]);
+
+  // Enlace desde Meteo: /mapa?capa=radar o /mapa?capa=viento. Se aplica una
+  // sola vez para no volver a encender la capa si la persona la apaga.
+  useEffect(() => {
+    if (capaUrlAplicadaRef.current) return;
+    const capa = searchParams.get("capa");
+    if (capa !== "radar" && capa !== "viento") return;
+    capaUrlAplicadaRef.current = true;
+    if (!capas[capa]) dispatch({ tipo: "alternarCapa", clave: capa });
+  }, [searchParams, capas]);
 
   const cofradiasDelDia = useMemo(() => datosMapa?.cofradias ?? [], [datosMapa]);
 
@@ -492,6 +570,38 @@ function MapaContenido() {
 
   const totalCortes = cortesVisibles.length;
 
+  const radarActual =
+    radar && radar.frames.length > 0
+      ? radar.frames[Math.min(radarFrame, radar.frames.length - 1)] ?? null
+      : null;
+  const radarLayer =
+    radar?.host && radarActual
+      ? { tiles: radarTiles(radar.host, radarActual), hora: horaFrameRadar(radarActual.time) }
+      : null;
+
+  /** Próximo paso de un cortejo por un control: la lectura útil de la hoja. */
+  const proximoPaso = useMemo(() => {
+    let mejor: {
+      vivo: CofradiaEnVivo;
+      nombre: string;
+      hora: string;
+      minutos: number;
+    } | null = null;
+    for (const vivo of snapshot.vivos) {
+      const parada = getLineaControl(vivo.cofradia, now).siguiente;
+      if (!parada || parada.minutosParaCabeza <= 0) continue;
+      if (!mejor || parada.minutosParaCabeza < mejor.minutos) {
+        mejor = {
+          vivo,
+          nombre: parada.nombreCorto,
+          hora: parada.horaCabeza,
+          minutos: parada.minutosParaCabeza,
+        };
+      }
+    }
+    return mejor;
+  }, [snapshot.vivos, now]);
+
   /** Cofradía en la calle más cercana al usuario (si ha compartido ubicación). */
   const cercana = useMemo(() => {
     if (!miUbicacion) return null;
@@ -540,6 +650,14 @@ function MapaContenido() {
       <BotonMapa etiqueta="Alejar el mapa" onClick={() => mapaRef.current?.zoom(-1)}>
         <Minus className="h-4 w-4" aria-hidden />
       </BotonMapa>
+      {snapshot.vivos.length > 0 && (
+        <BotonMapa
+          etiqueta="Centrar en los cortejos en vivo"
+          onClick={() => mapaRef.current?.encuadrarCortejos()}
+        >
+          <Users className="h-4 w-4" aria-hidden />
+        </BotonMapa>
+      )}
       <BotonMapa etiqueta="Centrar en el centro de Jerez" onClick={() => mapaRef.current?.centrarEnJerez()}>
         <LocateFixed className="h-4 w-4" aria-hidden />
       </BotonMapa>
@@ -560,6 +678,18 @@ function MapaContenido() {
         activo={pitch > 0}
       >
         <Rotate3d className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa
+        etiqueta="Girar la cámara a la izquierda"
+        onClick={() => mapaRef.current?.girar(-25)}
+      >
+        <RotateCcw className="h-4 w-4" aria-hidden />
+      </BotonMapa>
+      <BotonMapa
+        etiqueta="Girar la cámara a la derecha"
+        onClick={() => mapaRef.current?.girar(25)}
+      >
+        <RotateCw className="h-4 w-4" aria-hidden />
       </BotonMapa>
     </>
   );
@@ -644,6 +774,8 @@ function MapaContenido() {
             dispatch({ tipo: "setPitch", pitch: Math.round(valor) })
           }
           rutaCompleta={rutaCompleta}
+          radar={radarLayer}
+          viento={viento?.puntos ?? null}
           onInteraccion={() => dispatch({ tipo: "dejarDeSeguir" })}
           onAbrirLista={() => {
             dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" });
@@ -687,94 +819,65 @@ function MapaContenido() {
                 fijo. En escritorio se coloca junto a la columna del reloj. */}
             <MapQuickLegend
               cortesVisibles={capas.cortes}
-              className="relative z-20 hidden lg:absolute lg:left-[calc(100%+3.5rem)] lg:top-0 lg:block"
+              className="relative z-20 lg:absolute lg:left-[calc(100%+3.5rem)] lg:top-0"
             />
           </div>
 
-          {/* Escritorio: capas, leyenda y cámara siempre a la vista. */}
-          {escritorio && (
-            <>
-              <div className="pointer-events-auto absolute right-6 top-20 z-40 flex flex-col items-end gap-3">
-                <PanelCapas
-                  capas={capas}
-                  onToggle={(clave) => dispatch({ tipo: "alternarCapa", clave })}
-                  estiloIndex={estiloIndex}
-                  onEstilo={(indice) => dispatch({ tipo: "setEstilo", indice })}
-                  vista3d={vista3d}
-                  onVista3d={(activa) => dispatch({ tipo: "setVista3d", activa })}
-                  cofradias={cofradiasDelDia}
-                  ocultas={ocultas}
-                  onAlternar={alternarCofradia}
-                />
-              </div>
-              <div className="pointer-events-auto absolute bottom-24 right-6 z-20 flex flex-col gap-2">
-                {botonesCamara}
-                <span className="h-px w-full bg-white/15" aria-hidden />
-                <BotonMapa etiqueta="Girar la cámara a la izquierda" onClick={() => mapaRef.current?.girar(-25)}>
-                  <RotateCcw className="h-4 w-4" aria-hidden />
-                </BotonMapa>
-                <BotonMapa etiqueta="Girar la cámara a la derecha" onClick={() => mapaRef.current?.girar(25)}>
-                  <RotateCw className="h-4 w-4" aria-hidden />
-                </BotonMapa>
-              </div>
-            </>
-          )}
-
-          {/* Móvil: un solo botón abre todas las herramientas del mapa. Con la
-              hoja desplegada se oculta para no tapar la lista. */}
+          {/* Acceso directo a la vista 3D en móvil: flota sobre el mapa, justo
+              encima de la hoja, para no tapar el reloj ni el resumen. */}
           {!escritorio && !hojaAbierta && (
-            <>
-              <button
-                type="button"
-                onClick={() => dispatch({ tipo: "alternarHerramientas" })}
-                aria-expanded={herramientasAbiertas}
-                aria-controls="herramientas-mapa"
-                className="focus-ring pointer-events-auto absolute bottom-[var(--mapa-herramientas)] right-3 z-40 grid h-12 w-12 place-items-center rounded-full border border-gold-400/40 bg-night-900/95 text-gold-200 shadow-lg shadow-black/50 backdrop-blur"
-                aria-label={herramientasAbiertas ? "Cerrar herramientas del mapa" : "Abrir herramientas del mapa"}
-              >
-                <SlidersHorizontal className="h-5 w-5" aria-hidden />
-              </button>
-
-              {herramientasAbiertas && (
-                <div
-                  id="herramientas-mapa"
-                  className="surface-strong pointer-events-auto absolute inset-x-3 bottom-[var(--mapa-herramientas)] z-40 max-h-[54dvh] overflow-y-auto rounded-3xl p-4 shadow-2xl shadow-black/70"
-                  aria-label="Herramientas del mapa"
-                >
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <p className="eyebrow">Herramientas del mapa</p>
-                    <button
-                      type="button"
-                      onClick={() => dispatch({ tipo: "cerrarHerramientas" })}
-                      className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 hover:bg-white/5"
-                      aria-label="Cerrar herramientas"
-                    >
-                      <X className="h-4 w-4" aria-hidden />
-                    </button>
-                  </div>
-                  <div className="mb-3 lg:hidden">
-                    <MapQuickLegend cortesVisibles={capas.cortes} />
-                  </div>
-                  <div className="space-y-2">
-                    <PanelCapas
-                      capas={capas}
-                      onToggle={(clave) => dispatch({ tipo: "alternarCapa", clave })}
-                      estiloIndex={estiloIndex}
-                      onEstilo={(indice) => dispatch({ tipo: "setEstilo", indice })}
-                      vista3d={vista3d}
-                      onVista3d={(activa) => dispatch({ tipo: "setVista3d", activa })}
-                      cofradias={cofradiasDelDia}
-                      ocultas={ocultas}
-                      onAlternar={alternarCofradia}
-                    />
-                  </div>
-                  <div className="divider my-3" />
-                  <p className="eyebrow mb-2">Cámara</p>
-                  <div className="grid grid-cols-4 gap-2">{botonesCamara}</div>
-                </div>
+            <button
+              type="button"
+              onClick={() => dispatch({ tipo: "setVista3d", activa: !vista3d })}
+              aria-label={vista3d ? "Volver al mapa 2D" : "Ver la ciudad en 3D"}
+              aria-pressed={vista3d}
+              className={cn(
+                "pointer-events-auto absolute bottom-[calc(var(--mapa-nav)+5.5rem)] right-3 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-lg shadow-black/40 backdrop-blur transition",
+                vista3d
+                  ? "border-gold-400/55 bg-gold-400/20 text-gold-100"
+                  : "border-white/20 bg-night-900/90 text-cream/90",
               )}
-            </>
+            >
+              <Box className="h-4 w-4" aria-hidden />
+              {vista3d ? "2D" : "3D"}
+            </button>
           )}
+
+          {/* Escritorio: capas, meteo y cámara en una sola columna, sin
+              solaparse con la leyenda ni con el mapa. */}
+          {escritorio && (
+            <div className="pointer-events-auto absolute right-6 top-20 z-40 flex w-[292px] flex-col items-stretch gap-3">
+              <PanelCapas
+                capas={capas}
+                onToggle={(clave) => dispatch({ tipo: "alternarCapa", clave })}
+                estiloIndex={estiloIndex}
+                onEstilo={(indice) => dispatch({ tipo: "setEstilo", indice })}
+                vista3d={vista3d}
+                onVista3d={(activa) => dispatch({ tipo: "setVista3d", activa })}
+                cofradias={cofradiasDelDia}
+                ocultas={ocultas}
+                onAlternar={alternarCofradia}
+              />
+              {(capas.radar || capas.viento) && (
+                <MeteoPanel
+                  capas={capas}
+                  radar={radar}
+                  radarFrame={radarFrame}
+                  onRadarFrame={setRadarFrame}
+                  radarPlaying={radarPlaying}
+                  onRadarPlaying={setRadarPlaying}
+                  viento={viento}
+                />
+              )}
+              <div className="surface rounded-2xl p-2">
+                <p className="eyebrow mb-1.5 px-1">Cámara</p>
+                <div className="grid grid-cols-4 gap-2">{botonesCamara}</div>
+              </div>
+            </div>
+          )}
+
+          {/* Móvil: la leyenda, las capas y la cámara viven en la pestaña
+              «Mapa» de la hoja, sin botones flotantes sobre el mapa. */}
 
           {/* Estado de la geolocalización: solo se anuncia cuando cambia. */}
           {ubicacionEstado !== "inactiva" && estadoUbicacion[ubicacionEstado] && (
@@ -887,15 +990,24 @@ function MapaContenido() {
                     </span>
                   </span>
                   <span className="mt-1 block truncate text-sm text-cream/85">
-                    {snapshot.siguiente
-                      ? `${snapshot.siguiente.descripcion} · ${fmtMinutos(snapshot.siguiente.minutos)}`
-                      : "Mueve el reloj para ver la próxima salida"}
+                    {proximoPaso
+                      ? `${proximoPaso.vivo.cofradia.nombreCorto} · ${proximoPaso.nombre} ${proximoPaso.hora} · en ${fmtMinutos(proximoPaso.minutos)}`
+                      : snapshot.siguiente
+                        ? `${snapshot.siguiente.descripcion} · ${fmtMinutos(snapshot.siguiente.minutos)}`
+                        : "Mueve el reloj para ver la próxima salida"}
                   </span>
                 </span>
                 <ChevronUp
                   className={cn("h-5 w-5 shrink-0 text-gold-300 transition", hojaAbierta && "rotate-180")}
                   aria-hidden
                 />
+                <span className="sr-only">
+                  {hojaSnap === "peek"
+                    ? "Abrir la ficha"
+                    : hojaSnap === "media"
+                      ? "Ampliar la ficha"
+                      : "Cerrar la ficha"}
+                </span>
               </span>
             </button>
 
@@ -908,7 +1020,7 @@ function MapaContenido() {
               )}
             >
               <div className="mb-3 flex items-stretch gap-2">
-                <div className="grid flex-1 grid-cols-2 gap-2" role="tablist" aria-label="Contenido del panel">
+                <div className="grid flex-1 grid-cols-3 gap-2 lg:grid-cols-2" role="tablist" aria-label="Contenido del panel">
                   <button
                     type="button"
                     role="tab"
@@ -921,7 +1033,7 @@ function MapaContenido() {
                         : "border-white/15 bg-white/[0.05] text-cream/85",
                     )}
                   >
-                    <Radio className="h-4 w-4" aria-hidden /> En la calle
+                    <Radio className="h-4 w-4" aria-hidden /> Calle
                   </button>
                   <button
                     type="button"
@@ -937,6 +1049,20 @@ function MapaContenido() {
                   >
                     <CalendarClock className="h-4 w-4" aria-hidden /> Puntos
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={pestañaHoja === "mapa"}
+                    onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "mapa" })}
+                    className={cn(
+                      "focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition lg:hidden",
+                      pestañaHoja === "mapa"
+                        ? "border-gold-400/50 bg-gold-400/15 text-gold-200"
+                        : "border-white/15 bg-white/[0.05] text-cream/85",
+                    )}
+                  >
+                    <MapIcon className="h-4 w-4" aria-hidden /> Mapa y 3D
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -950,6 +1076,30 @@ function MapaContenido() {
 
               {pestañaHoja === "puntos" ? (
                 <PanelPuntos cofradias={cofradiasDelDia} day={day} now={now} hora={clock} />
+              ) : pestañaHoja === "mapa" ? (
+                <div className="space-y-4">
+                  <PanelMapa
+                    capas={capas}
+                    onToggle={(clave) => dispatch({ tipo: "alternarCapa", clave })}
+                    estiloIndex={estiloIndex}
+                    onEstilo={(indice) => dispatch({ tipo: "setEstilo", indice })}
+                    vista3d={vista3d}
+                    onVista3d={(activa) => dispatch({ tipo: "setVista3d", activa })}
+                    cofradias={cofradiasDelDia}
+                    ocultas={ocultas}
+                    onAlternar={alternarCofradia}
+                    botonesCamara={botonesCamara}
+                  />
+                  <MeteoPanel
+                    capas={capas}
+                    radar={radar}
+                    radarFrame={radarFrame}
+                    onRadarFrame={setRadarFrame}
+                    radarPlaying={radarPlaying}
+                    onRadarPlaying={setRadarPlaying}
+                    viento={viento}
+                  />
+                </div>
               ) : (
               <>
                 <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">
@@ -962,6 +1112,7 @@ function MapaContenido() {
               {vivoSeleccionada ? (
                 <CofradiaQuickCard
                   vivo={vivoSeleccionada}
+                  now={now}
                   siguiendo={seguir}
                   onSeguir={() => dispatch({ tipo: "alternarSeguir" })}
                   onVerRecorrido={() => mapaRef.current?.encuadrarSeleccion()}
@@ -972,6 +1123,7 @@ function MapaContenido() {
                   {snapshot.vivos.length > 0 ? (
                     <ListaEnLaCalle
                       vivos={snapshot.vivos}
+                      now={now}
                       onSeleccionar={seleccionar}
                       miUbicacion={miUbicacion}
                     />
@@ -992,16 +1144,33 @@ function MapaContenido() {
                 </>
               )}
 
-              {snapshot.siguiente && (
-                <section className="mt-3 flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-4 py-3.5" aria-label="Próximo hito">
+              {proximoPaso ? (
+                <section
+                  className="mt-3 flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-4 py-3.5"
+                  aria-label="Próximo paso"
+                >
                   <span className="min-w-0 flex-1">
-                    <span className="eyebrow block truncate text-xs">Próximo hito</span>
+                    <span className="eyebrow block truncate text-xs">Próximo paso</span>
                     <span className="mt-1 block text-sm text-cream">
-                      {snapshot.siguiente.descripcion} · {fmtHora(snapshot.siguiente.hora)} (en {fmtMinutos(snapshot.siguiente.minutos)})
+                      {proximoPaso.vivo.cofradia.nombreCorto} por {proximoPaso.nombre} ·{" "}
+                      {proximoPaso.hora} (en {fmtMinutos(proximoPaso.minutos)})
                     </span>
                   </span>
                 </section>
-              )}
+              ) : snapshot.siguiente ? (
+                <section
+                  className="mt-3 flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-gold-400/25 bg-gold-400/[0.07] px-4 py-3.5"
+                  aria-label="Próximo hito"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="eyebrow block truncate text-xs">Próximo hito</span>
+                    <span className="mt-1 block text-sm text-cream">
+                      {snapshot.siguiente.descripcion} · {fmtHora(snapshot.siguiente.hora)} (en{" "}
+                      {fmtMinutos(snapshot.siguiente.minutos)})
+                    </span>
+                  </span>
+                </section>
+              ) : null}
 
               <div className="hairline mt-4 shrink-0 space-y-3 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1074,6 +1243,55 @@ function MapaContenido() {
   );
 }
 
+/** Pestaña «Mapa» de la hoja móvil: leyenda, capas, cofradías y cámara. */
+function PanelMapa({
+  capas,
+  onToggle,
+  estiloIndex,
+  onEstilo,
+  vista3d,
+  onVista3d,
+  cofradias,
+  ocultas,
+  onAlternar,
+  botonesCamara,
+}: {
+  capas: CapasVisibles;
+  onToggle: (clave: keyof CapasVisibles) => void;
+  estiloIndex: number;
+  onEstilo: (indice: number) => void;
+  vista3d: boolean;
+  onVista3d: (activa: boolean) => void;
+  cofradias: Cofradia[];
+  ocultas: string[];
+  onAlternar: (id: string) => void;
+  botonesCamara: ReactNode;
+}) {
+  return (
+    <div className="space-y-4">
+      <MapLegend
+        inline
+        capas={capas}
+        onToggle={onToggle}
+        estiloIndex={estiloIndex}
+        onEstilo={onEstilo}
+        vista3d={vista3d}
+        onVista3d={onVista3d}
+        cofradias={cofradias}
+        ocultas={ocultas}
+        onAlternar={onAlternar}
+      />
+
+      <div className="divider" />
+
+      <div>
+        <p className="eyebrow mb-2">Cámara</p>
+        <div className="grid grid-cols-4 gap-2">{botonesCamara}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Controles de capas y leyenda, compartidos por escritorio y móvil. */
 function PanelCapas({
   capas,
@@ -1105,8 +1323,10 @@ function PanelCapas({
         onEstilo={onEstilo}
         vista3d={vista3d}
         onVista3d={onVista3d}
+        cofradias={cofradias}
+        ocultas={ocultas}
+        onAlternar={onAlternar}
       />
-      <CofradiaLegend cofradias={cofradias} ocultas={ocultas} onToggle={onAlternar} />
     </>
   );
 }

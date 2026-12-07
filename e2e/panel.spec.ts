@@ -67,7 +67,7 @@ test("el mapa carga los datos del día desde su API", async ({ page }) => {
   await respuestaMapa;
 
   await expect(page.getByText("PANEL EN VIVO")).toBeVisible();
-  await expect(page.getByText("Próximo hito", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Próximo (paso|hito)/).first()).toBeVisible();
   // El canvas de MapLibre se monta en cliente; si el entorno no tiene WebGL,
   // el resto de la interfaz sigue siendo verificable.
   await expect(page.locator("main")).toBeVisible();

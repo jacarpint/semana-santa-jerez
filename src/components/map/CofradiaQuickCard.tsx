@@ -12,15 +12,20 @@ import {
 } from "lucide-react";
 import type { CofradiaEnVivo } from "@/lib/types";
 import { fmtMinutos } from "@/lib/format";
-import { getCuentaAtras } from "@/lib/status";
-import { Progress } from "@/components/ui";
 import { CofradiaTitulo } from "@/components/cofradias/CofradiaTitulo";
+import { ControlStepper } from "@/components/live/ControlStepper";
+import {
+  getLineaControl,
+  etiquetaPasoActual,
+  posicionEnPalabras,
+} from "@/lib/live/linea-control";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { cn } from "@/lib/cn";
-import { StatusDot } from "./StatusDot";
 
 /** Ficha compacta de la cofradía seleccionada dentro del panel del mapa. */
 export function CofradiaQuickCard({
   vivo,
+  now,
   siguiendo,
   onSeguir,
   onVerRecorrido,
@@ -28,15 +33,20 @@ export function CofradiaQuickCard({
   className,
 }: {
   vivo: CofradiaEnVivo;
+  now: Date;
   siguiendo: boolean;
   onSeguir: () => void;
   onVerRecorrido: () => void;
   onCerrar: () => void;
   className?: string;
 }) {
-  const { cofradia, estado } = vivo;
-  const enLaCalle = estado !== "antes" && estado !== "recogida";
-  const accion = "focus-ring inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2 text-sm text-cream/90 transition hover:border-gold-400/45";
+  const { cofradia } = vivo;
+  const linea = getLineaControl(cofradia, now);
+  const proxima = linea.pasandoAhora ?? linea.siguiente;
+  const focoActual = linea.pasandoAhora;
+  const focoEnTemplo = focoActual?.tipo === "recogida" || focoActual?.tipo === "salida";
+  const accion =
+    "focus-ring inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-2 text-sm text-cream/90 transition hover:border-gold-400/45";
 
   return (
     <article
@@ -52,9 +62,8 @@ export function CofradiaQuickCard({
           escudoClassName="rounded-xl"
           className="flex-1"
         >
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-cream/90">
-            <StatusDot estado={estado} />
-            <span className="tabular-nums">{getCuentaAtras(vivo)}</span>
+          <div className="mt-1">
+            <StatusPill status={linea.estado} className="px-2 py-0.5 text-[0.6875rem]" />
           </div>
         </CofradiaTitulo>
         <button
@@ -68,15 +77,56 @@ export function CofradiaQuickCard({
       </header>
 
       <div className="px-4">
-        <Progress
-          value={vivo.progreso}
-          label={`Progreso de ${cofradia.nombreCorto}`}
-          tone={estado === "en-carrera" ? "gold" : "plum"}
-        />
-        <p className="text-small mt-2">
-          {Math.round(vivo.progreso * 100)} % del recorrido
-          {vivo.posicion ? " · posición simulada" : ""}
+        <p className="text-sm font-medium leading-snug text-cream">
+          {posicionEnPalabras(linea)}
         </p>
+
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-gold-200/95">
+              {focoActual
+                ? etiquetaPasoActual(focoActual)
+                : linea.estado === "antes"
+                  ? "Sale de la iglesia"
+                  : linea.estado === "recogida"
+                    ? "Recogida"
+                    : "Próximo control"}
+            </span>
+            <span className="mt-0.5 block truncate text-sm font-semibold text-cream">
+              {focoActual
+                ? focoEnTemplo
+                  ? cofradia.templo
+                  : focoActual.nombreCorto
+                : linea.estado === "antes"
+                  ? cofradia.templo
+                  : (proxima?.nombreCorto ?? "Sin más controles")}
+            </span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block font-sans text-xl font-semibold tabular-nums leading-none text-gold-200">
+              {focoActual
+                ? focoActual.horaCola
+                : linea.estado === "antes"
+                  ? cofradia.horario.salida
+                  : (proxima?.horaCabeza ?? "—")}
+            </span>
+            <span className="mt-1 block text-[0.6875rem] leading-none text-cream/80">
+              {focoActual
+                ? "último paso"
+                : linea.estado === "antes"
+                  ? linea.paradas[0]
+                    ? `en ${fmtMinutos(Math.max(0, linea.paradas[0].minutosParaCabeza))}`
+                    : ""
+                  : linea.estado === "recogida"
+                    ? "completada"
+                    : linea.minutosParaSiguiente !== null
+                      ? `en ${fmtMinutos(Math.max(0, linea.minutosParaSiguiente))}`
+                      : ""}
+            </span>
+          </span>
+        </div>
+
+        <ControlStepper linea={linea} className="mt-3" />
       </div>
 
       <dl className="mt-4 grid grid-cols-4 gap-1.5 px-4">
@@ -87,8 +137,10 @@ export function CofradiaQuickCard({
           { label: "Recogida final", valor: cofradia.horario.recogida },
         ].map((dato) => (
           <div key={dato.label} className="stat-tile px-2 py-2">
-            <dt className="label truncate text-[0.65rem]">{dato.label}</dt>
-            <dd className="mt-1 font-sans text-base tabular-nums leading-none text-cream">{dato.valor}</dd>
+            <dt className="label truncate text-[0.6875rem]">{dato.label}</dt>
+            <dd className="mt-1 font-sans text-base tabular-nums leading-none text-cream">
+              {dato.valor}
+            </dd>
           </div>
         ))}
       </dl>
@@ -101,12 +153,8 @@ export function CofradiaQuickCard({
         <li className="flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
           <span className="truncate">
-            {vivo.hitoSiguiente
-              ? `Hacia ${vivo.hitoSiguiente}`
-              : vivo.hitoActual
-                ? `En ${vivo.hitoActual}`
-                : "Esperando la salida"}
-            {enLaCalle && vivo.minutosParaRecogida > 0 ? ` · se recoge en ${fmtMinutos(vivo.minutosParaRecogida)}` : ""}
+            Tarda {fmtMinutos(linea.duracionPasoMin)} en pasar ·{" "}
+            {Math.round(linea.progreso * 100)} % del recorrido
           </span>
         </li>
       </ul>

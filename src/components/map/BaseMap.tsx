@@ -107,7 +107,16 @@ const MAP_UI_CSS = `
   backdrop-filter: blur(8px);
 }
 .maplibregl-ctrl-attrib a { color: rgba(245, 239, 226, 0.6) !important; }
-.maplibregl-ctrl-attrib-button { filter: invert(1) opacity(0.55); }
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1) opacity(0.55);
+  /* WCAG 2.5.8: el botón de atribución de MapLibre mide 20×20 por defecto. */
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  margin: 2px;
+}
 .maplibregl-ctrl-group {
   background: rgba(10, 6, 18, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -180,6 +189,13 @@ const MAP_UI_CSS = `
   color: rgba(245, 239, 226, 0.7);
 }
 .carrera-popup__strong { color: var(--color-cream); font-weight: 600; }
+.carrera-popup__link {
+  color: var(--color-gold-300);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* Etiqueta de cada cortejo: pastilla de cristal + escudo en la cruz de guía. */
 .maplibregl-marker.cortejo-marker {

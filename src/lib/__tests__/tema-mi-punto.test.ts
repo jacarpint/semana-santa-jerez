@@ -5,7 +5,10 @@ import {
   normalizarTema,
   scriptTemaInicial,
   TEMA_DEFECTO,
+  TEMA_DIA_DESDE,
+  TEMA_DIA_HASTA,
   TEMA_STORAGE_KEY,
+  temaPorHora,
 } from "../tema";
 import {
   guardarMiPunto,
@@ -51,18 +54,26 @@ describe("tema de la app", () => {
     expect(normalizarTema("mañana")).toBe(TEMA_DEFECTO);
   });
 
-  it("lee la preferencia guardada y tolera un almacén roto", () => {
-    expect(leerTema(null)).toBe(TEMA_DEFECTO);
-    expect(leerTema(almacen())).toBe(TEMA_DEFECTO);
-    expect(leerTema(almacen({ [TEMA_STORAGE_KEY]: "dia" }))).toBe("dia");
-    expect(
-      leerTema({
-        getItem: () => {
-          throw new Error("bloqueado");
-        },
-        setItem: () => undefined,
-      }),
-    ).toBe(TEMA_DEFECTO);
+  it("sin elección guardada usa el tema automático por hora", () => {
+    expect(leerTema(null, 12)).toBe("dia");
+    expect(leerTema(null, 23)).toBe("noche");
+    expect(temaPorHora(TEMA_DIA_DESDE)).toBe("dia");
+    expect(temaPorHora(TEMA_DIA_HASTA)).toBe("noche");
+    expect(leerTema(almacen(), 10)).toBe("dia");
+    // La elección explícita manda sobre la hora.
+    expect(leerTema(almacen({ [TEMA_STORAGE_KEY]: "dia" }), 2)).toBe("dia");
+    expect(leerTema(almacen({ [TEMA_STORAGE_KEY]: "noche" }), 12)).toBe("noche");
+  });
+
+  it("tolera un almacén roto y cae al automático", () => {
+    const roto = {
+      getItem: () => {
+        throw new Error("bloqueado");
+      },
+      setItem: () => undefined,
+    };
+    expect(leerTema(roto, 12)).toBe("dia");
+    expect(leerTema(roto, 22)).toBe("noche");
   });
 
   it("aplica el atributo, la barra del navegador y lo retira al volver a noche", () => {

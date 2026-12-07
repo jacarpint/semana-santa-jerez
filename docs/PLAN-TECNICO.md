@@ -210,7 +210,7 @@ La vista 3D comparte la instancia de MapLibre: «Ciudad en 3D» extruye las huel
 
 **Pirámide objetivo:** unitario (dominio, ya) → **datos** (zod sobre el dataset real, Fase 1) → **componentes** (Testing Library + jsdom) → **integración** (route handlers con casos de borde) → **contrato** (fixtures `/v1` contra el backend, Fase 2) → **E2E** (Playwright: portada → mapa → ficha → plan → rutas, PWA offline y modo accesible) → **carga** (k6: 500 clientes WebSocket) → **visual** (snapshots).
 
-**Hoy:** Vitest cubre dominio, datos, simulador, rutas, calendario, configuración, ajustes, analítica y comparación de versiones (333 tests); Playwright cubre 70 flujos (49 funcionales y 21 de accesibilidad con axe), incluidos panel, publicación, historial con restauración, auditoría, tokens de API, ajustes de lectura, lectura fácil, búsqueda global, visor 3D, AR, mapa, planificador, itinerario a pie, enlaces del plan, radar de calle, offline, QR, programa y guías.
+**Hoy:** Vitest cubre dominio, datos, simulador, rutas, calendario, configuración, ajustes, analítica, meteo y comparación de versiones (360 tests); Playwright cubre 93 flujos en escritorio (72 funcionales y 21 de accesibilidad con axe) y 21 de accesibilidad en móvil, incluidos panel, publicación, historial con restauración, auditoría, tokens de API, ajustes de lectura, lectura fácil, búsqueda global, visor 3D, AR, mapa, radar y viento, planificador, itinerario a pie, enlaces del plan, radar de calle, offline, QR, programa y guías.
 
 **Regla:** ningún cambio en `src/lib` se acepta sin tests; ningún cambio en `/v1` sin fixture de contrato.
 

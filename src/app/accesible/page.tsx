@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Accessibility,
   AlertTriangle,
+  ArrowRight,
   Footprints,
   MapPinned,
   Route as RouteIcon,
@@ -88,7 +89,7 @@ export default function AccesiblePage() {
       />
 
       {/* Un solo punto de entrada para las formas de hacer la semana más cómoda. */}
-      <nav aria-label="Opciones de accesibilidad" className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+      <nav aria-label="Opciones de accesibilidad" className="grid gap-2 sm:grid-cols-3">
         {[
           { href: "#ajustes-lectura", label: "Ajustes de lectura", texto: "Texto grande y alto contraste." },
           { href: "/rutas?modo=silla-ruedas", label: "Ruta en silla", texto: "Itinerarios sin escalones." },
@@ -97,10 +98,11 @@ export default function AccesiblePage() {
           <Link
             key={opcion.href}
             href={opcion.href}
-            className="focus-ring card card-hover flex min-h-14 shrink-0 snap-start items-center gap-2 px-4 py-2.5 sm:block"
+            className="focus-ring card card-hover flex min-h-14 items-center justify-between gap-2 px-4 py-2.5 sm:block"
           >
             <span className="block display text-lg text-cream">{opcion.label}</span>
             <span className="mt-1 hidden text-body sm:block">{opcion.texto}</span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-gold-300 sm:hidden" aria-hidden />
           </Link>
         ))}
       </nav>

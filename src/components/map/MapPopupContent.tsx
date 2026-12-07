@@ -14,10 +14,29 @@ const cadena = (props: Record<string, unknown>, clave: string): string => {
 export type ContenidoPopup =
   | { tipo: "punto"; props: Record<string, unknown> }
   | { tipo: "basico"; props: Record<string, unknown> }
-  | { tipo: "corte"; props: Record<string, unknown> };
+  | { tipo: "corte"; props: Record<string, unknown> }
+  | { tipo: "paso"; props: Record<string, unknown> };
 
 export function MapPopupContent({ contenido }: { contenido: ContenidoPopup }) {
   const { props } = contenido;
+
+  if (contenido.tipo === "paso") {
+    const slug = cadena(props, "slug");
+    return (
+      <div className="carrera-popup">
+        <p className="carrera-popup__eyebrow">Paso del cortejo</p>
+        <h3 className="carrera-popup__title">{cadena(props, "nombre")}</h3>
+        <p className="carrera-popup__text">{cadena(props, "cofradia")}</p>
+        {slug && (
+          <p className="carrera-popup__meta">
+            <a className="carrera-popup__link" href={`/cofradias/${slug}`}>
+              Ver ficha de la cofradía
+            </a>
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (contenido.tipo === "punto") {
     const aforo = cadena(props, "aforo");

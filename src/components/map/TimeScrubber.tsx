@@ -14,6 +14,7 @@ import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clo
 import type { DayId } from "@/lib/types";
 import { Badge } from "@/components/ui";
 import { openClockPanel } from "@/components/shell/ClockBar";
+import { VelocidadControl } from "@/components/shell/VelocidadControl";
 import { cn } from "@/lib/cn";
 
 /**
@@ -86,7 +87,7 @@ export function TimeScrubber({
   const [abierta, setAbierta] = useState(false);
   const dia = getDay(day);
   const enDirecto = mode === "real" && !isDemo;
-  const etiquetaModo = enDirecto ? "En directo" : mode === "simulado" ? "Simulación" : "Hora real";
+  const etiquetaModo = mode === "simulado" ? "Vista previa" : "Ahora";
   const minutos = minutesOfDay(now);
 
   const elegirDia = (id: DayId) => {
@@ -150,7 +151,13 @@ export function TimeScrubber({
                     ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
                     : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
                 )}>
-                  {mode === "simulado" ? "Demo" : "Real"}
+                  {mode === "simulado" ? (
+                    <>
+                      Previa<span className="sr-only">. Vista previa</span>
+                    </>
+                  ) : (
+                    "Ahora"
+                  )}
                 </span>
                 <span className="truncate text-[0.8125rem] text-cream/85">{dia.nombreCorto}</span>
                 <span className="ml-auto shrink-0 font-sans text-lg font-semibold tabular-nums leading-none text-gold-200">
@@ -161,6 +168,7 @@ export function TimeScrubber({
             <ChevronDown className={cn("h-4 w-4 shrink-0 text-gold-300 transition", abierta && "rotate-180")} aria-hidden />
           </button>
           <span className="sr-only">{etiquetaModo}</span>
+          <VelocidadControl variante="compacto" className="shrink-0" />
           <button
             type="button"
             onClick={openClockPanel}
@@ -228,6 +236,7 @@ export function TimeScrubber({
           <Badge tone={enDirecto ? "green" : mode === "simulado" ? "gold" : "plum"} className="shrink-0 px-2 py-0.5 text-[0.6875rem]">
             {etiquetaModo}
           </Badge>
+          <VelocidadControl variante="compacto" className="shrink-0" />
           {botonRuta}
           <button
             type="button"

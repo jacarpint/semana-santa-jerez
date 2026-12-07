@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { WeatherNow } from "@/lib/types";
 import { getRiesgoDia, NIVEL_INFO } from "@/lib/weather-risk";
+import { direccionTexto } from "@/lib/weather-nowcast";
 
 function WeatherIcon({ codigo, className }: { codigo: number; className?: string }) {
   if (codigo === 0 || codigo === 1) return <Sun className={className} aria-hidden />;
@@ -73,6 +74,17 @@ export function WeatherCard({
         </div>
       </div>
 
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] text-cream/80">
+        <span>
+          Viento del <strong className="font-semibold text-cream">{direccionTexto(weather.vientoDir ?? 0)}</strong> a{" "}
+          {weather.viento} km/h
+          {weather.rachas !== undefined ? ` · rachas ${weather.rachas} km/h` : ""}
+        </span>
+        {weather.precipitacion !== undefined && weather.precipitacion > 0 && (
+          <span className="text-sky-200">· {weather.precipitacion} mm ahora</span>
+        )}
+      </p>
+
       {!compacto && weather.horas.length > 0 && (
         <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {weather.horas.slice(0, 6).map((hora) => (
@@ -117,7 +129,7 @@ export function WeatherCard({
             </a>
           </>
         ) : (
-          "Fuente: Open-Meteo · se actualiza cada 15 minutos"
+          "Fuente: Open-Meteo · se actualiza cada pocos minutos"
         )}
       </p>
     </div>

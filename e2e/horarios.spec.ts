@@ -6,7 +6,7 @@ test("la vista por punto muestra las próximas cofradías y enlaza con el mapa",
   await page.goto("/horarios?dia=sabado-santo&hora=21:10&punto=catedral");
   await expect(page.getByRole("heading", { name: "Horarios de paso" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Catedral" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Catedral" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /Catedral/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: /Ver en el mapa/ }).first()).toBeVisible();
   await expect(page.getByText(/Control oficial|Estimado/).first()).toBeVisible();
 });

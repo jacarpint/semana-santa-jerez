@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("los ajustes de lectura se aplican, persisten y pasan axe", async ({ page }) => {
+  // El tema automático depende de la hora: fijamos la noche para comprobar el
+  // alto contraste nocturno (fondo negro) con independencia de cuándo se corra.
+  await page.addInitScript(() => {
+    localStorage.setItem("carrera-oficial:tema:v1", "noche");
+  });
   await page.goto("/accesible");
 
   await expect(
