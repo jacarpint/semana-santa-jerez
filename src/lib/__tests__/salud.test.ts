@@ -57,7 +57,7 @@ afterAll(async () => {
 
 describe("GET /api/salud", () => {
   it("responde 200 sin cachear cuando base, esquema y snapshot están en orden", async () => {
-    const { GET } = await import("../../app/api/salud/route");
+    const { GET } = await import("../api/rutas/salud");
     const res = await GET();
 
     expect(res.status).toBe(200);
@@ -100,7 +100,7 @@ describe("GET /api/salud", () => {
     const anterior = process.env.PGLITE_DATA_DIR;
     process.env.PGLITE_DATA_DIR = path.join(BLOQUEO, "pglite");
     try {
-      const { GET } = await import("../../app/api/salud/route");
+      const { GET } = await import("../api/rutas/salud");
       const res = await GET();
 
       expect(res.status).toBe(503);
@@ -147,7 +147,7 @@ describe("snapshot publicado", () => {
 
   it("falla si EXIGIR_DATOS_PUBLICADOS=true y no hay temporada publicada", async () => {
     process.env.EXIGIR_DATOS_PUBLICADOS = "true";
-    const { GET } = await import("../../app/api/salud/route");
+    const { GET } = await import("../api/rutas/salud");
     const res = await GET();
     expect(res.status).toBe(503);
     const datos = (await res.json()) as { problemas: string[] };
@@ -164,7 +164,7 @@ describe("snapshot publicado", () => {
       cofradias: [],
     });
 
-    const { GET } = await import("../../app/api/salud/route");
+    const { GET } = await import("../api/rutas/salud");
     const res = await GET();
     expect(res.status).toBe(503);
     const datos = (await res.json()) as { problemas: string[] };

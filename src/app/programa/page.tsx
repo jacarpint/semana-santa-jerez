@@ -8,8 +8,6 @@ import { getCofradiasRuntime } from "@/lib/data/runtime";
 import { resumirCofradias } from "@/lib/data/resumen";
 import { getDay } from "@/lib/demo-clock";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Programa imprimible",
   description:

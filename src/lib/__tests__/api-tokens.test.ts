@@ -4,7 +4,7 @@ process.env.PGLITE_DATA_DIR = ".data/pglite-api-tokens-test";
 
 interface Modulos {
   tokens: typeof import("../db/tokens");
-  positions: typeof import("../../app/api/positions/route");
+  positions: typeof import("../api/rutas/positions");
   rateLimit: typeof import("../rate-limit");
 }
 
@@ -13,7 +13,7 @@ let mods: Modulos;
 beforeAll(async () => {
   mods = {
     tokens: await import("../db/tokens"),
-    positions: await import("../../app/api/positions/route"),
+    positions: await import("../api/rutas/positions"),
     rateLimit: await import("../rate-limit"),
   };
   mods.rateLimit.reiniciarLimites();

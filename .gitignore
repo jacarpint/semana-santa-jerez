@@ -37,6 +37,8 @@ scripts/data/kml-merge-report.json
 
 # base de datos del panel (PGlite)
 .data/
+# panel retirado temporalmente durante el build de Vercel
+.vercel-fuera/
 
 # snapshots de temporada publicados en tiempo de ejecución
 public/data/temporada/

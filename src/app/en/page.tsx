@@ -3,8 +3,6 @@ import { VisitorGuidePage } from "@/components/i18n/VisitorGuidePage";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 
 // El programa debe reflejar lo que publica el panel, no el dataset del build.
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Holy Week in Jerez: visitor guide",
   description:

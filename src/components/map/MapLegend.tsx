@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Box, Layers, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Box, Layers, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   COLOR_CARRERA,
@@ -29,11 +29,13 @@ type MuestraTipo =
   | "radar"
   | "viento";
 
-const FILAS: {
+interface FilaCapa {
   clave: keyof CapasVisibles;
   etiqueta: string;
   muestra: MuestraTipo;
-}[] = [
+}
+
+const FILAS: FilaCapa[] = [
   { clave: "cortejo", etiqueta: "Cortejos en la calle", muestra: "cabeza" },
   { clave: "recorridos", etiqueta: "Recorridos de hermandades", muestra: "linea" },
   { clave: "carrera", etiqueta: "Carrera oficial", muestra: "carrera" },
@@ -42,8 +44,18 @@ const FILAS: {
   { clave: "templos", etiqueta: "Templos", muestra: "templo" },
   { clave: "servicios", etiqueta: "Servicios y desfibriladores", muestra: "servicio" },
   { clave: "pmr", etiqueta: "Zonas y aparcamientos PMR", muestra: "pmr" },
-  { clave: "radar", etiqueta: "Radar de lluvia (real)", muestra: "radar" },
-  { clave: "viento", etiqueta: "Viento (real)", muestra: "viento" },
+  { clave: "radar", etiqueta: "Radar de lluvia (AEMET)", muestra: "radar" },
+  { clave: "viento", etiqueta: "Viento (Open-Meteo)", muestra: "viento" },
+];
+
+const FILA_POR_CLAVE = new Map(FILAS.map((fila) => [fila.clave, fila]));
+
+/** Las capas se agrupan por la pregunta que resuelven, no por orden técnico. */
+const GRUPOS: { titulo: string; claves: (keyof CapasVisibles)[] }[] = [
+  { titulo: "Cortejos", claves: ["cortejo", "recorridos"] },
+  { titulo: "Calles y cortes", claves: ["carrera", "cortes"] },
+  { titulo: "Puntos y servicios", claves: ["puntos", "templos", "servicios", "pmr"] },
+  { titulo: "Meteo", claves: ["radar", "viento"] },
 ];
 
 const LEYENDA: { tipo: MuestraTipo; etiqueta: string }[] = [
@@ -58,9 +70,13 @@ const LEYENDA: { tipo: MuestraTipo; etiqueta: string }[] = [
   { tipo: "templo", etiqueta: "Templo" },
   { tipo: "servicio", etiqueta: "Servicio / desfibrilador" },
   { tipo: "pmr", etiqueta: "Punto PMR" },
-  { tipo: "radar", etiqueta: "Radar de lluvia" },
+  { tipo: "radar", etiqueta: "Radar observado (AEMET)" },
   { tipo: "viento", etiqueta: "Viento (hacia dónde sopla)" },
 ];
+
+export function cuentaCapasActivas(capas: CapasVisibles): number {
+  return Object.values(capas).filter(Boolean).length;
+}
 
 function Muestra({ tipo }: { tipo: MuestraTipo }) {
   if (tipo === "linea")
@@ -155,7 +171,7 @@ function Muestra({ tipo }: { tipo: MuestraTipo }) {
     return (
       <span
         className="h-2.5 w-2.5 rounded-[2px]"
-        style={{ background: "linear-gradient(135deg, #7dd3fc, #1d4ed8)" }}
+        style={{ background: "linear-gradient(135deg, #7dd3fc, #22d3ee, #a3e635, #facc15, #fb923c, #ef4444)" }}
         aria-hidden
       />
     );
@@ -175,7 +191,53 @@ function Muestra({ tipo }: { tipo: MuestraTipo }) {
   );
 }
 
-/** Contenido compartido por el panel de escritorio y la pestaña «Mapa». */
+/** Interruptor de una capa: 44 px de alto y estado legible sin abrir nada. */
+function FilaInterruptor({
+  fila,
+  activa,
+  onToggle,
+}: {
+  fila: FilaCapa;
+  activa: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={activa}
+      className="focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]"
+    >
+      <Muestra tipo={fila.muestra} />
+      <span
+        className={cn(
+          "flex-1 text-sm leading-tight",
+          activa ? "text-cream/90" : "text-cream/55 line-through",
+        )}
+      >
+        {fila.etiqueta}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          "relative h-5 w-9 shrink-0 rounded-full border transition",
+          activa
+            ? "border-gold-400/60 bg-gold-400/70"
+            : "border-white/25 bg-white/[0.08]",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 h-3.5 w-3.5 rounded-full transition-[left,background-color]",
+            activa ? "left-[1.125rem] bg-night-950" : "left-0.5 bg-cream/70",
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+/** Contenido compartido por el panel de escritorio y la pestaña «Capas». */
 function ContenidoCapas({
   capas,
   onToggle,
@@ -186,6 +248,7 @@ function ContenidoCapas({
   cofradias = [],
   ocultas = [],
   onAlternar,
+  onRestablecer,
   idCofradias,
 }: {
   capas: CapasVisibles;
@@ -197,103 +260,86 @@ function ContenidoCapas({
   cofradias?: Cofradia[];
   ocultas?: string[];
   onAlternar?: (id: string) => void;
+  onRestablecer?: () => void;
   idCofradias?: string;
 }) {
   const estiloActivo = ESTILOS_MAPA[estiloIndex] ?? ESTILOS_MAPA[0];
+  const activas = cuentaCapasActivas(capas);
+  const total = FILAS.length;
 
   return (
     <div className="space-y-4">
-      {onVista3d && (
-        <div>
-          <p className="eyebrow">Vista 3D</p>
-          <p className="text-small mt-1.5">
-            {vista3d
-              ? "Los edificios son las huellas reales de OpenStreetMap, extruidas a su altura. Inclina y gira el mapa para recorrer las calles."
-              : "Levanta el caserío real de Jerez sobre el mapa. Sin claves ni geometría inventada."}
-          </p>
+      <section aria-label="Capas del mapa">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="eyebrow">Capas</p>
+          <span className="rounded-full border border-white/15 px-2 py-0.5 text-[0.6875rem] font-semibold tabular-nums text-cream/75">
+            {activas} de {total} activas
+          </span>
+        </div>
+
+        <div className="mt-2 space-y-3">
+          {GRUPOS.map((grupo) => (
+            <div key={grupo.titulo}>
+              <p className="px-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-cream/55">
+                {grupo.titulo}
+              </p>
+              <ul className="mt-0.5 space-y-0.5">
+                {grupo.claves.map((clave) => {
+                  const fila = FILA_POR_CLAVE.get(clave);
+                  if (!fila) return null;
+                  return (
+                    <li key={clave}>
+                      <FilaInterruptor
+                        fila={fila}
+                        activa={capas[clave]}
+                        onToggle={() => onToggle(clave)}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {onRestablecer && (
           <button
             type="button"
-            onClick={() => onVista3d(!vista3d)}
-            aria-pressed={vista3d}
-            className="btn-outline mt-2 min-h-11 px-4"
+            onClick={onRestablecer}
+            className="focus-ring mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
           >
-            <Box className="h-4 w-4" aria-hidden />
-            {vista3d ? "Volver al mapa 2D" : "Ver la ciudad en 3D"}
+            <RotateCcw className="h-4 w-4 text-gold-300" aria-hidden />
+            Restablecer capas
           </button>
-        </div>
-      )}
+        )}
+      </section>
 
-      {onVista3d && <div className="divider" />}
+      <div className="divider" />
 
-      <div>
-        <p className="eyebrow">Capas</p>
-        <ul className="mt-2 space-y-1">
-          {FILAS.map((fila) => {
-            const activa = capas[fila.clave];
-            return (
-              <li key={fila.clave}>
-                <button
-                  type="button"
-                  onClick={() => onToggle(fila.clave)}
-                  aria-pressed={activa}
-                  className="focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left transition hover:bg-white/[0.06]"
-                >
-                  <span
-                    className={cn(
-                      "grid h-5 w-5 shrink-0 place-items-center rounded border text-xs",
-                      activa
-                        ? "border-gold-400/60 bg-gold-400/20 text-gold-200"
-                        : "border-white/20 bg-transparent text-transparent",
-                    )}
-                    aria-hidden
-                  >
-                    ✓
-                  </span>
-                  <Muestra tipo={fila.muestra} />
-                  <span className={cn("flex-1 text-sm", activa ? "text-cream/90" : "text-cream/70 line-through")}>
-                    {fila.etiqueta}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {cofradias.length > 0 && onAlternar && (
+      {onVista3d && (
         <>
+          <section aria-label="Vista 3D">
+            <p className="eyebrow">Vista 3D</p>
+            <p className="text-small mt-1.5">
+              {vista3d
+                ? "Los edificios son las huellas reales de OpenStreetMap, extruidas a su altura. Inclina y gira el mapa para recorrer las calles."
+                : "Levanta el caserío real de Jerez sobre el mapa. Sin claves ni geometría inventada."}
+            </p>
+            <button
+              type="button"
+              onClick={() => onVista3d(!vista3d)}
+              aria-pressed={vista3d}
+              className="btn-outline mt-2 min-h-11 px-4"
+            >
+              <Box className="h-4 w-4" aria-hidden />
+              {vista3d ? "Volver al mapa 2D" : "Ver la ciudad en 3D"}
+            </button>
+          </section>
           <div className="divider" />
-          <ContenidoCofradias
-            id={idCofradias}
-            cofradias={cofradias}
-            ocultas={ocultas}
-            onToggle={onAlternar}
-          />
         </>
       )}
 
-      <div className="divider" />
-
-      <div>
-        <p className="eyebrow">Leyenda</p>
-        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[0.75rem] leading-tight text-cream/85">
-          {LEYENDA.map((item) => (
-            <li key={item.etiqueta} className="flex items-center gap-2">
-              <Muestra tipo={item.tipo} />
-              <span className="min-w-0">{item.etiqueta}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-small mt-2.5">
-          La ruta más brillante es la cofradía seleccionada. Solo el tramo que ocupa ahora el
-          cortejo, sus pasos y los puntos responden al toque. Las posiciones son estimadas a
-          partir del horario, no GPS.
-        </p>
-      </div>
-
-      <div className="divider" />
-
-      <div>
+      <section aria-label="Mapa base">
         <p className="eyebrow">Mapa base</p>
         <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Estilo del mapa base">
           {ESTILOS_MAPA.map((estilo, indice) => (
@@ -316,8 +362,38 @@ function ContenidoCapas({
         <p className="text-small mt-2">
           {estiloActivo.label}. Si un estilo público no carga, la app cambia sola al siguiente.
         </p>
-      </div>
+      </section>
 
+      {cofradias.length > 0 && onAlternar && (
+        <>
+          <div className="divider" />
+          <ContenidoCofradias
+            id={idCofradias}
+            cofradias={cofradias}
+            ocultas={ocultas}
+            onToggle={onAlternar}
+          />
+        </>
+      )}
+
+      <div className="divider" />
+
+      <section aria-label="Leyenda">
+        <p className="eyebrow">Leyenda</p>
+        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[0.75rem] leading-tight text-cream/85">
+          {LEYENDA.map((item) => (
+            <li key={item.etiqueta} className="flex items-center gap-2">
+              <Muestra tipo={item.tipo} />
+              <span className="min-w-0">{item.etiqueta}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-small mt-2.5">
+          La ruta más brillante es la cofradía seleccionada. Solo el tramo que ocupa ahora el
+          cortejo, sus pasos y los puntos responden al toque. Las posiciones son estimadas a
+          partir del horario, no GPS.
+        </p>
+      </section>
     </div>
   );
 }
@@ -332,6 +408,7 @@ export function MapLegend({
   cofradias = [],
   ocultas = [],
   onAlternar,
+  onRestablecer,
   className,
   /** En la hoja del mapa se muestra siempre abierto, sin botón flotante. */
   inline = false,
@@ -345,10 +422,36 @@ export function MapLegend({
   cofradias?: Cofradia[];
   ocultas?: string[];
   onAlternar?: (id: string) => void;
+  onRestablecer?: () => void;
   className?: string;
   inline?: boolean;
 }) {
   const [abierta, setAbierta] = useState(false);
+  const botonRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const activas = cuentaCapasActivas(capas);
+
+  // El panel flotante se cierra con Escape o tocando fuera, como un popover.
+  useEffect(() => {
+    if (!abierta || inline) return;
+    const alPulsar = (evento: PointerEvent) => {
+      const destino = evento.target as Node | null;
+      if (!destino) return;
+      if (panelRef.current?.contains(destino) || botonRef.current?.contains(destino)) return;
+      setAbierta(false);
+    };
+    const alTeclear = (evento: KeyboardEvent) => {
+      if (evento.key !== "Escape") return;
+      setAbierta(false);
+      botonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", alPulsar);
+    document.addEventListener("keydown", alTeclear);
+    return () => {
+      document.removeEventListener("pointerdown", alPulsar);
+      document.removeEventListener("keydown", alTeclear);
+    };
+  }, [abierta, inline]);
 
   if (inline) {
     return (
@@ -363,6 +466,7 @@ export function MapLegend({
           cofradias={cofradias}
           ocultas={ocultas}
           onAlternar={onAlternar}
+          onRestablecer={onRestablecer}
           idCofradias="leyenda-cofradias-movil"
         />
       </div>
@@ -370,7 +474,7 @@ export function MapLegend({
   }
 
   return (
-    <div className={cn("flex flex-col items-end gap-2", className)}>
+    <div className={cn("relative flex w-full flex-col items-end gap-2", className)}>
       <div className="flex items-center gap-2">
         {onVista3d && (
           <button
@@ -391,10 +495,12 @@ export function MapLegend({
           </button>
         )}
         <button
+          ref={botonRef}
           type="button"
           onClick={() => setAbierta((valor) => !valor)}
           aria-expanded={abierta}
           aria-controls="mapa-capas-panel"
+          title="Ver y activar las capas del mapa"
           className={cn(
             "focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-lg shadow-black/40 backdrop-blur transition",
             abierta
@@ -404,19 +510,32 @@ export function MapLegend({
         >
           <Layers className="h-4 w-4" aria-hidden />
           Capas
+          <span
+            className={cn(
+              "grid min-w-5 place-items-center rounded-full px-1 text-[0.6875rem] font-semibold tabular-nums",
+              abierta ? "bg-gold-400/25 text-gold-100" : "bg-white/15 text-cream/90",
+            )}
+            aria-hidden
+          >
+            {activas}
+          </span>
         </button>
       </div>
 
       {abierta && (
         <div
+          ref={panelRef}
           id="mapa-capas-panel"
-          className="surface-strong max-h-[70vh] w-[292px] overflow-y-auto rounded-2xl p-4 text-sm shadow-2xl shadow-black/60"
+          className="surface-strong absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[min(72vh,calc(100dvh-9rem))] w-[min(22rem,calc(100vw-3rem))] overflow-y-auto rounded-2xl border-white/15 p-4 text-sm shadow-2xl shadow-black/60"
         >
           <div className="mb-2 flex items-center justify-between gap-3">
             <p className="eyebrow">Mapa</p>
             <button
               type="button"
-              onClick={() => setAbierta(false)}
+              onClick={() => {
+                setAbierta(false);
+                botonRef.current?.focus();
+              }}
               className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
               aria-label="Cerrar el panel de capas"
             >
@@ -433,6 +552,7 @@ export function MapLegend({
             cofradias={cofradias}
             ocultas={ocultas}
             onAlternar={onAlternar}
+            onRestablecer={onRestablecer}
             idCofradias="leyenda-cofradias"
           />
         </div>

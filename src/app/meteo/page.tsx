@@ -10,7 +10,7 @@ import { WeatherCard } from "@/components/home/WeatherCard";
 export const metadata: Metadata = {
   title: "Lluvia y viento en Jerez",
   description:
-    "Previsión de lluvia en las próximas horas, viento y rachas en Jerez, con radar de lluvia y avisos para la Semana Santa.",
+    "Previsión de lluvia en las próximas horas, viento y rachas en Jerez, con radar observado y avisos para la Semana Santa.",
 };
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export default async function MeteoPage() {
           </div>
           <p className="mt-4 flex items-center gap-1.5 text-[0.75rem] text-cream/70">
             <Wind className="h-3.5 w-3.5 text-gold-300" aria-hidden />
-            Fuente: Open-Meteo (previsión) y RainViewer (radar). Sin claves ni servicios de pago.
+            Fuente: Open-Meteo (previsión) y AEMET (radar observado). Sin claves ni servicios de pago.
           </p>
         </Card>
       </section>

@@ -7,14 +7,15 @@ export const dynamic = "force-dynamic";
 /**
  * Rejilla de viento alrededor de Jerez con Open-Meteo (sin clave).
  *
- * 7×7 puntos separados ~2 km. La capa del mapa dibuja una flecha por punto
- * orientada hacia donde sopla el viento; el color indica la velocidad.
+ * 9×9 puntos separados ~2,2 km sobre un marco algo mayor que la ciudad: la capa
+ * del mapa interpola el campo y dibuja partículas con estelas; cuanto más
+ * continua es la rejilla, menos se nota el «pegote» de cada punto.
  */
-const LAT_MIN = 36.62;
-const LAT_MAX = 36.76;
-const LON_MIN = -6.21;
-const LON_MAX = -6.05;
-const LADO = 7;
+const LAT_MIN = 36.6;
+const LAT_MAX = 36.78;
+const LON_MIN = -6.24;
+const LON_MAX = -6.02;
+const LADO = 9;
 
 const HEADERS = {
   "Cache-Control": "public, max-age=900, stale-while-revalidate=1800",

@@ -47,7 +47,7 @@ import { useCortejoMarkers } from "./useCortejoMarkers";
 import { useModelos3D } from "@/components/three-d/useModelos3D";
 import { RadarLayer } from "./RadarLayer";
 import { VientoLayer } from "./VientoLayer";
-import type { VientoPunto } from "@/lib/weather-layers";
+import { RADAR_AEMET_BOUNDS, type RadarBounds, type RadarFrame, type VientoPunto } from "@/lib/weather-layers";
 import type { CapasVisibles } from "@/lib/map-view/capas";
 import type { PuntoMapa } from "@/lib/live/snapshot";
 import {
@@ -134,9 +134,11 @@ export interface LiveMapProps {
   onInteraccion?: () => void;
   /** Sin mapa disponible, abre la hoja con la lista de cofradías en la calle. */
   onAbrirLista?: () => void;
-  /** Frame de radar activo (teselas y hora) o null. */
-  radar?: { tiles: string; hora: string } | null;
-  /** Rejilla de viento para la capa de flechas. */
+  /** Marco observado del radar de AEMET, o null. */
+  radar?: RadarFrame | null;
+  /** Esquinas del ráster del radar en orden MapLibre. */
+  radarBounds?: RadarBounds;
+  /** Rejilla de viento para la capa de partículas. */
   viento?: readonly VientoPunto[] | null;
   className?: string;
   /** Referencia mutable donde el mapa publica sus acciones de cámara. */
@@ -167,6 +169,7 @@ export default function LiveMap({
   onInteraccion,
   onAbrirLista,
   radar = null,
+  radarBounds = RADAR_AEMET_BOUNDS,
   viento = null,
   className,
   apiRef,
@@ -373,7 +376,7 @@ export default function LiveMap({
       servicios: ["servicios-circulo"],
       pmr: ["pmr-circulo", "pmr-halo"],
       templos: ["templos-halo", "templos-circulo"],
-      radar: ["radar-lluvia"],
+      radar: ["radar-aemet"],
       viento: ["viento-flechas"],
     };
     const visible = datosRef.current.capas[clave] && !(clave === "cortejo" && vista3dRef.current);
@@ -730,7 +733,8 @@ export default function LiveMap({
         map={mapa}
         styleVersion={estiloVersion}
         activo={capas.radar}
-        tiles={radar?.tiles ?? null}
+        frame={radar}
+        bounds={radarBounds}
       />
       <VientoLayer
         map={mapa}

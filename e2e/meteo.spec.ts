@@ -47,20 +47,42 @@ test("la lluvia próxima se anuncia en portada y en la campana", async ({ page }
   await expect(page).toHaveURL(/\/meteo$/);
 });
 
+const PNG_VACIO = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 test("el radar y el viento están integrados en el mapa", async ({ page }) => {
   await page.route("**/api/radar", (ruta) =>
     ruta.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        host: "https://tilecache.rainviewer.com",
-        generated: 1796642423,
+        actualizado: 1796642400000,
+        fuente: "AEMET",
         frames: [
-          { time: 1796641800, path: "/v2/radar/demo-a", tipo: "pasado" },
-          { time: 1796642400, path: "/v2/radar/demo-b", tipo: "nowcast" },
+          {
+            time: 1796641800000,
+            file: "radw202703272050_3857.png",
+            url: "/api/radar/imagen/radw202703272050_3857.png",
+          },
+          {
+            time: 1796642400000,
+            file: "radw202703272100_3857.png",
+            url: "/api/radar/imagen/radw202703272100_3857.png",
+          },
+        ],
+        bounds: [
+          [-16.08, 51.3],
+          [12.14, 51.3],
+          [12.14, 27.22],
+          [-16.08, 27.22],
         ],
       }),
     }),
+  );
+  await page.route("**/api/radar/imagen/**", (ruta) =>
+    ruta.fulfill({ status: 200, contentType: "image/png", body: PNG_VACIO }),
   );
   await page.route("**/api/viento", (ruta) =>
     ruta.fulfill({
@@ -71,7 +93,7 @@ test("el radar y el viento están integrados en el mapa", async ({ page }) => {
         puntos: [
           { lat: 36.66, lon: -6.16, dir: 225, viento: 28, rachas: 52 },
           { lat: 36.68, lon: -6.14, dir: 225, viento: 30, rachas: 55 },
-          { lat: 36.70, lon: -6.12, dir: 220, viento: 26, rachas: 48 },
+          { lat: 36.7, lon: -6.12, dir: 220, viento: 26, rachas: 48 },
         ],
       }),
     }),
@@ -80,8 +102,8 @@ test("el radar y el viento están integrados en el mapa", async ({ page }) => {
   await page.goto("/mapa?capa=radar");
   const meteo = page.getByRole("region", { name: "Meteo del mapa" });
   await expect(meteo).toBeVisible();
-  await expect(meteo).toContainText("Radar de lluvia");
-  await expect(meteo).toContainText("RainViewer");
+  await expect(meteo).toContainText("Radar observado");
+  await expect(meteo).toContainText("AEMET");
 
   await page.goto("/mapa?capa=viento");
   await expect(meteo).toBeVisible();

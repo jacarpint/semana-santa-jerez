@@ -62,7 +62,7 @@ La app tiene un "reloj de la Semana Santa" para viajar a cualquier día y hora d
 
 | Lluvia y viento | Viento sobre el mapa |
 |---|---|
-| ![Meteo real](docs/capturas/09-meteo.png) | ![Flechas de viento](docs/capturas/10-mapa-viento.png) |
+| ![Meteo real](docs/capturas/09-meteo.png) | ![Viento animado](docs/capturas/10-mapa-viento.png) |
 
 > Capturas reales del prototipo (Chrome headless, 7/12/2026). El reloj arranca en «Vista previa» sobre la Semana Santa 2027 y los recorridos se dibujan con geometría real de calle (OpenStreetMap + Valhalla). El tema claro apareció automáticamente por la hora; el mapa y el 3D se capturaron con el tema de noche. La meteo es real y no se mezcla con la simulación.
 ## Funcionalidades clave
@@ -74,9 +74,9 @@ La app tiene un "reloj de la Semana Santa" para viajar a cualquier día y hora d
 | **Ficha con «Dónde está ahora»**: posición en palabras, próximo control y horarios de paso por todos los controles | ✅ |
 | **Tema automático por hora** («Día de cal» de día, «Noche de cirios» de noche) en la app y en el mapa, con preferencia manual | ✅ |
 | **Mi Semana y Guía con la misma línea de control**: cada tarjeta guardada muestra la posición y el próximo control; cada punto recomendado de la guía enlaza con sus horarios de paso | ✅ |
-| **Mapa legible**: todas las capas en un panel (cortejos, carrera oficial, cortes, puntos, templos, servicios, PMR, radar y viento), visibilidad por cofradía, color asignado por día desde el atuendo, solo el tramo activo clicable, acceso 3D visible en móvil y selección sin vuelo de cámara | ✅ |
+| **Mapa legible**: hoja inferior con arrastre real (sigue al dedo y encaja por velocidad), acceso rápido «Capas N» sobre el mapa, todas las capas agrupadas en un panel con interruptores, contador y reset (cortejos, carrera oficial, cortes, puntos, templos, servicios, PMR, radar y viento), visibilidad por cofradía, color asignado por día desde el atuendo, solo el tramo activo clicable y selección sin vuelo de cámara | ✅ |
 | **Tiempo a mano**: play/pausa y velocidad en la barra del mapa; chips de velocidad (x1–x16) en el reloj | ✅ |
-| **Meteo real embebida**: radar de lluvia (RainViewer), flechas de viento (Open-Meteo), nowcast de 15 minutos, aviso de lluvia en portada y campana y página `/meteo` | ✅ |
+| **Meteo real embebida**: radar observado (AEMET), partículas de viento (Open-Meteo), nowcast de 15 minutos, aviso de lluvia en portada y campana y página `/meteo` | ✅ |
 | Reloj de la Semana Santa con viaje en el tiempo (día + hora, ±15/30 min) | ✅ |
 | Calendario litúrgico calculado (Pascua → Domingo de Ramos → Resurrección) | ✅ |
 | Listado y ficha de las **46 hermandades** del programa 2026 (pasos, horarios, recorridos, historia) | ✅ |
@@ -268,7 +268,7 @@ curl -X POST http://localhost:3000/api/admin/publicar \
 
 El estado que está sirviendo la app se consulta en `GET /api/estado`. En **`/admin/publicaciones`** está el historial completo: cada versión con su autor y nota, comparación campo a campo entre dos versiones y restauración de una anterior como versión nueva, sin borrar nada. En **`/admin/auditoria`** se consulta el registro de cada cambio, con filtros por acción y entidad, autor, fecha y detalle JSON.
 
-> **Producción:** PGlite necesita un volumen persistente (VPS/Fly.io). No lo despliegues en un filesystem efímero tipo Vercel serverless. Define `PGLITE_DATA_DIR` y, si `public/` es de solo lectura, `CARRERA_DATA_DIR` apuntando a un volumen escribible.
+> **Producción:** PGlite necesita un volumen persistente (VPS/Fly.io). No lo despliegues en un filesystem efímero tipo Vercel serverless. Define `PGLITE_DATA_DIR` y, si `public/` es de solo lectura, `CARRERA_DATA_DIR` apuntando a un volumen escribible. Para una **demo en Vercel Hobby** hay un build específico que excluye el panel y consolida la API en una sola función: ver [docs/DESPLIEGUE.md § 0](docs/DESPLIEGUE.md#0-vercel-hobby-demo-pública).
 
 Después de regenerar los datos con `npm run datos`, sincroniza el panel para que vea los nuevos trazados KML:
 
@@ -284,7 +284,7 @@ npm run datos:seed-admin
 
 - **Rutas:** con `ORS_API_KEY` (o `ORS_BASE_URL` para una instancia propia), `/api/rutas` usa ORS con perfiles `foot-walking` y `wheelchair`. Sin clave, usa **Valhalla** (servidor público o `VALHALLA_URL`) con perfil peatonal/silla. El grafo local solo aparece si ambos motores fallan, marcado como "ruta simplificada". El navegador no descarga las geometrías: el servidor devuelve los cortes con su trazado y las cofradías que pasan cerca del destino.
 - **Cortes:** el tramo real de cada cortejo y la carrera oficial (con huecos en pasos de peatones) se convierten en polígonos de exclusión. El margen antes/después se edita en `/admin/ajustes`.
-- **Meteo:** Open-Meteo (sin clave) para ahora, bloques de 15 minutos, previsión horaria y 10 días. `/meteo` resume si llueve en las próximas dos horas, cuándo llega, cuánto puede caer y cómo sopla el viento; el mapa pinta el **radar de lluvia de RainViewer** y **flechas de viento** embebidas, sin salir de la app. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027: la meteo se etiqueta siempre como real.
+- **Meteo:** Open-Meteo (sin clave) para ahora, bloques de 15 minutos, previsión horaria y 10 días. `/meteo` resume si llueve en las próximas dos horas, cuándo llega, cuánto puede caer y cómo sopla el viento; el mapa pinta el **radar observado de AEMET** (con su propio proxy) y **partículas de viento** embebidas, sin salir de la app. Cada cofradía muestra su riesgo de lluvia, intensidad, rachas y ventana seca. En simulación no se mezcla la previsión real con el calendario de 2027: la meteo se etiqueta siempre como real.
 - **Avisos:** campana in-app para las cofradías de "Mi Semana" (salida, carrera, estación, recogida y lluvia) y **aviso de lluvia próxima** con viento y rachas, independiente de las favoritas; además, **Web Push real** con VAPID. Con una suscripción activa, el botón **Enviar prueba** comprueba la entrega de extremo a extremo.
 - **Rutas temáticas:** `/rutas/tematicas` reúne cinco recorridos editoriales (carrera oficial, barrios, tapeo, fotografía y madrugada). Cada parada enlaza con el mapa y cada tramo se precarga en el planificador con `?from=&to=&modo=`.
 - **Cerca de mí:** desde Mi Semana se puede activar un aviso de proximidad. Con la app abierta y la ubicación activa, vibra y muestra un aviso cuando una cofradía guardada pasa a menos de 150 m. La ubicación no se envía al servidor y los avisos se espacian 15 minutos por cofradía.
@@ -333,7 +333,8 @@ curl -fsS http://localhost:3000/api/salud
   ```
 
 - Una sola réplica: PGlite no admite varios escritores. No lo despliegues en
-  serverless ni con filesystem efímero.
+  serverless ni con filesystem efímero (la demo de Vercel excluye el panel y
+  usa PGlite efímera solo para push/reportes).
 - Las variables `NEXT_PUBLIC_*` se incrustan al construir; reconstruye si
   cambias dominio o clave VAPID pública.
 
@@ -471,7 +472,8 @@ El dataset se genera de forma reproducible a partir de fuentes oficiales y públ
 | [Mapa de Servicios del Ayuntamiento](https://www.jerez.es/semanasanta) (KML) | 43 puntos reales: sanitarios, desfibriladores, aseos, zonas PMR, pasos de peatones y puestos de comida |
 | [Diario de Jerez](https://www.diariodejerez.es/semanasanta/) (KML de las fichas 2026) | Geometría publicada de ida, carrera oficial y vuelta, con hitos de cruz y último paso. Es la fuente principal del trazado. |
 | OpenStreetMap + Valhalla | Georreferenciación de calles y geometría peatonal de respaldo |
-| Open-Meteo | Meteorología (sin clave) |
+| Open-Meteo | Meteorología y viento (sin clave) |
+| [AEMET](https://www.aemet.es/es/eltiempo/observacion/radar) | Radar observado para el mapa (CC BY 4.0), servido por un proxy propio |
 
 La cadena es: **parseo de los PDF → geocodificación contra OSM → geometría peatonal con Valhalla → fusión con el KML del Diario de Jerez → generación y validación de los ficheros TypeScript**. Los controles oficiales se interpretan así: `carreraInicio` es la entrada en **Plaza Aladro**, `estacion` es la llegada a la **Catedral**, `carreraFin` es la salida de la carrera y `recogida` es la entrada del **último paso**. La salida y la recogida de la **cruz de guía** se guardan aparte. El KML aporta la geometría publicada por el diario; Valhalla rellena los tramos que falten. El resultado está en:
 
@@ -528,7 +530,7 @@ Los modelos 3D de demostración se regeneran con `python scripts/3d/generar-paso
 | Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (366 tests) |
 | Portada, hermandades, mapa en vivo, rutas, 3D, guía y Mi Semana | ✅ Implementado (3D con MapLibre y modelos GLB locales, sin claves externas) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
-| Mapa en vivo | ✅ Línea de tiempo con play/pausa y velocidad, panel único de capas y leyenda, visibilidad por cofradía, colores asignados por día desde el atuendo, carrera oficial y PMR como capas, solo el tramo activo clicable, radar/viento y acceso 3D visible en móvil |
+| Mapa en vivo | ✅ Hoja inferior con tres alturas y arrastre con inercia, acceso rápido a capas sobre el mapa, panel de capas agrupado con contador y reset, visibilidad por cofradía, colores asignados por día desde el atuendo, carrera oficial y PMR como capas, solo el tramo activo clicable, radar/viento y acceso 3D visible |
 | Panel de administración PGlite + Drizzle | ✅ MVP: edición, importación JSON, auditoría y publicación en vivo |
 | Despliegue | ✅ Dockerfile multi-etapa, Compose con volumen persistente, healthcheck, `TZ` de Madrid y guía de producción |
 | Rutas ORS/Valhalla + fallback local, «llegar a tiempo», meteo por cofradía, avisos in-app y Web Push | ✅ MVP |

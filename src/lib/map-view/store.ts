@@ -44,6 +44,7 @@ export type AccionVistaMapa =
   | { tipo: "alternarHerramientas" }
   | { tipo: "cerrarHerramientas" }
   | { tipo: "alternarCapa"; clave: keyof CapasVisibles }
+  | { tipo: "setCapas"; capas: CapasVisibles }
   | { tipo: "setEstilo"; indice: number }
   | { tipo: "setVista3d"; activa: boolean }
   | { tipo: "setPitch"; pitch: number }
@@ -99,7 +100,9 @@ export function reducerVistaMapa(
       return {
         ...estado,
         pestañaHoja: accion.pestaña,
-        hojaSnap: accion.pestaña === "cortejos" ? estado.hojaSnap : "media",
+        // Elegir pestaña es una acción deliberada: si la hoja estaba
+        // colapsada, se abre. Nunca se apilan dos paneles.
+        hojaSnap: estado.hojaSnap === "peek" ? "media" : estado.hojaSnap,
       };
     case "alternarHerramientas":
       return { ...estado, herramientasAbiertas: !estado.herramientasAbiertas };
@@ -109,6 +112,11 @@ export function reducerVistaMapa(
       return {
         ...estado,
         capas: { ...estado.capas, [accion.clave]: !estado.capas[accion.clave] },
+      };
+    case "setCapas":
+      return {
+        ...estado,
+        capas: accion.capas,
       };
     case "setEstilo":
       return { ...estado, estiloIndex: accion.indice };

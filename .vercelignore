@@ -1,0 +1,10 @@
+# Artefactos locales que no hacen falta en el build de Vercel
+.data/
+public/data/temporada/
+.archivo/
+.next/
+test-results/
+playwright-report/
+.lighthouseci/
+.tmp/
+*.tsbuildinfo

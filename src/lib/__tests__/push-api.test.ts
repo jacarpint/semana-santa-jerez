@@ -26,7 +26,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("guarda una suscripción válida", async () => {
-    const { POST } = await import("../../app/api/push/suscribir/route");
+    const { POST } = await import("../api/rutas/push-suscribir");
     const { listarSuscripciones } = await import("../push/store");
     // Endpoint de un servicio push real: la ruta valida el host (anti-SSRF).
     const endpoint = "https://fcm.googleapis.com/fcm/send/suscripcion-guardada";
@@ -52,7 +52,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("rechaza endpoints que no son de un servicio push conocido", async () => {
-    const { POST } = await import("../../app/api/push/suscribir/route");
+    const { POST } = await import("../api/rutas/push-suscribir");
     for (const endpoint of [
       "https://192.168.1.10/push",
       "http://fcm.googleapis.com/fcm/send/x",
@@ -71,7 +71,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("rechaza una suscripción incompleta", async () => {
-    const { POST } = await import("../../app/api/push/suscribir/route");
+    const { POST } = await import("../api/rutas/push-suscribir");
     const res = await POST(
       new Request("http://localhost/api/push/suscribir", {
         method: "POST",
@@ -83,7 +83,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("la prueba rechaza endpoints que no están registrados", async () => {
-    const { POST } = await import("../../app/api/push/prueba/route");
+    const { POST } = await import("../api/rutas/push-prueba");
     const res = await POST(
       new Request("http://localhost/api/push/prueba", {
         method: "POST",
@@ -95,8 +95,8 @@ describe("API de suscripciones push", () => {
   });
 
   it("la prueba exige el auth de la suscripción", async () => {
-    const { POST: suscribir } = await import("../../app/api/push/suscribir/route");
-    const { POST: probar } = await import("../../app/api/push/prueba/route");
+    const { POST: suscribir } = await import("../api/rutas/push-suscribir");
+    const { POST: probar } = await import("../api/rutas/push-prueba");
     const endpoint = "https://fcm.googleapis.com/fcm/send/prueba-propiedad";
     const sub = suscripcionDePrueba(endpoint);
 
@@ -122,7 +122,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("solo el dueño puede borrar su suscripción", async () => {
-    const { POST, DELETE } = await import("../../app/api/push/suscribir/route");
+    const { POST, DELETE } = await import("../api/rutas/push-suscribir");
     const { listarSuscripciones } = await import("../push/store");
     const endpoint = "https://fcm.googleapis.com/fcm/send/borrado-propiedad";
     const sub = suscripcionDePrueba(endpoint);
@@ -157,7 +157,7 @@ describe("API de suscripciones push", () => {
   });
 
   it("rechaza una franja de no molestar con formato inválido", async () => {
-    const { POST } = await import("../../app/api/push/suscribir/route");
+    const { POST } = await import("../api/rutas/push-suscribir");
     const res = await POST(
       new Request("http://localhost/api/push/suscribir", {
         method: "POST",

@@ -10,9 +10,9 @@ export interface CapasVisibles {
   servicios: boolean;
   /** Zonas y estacionamientos para personas con movilidad reducida. */
   pmr: boolean;
-  /** Radar de lluvia (RainViewer, datos reales). */
+  /** Radar observado (AEMET, datos reales). */
   radar: boolean;
-  /** Flechas de viento (Open-Meteo, datos reales). */
+  /** Partículas de viento (Open-Meteo, datos reales). */
   viento: boolean;
 }
 

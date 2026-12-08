@@ -96,6 +96,20 @@ describe("estado de la vista del mapa", () => {
     expect(otro.capas.recorridos).toBe(estado.capas.recorridos);
   });
 
+  it("restablecer capas sustituye solo el mapa de capas", () => {
+    const estado = {
+      ...estadoInicialMapa(1024),
+      capas: { ...estadoInicialMapa(1024).capas, cortes: true, radar: true, puntos: false },
+    };
+    const restablecido = reducerVistaMapa(estado, {
+      tipo: "setCapas",
+      capas: estadoInicialMapa(1024).capas,
+    });
+    expect(restablecido.capas).toEqual(estadoInicialMapa(1024).capas);
+    expect(restablecido.hojaSnap).toBe(estado.hojaSnap);
+    expect(restablecido.seleccionadaId).toBe(estado.seleccionadaId);
+  });
+
   it("valida los parametros compartidos", () => {
     const params = new URLSearchParams("dia=madrugada&hora=06:50&vista=3d&point=p-arenal");
     expect(parsearParametrosMapa(params)).toEqual({

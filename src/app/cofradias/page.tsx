@@ -14,8 +14,6 @@ export const metadata: Metadata = {
     "Listado completo de las cofradías de la Semana Santa de Jerez: día, templo, horarios de salida y recogida, nazarenos, pasos e historial, a partir del programa oficial de 2026.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default async function CofradiasPage() {
   const cofradias = await getCofradiasRuntime();
   const totalNazarenos = cofradias.reduce((total, cofradia) => total + cofradia.nazarenos, 0);

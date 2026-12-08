@@ -16,7 +16,12 @@ type GlobalDb = typeof globalThis & {
 const globalDb = globalThis as GlobalDb;
 
 function createDb() {
-  const dataDir = process.env.PGLITE_DATA_DIR ?? ".data/pglite";
+  // En Vercel el filesystem del proyecto es de solo lectura: la base de datos
+  // efímera (suscripciones push, reportes) vive en /tmp mientras dure la
+  // instancia. El panel de administración se excluye del build de Vercel.
+  const dataDir =
+    process.env.PGLITE_DATA_DIR ??
+    (process.env.VERCEL ? "/tmp/pglite" : ".data/pglite");
   // PGlite no crea el directorio padre. En un volumen persistente ya existirá;
   // en desarrollo nos aseguramos de que `.data/` esté creado.
   if (!dataDir.includes("://")) {

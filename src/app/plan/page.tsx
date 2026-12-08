@@ -4,8 +4,6 @@ import { COFRADIA_DAYS } from "@/lib/data/cofradias";
 import { resumirCofradias } from "@/lib/data/resumen";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Mi Semana Santa",
   description:

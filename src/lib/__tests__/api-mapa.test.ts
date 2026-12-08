@@ -9,10 +9,10 @@ process.env.CARRERA_DATA_DIR = ".data/temporada-api-mapa-test";
 // servirse un cuerpo viejo con otro margen.
 const CACHE_CONTROL = "public, max-age=30, must-revalidate";
 
-let GET: typeof import("../../app/api/mapa/route").GET;
+let GET: typeof import("../api/rutas/mapa").GET;
 
 beforeAll(async () => {
-  ({ GET } = await import("../../app/api/mapa/route"));
+  ({ GET } = await import("../api/rutas/mapa"));
 });
 
 describe("GET /api/mapa: ETag y caché", () => {

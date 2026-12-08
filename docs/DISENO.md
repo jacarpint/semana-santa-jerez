@@ -160,8 +160,9 @@ la hermandad. Los pasos usan su palio o su cruz según el tipo real del paso.
 La cámara se puede orientar desde el propio mapa: girar ±25°, volver al norte e
 inclinar o poner el plano (además de arrastrar con dos dedos o con el botón
 derecho). En móvil **todos** los controles (capas, estilo, leyenda y cámara) se
-agrupan en un único botón «Herramientas» sobre la hoja inferior; en escritorio
-siguen en una columna a la derecha.
+agrupan en la pestaña «Capas» de la hoja inferior, con acceso rápido «Capas N»
+sobre el mapa cuando la hoja está plegada; en escritorio siguen en una columna a
+la derecha, con el panel de capas flotante.
 
 Para que el terminal no se sobrecargue, la geometría del cortejo solo se
 reconstruye cuando cambia el momento, no en cada fotograma, y MapLibre repinta
@@ -187,28 +188,45 @@ Los modelos se regeneran con `python scripts/3d/convertir-modelos.py`.
 
 La vista `/mapa` es el modo de mapa de «Ahora» y debe dejar ver la ciudad. Reglas:
 
-1. **Una sola barra de momento.** En móvil muestra día, hora, modo y
-   reproducción en una línea; el selector de día, el scrub y los saltos se
-   despliegan solo al tocar. En escritorio se mantiene la línea de tiempo
-   completa. El panel del reloj (`ClockBar`) permite elegir día y hora.
-2. **Un único acceso a herramientas.** No hay botones flotantes de capas,
-   leyenda, 3D ni cámara compitiendo con el mapa. Todo entra por «Herramientas»
-   y se cierra al tocar una cofradía.
-3. **Mapa despejado por defecto.** En móvil se dibujan cortejos y recorridos;
+1. **Una sola hoja con tres alturas.** El tirador se arrastra de verdad: la
+   hoja sigue al dedo, resiste en los extremos y encaja por posición y
+   velocidad (un tirón rápido puede saltar un nivel). El toque alterna
+   resumen/desplegado; el botón de ampliar lleva a «completa» y el mismo botón
+   minimiza a «media». X, Escape y el toque en el mapa pliegan a resumen. La
+   barra de momento vive **dentro** de la hoja: no hay otra barra flotante
+   sobre el mapa. El panel del reloj (`ClockBar`) sigue siendo el modal de
+   controles avanzados.
+2. **Un único acceso a herramientas, pero visible.** La pestaña «Capas» de la
+   hoja reúne capas, estilos, 3D, cofradías y cámara. Mientras la hoja está
+   plegada, una píldora «Capas N» sobre el mapa da acceso directo y muestra
+   cuántas capas están activas; al abrirla desaparece. En escritorio, la
+   columna derecha mantiene los chips 3D/Capas y el panel flota sin empujar la
+   cámara.
+3. **Capas agrupadas.** Cortejos, calles y cortes, puntos y servicios, meteo.
+   Cada fila es un interruptor de 44 px con su símbolo, contador de activas y
+   «Restablecer capas». Las capas van primero en su pestaña; la meteo queda
+   debajo y se lleva a la vista al llegar con `?capa=`.
+4. **Mapa despejado por defecto.** En móvil se dibujan cortejos y recorridos;
    puntos recomendados y templos se activan bajo demanda. Solo se rotulan la
    cofradía seleccionada y las dos más avanzadas; las demás son un punto con su
    color.
-4. **Posiciones calculadas.** Nada de `top-[286px]` ni `bottom-[168px]`: se
-   usan `env(safe-area-inset-bottom)` y la altura real de la hoja.
-5. **Atajos.** Espacio reproduce/pausa; las flechas mueven ±5 minutos.
-6. **Hoja con tarjetas en vivo.** «En la calle» usa `LiveCofradiaCard`: calle
+5. **Posiciones calculadas.** Nada de `top-[286px]` ni `bottom-[168px]`: se
+   usan `env(safe-area-inset-bottom)` y la altura real de la hoja. El padding
+   de cámara se limita para que sumar arriba y abajo nunca supere el viewport.
+6. **Atajos.** Espacio reproduce/pausa; las flechas mueven ±5 minutos.
+7. **Hoja con tarjetas en vivo.** «En la calle» usa `LiveCofradiaCard`: calle
    actual, próximo control con hora y cuenta atrás, tiempo de paso y stepper.
    «Puntos» abre los próximos pasos por los cinco puntos canónicos. El botón
    «Ver todos los horarios» lleva a `/horarios`.
-7. **Procedencia honesta.** Una única insignia distingue «Posición estimada»,
+8. **Procedencia honesta.** Una única insignia distingue «Posición estimada»,
    «En directo», «Dato antiguo» y «Sin conexión». El reloj habla de «Ahora» o
    «Vista previa», no de «demo». `src/lib/live/positions-source.ts` prepara la
    interfaz para conectar un backend GPS sin cambiar el mapa.
+9. **Meteo observada, no simulada.** El radar es el compuesto de AEMET
+   (proxy propio, recoloreado en el cliente) y muestra la última hora real con
+   su marca temporal; el viento son partículas interpoladas de Open-Meteo con
+   caída a flechas si se pide menos movimiento o hay poca batería.
+
 
 ### Vocabulario cofrade
 

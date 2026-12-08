@@ -2,21 +2,39 @@
 
 import Link from "next/link";
 import { CloudRain, Pause, Play, Wind } from "lucide-react";
-import type { VientoData, VientoPunto } from "@/lib/weather-layers";
-import type { RadarData } from "@/lib/weather-layers";
-import { horaFrameRadar } from "@/lib/weather-layers";
+import {
+  gradienteViento,
+  horaFrameRadar,
+  type RadarData,
+  type VientoData,
+  type VientoPunto,
+} from "@/lib/weather-layers";
 import { direccionTexto } from "@/lib/weather-nowcast";
 import type { CapasVisibles } from "@/lib/map-view/capas";
 import { cn } from "@/lib/cn";
 
+const CENTRO_JEREZ = { lat: 36.6858, lon: -6.1265 };
+
+/** Punto de la rejilla más cercano al centro de Jerez. */
 function centro(puntos: readonly VientoPunto[] | undefined): VientoPunto | null {
   if (!puntos || puntos.length === 0) return null;
-  return puntos[Math.floor(puntos.length / 2)] ?? null;
+  let mejor: VientoPunto | null = null;
+  let mejorDistancia = Infinity;
+  for (const punto of puntos) {
+    const distancia =
+      (punto.lat - CENTRO_JEREZ.lat) ** 2 + (punto.lon - CENTRO_JEREZ.lon) ** 2;
+    if (distancia < mejorDistancia) {
+      mejorDistancia = distancia;
+      mejor = punto;
+    }
+  }
+  return mejor;
 }
 
 /**
- * Controles de las capas meteo dentro del mapa: frame del radar y resumen del
- * viento. Todo con datos reales servidos por la app.
+ * Controles de las capas meteo dentro del mapa: reproducción del radar
+ * observado de AEMET y resumen del viento. Todo con datos reales servidos por
+ * la app.
  */
 export function MeteoPanel({
   capas,
@@ -65,10 +83,10 @@ export function MeteoPanel({
 
       {capas.radar && (
         <div className="mt-3">
-          <p className="label">Radar de lluvia</p>
+          <p className="label">Radar observado</p>
           {frames.length === 0 ? (
             <p className="text-small mt-1">
-              {radar ? "El radar no está disponible ahora." : "Cargando el radar…"}
+              {radar ? "El radar de AEMET no está disponible ahora." : "Cargando el radar…"}
             </p>
           ) : frame ? (
             <>
@@ -79,14 +97,18 @@ export function MeteoPanel({
                   aria-pressed={radarPlaying}
                   className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gold-400/35 bg-gold-400/10 px-2.5 text-[0.75rem] font-semibold text-gold-200"
                 >
-                  {radarPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
+                  {radarPlaying ? (
+                    <Pause className="h-3.5 w-3.5" aria-hidden />
+                  ) : (
+                    <Play className="h-3.5 w-3.5" aria-hidden />
+                  )}
                   {radarPlaying ? "Pausar" : "Reproducir"}
                 </button>
                 <span className="font-sans text-sm font-semibold tabular-nums text-cream">
                   {horaFrameRadar(frame.time)}
                 </span>
                 <span className="text-[0.6875rem] uppercase tracking-wide text-cream/70">
-                  {frame.tipo === "nowcast" ? "previsión" : "observado"}
+                  observado
                 </span>
               </div>
               <input
@@ -97,11 +119,23 @@ export function MeteoPanel({
                 value={Math.min(radarFrame, frames.length - 1)}
                 onChange={(evento) => onRadarFrame(Number(evento.target.value))}
                 className="mt-2.5 w-full accent-[#d4af37]"
-                aria-label="Frame del radar de lluvia"
+                aria-label="Marco del radar observado"
                 aria-valuetext={horaFrameRadar(frame.time)}
               />
+              <p className="mt-1 text-[0.6875rem] leading-relaxed text-cream/65">
+                Últimas 2 h, un marco cada 10 min. AEMET publica con 10–20 min de retraso.
+              </p>
               <p className="mt-1 text-[0.6875rem] text-cream/65">
-                Radar: RainViewer · {frames.length} frames · el último es la previsión más reciente.
+                Radar:{" "}
+                <a
+                  href="https://www.aemet.es/es/eltiempo/observacion/radar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold-300 underline underline-offset-2 hover:text-gold-200"
+                >
+                  © AEMET
+                </a>{" "}
+                · CC BY 4.0
               </p>
             </>
           ) : null}
@@ -115,8 +149,22 @@ export function MeteoPanel({
             Viento
           </p>
           <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/80">
-            Flechas hacia donde sopla; el color sube con los km/h (azul flojo → rojo fuerte).
+            Partículas hacia donde sopla; el color y la velocidad suben con los km/h.
           </p>
+          <div className="mt-2">
+            <span
+              className="block h-1.5 w-full rounded-full"
+              style={{ background: gradienteViento() }}
+              aria-hidden
+            />
+            <span className="mt-1 flex justify-between text-[0.625rem] tabular-nums text-cream/60">
+              <span>0</span>
+              <span>20</span>
+              <span>40</span>
+              <span>60</span>
+              <span>80 km/h</span>
+            </span>
+          </div>
           {vientoCentro ? (
             <p className="mt-1.5 text-[0.75rem] text-cream/90">
               Jerez: del <strong className="text-cream">{direccionTexto(vientoCentro.dir)}</strong> a{" "}

@@ -3,8 +3,6 @@ import { getCofradiasRuntime } from "@/lib/data/runtime";
 
 import { SITE_URL as BASE } from "@/lib/site-url";
 
-export const dynamic = "force-dynamic";
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const estaticas = [

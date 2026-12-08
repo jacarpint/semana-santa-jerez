@@ -135,7 +135,7 @@ export function PanelMeteo() {
       <Card className="p-5">
         <p className="eyebrow">Radar y viento en el mapa</p>
         <p className="mt-2 text-sm leading-relaxed text-cream/85">
-          Abre el mapa con la capa de radar de lluvia o con las flechas de viento. Son datos
+          Abre el mapa con la capa de radar observado o con las partículas de viento. Son datos
           reales de ahora, dentro de la propia app.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -149,7 +149,7 @@ export function PanelMeteo() {
           </Link>
         </div>
         <p className="mt-4 text-[0.75rem] leading-relaxed text-cream/70">
-          Fuente: previsión de Open-Meteo y radar de RainViewer. La previsión es la real de ahora:
+          Fuente: previsión de Open-Meteo y radar observado de AEMET. La previsión es la real de ahora:
           si el reloj está en «Vista previa» (2027), no corresponde a ese día simulado.
         </p>
       </Card>

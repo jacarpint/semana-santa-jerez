@@ -1,15 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ENDPOINTS_API } from "../api/catalog";
 import { crearOpenApi } from "../api/openapi";
+import { RUTAS_REGISTRADAS } from "../api/rutas/registro";
 
 const spec = crearOpenApi("https://carrera-oficial-jerez.es");
 const paths = spec.paths as Record<string, Record<string, unknown>>;
-
-/** Raíz del repositorio: vitest se ejecuta desde el directorio del proyecto. */
-const RAIZ = process.cwd();
-
 function resolverReferencia(ref: string): unknown {
   if (!ref.startsWith("#/")) return undefined;
   let actual: unknown = spec;
@@ -20,9 +15,14 @@ function resolverReferencia(ref: string): unknown {
   return actual;
 }
 
-/** Ruta del `route.ts` que sirve una ruta de la API (`/api/x` → `src/app/api/x/route.ts`). */
-function ficheroDeRuta(ruta: string): string {
-  return path.join(RAIZ, "src", "app", ruta.replace(/^\//, ""), "route.ts");
+/** ¿La ruta documentada está registrada en el catch-all de la API? */
+function tieneManejador(ruta: string): boolean {
+  const clave = ruta.replace(/^\/api\//, "");
+  return (
+    RUTAS_REGISTRADAS.GET.includes(clave) ||
+    RUTAS_REGISTRADAS.POST.includes(clave) ||
+    RUTAS_REGISTRADAS.DELETE.includes(clave)
+  );
 }
 
 /** Respuesta 200 de una operación del documento, ya tipada como objeto. */
@@ -84,12 +84,11 @@ describe("OpenAPI de la API pública", () => {
     }
   });
 
-  it("cada ruta declarada tiene su route.ts", () => {
+  it("cada ruta declarada tiene su manejador registrado", () => {
     const rutas = Object.keys(paths);
     expect(rutas.length).toBeGreaterThan(0);
     for (const ruta of rutas) {
-      const fichero = ficheroDeRuta(ruta);
-      expect(fs.existsSync(fichero), `${ruta} sin ${fichero}`).toBe(true);
+      expect(tieneManejador(ruta), `${ruta} sin manejador`).toBe(true);
     }
   });
 

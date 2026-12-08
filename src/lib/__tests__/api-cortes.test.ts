@@ -10,7 +10,7 @@ describe("API de cortes y rutas", () => {
   });
 
   it("GET /api/closures devuelve la carrera y los cortes dinámicos con su margen", async () => {
-    const { GET } = await import("../../app/api/closures/route");
+    const { GET } = await import("../api/rutas/closures");
     const res = await GET(
       new Request("http://localhost/api/closures?at=2027-03-27T19:30:00"),
     );
@@ -30,7 +30,7 @@ describe("API de cortes y rutas", () => {
   });
 
   it("GET /api/mapa devuelve solo las cofradías del día y la agenda de la semana", async () => {
-    const { GET } = await import("../../app/api/mapa/route");
+    const { GET } = await import("../api/rutas/mapa");
     const res = await GET(new Request("http://localhost/api/mapa?day=domingo-ramos"));
     expect(res.status).toBe(200);
 
@@ -49,7 +49,7 @@ describe("API de cortes y rutas", () => {
   });
 
   it("incluye las cofradías del Jueves que siguen en la madrugada", async () => {
-    const { GET } = await import("../../app/api/mapa/route");
+    const { GET } = await import("../api/rutas/mapa");
     const res = await GET(new Request("http://localhost/api/mapa?day=madrugada"));
     const datos = (await res.json()) as { cofradias: { dia: string }[] };
 
@@ -65,7 +65,7 @@ describe("API de cortes y rutas", () => {
       }),
     );
 
-    const { POST } = await import("../../app/api/rutas/route");
+    const { POST } = await import("../api/rutas/rutas");
     const desde = getPoint("p-catedral");
     const hasta = getPoint("p-larga");
     const res = await POST(

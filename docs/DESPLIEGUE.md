@@ -1,8 +1,61 @@
 # Despliegue en producción
 
 La app está pensada para un **VPS o servidor propio con Docker** y un volumen
-persistente. No encaja en serverless: PGlite es un Postgres embebido con un
-único escritor y el panel publica ficheros en disco.
+persistente. Para producción completa no encaja en serverless: PGlite es un
+Postgres embebido con un único escritor y el panel publica ficheros en disco.
+Hay un modo **demo para Vercel Hobby** (sección 0) que excluye el panel y
+mantiene el resto de la web dentro del límite de 12 Serverless Functions.
+
+## 0. Vercel Hobby (demo pública)
+
+El despliegue de Vercel está pensado para enseñar la app, no para sustituir al
+servidor con Docker. `vercel.json` usa `npm run build:vercel`, que:
+
+1. Retira temporalmente `src/app/admin` y `src/components/admin` del build.
+   El panel depende de PGlite y de un filesystem persistente; en Vercel no
+   puede funcionar y además añadiría 11 funciones.
+2. Compila la app con una única función de API (`/api/[...ruta]`), que
+   despacha las rutas de `src/lib/api/rutas/`.
+3. Restaura las carpetas aunque el build falle.
+
+Resultado: **7 Serverless Functions** (la API y seis páginas dinámicas), por
+debajo del límite de 12 de Hobby:
+
+| Ruta | Motivo |
+|---|---|
+| `/api/[...ruta]` | Toda la API pública |
+| `/` | Portada con meteo real |
+| `/guia` | Guía con meteo real |
+| `/meteo` | Previsión real |
+| `/buscar` | Lee `?q=` en servidor |
+| `/cofradias/[slug]` | Ficha de hermandad |
+| `/cofradias/[slug]/imprimir` | Ficha de bolsillo |
+
+El resto de páginas se genera estáticamente en el build (incluidos
+`/cofradias`, `/plan`, `/programa`, `/en`, `/fr` y `/sitemap.xml`).
+
+**Qué no persiste en Vercel**
+
+- El panel `/admin` no existe en el despliegue (404).
+- Las publicaciones del panel no se aplican: al no haber `latest.json`, la app
+  usa el dataset compilado de `src/lib/data/cofradias.ts` y lo indica como
+  datos demo.
+- Las suscripciones push y los reportes usan PGlite en `/tmp` (se pierde al
+  reciclar la instancia). El secreto de push debe configurarse en Vercel si se
+  quiere usar `/api/push/*`; sin él devuelve 503.
+- Las rutas calculadas con ORS/Valhalla dependen de las claves y del servicio
+  externo.
+
+**Pasos**
+
+1. Importa el repositorio en Vercel. `vercel.json` ya fija el build.
+2. No hace falta configurar `PGLITE_DATA_DIR`: en Vercel se usa `/tmp/pglite`.
+3. Opcional: `NEXT_PUBLIC_SITE_URL`, `ORS_API_KEY`/`VALHALLA_URL`, claves VAPID
+   y `PUSH_CRON_SECRET` si quieres push.
+4. Tras desplegar, comprueba `/api/salud`, `/api/mapa` y `/mapa`.
+
+Para actualizar contenido en producción, usa el despliegue Docker con volumen
+persistente; en Vercel el contenido cambia al reconstruir.
 
 ## 1. Requisitos
 
@@ -216,8 +269,9 @@ Si usas un servicio push propio, añade su dominio en `PUSH_ENDPOINT_HOSTS`.
 
 - **Una sola réplica.** PGlite no soporta varios escritores. No escales el
   servicio con `--scale` ni pongas varias instancias contra el mismo volumen.
-- **No serverless.** Un filesystem efímero pierde la base de datos y las
-  publicaciones.
+- **No serverless para producción con estado.** Un filesystem efímero pierde
+  la base de datos, las publicaciones y las suscripciones push. El modo demo de
+  Vercel (sección 0) excluye el panel y asume esas limitaciones.
 - **Medición de referencia (sandbox, 7/12/2026).** Con `npm run carga` sobre el
   servidor standalone y el límite anónimo elevado: 20 concurrentes →
   206 req/s (p50 22 ms, p95 217 ms); 40 concurrentes → 207 req/s (p50 48 ms,

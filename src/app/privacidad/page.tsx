@@ -114,10 +114,13 @@ export default function PrivacidadPage() {
 
         <h3 className="mt-5 font-semibold text-cream">Proveedores externos</h3>
         <p className="mt-1">
-          El mapa base, la meteo y el radar se piden a OpenFreeMap/OpenStreetMap,
-          Open-Meteo y RainViewer; esos proveedores pueden recibir tu dirección IP
-          y datos técnicos de conexión según sus propias políticas. Los avisos
-          push los entrega el servicio del navegador (Google, Mozilla o Apple).
+          El mapa base y la meteo se piden a OpenFreeMap/OpenStreetMap y
+          Open-Meteo; esos proveedores pueden recibir tu dirección IP y datos
+          técnicos de conexión según sus propias políticas. Las imágenes del
+          radar se descargan de AEMET a través de nuestro servidor, así que es el
+          servidor de la app —no tu navegador— quien se conecta a AEMET. Los
+          avisos push los entrega el servicio del navegador (Google, Mozilla o
+          Apple).
         </p>
       </section>
 

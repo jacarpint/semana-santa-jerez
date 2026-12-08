@@ -114,16 +114,17 @@ export default function CreditosPage() {
               >
                 Open-Meteo
               </a>{" "}
-              (CC BY 4.0) y radar de{" "}
+              (CC BY 4.0). El radar observado lo publica la Agencia Estatal de
+              Meteorología (
               <a
-                href="https://www.rainviewer.com/"
+                href="https://www.aemet.es/es/eltiempo/observacion/radar"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gold-300 underline underline-offset-2"
               >
-                RainViewer
+                © AEMET
               </a>
-              .
+              ), también con licencia CC BY 4.0.
             </p>
           </li>
           <li className="surface p-5 text-small">
