@@ -69,7 +69,7 @@ export const HERRAMIENTAS: GrupoHerramientas[] = [
       {
         href: "/meteo",
         label: "Lluvia y viento",
-        descripcion: "Nowcast, radar y avisos de lluvia",
+        descripcion: "Próximas 2 horas, radar y avisos",
         icon: CloudRain,
       },
       {

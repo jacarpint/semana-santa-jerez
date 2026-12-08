@@ -30,17 +30,21 @@ export function ModoCalleFila() {
           aria-checked={activo}
           aria-label="Modo calle"
           onClick={alternar}
-          className={cn(
-            "focus-ring relative h-8 w-14 shrink-0 rounded-full border transition",
-            activo ? "border-emerald-400/50 bg-emerald-400/25" : "border-white/15 bg-white/10",
-          )}
+          className="focus-ring -my-1.5 -mr-1 grid h-11 w-16 shrink-0 place-items-center rounded-full"
         >
           <span
             className={cn(
-              "absolute top-1 h-6 w-6 rounded-full bg-cream shadow transition-all",
-              activo ? "left-[25px]" : "left-1",
+              "relative block h-8 w-14 rounded-full border transition",
+              activo ? "border-emerald-400/50 bg-emerald-400/25" : "border-white/15 bg-white/10",
             )}
-          />
+          >
+            <span
+              className={cn(
+                "absolute top-1 h-6 w-6 rounded-full bg-cream shadow transition-all",
+                activo ? "left-[25px]" : "left-1",
+              )}
+            />
+          </span>
         </button>
       </div>
     </div>

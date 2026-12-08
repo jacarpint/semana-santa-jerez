@@ -58,12 +58,12 @@ export function EstadoEnVivoPanel({
             {focoActual
               ? etiquetaPasoActual(focoActual)
               : linea.estado === "antes"
-                ? "Sale de la iglesia"
+                ? "Salida del templo"
                 : linea.estado === "recogida"
                   ? "Recogida"
                   : "Próximo control"}
           </span>
-          <span className="mt-0.5 block truncate text-sm font-semibold text-cream">
+          <span className="mt-0.5 block line-clamp-2 text-sm font-semibold text-cream">
             {focoActual
               ? focoEnTemplo
                 ? cofradia.templo
@@ -102,7 +102,7 @@ export function EstadoEnVivoPanel({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-cream/80">
         <span className="inline-flex items-center gap-1.5">
           <Timer className="h-3.5 w-3.5 text-gold-300/90" aria-hidden />
-          Tarda {fmtMinutos(linea.duracionPasoMin)} en pasar
+          Paso de {fmtMinutos(linea.duracionPasoMin)}
         </span>
         <span className="tabular-nums">
           {linea.estado === "recogida"

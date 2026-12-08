@@ -43,7 +43,7 @@ export function VelocidadControl({
       <div
         className={cn("flex flex-wrap items-center gap-1.5", className)}
         role="group"
-        aria-label="Velocidad de la simulación"
+        aria-label="Velocidad de la vista previa"
       >
         <button
           type="button"
@@ -103,11 +103,11 @@ export function VelocidadControl({
   );
 
   return (
-    <div className={cn("inline-flex items-center gap-1.5", className)} role="group" aria-label="Velocidad de la simulación">
+    <div className={cn("inline-flex items-center gap-1.5", className)} role="group" aria-label="Velocidad de la vista previa">
       <button
         type="button"
         onClick={alternar}
-        aria-label={reproduciendo ? "Pausar la simulación" : "Reproducir la simulación"}
+        aria-label={reproduciendo ? "Pausar la vista previa" : "Reproducir la vista previa"}
         title={reproduciendo ? "Pausar" : "Ver avanzar el cortejo en tiempo real"}
         className={cn(
           base,
@@ -126,7 +126,7 @@ export function VelocidadControl({
       <button
         type="button"
         onClick={cambiar}
-        aria-label={`Velocidad de simulación x${velocidad === 0 ? 1 : velocidad}. Pulsar para cambiar.`}
+        aria-label={`Velocidad de la vista previa x${velocidad === 0 ? 1 : velocidad}. Pulsar para cambiar.`}
         title={`Velocidad: ${AVANCES.map((v) => `x${v}`).join(" → ")}`}
         className={cn(
           base,

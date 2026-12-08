@@ -95,10 +95,12 @@ export function PointSelect({
             <MapPin className="h-4 w-4" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-medium text-cream">{valor.nombre}</p>
-            <p className="text-small">
-              {valor.tipo === "catalogo" ? "Punto del catálogo" : valor.referencia ? `Junto a ${valor.referencia}` : "Punto elegido en el mapa"}
-            </p>
+            <p className="text-base font-medium leading-snug text-cream">{valor.nombre}</p>
+            {valor.tipo === "mapa" && (
+              <p className="text-small mt-0.5">
+                {valor.referencia ? `Junto a ${valor.referencia}` : "Punto elegido en el mapa"}
+              </p>
+            )}
           </div>
           <button
             type="button"

@@ -235,17 +235,17 @@ export function RouteModelCard({
         <li className="flex items-start gap-3">
           <Accessibility className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
           <span>
-            <span className="font-medium text-cream/85">Silla de ruedas.</span> ORS usa su perfil
-            <em> wheelchair</em> y Valhalla el modo silla: ambos evitan escalones, bordillos altos y
-            pendientes fuertes. Si no hay alternativa, se avisa en el resultado.
+            <span className="font-medium text-cream/85">Silla de ruedas.</span> El motor de rutas
+            usa su perfil específico de silla: evita escalones, bordillos altos y pendientes
+            fuertes. Si no hay alternativa, se avisa en el resultado.
           </span>
         </li>
         <li className="flex items-start gap-3">
           <RouteIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" aria-hidden />
           <span>
-            <span className="font-medium text-cream/85">Motor real.</span> Con <code>ORS_API_KEY</code> se
-            usa ORS; sin clave se usa el servicio público de <strong>Valhalla</strong>. Ambos siguen el
-            callejero de OpenStreetMap y excluyen los cortes. El grafo local solo aparece si ambos fallan.
+            <span className="font-medium text-cream/85">Motor real.</span> El cálculo se apoya en
+            OpenRouteService o Valhalla, sobre el callejero de OpenStreetMap. Si ambos fallan, se
+            muestra una ruta simplificada y se avisa en el resultado.
           </span>
         </li>
       </ul>

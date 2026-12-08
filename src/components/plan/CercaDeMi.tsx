@@ -184,17 +184,21 @@ export function CercaDeMi({
           aria-label="Avisar cuando una cofradía pase cerca"
           onClick={alternar}
           disabled={!montado}
-          className={cn(
-            "focus-ring relative mt-1 h-8 w-14 shrink-0 rounded-full border transition disabled:opacity-60",
-            activo ? "border-emerald-400/50 bg-emerald-400/25" : "border-white/15 bg-white/10",
-          )}
+          className="focus-ring grid h-11 w-16 shrink-0 place-items-center self-start rounded-full disabled:opacity-60"
         >
           <span
             className={cn(
-              "absolute top-1 h-6 w-6 rounded-full bg-cream transition-all",
-              activo ? "left-[26px]" : "left-1",
+              "relative block h-8 w-14 rounded-full border transition",
+              activo ? "border-emerald-400/50 bg-emerald-400/25" : "border-white/15 bg-white/10",
             )}
-          />
+          >
+            <span
+              className={cn(
+                "absolute top-1 h-6 w-6 rounded-full bg-cream transition-all",
+                activo ? "left-[26px]" : "left-1",
+              )}
+            />
+          </span>
         </button>
       </div>
 

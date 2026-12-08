@@ -51,7 +51,7 @@ export function CofradiaWeatherRisk({
         </p>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-cream/90">
           La previsión para {nombreCorto} estará disponible cuando su fecha entre en el horizonte de
-          10 días. En modo simulación no se mezcla la meteo real con el calendario de demostración.
+          10 días. En modo vista previa no se mezcla la meteo real con el calendario de 2027.
         </p>
       </Card>
     );

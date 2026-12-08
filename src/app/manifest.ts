@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Carrera Oficial · Semana Santa de Jerez",
     short_name: "Carrera Oficial",
     description:
-      "Guía de la Semana Santa de Jerez: cofradías, horarios, seguimiento en vivo, rutas sin cortes y 3D.",
+      "Guía de la Semana Santa de Jerez: cofradías, horarios, seguimiento estimado, rutas sin cortes y vista 3D.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

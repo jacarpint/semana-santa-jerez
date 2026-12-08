@@ -41,11 +41,17 @@ export function MiPuntoCard() {
         </div>
       </div>
 
-      <p className="mt-3 text-small">
-        {punto
-          ? `${punto.descripcion} Guardado solo en este dispositivo.`
-          : "Guarda una esquina, una plaza o tu bar favorito y Horarios te dirá qué pasa por allí y a qué hora."}
-      </p>
+      {punto ? (
+        <>
+          <p className="mt-3 text-small">{punto.descripcion}</p>
+          <p className="mt-2 text-xs text-cream/60">Guardado solo en este dispositivo.</p>
+        </>
+      ) : (
+        <p className="mt-3 text-small">
+          Guarda una esquina, una plaza o tu bar favorito y Horarios te dirá qué pasa por allí y a
+          qué hora.
+        </p>
+      )}
 
       <Link
         href={punto ? `/horarios?punto=${punto.id}` : "/horarios"}

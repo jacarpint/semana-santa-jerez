@@ -32,7 +32,7 @@ export function ClockBarChip() {
     <button
       type="button"
       onClick={openClockPanel}
-      className="focus-ring flex min-h-11 items-center gap-2.5 rounded-full border border-gold-400/20 bg-gold-400/[0.06] px-3.5 py-1.5 transition hover:border-gold-400/45 hover:bg-gold-400/[0.12]"
+      className="focus-ring flex min-h-11 items-center gap-2.5 rounded-full border border-gold-400/20 bg-gold-400/[0.06] px-3.5 py-1.5 transition hover:border-gold-400/45 hover:bg-gold-400/[0.12] max-[380px]:gap-2 max-[380px]:px-2.5"
     >
       <span
         className={cn(
@@ -49,7 +49,9 @@ export function ClockBarChip() {
         {mode === "simulado" ? "Vista previa. " : "Ahora. "}
         Abrir el reloj de la Semana Santa
       </span>
-      <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
+      {/* En pantallas de 320–379 px el icono se cae para que la hora no
+          empuje la cabecera fuera del viewport. */}
+      <Clock3 className="h-4 w-4 text-gold-300 max-[380px]:hidden" aria-hidden />
     </button>
   );
 }

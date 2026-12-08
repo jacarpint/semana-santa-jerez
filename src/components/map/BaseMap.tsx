@@ -152,9 +152,9 @@ const MAP_UI_CSS = `
 .carrera-popup { max-width: 260px; }
 .carrera-popup__eyebrow {
   margin: 0 0 3px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-gold-400);
 }
@@ -168,7 +168,7 @@ const MAP_UI_CSS = `
 }
 .carrera-popup__text {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: rgba(245, 239, 226, 0.62);
 }
@@ -184,14 +184,14 @@ const MAP_UI_CSS = `
   gap: 4px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 1px 7px;
-  font-size: 10px;
+  padding: 2px 8px;
+  font-size: 11.5px;
   color: rgba(245, 239, 226, 0.7);
 }
 .carrera-popup__strong { color: var(--color-cream); font-weight: 600; }
 .carrera-popup__link {
   color: var(--color-gold-300);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -240,7 +240,7 @@ const MAP_UI_CSS = `
   -webkit-backdrop-filter: blur(10px) saturate(1.25);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   color: var(--color-cream);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.01em;

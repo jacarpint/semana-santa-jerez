@@ -67,7 +67,7 @@ export function Buscador({
             type="search"
             defaultValue={consulta}
             maxLength={80}
-            placeholder="Ej.: Angustias, Catedral, Madrugada…"
+            placeholder="Nombre, templo, paso o día"
             className="field pl-11 text-base"
           />
         </div>
@@ -127,7 +127,7 @@ export function Buscador({
         <EmptyState
           icon={<SearchIcon className="h-6 w-6" aria-hidden />}
           title="No encontramos nada"
-          description="Prueba con otra palabra, el nombre del templo o revisa las tildes. También puedes buscar solo una parte del nombre."
+          description="Prueba con otra palabra o con parte del nombre; no hacen falta tildes. También puedes buscar por templo o por paso."
           action={
             <Link href="/cofradias" className="btn-outline mt-1">
               Ver todas las hermandades
@@ -166,7 +166,7 @@ export function Buscador({
                           {cofradia.templo}
                         </span>
                         {cofradia.pasosNombres.length > 0 && (
-                          <span className="mt-1 block truncate text-[0.8125rem] text-cream/90">
+                          <span className="mt-1 block line-clamp-2 text-[0.8125rem] text-cream/90">
                             {cofradia.pasosNombres.join(" · ")}
                           </span>
                         )}

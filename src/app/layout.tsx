@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     template: `%s · Carrera Oficial Jerez`,
   },
   description:
-    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento simulado de cortejos, rutas con cortes estimados y mapas de OpenStreetMap.",
+    "Guía ciudadana de la Semana Santa de Jerez de la Frontera: cofradías, horarios, seguimiento estimado de cortejos, rutas con cortes previstos y mapas de OpenStreetMap.",
   applicationName: SITE,
   manifest: "/manifest.webmanifest",
   keywords: [
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE,
     description:
-      "Cofradías, horarios, seguimiento simulado y mapas de la Semana Santa de Jerez. Datos 2026 aplicados a 2027, no oficiales.",
+      "Cofradías, horarios, seguimiento estimado y mapas de la Semana Santa de Jerez. Datos 2026 aplicados a 2027, no oficiales.",
     locale: "es_ES",
     type: "website",
     images: [
@@ -175,7 +175,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   // tabIndex, algunos navegadores no lo transfieren y el
                   // siguiente Tab vuelve a la cabecera.
                   tabIndex={-1}
-                  className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-28 pt-[5.25rem] focus:outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-28"
+                  className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-28 pt-[calc(5.25rem+env(safe-area-inset-top))] focus:outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-28"
                 >
                   <OfflineNotice />
                   {children}

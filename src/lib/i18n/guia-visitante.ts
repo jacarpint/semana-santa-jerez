@@ -101,16 +101,16 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
     programa: {
       titulo: "Schedules of all 46 brotherhoods",
       intro:
-        "Times are shortened names: Cross = guide cross leaving the temple; Official = entry into the carrera oficial; End = last float back in the temple. Tap a name to see that moment on the map.",
+        "Start = the guide cross leaves the temple; Route = entry into the official route; Return = the last float is back in the temple. Tap a name to see that moment on the map.",
       dia: "Day",
       hermandad: "Brotherhood",
-      salida: "Cross",
-      carrera: "Official",
-      recogida: "End",
+      salida: "Start",
+      carrera: "Route",
+      recogida: "Return",
       nota:
         "Estimated positions, not GPS. Times come from the 2026 programme applied to 2027; check the official programme on the day.",
       dias: {
-        "sabado-pasion": "Saturday of Passion",
+        "sabado-pasion": "Passion Saturday",
         "domingo-ramos": "Palm Sunday",
         "lunes-santo": "Holy Monday",
         "martes-santo": "Holy Tuesday",
@@ -185,12 +185,12 @@ export const GUIAS_VISITANTE: Record<LocaleVisitante, GuiaVisitante> = {
     programa: {
       titulo: "Horaires des 46 confréries",
       intro:
-        "Abréviations : Croix = départ de la croix de guide ; Officiel = entrée dans la carrera oficial ; Fin = dernier char de retour au temple. Touchez un nom pour voir ce moment sur la carte.",
+        "Départ = la croix de guide quitte le temple ; Parcours = entrée dans le parcours officiel ; Retour = le dernier char rentre au temple. Touchez un nom pour voir ce moment sur la carte.",
       dia: "Jour",
       hermandad: "Confrérie",
-      salida: "Croix",
-      carrera: "Officiel",
-      recogida: "Fin",
+      salida: "Départ",
+      carrera: "Parcours",
+      recogida: "Retour",
       nota:
         "Positions estimées, pas de GPS. Horaires du programme 2026 appliqués à 2027 : vérifiez le programme officiel le jour même.",
       dias: {

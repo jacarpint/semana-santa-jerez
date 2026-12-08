@@ -337,7 +337,9 @@ export default function HorariosPage() {
                   )}
                   {resumen && (
                     <p className="mt-1 text-[0.75rem] text-cream/75">
-                      Quedan {resumen.quedan} de {horarios.total} cortejos por pasar.
+                      {resumen.quedan === 0
+                        ? `Ya han pasado los ${horarios.total} cortejos de hoy.`
+                        : `Quedan ${resumen.quedan} de ${horarios.total} cortejos por pasar.`}
                     </p>
                   )}
                 </div>
@@ -514,15 +516,19 @@ function FilaPaso({ paso, punto }: { paso: PasoPorPuntoHorario; punto: string })
       <div className="min-w-0 flex-1">
         <Link
           href={`/cofradias/${paso.slug}`}
-          className="focus-ring block truncate text-base font-semibold text-cream hover:text-gold-200"
+          className="focus-ring block text-base font-semibold text-cream hover:text-gold-200"
         >
           {paso.nombreCorto}
         </Link>
-        <p className="text-small truncate">
-          Cruz {paso.horaCabeza} · último paso {paso.horaCola} · {paso.lugar}
+        <p className="text-small">
+          Último paso a las{" "}
+          <span className="tabular-nums text-cream">{paso.horaCola}</span>
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
+        <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/65">
+          Cruz
+        </span>
         <span className="kpi text-xl text-gold-200">{paso.horaCabeza}</span>
         <Badge tone={estado.tono}>{estado.texto}</Badge>
       </div>

@@ -34,10 +34,10 @@ export default function GlobalError({
             La aplicación no ha podido arrancar
           </h1>
           <p style={{ color: "rgba(250,245,236,0.8)", lineHeight: 1.6 }}>
-            Es un fallo temporal. Reinténtalo en unos segundos. Si persiste,
-            consulta el programa oficial de tu hermandad.
+            Es un fallo temporal. Reinténtalo en unos segundos. Si persiste, consulta el programa
+            oficial de la Semana Santa de Jerez.
           </p>
-          <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.5rem" }}>
             <button
               type="button"
               onClick={reset}

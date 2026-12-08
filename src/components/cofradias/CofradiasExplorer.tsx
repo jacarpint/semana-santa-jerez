@@ -7,6 +7,7 @@ import { usePlanIds } from "@/lib/plan-store";
 import { getCofradiaStatus } from "@/lib/status";
 import { estaEnLaCalle, getEstadoResumen } from "@/lib/simulator";
 import { getDay } from "@/lib/demo-clock";
+import { fmtNumero } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Badge, EmptyState } from "@/components/ui";
 import { BotonAbrirReloj } from "@/components/ui/BotonAbrirReloj";
@@ -183,6 +184,8 @@ export function CofradiasExplorer({
                   type="button"
                   onClick={() => setDia(dayId)}
                   aria-pressed={dia === dayId}
+                  aria-label={`${info.nombreCorto} ${total}: ${info.nombre}, ${total} ${total === 1 ? "hermandad" : "hermandades"}`}
+                  title={info.nombre}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.8125rem] transition",
                     dia === dayId
@@ -195,8 +198,10 @@ export function CofradiasExplorer({
                     style={{ backgroundColor: info.color }}
                     aria-hidden
                   />
-                  {info.nombreCorto}
-                  <span className="text-[0.6875rem] opacity-55">{total}</span>
+                  {info.nombreCorto}{" "}
+                  <span className="text-[0.6875rem] opacity-55" aria-hidden>
+                    {total}
+                  </span>
                 </button>
               );
             })}
@@ -209,7 +214,7 @@ export function CofradiasExplorer({
             </p>
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline">
-                {isDemo ? "Reloj de demostración" : "Reloj real"} · {label}
+                {isDemo ? "Vista previa" : "Ahora"} · {label}
               </span>
               {hayFiltros && (
                 <button
@@ -263,11 +268,13 @@ export function CofradiasExplorer({
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Footprints className="h-3.5 w-3.5" aria-hidden />
-                        {grupo.cofradias.reduce(
-                          (total, cofradia) => total + cofradia.nazarenos,
-                          0,
+                        {fmtNumero(
+                          grupo.cofradias.reduce(
+                            (total, cofradia) => total + cofradia.nazarenos,
+                            0,
+                          ),
                         )}{" "}
-                        nazarenos (est.)
+                        nazarenos estimados
                       </span>
                     </p>
                     <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-cream/90">
@@ -278,7 +285,7 @@ export function CofradiasExplorer({
                 <a
                   href={`/api/calendario?dia=${grupo.dayId}`}
                   download={`semana-santa-jerez-${grupo.dayId}.ics`}
-                  className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.8125rem] text-cream/85 transition hover:border-gold-400/30 hover:text-cream"
+                  className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 text-[0.8125rem] text-cream/85 transition hover:border-gold-400/30 hover:text-cream"
                   aria-label={`Añadir el día: ${grupo.info.nombre} al calendario`}
                 >
                   <CalendarDays className="h-3.5 w-3.5" aria-hidden />

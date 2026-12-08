@@ -26,7 +26,7 @@ export default function PrivacidadPage() {
         description="La guía funciona sin cuentas ni registro. Esta página explica los únicos datos que se tratan."
       />
 
-      {!completo && (
+      {!completo && process.env.NODE_ENV !== "production" && (
         <div className="surface p-6 text-body">
           <p className="font-semibold text-amber-200">
             Configuración pendiente: faltan {variablesLegalesPendientes(datos).join(", ")}.
@@ -88,12 +88,12 @@ export default function PrivacidadPage() {
           {datos.conservacion}.
         </p>
 
-        <h3 className="mt-5 font-semibold text-cream">Avisos ciudadanos</h3>
+        <h3 className="mt-5 font-semibold text-cream">Avisos ciudadanos (API)</h3>
         <p className="mt-1">
-          Si envías un aviso (corte, incidencia, aglomeración o paso), se guarda
-          el tipo, el texto, las coordenadas y el punto o cofradía asociados. No
-          se guarda tu dirección IP. El aviso se publica solo después de
-          moderación; puedes pedir su retirada por el correo de contacto.
+          Si se envía un aviso a través de la API (corte, incidencia, aglomeración o paso), se
+          guarda el tipo, el texto, las coordenadas y el punto o cofradía asociados. No se guarda
+          tu dirección IP. El aviso se publica solo después de moderación; puedes pedir su retirada
+          por el correo de contacto.
         </p>
 
         <h3 className="mt-5 font-semibold text-cream">Rutas a pie</h3>

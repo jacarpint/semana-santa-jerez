@@ -30,9 +30,13 @@ export default function CookiesPage() {
         <h2 className="section-title mb-3">Almacenamiento en tu dispositivo</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>«Mi Semana»: lista de hermandades guardadas.</li>
-          <li>Pasaporte cofrade: sellos y logros locales.</li>
-          <li>Preferencias de lectura, ahorro de batería, modo calle y suscripción push.</li>
-          <li>Caché de la PWA: páginas y fichas para consultarlas sin conexión.</li>
+          <li>«Mi punto»: el control de la carrera que has elegido seguir.</li>
+          <li>
+            Preferencias: lectura, tema, ahorro de batería, modo calle, vista 3D y reloj o
+            vista previa.
+          </li>
+          <li>Avisos leídos y preferencias de cercanía.</li>
+          <li>Caché de la aplicación: páginas y fichas para consultarlas sin conexión.</li>
         </ul>
         <p className="mt-3">
           Son datos estrictamente necesarios para las funciones que tú activas; no requieren consentimiento de cookies y puedes borrarlos desde la configuración de tu navegador. Más detalles en{" "}

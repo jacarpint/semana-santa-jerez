@@ -60,10 +60,9 @@ export function VisitorGuidePage({
             : "Ceci est un guide du visiteur en français. La carte, les horaires et les fiches des confréries sont en espagnol."}{" "}
           <Link
             href="/"
-            lang="es"
             className="font-medium text-gold-200 underline underline-offset-2"
           >
-            Abrir la app en español
+            {locale === "en" ? "Open the app in Spanish" : "Ouvrir l’application en espagnol"}
           </Link>
           .
         </span>

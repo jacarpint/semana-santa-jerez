@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, CalendarHeart, Download, Info, Smartphone, X } from "lucide-react";
+import { Bell, CalendarHeart, ChevronDown, Download, Info, Smartphone, X } from "lucide-react";
+import { cn } from "@/lib/cn";
 
 /**
  * Tarjeta de primera visita: explica que la app es una vista previa, para qué
@@ -22,6 +23,7 @@ type VentanaConInstalacion = Window & {
 
 export function Bienvenida() {
   const [visible, setVisible] = useState(false);
+  const [detalle, setDetalle] = useState(false);
   const [instalable, setInstalable] = useState(false);
   const [ios, setIos] = useState(false);
   const [pasosIOS, setPasosIOS] = useState(false);
@@ -75,7 +77,7 @@ export function Bienvenida() {
   return (
     <section
       aria-label="Primera visita"
-      className="surface relative mt-4 space-y-4 p-5 pr-12"
+      className="surface relative mt-4 p-5 pr-12"
     >
       <button
         type="button"
@@ -89,30 +91,56 @@ export function Bienvenida() {
       <div>
         <p className="eyebrow">Primera vez por aquí</p>
         <p className="mt-1 font-display text-xl leading-tight text-cream">
-          Esto es una vista previa, no un servicio oficial
+          Esto es una vista previa
         </p>
       </div>
 
-      <ul className="space-y-2.5 text-sm leading-relaxed text-cream/85">
-        <li className="flex gap-2">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-          Horarios y posiciones son estimaciones basadas en el programa de 2026.
-        </li>
-        <li className="flex gap-2">
-          <CalendarHeart className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-          Guarda tus cofradías en{" "}
-          <Link href="/plan" className="font-medium text-gold-200 underline underline-offset-2">
-            Mi Semana
-          </Link>{" "}
-          para consultarlas sin conexión.
-        </li>
-        <li className="flex gap-2">
-          <Bell className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-          Activa los avisos desde la campana para saber cuándo sale tu hermandad.
-        </li>
-      </ul>
+      <button
+        type="button"
+        onClick={() => setDetalle((valor) => !valor)}
+        aria-expanded={detalle}
+        aria-controls="bienvenida-detalle"
+        className="focus-ring mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-sm font-medium text-gold-300 transition hover:text-gold-200"
+      >
+        {detalle ? "Ocultar detalles" : "Cómo funciona la app"}
+        <ChevronDown
+          className={cn("h-4 w-4 transition", detalle && "rotate-180")}
+          aria-hidden
+        />
+      </button>
 
-      <div className="flex flex-wrap items-center gap-2">
+      {detalle && (
+        <ul
+          id="bienvenida-detalle"
+          className="mt-1 space-y-2.5 text-sm leading-relaxed text-cream/85"
+        >
+          <li className="flex gap-2">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+            <span>Los horarios y las posiciones se calculan con el programa de 2026.</span>
+          </li>
+          <li className="flex gap-2">
+            <CalendarHeart className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+            <span>
+              Guarda tus cofradías en{" "}
+              <Link
+                href="/plan"
+                className="font-medium text-gold-200 underline underline-offset-2"
+              >
+                Mi Semana
+              </Link>{" "}
+              para consultarlas sin conexión.
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <Bell className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+            <span>
+              Activa los avisos desde la campana para saber cuándo sale tu hermandad.
+            </span>
+          </li>
+        </ul>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {instalable && (
           <button type="button" onClick={instalar} className="btn-primary">
             <Download className="h-4 w-4" aria-hidden />
@@ -130,7 +158,11 @@ export function Bienvenida() {
             Cómo instalarla en iPhone
           </button>
         )}
-        <button type="button" onClick={cerrar} className="btn-ghost">
+        <button
+          type="button"
+          onClick={cerrar}
+          className="btn-outline w-full sm:w-auto"
+        >
           Entendido
         </button>
       </div>

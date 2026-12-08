@@ -32,7 +32,7 @@ export function TopNav() {
   const pathname = usePathname();
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] glass">
+    <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] pt-[env(safe-area-inset-top)] glass">
       <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:gap-4 lg:px-8">
         <Link
           href="/"

@@ -84,9 +84,9 @@ export default async function CofradiaPage({ params }: PageProps) {
     <div className="space-y-12">
       <CofradiaHero cofradia={cofradia} />
 
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Columna principal: horario, recorrido, pasos */}
-        <div className="space-y-12">
+        <div className="min-w-0 space-y-12">
           <section>
             <SectionTitle
               eyebrow="Horarios"
@@ -157,7 +157,7 @@ export default async function CofradiaPage({ params }: PageProps) {
         </div>
 
         {/* Columna lateral: historia, curiosidades, puntos */}
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <Card as="section">
             <p className="eyebrow flex items-center gap-2">
               <BookOpen className="h-3.5 w-3.5" aria-hidden />
@@ -234,7 +234,7 @@ export default async function CofradiaPage({ params }: PageProps) {
               })}
               {recomendados.length === 0 && (
                 <li className="text-sm text-cream/70">
-                  Esta hermandad aún no tiene puntos recomendados en la demostración.
+                  Esta hermandad aún no tiene puntos recomendados en esta guía.
                 </li>
               )}
             </ul>

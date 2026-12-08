@@ -31,9 +31,9 @@ export function CofradiaCard({
         tituloClassName="font-display text-[1.0625rem] font-semibold leading-tight text-cream transition group-hover:text-gold-200 sm:text-lg"
         accion={<StatusChip status={status} className="py-0.5 text-[0.6875rem]" />}
       >
-        <p className="mt-1 flex items-center gap-1 text-sm text-cream/80">
-          <Church className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{cofradia.templo}</span>
+        <p className="mt-1 flex items-start gap-1 text-sm leading-snug text-cream/80">
+          <Church className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="line-clamp-2">{cofradia.templo}</span>
         </p>
       </CofradiaTitulo>
 
@@ -48,7 +48,7 @@ export function CofradiaCard({
         <div className="flex items-center gap-1.5">
           <dt className="sr-only">Nazarenos</dt>
           <Footprints className="h-3.5 w-3.5 shrink-0 text-gold-300/90" aria-hidden />
-          <dd className="tabular-nums">~{fmtNumero(cofradia.nazarenos)}</dd>
+          <dd className="tabular-nums">≈{fmtNumero(cofradia.nazarenos)}</dd>
         </div>
         <div className="flex items-center gap-1.5">
           <dt className="sr-only">Pasos</dt>

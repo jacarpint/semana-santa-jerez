@@ -384,14 +384,14 @@ export default function RouteMap({
             type="button"
             onClick={() => setLeyendaAbierta((valor) => !valor)}
             aria-expanded={leyendaAbierta}
-            className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
+            className="pointer-events-auto focus-ring inline-flex min-h-11 items-center rounded-full border border-white/10 bg-night-900/92 px-3 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
           >
             {leyendaAbierta ? "Ocultar leyenda" : "Leyenda"}
           </button>
           <button
             type="button"
             onClick={() => setEstiloIndex((indice) => (indice + 1) % ESTILOS_MAPA.length)}
-            className="pointer-events-auto focus-ring rounded-full border border-white/10 bg-night-900/92 px-2.5 py-1.5 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
+            className="pointer-events-auto focus-ring inline-flex min-h-11 items-center rounded-full border border-white/10 bg-night-900/92 px-3 text-[0.75rem] text-cream/85 shadow-lg shadow-black/40 backdrop-blur transition hover:border-gold-400/30 hover:text-cream"
           >
             Mapa base: {estilo.label}
           </button>

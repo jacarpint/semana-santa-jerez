@@ -100,11 +100,11 @@ export function PanelMeteo() {
 
         {minutos.length > 0 && (
           <div className="mt-5">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
               <p className="label">Próximos 120 minutos</p>
-              <p className="text-[0.6875rem] text-cream/70">Probabilidad · mm por bloque</p>
+              <p className="text-xs text-cream/70">Probabilidad de lluvia por tramos de 15 min</p>
             </div>
-            <ol className="mt-2 grid grid-cols-8 gap-1.5" aria-label="Previsión de lluvia por bloques de 15 minutos">
+            <ol className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8" aria-label="Previsión de lluvia por bloques de 15 minutos">
               {minutos.map((minuto, indice) => (
                 <li key={`${minuto.fecha}T${minuto.hora}`} className="text-center">
                   <div
@@ -119,10 +119,10 @@ export function PanelMeteo() {
                       style={{ height: `${Math.max(4, (minuto.lluviaProb / maxProb) * 100)}%` }}
                     />
                   </div>
-                  <span className="mt-1 block font-sans text-[0.6875rem] tabular-nums text-cream/85">
+                  <span className="mt-1 block font-sans text-xs tabular-nums text-cream/85">
                     {minuto.hora}
                   </span>
-                  <span className="block text-[0.6875rem] tabular-nums text-cream/70">
+                  <span className="block text-xs tabular-nums text-cream/70">
                     {indice === 0 ? "Ahora" : `${minuto.lluviaProb}%`}
                   </span>
                 </li>
@@ -150,7 +150,7 @@ export function PanelMeteo() {
         </div>
         <p className="mt-4 text-[0.75rem] leading-relaxed text-cream/70">
           Fuente: previsión de Open-Meteo y radar observado de AEMET. La previsión es la real de ahora:
-          si el reloj está en «Vista previa» (2027), no corresponde a ese día simulado.
+          si el reloj está en «Vista previa» (2027), no corresponde a ese día de la vista previa.
         </p>
       </Card>
     </div>

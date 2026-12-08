@@ -98,6 +98,7 @@ export function CofradiaActions({ cofradia }: { cofradia: Cofradia }) {
             <a
               href={`/kml/jerez-2026/${cofradia.slug}.kml`}
               download={`${cofradia.slug}.kml`}
+              title="Descargar el itinerario en KML"
               className={`${boton} ${secundario}`}
             >
               <FileDown className="h-4 w-4" aria-hidden />

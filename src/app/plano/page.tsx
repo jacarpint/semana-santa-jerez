@@ -39,7 +39,7 @@ export default function PlanoPage() {
             </p>
             <h2 className="mt-1 font-display text-2xl font-semibold">Plano del centro</h2>
             <p className="mt-1 text-[0.75rem]">
-              Borrador · datos municipales 2026 aplicados a 2027 · no oficial
+              Datos municipales de 2026 aplicados a 2027 · versión no oficial
             </p>
           </div>
           <div className="text-center">

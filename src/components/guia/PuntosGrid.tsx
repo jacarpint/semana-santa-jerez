@@ -116,7 +116,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
               ? `${cofradias
                   .slice(0, 2)
                   .map((cofradia) => cofradia.nombreCorto)
-                  .join(", ")} y ${cofradias.length - 2} más`
+                  .join(", ")} y ${cofradias.length - 2} hermandades más`
               : cofradias.map((cofradia) => cofradia.nombreCorto).join(" y ");
           return (
             <article key={recomendado.id} className="card flex flex-col p-4">
@@ -137,7 +137,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                 </Badge>
               </div>
 
-              <p className="mt-2.5 line-clamp-3 text-[0.8125rem] leading-relaxed text-cream/75">
+              <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-cream/75">
                 {recomendado.porque}
               </p>
 
@@ -154,7 +154,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                 {control ? (
                   <Link
                     href={`/horarios?vista=punto&punto=${control.id}`}
-                    className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-cream/85 transition hover:text-gold-200"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-cream/85 transition hover:text-gold-200"
                   >
                     <CalendarClock className="h-3.5 w-3.5 text-gold-300" aria-hidden />
                     Horarios de paso
@@ -164,7 +164,7 @@ export function PuntosGrid({ puntos }: { puntos: PuntoGuia[] }) {
                 )}
                 <Link
                   href={`/mapa?point=${punto.id}`}
-                  className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
                 >
                   <MapPinned className="h-3.5 w-3.5" aria-hidden />
                   Ver en el mapa

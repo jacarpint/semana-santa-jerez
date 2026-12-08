@@ -171,6 +171,8 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
   }, [delDia, agendaDelDia, now]);
 
   const punto = getPuntoControl(puntoId) ?? PUNTOS_CONTROL[2]!;
+  // En una frase, «la Catedral»; en una etiqueta, «Catedral».
+  const puntoEnFrase = punto.id === "catedral" ? "la Catedral" : punto.nombreCorto;
   const horarios = useMemo(
     () => (delDia.length > 0 ? getHorariosDelPunto(delDia, punto, day, now) : null),
     [delDia, punto, day, now],
@@ -370,12 +372,12 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
                 <strong className="font-semibold text-gold-200">
                   {resumenPunto.pasando.nombreCorto}
                 </strong>{" "}
-                está pasando por {punto.nombreCorto}: el último paso sale a las{" "}
+                está pasando por {puntoEnFrase}: el último paso sale a las{" "}
                 <strong className="font-semibold text-cream">{resumenPunto.pasando.horaCola}</strong>.
               </p>
             ) : resumenPunto?.siguiente ? (
               <p className="text-sm text-cream/90">
-                Ahora no pasa nadie por {punto.nombreCorto}. La próxima es{" "}
+                Ahora no pasa nadie por {puntoEnFrase}. La próxima es{" "}
                 <strong className="font-semibold text-gold-200">
                   {resumenPunto.siguiente.nombreCorto}
                 </strong>{" "}
@@ -384,7 +386,7 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
               </p>
             ) : (
               <p className="text-sm text-cream/80">
-                No quedan cortejos hoy por {punto.nombreCorto}.
+                No quedan cortejos hoy por {puntoEnFrase}.
               </p>
             )}
 
@@ -427,7 +429,7 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
             href={`/horarios?vista=punto&punto=${punto.id}&dia=${day}&hora=${clock}`}
             className="focus-ring mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-gold-300 hover:text-gold-200"
           >
-            Ver todos los horarios de {punto.nombreCorto}
+            Ver todos los horarios de {puntoEnFrase}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </section>

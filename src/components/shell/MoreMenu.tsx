@@ -221,7 +221,7 @@ export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean })
             role="dialog"
             aria-modal="true"
             aria-label="Más secciones"
-            className="safe-bottom fixed inset-x-0 bottom-0 z-[130] max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] border border-b-0 border-white/15 bg-night-900/97 px-5 pb-10 pt-3 shadow-2xl shadow-black/80 backdrop-blur-xl rise-in"
+            className="safe-bottom fixed inset-x-0 bottom-0 z-[130] max-h-[85dvh] overflow-y-auto rounded-t-[1.75rem] border border-b-0 border-white/15 bg-night-900 px-5 pb-10 pt-3 shadow-2xl shadow-black/80 rise-in"
           >
             <span className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-white/25" aria-hidden />
             <div className="mb-4 flex items-start justify-between gap-3">
@@ -239,8 +239,8 @@ export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean })
               </button>
             </div>
 
-            <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-              <span>
+            <div className="mb-4 flex flex-col items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span className="min-w-0">
                 <span className="block text-sm font-medium leading-snug text-cream">Tema</span>
                 <span className="mt-0.5 block text-[0.8125rem] leading-snug text-cream/70">
                   Noche de cirios o día de cal.

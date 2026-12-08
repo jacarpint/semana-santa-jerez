@@ -63,20 +63,29 @@ export function PuntoTimeline({
   return (
     <div className={cn("w-full", className)}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[0.6875rem] text-cream/70">Hora del día</span>
-        <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-gold-200">
+        <span className="text-xs text-cream/70">Hora del día</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-200">
           <span className="h-2 w-2 rounded-full bg-gold-400" aria-hidden />
           Ahora {fmtHora(ahora)}
         </span>
       </div>
 
-      <div className="grid grid-cols-[6.5rem_1fr] gap-2 sm:grid-cols-[10rem_1fr]">
+      <div className="grid grid-cols-[7rem_1fr] gap-2 sm:grid-cols-[10rem_1fr]">
         <span aria-hidden />
         <div className="relative h-6" aria-hidden>
-          {ticks.map((tick) => (
+          {ticks.map((tick, indice) => (
             <span
               key={tick.ms}
-              className="absolute top-0 -translate-x-1/2 font-sans text-[0.6875rem] tabular-nums text-cream/70"
+              className={cn(
+                "absolute top-0 -translate-x-1/2 font-sans text-xs tabular-nums text-cream/70",
+                // En móvil caben tres marcas; las intermedias se ocultan para
+                // que no se monten unas sobre otras en pantallas de 320 px.
+                // En pantallas de 320 px solo caben la primera y la última
+                // marca; a partir de 360 px se muestran todas.
+                indice !== 0 &&
+                  indice !== ticks.length - 1 &&
+                  "max-[359px]:hidden",
+              )}
               style={{ left: `${pct(tick.ms)}%` }}
             >
               {tick.etiqueta}
@@ -92,24 +101,24 @@ export function PuntoTimeline({
           return (
             <li
               key={paso.cofradiaId}
-              className="grid grid-cols-[6.5rem_1fr] items-center gap-2 sm:grid-cols-[10rem_1fr]"
+              className="grid grid-cols-[7rem_1fr] items-center gap-2 sm:grid-cols-[10rem_1fr]"
             >
               <div className="min-w-0">
                 <Link
                   href={`/cofradias/${paso.slug}`}
                   className={cn(
-                    "focus-ring block truncate text-[0.8125rem] font-semibold transition hover:text-gold-200",
+                    "focus-ring block truncate text-sm font-semibold transition hover:text-gold-200",
                     paso.yaPasado ? "text-cream/60" : "text-cream",
                   )}
                 >
                   {paso.nombreCorto}
                 </Link>
-                <span className="block font-sans text-[0.6875rem] tabular-nums text-cream/75">
+                <span className="block font-sans text-xs tabular-nums text-cream/75">
                   {paso.horaCabeza}–{paso.horaCola}
                 </span>
                 <span
                   className={cn(
-                    "block text-[0.6875rem]",
+                    "block text-xs",
                     paso.pasandoAhora
                       ? "font-semibold text-gold-200"
                       : paso.yaPasado
@@ -158,7 +167,7 @@ export function PuntoTimeline({
         })}
       </ol>
 
-      <p className="mt-3 text-[0.6875rem] text-cream/70">
+      <p className="mt-3 text-xs text-cream/70">
         Cada barra va de la llegada de la cruz de guía a la salida del último paso.
       </p>
     </div>

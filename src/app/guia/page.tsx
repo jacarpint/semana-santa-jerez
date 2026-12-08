@@ -205,7 +205,7 @@ const FAQS: { pregunta: string; respuesta: string }[] = [
   {
     pregunta: "¿Los horarios y recorridos son oficiales?",
     respuesta:
-      "No. Esta app es una demostración ciudadana: los horarios, los recorridos, las cifras y los textos son datos de ejemplo inspirados en la Semana Santa de Jerez. Antes de usar la información en la calle, consulta al Consejo Local de Hermandades y Cofradías.",
+      "No: es una guía ciudadana no oficial. Los horarios y recorridos parten del programa oficial de 2026 aplicado al calendario de 2027, y las posiciones y los cortes son estimaciones calculadas. Antes de usarlos en la calle, consulta al Consejo Local de Hermandades y Cofradías y el programa de 2027.",
   },
   {
     pregunta: "¿Cómo sé si una cofradía está en la calle ahora mismo?",
@@ -225,7 +225,7 @@ const FAQS: { pregunta: string; respuesta: string }[] = [
   {
     pregunta: "¿Cómo activo la vista 3D del mapa?",
     respuesta:
-      "Abre el mapa en vivo, pulsa el botón «3D» junto a «Capas» y verás los edificios reales de Jerez con nazarenos y pasos en tres dimensiones. No hace falta clave ni cuenta.",
+      "Abre el mapa en vivo, entra en «Capas» y pulsa «Ver la ciudad en 3D». Verás los edificios reales de Jerez con nazarenos y pasos en tres dimensiones. No hace falta clave ni cuenta.",
   },
 ];
 
@@ -271,7 +271,7 @@ export default async function GuiaPage() {
 
       <nav
         aria-label="Secciones de la guía"
-        className="sticky top-[4.25rem] z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:top-[4.5rem] lg:-mx-8 lg:px-8"
+        className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-20 -mx-4 border-y border-white/[0.07] bg-night-950/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:top-[calc(4.5rem+env(safe-area-inset-top))] lg:-mx-8 lg:px-8"
       >
         <ul className="scroll-fade-x scroll-x gap-1.5">
           {SECCIONES.map((seccion) => (

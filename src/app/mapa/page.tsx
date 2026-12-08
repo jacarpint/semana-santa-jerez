@@ -540,6 +540,12 @@ function MapaContenido() {
     [cofradiaSeleccionada, now],
   );
 
+  /** Resumen del cortejo elegido para el tirador de la hoja. */
+  const lineaSeleccionada = useMemo(
+    () => (cofradiaSeleccionada ? getLineaControl(cofradiaSeleccionada, now) : null),
+    [cofradiaSeleccionada, now],
+  );
+
   // Momento compartido: /mapa?dia=sabado-santo&hora=21:10. Se aplica una sola
   // vez al abrir el enlace para no pisar lo que haga el usuario después.
   const momentoAplicadoRef = useRef(false);
@@ -881,7 +887,7 @@ function MapaContenido() {
           <div
             ref={barraTiempoRef}
             className={cn(
-              "pointer-events-auto absolute inset-x-2 top-[68px] z-20 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:z-40 lg:w-[clamp(408px,32vw,480px)]",
+              "pointer-events-auto absolute inset-x-2 top-[calc(68px+env(safe-area-inset-top))] z-20 flex flex-col gap-2 lg:inset-x-auto lg:left-6 lg:top-20 lg:z-40 lg:w-[clamp(408px,32vw,480px)]",
               hojaAbierta && "max-lg:inset-x-3",
             )}
           >
@@ -1037,11 +1043,26 @@ function MapaContenido() {
                         : `${snapshot.vivos.length} ${snapshot.vivos.length === 1 ? "cofradía" : "cofradías"} en la calle`}
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-[0.8125rem] leading-snug text-cream/80">
-                      {proximoPaso
-                        ? `${proximoPaso.vivo.cofradia.nombreCorto} · ${proximoPaso.nombre} ${proximoPaso.hora} · en ${fmtMinutos(proximoPaso.minutos)}`
-                        : snapshot.siguiente
-                          ? `${snapshot.siguiente.descripcion} · ${fmtMinutos(snapshot.siguiente.minutos)}`
-                          : "Mueve el reloj para ver la próxima salida"}
+                      {mode === "simulado" && (
+                        <span className="font-medium text-gold-200">Vista previa · </span>
+                      )}
+                      {cofradiaSeleccionada && lineaSeleccionada
+                        ? lineaSeleccionada.pasandoAhora
+                          ? lineaSeleccionada.pasandoAhora.tipo === "recogida"
+                            ? `Recogida en curso · hasta las ${lineaSeleccionada.pasandoAhora.horaCola}`
+                            : lineaSeleccionada.pasandoAhora.tipo === "salida"
+                              ? `Saliendo · hasta las ${lineaSeleccionada.pasandoAhora.horaCola}`
+                              : `Por ${lineaSeleccionada.pasandoAhora.nombreCorto} · hasta las ${lineaSeleccionada.pasandoAhora.horaCola}`
+                          : lineaSeleccionada.siguiente
+                            ? `Próximo: ${lineaSeleccionada.siguiente.nombreCorto} a las ${lineaSeleccionada.siguiente.horaCabeza} · en ${fmtMinutos(Math.max(0, lineaSeleccionada.siguiente.minutosParaCabeza))}`
+                            : lineaSeleccionada.estado === "recogida"
+                              ? "Recogida completada"
+                              : "En la calle"
+                        : proximoPaso
+                          ? `${proximoPaso.vivo.cofradia.nombreCorto} · ${proximoPaso.nombre} ${proximoPaso.hora} · en ${fmtMinutos(proximoPaso.minutos)}`
+                          : snapshot.siguiente
+                            ? `${snapshot.siguiente.descripcion} · ${fmtMinutos(snapshot.siguiente.minutos)}`
+                            : "Mueve el reloj para ver la próxima salida"}
                     </span>
                   </span>
                   {!hojaAbierta && (

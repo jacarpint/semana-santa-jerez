@@ -73,7 +73,7 @@ export const DEMO_DAYS: DemoDay[] = [
     nombreCorto: "D. Ramos",
     fecha: isoDate(addDays(PALM_2027, 0)),
     descripcion:
-      "La entrada triunfal en Jerusalén abre la semana. Las cofradías de la borriquita llenan de niños y palmas el centro.",
+      "La entrada triunfal en Jerusalén abre la semana. La cofradía de la Borriquita llena de niños y palmas el centro.",
     color: "#8fbf6a",
     horaSugerida: "17:00",
   },

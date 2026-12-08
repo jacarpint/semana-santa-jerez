@@ -161,12 +161,18 @@
      @apply text-cream/90;
    }
 
-   /* Etiquetas de la línea de control. Van a 11 px para que cinco paradas
-      quepan en una tarjeta estrecha sin pisarse; el detalle completo de cada
-      punto sigue en el texto accesible de la propia línea. */
+   /* Etiquetas de la línea de control. A 11 px las cinco paradas caben en una
+      tarjeta de 320 px sin pisarse; el detalle completo de cada punto sigue en
+      el texto accesible de la propia línea. */
    .stepper-label {
      font-size: 0.6875rem;
      line-height: 1.05;
+   }
+
+   @media (max-width: 359px) {
+     .stepper-label {
+       font-size: 0.625rem;
+     }
    }
 
    /* --- Botones y controles -------------------------------------------- */
@@ -276,20 +282,22 @@
       @apply bg-gold-400/18 text-gold-200 shadow-[0_2px_12px_-6px_rgba(231,194,116,0.8)];
     }
 
-    /* Insinúa que la fila sigue a ambos lados sin dibujar flechas. */
+    /* Insinúa que la fila sigue a ambos lados sin dibujar flechas. El fundido
+       es más ancho que el padding lateral para que una tarjeta a medio cortar
+       se desvanezca en vez de mostrar una palabra partida. */
     .scroll-fade-x {
       -webkit-mask-image: linear-gradient(
         to right,
         transparent 0,
-        #000 14px,
-        #000 calc(100% - 14px),
+        #000 24px,
+        #000 calc(100% - 24px),
         transparent 100%
       );
       mask-image: linear-gradient(
         to right,
         transparent 0,
-        #000 14px,
-        #000 calc(100% - 14px),
+        #000 24px,
+        #000 calc(100% - 24px),
         transparent 100%
       );
     }

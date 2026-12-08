@@ -86,12 +86,11 @@ export function LlegarATiempo({
                   <span className="block truncate text-base font-medium text-cream">
                     {paso.cofradia.nombreCorto}
                   </span>
-                  <span className="text-small mt-0.5 flex flex-wrap items-center gap-x-2">
+                  <span className="text-small mt-0.5 block truncate">
                     <span className="tabular-nums">
                       {fmtHora(cabeza)}–{fmtHora(cola)}
-                    </span>
-                    <span aria-hidden>·</span>
-                    <span className="truncate">{paso.lugar}</span>
+                    </span>{" "}
+                    · {paso.lugar}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">

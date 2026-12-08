@@ -75,7 +75,7 @@ export function CofradiaHero({ cofradia }: { cofradia: Cofradia }) {
     <header className="relative">
       <Link
         href="/cofradias"
-        className="mb-4 inline-flex items-center gap-1 text-[0.8125rem] text-cream/90 transition hover:text-gold-300"
+        className="mb-4 inline-flex min-h-11 items-center gap-1 text-[0.8125rem] text-cream/90 transition hover:text-gold-300"
       >
         <ChevronRight className="h-3.5 w-3.5 rotate-180" aria-hidden />
         Todas las hermandades

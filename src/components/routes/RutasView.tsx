@@ -217,14 +217,14 @@ export function RutasView() {
         </div>
         <p className="mt-3 flex items-start gap-2 px-1 text-[0.8125rem] leading-relaxed text-cream/90">
           <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-          La ruta se dibuja en dorado y los cortes activos a las {horaSalida}: rojo discontinuo para
-          los fijos y naranja para el paso de cofradías. Activa «Elegir en el mapa» para tocar un
+          La ruta se dibuja en dorado y los cortes activos a las {horaSalida}: rojo para los fijos y
+          naranja discontinuo para el paso de cofradías. Activa «Elegir en el mapa» para tocar un
           punto directamente.
         </p>
         {plan && (
           <a
             href="#resultado"
-            className="focus-ring surface-strong sticky top-[4.75rem] z-20 mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium text-cream shadow-lg shadow-black/40 lg:hidden"
+            className="focus-ring surface-strong sticky top-[calc(4.75rem+env(safe-area-inset-top))] z-20 mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium text-cream shadow-lg shadow-black/40 lg:hidden"
           >
             <span className="kpi text-lg text-gold-200">{plan.minutos} min</span>
             <span className="min-w-0 flex-1 text-cream/90">
@@ -235,7 +235,7 @@ export function RutasView() {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------------------ */}
         {/* Formulario                                                   */}
         {/* ------------------------------------------------------------ */}
@@ -349,7 +349,7 @@ export function RutasView() {
                 <span className="label">Salida</span>
                 <span className="kpi text-2xl text-gold-200">{horaSalida}</span>
                 <Badge tone={clockMode === "simulado" ? "gold" : "green"} className="ml-auto">
-                  {clockMode === "simulado" ? "Reloj simulado" : "Reloj de la app"}
+                  {clockMode === "simulado" ? "Vista previa" : "Ahora"}
                 </Badge>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -417,7 +417,7 @@ export function RutasView() {
         {/* ------------------------------------------------------------ */}
         {/* Resultado                                                    */}
         {/* ------------------------------------------------------------ */}
-        <div id="resultado" className="scroll-mt-24 space-y-4">
+        <div id="resultado" className="min-w-0 scroll-mt-24 space-y-4">
           <RouteResult
             plan={plan}
             cargando={cargando}

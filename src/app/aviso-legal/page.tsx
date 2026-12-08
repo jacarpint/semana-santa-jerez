@@ -26,7 +26,7 @@ export default function AvisoLegalPage() {
         description="Información sobre el responsable de esta guía ciudadana y las condiciones de uso del sitio."
       />
 
-      {!completo && (
+      {!completo && process.env.NODE_ENV !== "production" && (
         <div className="surface p-6 text-body">
           <p className="font-semibold text-amber-200">
             Configuración pendiente: faltan {variablesLegalesPendientes(datos).join(", ")}.

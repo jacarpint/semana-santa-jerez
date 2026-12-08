@@ -135,7 +135,7 @@ export default function ApiPage() {
         <div className="surface space-y-2 p-4">
           <p className="eyebrow">Antes de integrar</p>
           <p className="text-body">
-            Datos de demostración (programa 2026 aplicado a 2027). Cita la fuente y verifica el
+            Datos del programa de 2026 aplicados a 2027. Cita la fuente y verifica el día en el
             programa oficial. No hay SLA.
           </p>
         </div>

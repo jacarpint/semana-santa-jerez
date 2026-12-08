@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bell,
   BellRing,
@@ -43,10 +44,54 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [leidas, setLeidas] = useState<string[]>([]);
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const disparadorRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setLeidas(leerLeidas());
   }, []);
+
+  // Mientras el panel está abierto: foco dentro, Escape/Tab controlados y
+  // bloqueo del scroll de fondo, como el resto de hojas de la app.
+  useEffect(() => {
+    if (!open) return;
+    const enfocables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((elemento) => elemento.offsetParent !== null);
+
+    const temporizador = window.setTimeout(() => panelRef.current?.focus(), 40);
+    const alPulsar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (evento.key !== "Tab") return;
+      const lista = enfocables();
+      if (lista.length === 0) return;
+      const primero = lista[0]!;
+      const ultimo = lista[lista.length - 1]!;
+      if (
+        (evento.shiftKey &&
+          (document.activeElement === primero || document.activeElement === panelRef.current)) ||
+        (!evento.shiftKey && document.activeElement === ultimo)
+      ) {
+        evento.preventDefault();
+        (evento.shiftKey ? ultimo : primero).focus();
+      }
+    };
+    document.addEventListener("keydown", alPulsar);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.clearTimeout(temporizador);
+      document.removeEventListener("keydown", alPulsar);
+      document.body.style.overflow = overflow;
+      disparadorRef.current?.focus();
+    };
+  }, [open]);
 
   // El cálculo vive en el servidor para no cargar `cofradias.ts` en el bundle
   // global. Se recalcula al cambiar de minuto o de cofradías favoritas.
@@ -115,6 +160,7 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((valor) => !valor)}
+        ref={disparadorRef}
         aria-expanded={open}
         aria-controls="panel-avisos"
         aria-label={
@@ -136,20 +182,25 @@ export function NotificationBell() {
         )}
       </button>
 
-      {open && (
+      {open && createPortal(
         <>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Cerrar avisos"
-            className="fixed inset-0 z-40 cursor-default bg-night-950/40 backdrop-blur-[1px]"
+            className="fixed inset-0 z-[120] cursor-default bg-night-950/45 backdrop-blur-[1px]"
           />
           <div
             id="panel-avisos"
-            className="absolute right-0 z-50 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-white/12 bg-night-900/97 shadow-2xl shadow-black/60 backdrop-blur-xl"
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mis avisos"
+            className="fixed inset-x-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-[130] max-h-[calc(100dvh-5.75rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-2xl border border-white/12 bg-night-900/97 shadow-2xl shadow-black/60 backdrop-blur-xl outline-none sm:left-auto sm:right-4 sm:w-[22rem]"
           >
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
-              <div>
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2.5">
+              <div className="min-w-0">
                 <p className="eyebrow">Mis avisos</p>
                 <p className="mt-0.5 text-[0.8125rem] text-cream/90">
                   {noLeidas.length > 0
@@ -161,12 +212,12 @@ export function NotificationBell() {
                         : "Sin cofradías en Mi Semana"}
                 </p>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 {noLeidas.length > 0 && (
                   <button
                     type="button"
                     onClick={marcarTodas}
-                    className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[0.75rem] text-cream/80 transition hover:bg-white/5 hover:text-cream"
+                    className="focus-ring inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-[0.75rem] text-cream/80 transition hover:bg-white/5 hover:text-cream"
                   >
                     <CheckCheck className="h-3.5 w-3.5" aria-hidden />
                     Marcar todas
@@ -175,7 +226,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="focus-ring rounded-lg p-1.5 text-cream/90 transition hover:bg-white/5 hover:text-cream"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/90 transition hover:bg-white/5 hover:text-cream"
                   aria-label="Cerrar"
                 >
                   <X className="h-4 w-4" aria-hidden />
@@ -207,7 +258,7 @@ export function NotificationBell() {
                 </p>
               </div>
             ) : (
-              <ul className="max-h-[60vh] divide-y divide-white/[0.05] overflow-y-auto">
+              <ul className="divide-y divide-white/[0.05]">
                 {todas.map((notificacion) => {
                   const Icono = ICONOS[notificacion.tipo];
                   const leida = leidas.includes(notificacion.id);
@@ -255,13 +306,13 @@ export function NotificationBell() {
             <div className="space-y-2 border-t border-white/[0.07] px-4 py-2.5">
               <PushSettings favoritos={favoritos} />
               <p className="text-[0.75rem] leading-relaxed text-cream/85">
-                Avisos in-app mientras la app está abierta; activa push para recibirlos con la app
-                cerrada.
-                {isDemo ? ` Ahora: vista previa ${clock}.` : ""} El aviso de lluvia usa la previsión real, no la simulación.
+                El aviso de lluvia usa la previsión real, no la vista previa.
+                {isDemo ? ` Ahora: vista previa ${clock}.` : ""}
               </p>
             </div>
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </div>
   );

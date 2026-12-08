@@ -53,7 +53,6 @@ export default async function HomePage() {
         </p>
         <EstadoTiempo className="mt-4" />
         <DemoNotice compact className="mt-4" />
-        <Bienvenida />
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link href="/mapa" className="btn-primary">
@@ -65,6 +64,8 @@ export default async function HomePage() {
             Tablón
           </Link>
         </div>
+
+        <Bienvenida />
       </header>
 
       {/* ---------------------------------------------------------------- */}
@@ -82,7 +83,7 @@ export default async function HomePage() {
         <SectionTitle
           eyebrow="Calendario"
           title={<span id="titulo-semana">La semana, día a día</span>}
-          description={`${resumen.length} días y ${cofradias.length} hermandades · ≈${totalNazarenos.toLocaleString("es-ES")} nazarenos estimados. Entra en un día para ver quién sale y a qué hora pasa.`}
+          description={`${resumen.length} días y ${cofradias.length} hermandades · ≈${totalNazarenos.toLocaleString("es-ES")} nazarenos estimados. Abre un día para ver quién sale y a qué hora pasa.`}
           action={
             <Link href="/cofradias" className="btn-outline">
               Las {cofradias.length} hermandades <ArrowRight className="h-4 w-4" aria-hidden />
@@ -151,7 +152,7 @@ export default async function HomePage() {
               <p className="mt-1.5 text-body">{rec.porque}</p>
               <Link
                 href={`/mapa?point=${punto.id}`}
-                className="mt-auto inline-flex items-center gap-1 pt-4 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
+                className="mt-auto inline-flex min-h-11 items-center gap-1 pt-4 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
               >
                 Ver en el mapa <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>

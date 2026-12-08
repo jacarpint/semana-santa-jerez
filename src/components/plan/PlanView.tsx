@@ -538,12 +538,11 @@ export function PlanView({
                       </Link>
                     </div>
                   </div>
-                  <div className="hairline mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-sm text-cream/80">
+                  <div className="hairline mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-sm text-cream/80">
                     <span>
                       <strong className="font-semibold text-cream">{favoritas.length}</strong>{" "}
                       hermandades
                     </span>
-                    <span aria-hidden>·</span>
                     <span>
                       <strong className="font-semibold text-cream">{porDia.length}</strong>{" "}
                       {porDia.length === 1 ? "jornada" : "jornadas"}
@@ -600,7 +599,7 @@ export function PlanView({
                   className="btn-outline"
                 >
                   <Download className="h-4 w-4" aria-hidden />
-                  {guardandoOffline ? "Guardando…" : "Guardar offline"}
+                  {guardandoOffline ? "Guardando…" : "Guardar sin conexión"}
                 </button>
               </div>
 
@@ -665,11 +664,15 @@ export function PlanView({
               {aviso?.texto ?? ""}
             </p>
 
-            <p className="text-small flex flex-wrap items-center gap-2">
-              <Clock3 className="h-4 w-4 text-gold-300" aria-hidden />
-              {isDemo ? "Vista previa" : "Ahora"} · {label}
+            <p className="text-small flex items-start gap-2">
+              <Clock3 className="mt-1 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
               <span>
-                · Cambia la hora desde el panel de tiempo para ver las cuentas atrás.
+                <span className="font-medium text-cream/90">
+                  {isDemo ? "Vista previa" : "Ahora"} · {label}
+                </span>
+                <span className="mt-0.5 block text-cream/75">
+                  Cambia la hora desde el panel de tiempo para ver las cuentas atrás.
+                </span>
               </span>
             </p>
           </section>
@@ -802,7 +805,7 @@ export function PlanView({
                                     className="py-0.5 text-xs"
                                   />
                                 </div>
-                                <p className="text-small mt-1 truncate">
+                                <p className="text-small mt-1 line-clamp-2">
                                   {cofradia.templo}
                                 </p>
                               </div>
@@ -817,21 +820,19 @@ export function PlanView({
                               </button>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream/85">
+                            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-cream/85">
                               <span>
                                 Último paso{" "}
                                 <span className="tabular-nums text-cream">
                                   {cofradia.horario.salidaUltimoPaso}
                                 </span>
                               </span>
-                              <span aria-hidden>·</span>
                               <span>
                                 Recogida{" "}
                                 <span className="tabular-nums text-cream">
                                   {cofradia.horario.recogida}
                                 </span>
                               </span>
-                              <span aria-hidden>·</span>
                               <span>
                                 {cofradia.numeroPasos}{" "}
                                 {cofradia.numeroPasos === 1 ? "paso" : "pasos"}
@@ -950,7 +951,7 @@ export function PlanView({
                               </span>{" "}
                               · {cofradia.nombreCorto}
                             </p>
-                            <p className="text-small truncate">{cofradia.templo}</p>
+                            <p className="text-small line-clamp-2">{cofradia.templo}</p>
                           </div>
                         </li>
                       ))}
@@ -1061,9 +1062,9 @@ export function PlanView({
             <div className="surface mt-5 flex flex-wrap items-center justify-between gap-4 p-5">
               <p className="text-body flex items-start gap-3">
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" aria-hidden />
-                Los recorridos y horarios son datos de demostración. Los tramos a pie son una
-                estimación prudente (línea recta × 1,3 a 4,2 km/h) y no incluyen esperas ni cortes:
-                abre la ruta real el mismo día para el cálculo con calles.
+                Los recorridos y horarios parten del programa de 2026 aplicado a 2027. Los tramos a
+                pie son una estimación prudente (línea recta × 1,3 a 4,2 km/h) y no incluyen esperas
+                ni cortes: abre la ruta real el mismo día para el cálculo con calles.
               </p>
               <Link href="/rutas" className="btn-primary shrink-0">
                 Calcular mi ruta <ArrowRight className="h-4 w-4" aria-hidden />

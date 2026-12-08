@@ -61,7 +61,7 @@ export function getCofradiaStatus(cofradia: CofradiaParaEstado, when: Date): Sta
       descripcion = `En la calle, camino de la carrera oficial. Próximo hito: ${vivo.hitoSiguiente ?? "—"}.`;
       break;
     case "en-carrera":
-      descripcion = `En la carrera oficial, entre el Arenal y la Catedral. Próximo hito: ${vivo.hitoSiguiente ?? "—"}.`;
+      descripcion = `En la carrera oficial, entre Aladro y la Catedral. Próximo hito: ${vivo.hitoSiguiente ?? "—"}.`;
       break;
     case "volviendo":
       descripcion = `De vuelta a ${cofradia.templo}. Recogida a las ${cofradia.horario.recogida}.`;

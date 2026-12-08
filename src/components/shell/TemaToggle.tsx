@@ -46,7 +46,7 @@ export function TemaToggle({
       ) : (
         <Sun className="h-4 w-4 text-gold-200" aria-hidden />
       )}
-      {!compacto && <span>{tema === "dia" ? "Noche" : "Día"}</span>}
+      {!compacto && <span>{tema === "dia" ? "Tema noche" : "Tema día"}</span>}
     </button>
   );
 }

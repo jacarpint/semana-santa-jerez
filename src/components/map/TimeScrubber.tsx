@@ -147,20 +147,23 @@ export function TimeScrubber({
           >
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5">
-                <span className={cn(
-                  "shrink-0 rounded-full border px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wider",
-                  mode === "simulado"
-                    ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
-                    : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
-                )}>
-                  {mode === "simulado" ? (
-                    <>
-                      Previa<span className="sr-only">. Vista previa</span>
-                    </>
-                  ) : (
-                    "Ahora"
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full border px-1.5 py-px text-[0.625rem] font-semibold uppercase tracking-wider max-[420px]:hidden",
+                    mode === "simulado"
+                      ? "border-gold-400/40 bg-gold-400/10 text-gold-200"
+                      : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
                   )}
+                >
+                  {mode === "simulado" ? "Previa" : "Ahora"}
                 </span>
+                <span
+                  className={cn(
+                    "h-2 w-2 shrink-0 rounded-full min-[420px]:hidden",
+                    mode === "simulado" ? "bg-gold-300" : "bg-emerald-400",
+                  )}
+                  aria-hidden
+                />
                 <span className="truncate text-[0.8125rem] text-cream/85">{dia.nombreCorto}</span>
                 <span className="ml-auto shrink-0 font-sans text-lg font-semibold tabular-nums leading-none text-gold-200">
                   {clock}
@@ -174,7 +177,7 @@ export function TimeScrubber({
           <button
             type="button"
             onClick={openClockPanel}
-            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream"
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/80 transition hover:border-gold-400/40 hover:text-cream max-[360px]:hidden"
             aria-label="Controles avanzados del reloj"
             title="Controles avanzados del reloj"
           >

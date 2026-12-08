@@ -32,7 +32,7 @@ function EnlaceMapa({ punto }: { punto: Punto }) {
   return (
     <Link
       href={`/mapa?point=${punto.id}`}
-      className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
+      className="inline-flex min-h-11 items-center gap-1 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
     >
       <MapPinned className="h-3 w-3" aria-hidden />
       Ver en el mapa
@@ -40,15 +40,58 @@ function EnlaceMapa({ punto }: { punto: Punto }) {
   );
 }
 
+function textoLimpio(punto: Punto): string {
+  return punto.descripcion.replace(/^[^·]+·\s*/, "").trim();
+}
+
+/** Quita del nombre municipal el prefijo repetido y deja el lugar. */
+function tituloPunto(punto: Punto, tipo: "zona" | "aparcamiento"): string {
+  if (tipo === "zona") {
+    return punto.nombre
+      .replace(/^Zona reservada PMR,\s*/i, "")
+      .replace(/\.$/, "")
+      .trim();
+  }
+  if (/vehículos colectivos/i.test(punto.nombre)) return "Vehículos colectivos";
+
+  const propio = punto.nombre
+    .replace(/^Zonas? de estacionamiento PMR[.,]?\s*/i, "")
+    .replace(/\.$/, "")
+    .trim();
+  if (propio) return propio;
+
+  const descripcion = textoLimpio(punto)
+    .replace(/^Zona reservada Personas con Movilidad Reducida\.?\s*/i, "")
+    .replace(
+      /^Zona de estacionamiento para personas con movilidad reducida\.?\s*/i,
+      "",
+    )
+    .replace(
+      /^Zona habilitada para estacionamiento de vehículos colectivos de Personas con Movilidad Reducida\.?\s*/i,
+      "",
+    );
+  const lugar = descripcion
+    .replace(/\s*\d+\s*plazas?\.?$/i, "")
+    .split(/\.\s+/)[0]
+    ?.replace(/\.$/, "")
+    .trim();
+  return lugar || "Estacionamiento reservado";
+}
+
 function TarjetaPunto({
   punto,
   icono: Icono,
+  titulo,
   detalle,
 }: {
   punto: Punto;
   icono: typeof Accessibility;
-  detalle?: string;
+  /** Nombre ya legible; si falta se usa el municipal. */
+  titulo?: string;
+  /** Texto bajo el nombre. `null` deja la tarjeta solo con el lugar. */
+  detalle?: string | null;
 }) {
+  const texto = detalle === undefined ? textoLimpio(punto) : detalle;
   return (
     <Card className="flex flex-col p-4">
       <div className="flex items-start gap-3">
@@ -56,10 +99,12 @@ function TarjetaPunto({
           <Icono className="h-4 w-4" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="font-display text-lg leading-snug text-cream">{punto.nombre}</p>
-          <p className="mt-0.5 text-body text-cream/90">
-            {detalle ?? punto.descripcion.replace(/^[^·]+·\s*/, "")}
+          <p className="font-display text-lg leading-snug text-cream">
+            {titulo ?? punto.nombre}
           </p>
+          {texto && (
+            <p className="mt-0.5 text-body text-cream/90">{texto}</p>
+          )}
         </div>
       </div>
       <div className="mt-auto pt-3">
@@ -76,13 +121,13 @@ export default function AccesiblePage() {
         fotoId="consuelo"
         eyebrow="Accesibilidad · Jerez"
         titulo="Semana Santa accesible"
-        descripcion="Zonas PMR, aparcamientos, aseos y pasos de peatones para cruzar la carrera. Datos municipales de 2026: confírmalos en la calle."
+        descripcion="Zonas reservadas para personas con movilidad reducida (PMR), aparcamientos, aseos y pasos de peatones para cruzar la carrera. Datos municipales de 2026: confírmalos en la calle."
         compacta
         acciones={
           <>
             <Link href="/rutas?modo=silla-ruedas" className="btn-primary">
               <RouteIcon className="h-4 w-4" aria-hidden />
-              Planificador en silla
+              Ruta en silla de ruedas
             </Link>
           </>
         }
@@ -142,7 +187,13 @@ export default function AccesiblePage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ZONAS_PMR.map((punto) => (
-            <TarjetaPunto key={punto.id} punto={punto} icono={Accessibility} />
+            <TarjetaPunto
+              key={punto.id}
+              punto={punto}
+              icono={Accessibility}
+              titulo={tituloPunto(punto, "zona")}
+              detalle={null}
+            />
           ))}
         </div>
       </section>
@@ -154,7 +205,7 @@ export default function AccesiblePage() {
           </h2>
           <p className="mt-1 max-w-3xl text-body text-cream/90">
             Plazas de estacionamiento reservadas en el entorno del centro. El mapa municipal de 2026
-            recoge <strong className="stat-tile inline-block px-3 py-1 font-display text-lg text-cream">{TOTAL_PLAZAS_ESTACIONAMIENTO} plazas</strong>{" "}
+            recoge <strong className="font-semibold text-cream">{TOTAL_PLAZAS_ESTACIONAMIENTO} plazas</strong>{" "}
             repartidas en varias calles y plazas, además de una zona para vehículos colectivos.
           </p>
         </div>
@@ -166,7 +217,12 @@ export default function AccesiblePage() {
                 key={punto.id}
                 punto={punto}
                 icono={SquareParking}
-                detalle={plazas ? `${plazas} plazas reservadas` : "Vehículos colectivos PMR"}
+                titulo={tituloPunto(punto, "aparcamiento")}
+                detalle={
+                  plazas
+                    ? `${plazas} ${plazas === 1 ? "plaza reservada" : "plazas reservadas"}`
+                    : "Para vehículos colectivos de personas con movilidad reducida"
+                }
               />
             );
           })}
@@ -231,8 +287,8 @@ export default function AccesiblePage() {
           <div>
             <p className="font-display text-lg text-cream">Rutas sin escalones</p>
             <p className="mt-1 max-w-xl text-[0.8125rem] leading-relaxed text-cream/85">
-              El planificador usa el perfil de silla de ruedas de ORS o Valhalla y evita
-              escalones, bordillos altos y pendientes fuertes cuando hay alternativa.
+              El planificador evita escalones, bordillos altos y pendientes fuertes siempre que
+              exista una alternativa. Si no la hay, te avisa antes de salir.
             </p>
           </div>
         </div>

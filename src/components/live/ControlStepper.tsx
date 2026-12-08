@@ -65,7 +65,7 @@ export function ControlStepper({
           {paradas.map((parada) => (
             <li
               key={parada.id}
-              className="flex min-w-0 flex-col items-center gap-1.5 px-0.5 text-center"
+              className="flex min-w-0 flex-col items-center gap-1.5 text-center"
             >
               <Punto parada={parada} />
               <span

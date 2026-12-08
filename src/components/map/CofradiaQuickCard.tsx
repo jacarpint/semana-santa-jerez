@@ -87,7 +87,7 @@ export function CofradiaQuickCard({
               {focoActual
                 ? etiquetaPasoActual(focoActual)
                 : linea.estado === "antes"
-                  ? "Sale de la iglesia"
+                  ? "Salida del templo"
                   : linea.estado === "recogida"
                     ? "Recogida"
                     : "Próximo control"}
@@ -129,15 +129,15 @@ export function CofradiaQuickCard({
         <ControlStepper linea={linea} className="mt-3" />
       </div>
 
-      <dl className="mt-4 grid grid-cols-4 gap-1.5 px-4">
+      <dl className="mt-4 grid grid-cols-2 gap-1.5 px-4 sm:grid-cols-4">
         {[
           { label: "Cruz", valor: cofradia.horario.salida },
-          { label: "Último", valor: cofradia.horario.salidaUltimoPaso },
+          { label: "Último paso", valor: cofradia.horario.salidaUltimoPaso },
           { label: "Recogida cruz", valor: cofradia.horario.recogidaCruz },
           { label: "Recogida final", valor: cofradia.horario.recogida },
         ].map((dato) => (
           <div key={dato.label} className="stat-tile px-2 py-2">
-            <dt className="label truncate text-[0.6875rem]">{dato.label}</dt>
+            <dt className="label text-[0.6875rem]">{dato.label}</dt>
             <dd className="mt-1 font-sans text-base tabular-nums leading-none text-cream">
               {dato.valor}
             </dd>
@@ -146,14 +146,14 @@ export function CofradiaQuickCard({
       </dl>
 
       <ul className="text-body mt-4 space-y-2 px-4">
-        <li className="flex items-center gap-1.5">
-          <Church className="h-3.5 w-3.5 shrink-0 text-plum-300" aria-hidden />
-          <span className="truncate">{cofradia.templo}</span>
+        <li className="flex items-start gap-1.5">
+          <Church className="mt-0.5 h-3.5 w-3.5 shrink-0 text-plum-300" aria-hidden />
+          <span className="line-clamp-2">{cofradia.templo}</span>
         </li>
-        <li className="flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
-          <span className="truncate">
-            Tarda {fmtMinutos(linea.duracionPasoMin)} en pasar ·{" "}
+        <li className="flex items-start gap-1.5">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" aria-hidden />
+          <span>
+            Paso de {fmtMinutos(linea.duracionPasoMin)} ·{" "}
             {Math.round(linea.progreso * 100)} % del recorrido
           </span>
         </li>

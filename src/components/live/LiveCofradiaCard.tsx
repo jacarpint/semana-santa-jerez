@@ -54,7 +54,7 @@ export function LiveCofradiaCard({
   const etiquetaFoco = focoActual
     ? etiquetaPasoActual(focoActual)
     : esSalida
-      ? "Sale de la iglesia"
+      ? "Salida del templo"
       : recogida
         ? "Recogida"
         : "Próximo control";
@@ -132,7 +132,7 @@ export function LiveCofradiaCard({
             <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/75">
               {etiquetaFoco}
             </span>
-            <span className="mt-0.5 block truncate text-sm font-semibold text-cream">
+            <span className="mt-0.5 block line-clamp-2 text-sm font-semibold text-cream">
               {nombreFoco}
             </span>
           </span>
@@ -152,11 +152,11 @@ export function LiveCofradiaCard({
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-cream/80">
             <span className="inline-flex items-center gap-1">
               <Clock3 className="h-3.5 w-3.5 text-gold-300/90" aria-hidden />
-              Sale {cofradia.horario.salida} · recoge {cofradia.horario.recogida}
+              Sale a las {cofradia.horario.salida} · recoge a las {cofradia.horario.recogida}
             </span>
             <span className="inline-flex items-center gap-1">
               <Timer className="h-3.5 w-3.5 text-gold-300/90" aria-hidden />
-              Tarda {fmtMinutos(linea.duracionPasoMin)} en pasar
+              Paso de {fmtMinutos(linea.duracionPasoMin)}
             </span>
           </div>
         )}

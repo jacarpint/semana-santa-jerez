@@ -29,7 +29,7 @@ function AjustesAvisos({
   quietHours: string;
   onQuietHours: (value: string) => void;
 }) {
-  const boton = "focus-ring rounded-lg border px-2 py-1 text-[0.75rem] transition";
+  const boton = "focus-ring inline-flex min-h-11 items-center rounded-lg border px-2.5 text-[0.75rem] transition";
   const activo = "border-gold-400/50 bg-gold-400/15 text-gold-200";
   const inactivo = "border-white/10 bg-white/[0.03] text-cream/80 hover:text-cream";
 
@@ -118,7 +118,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
     }
     if (!VAPID) {
       setEstado("unsupported");
-      setMensaje("Web Push no está configurado en este despliegue.");
+      setMensaje("Los avisos push no están disponibles en esta versión. Puedes seguir usando los avisos dentro de la app.");
       return;
     }
 
@@ -130,7 +130,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
         if (!activo) return;
         if (!registroActual) {
           setEstado("unsupported");
-          setMensaje("Instala la PWA o recarga la página para activar los avisos push.");
+          setMensaje("Instala la app en la pantalla de inicio o recarga la página para activar los avisos push.");
           return;
         }
         const reg = registroActual;
@@ -256,12 +256,12 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
           Avisos push activos
         </p>
         <p className="mt-0.5 text-[0.75rem] leading-relaxed text-cream/90">
-          Se envían aunque la app esté cerrada. En iOS tienes que instalar la PWA.
+          Se envían aunque la app esté cerrada. En iOS tienes que instalar la app desde Safari.
         </p>
         <button
           type="button"
           onClick={desactivar}
-          className="mt-1.5 inline-flex items-center gap-1 text-[0.75rem] text-cream/90 underline-offset-2 hover:text-cream hover:underline"
+          className="mt-1.5 inline-flex min-h-11 items-center gap-1 text-[0.75rem] text-cream/90 underline-offset-2 hover:text-cream hover:underline"
         >
           <BellOff className="h-3 w-3" aria-hidden />
           Desactivar
@@ -309,7 +309,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
           type="button"
           onClick={() => setConfirmando(true)}
           disabled={estado === "error"}
-          className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.75rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
+          className="focus-ring inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-gold-400/25 bg-gold-400/[0.08] px-2.5 py-2 text-[0.75rem] font-medium text-gold-200 transition hover:border-gold-400/50 hover:bg-gold-400/[0.14] disabled:opacity-50"
         >
           <BellRing className="h-3.5 w-3.5" aria-hidden />
           Activar avisos push
@@ -322,7 +322,7 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
         onQuietHours={setQuietHours}
       />
       <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/85">
-        Recíbelos con la app cerrada. En iOS, instala primero la PWA en la pantalla de inicio.
+        Recíbelos con la app cerrada. En iOS, instala primero la app en la pantalla de inicio.
       </p>
       {mensaje && <p className="mt-1 text-[0.75rem] leading-relaxed text-cream/90">{mensaje}</p>}
     </div>
