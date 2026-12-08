@@ -210,11 +210,12 @@ self.addEventListener("fetch", (event) => {
   }
 
   const isStatic =
-    url.pathname.startsWith("/cesium/") ||
     url.pathname.startsWith("/fotos/") ||
     // Next.js sirve las fotos optimizadas desde /_next/image?url=...
     url.pathname.startsWith("/_next/image") ||
-    /\.(svg|png|jpg|jpeg|webp|woff2?)$/.test(url.pathname);
+    // Modelos 3D: se cachean para que la vista 3D no los redescargue.
+    url.pathname.startsWith("/models/") ||
+    /\.(svg|png|jpg|jpeg|webp|woff2?|glb|gltf)$/.test(url.pathname);
 
   if (!isStatic) return;
 

@@ -6,16 +6,24 @@
 
 ---
 
-## Modelos de MakerWorld incorporados (27/11/2026)
+## Modelos 3D: estado actual (07/12/2026)
 
-Los archivos STL originales están en `public/models/` y se usan con **autorización expresa de sus autores**:
+La vista 3D usa **maquetas esquemáticas del proyecto** (`nazareno-demo.gltf`,
+`paso-palio.glb`, `paso-cristo.glb`), publicadas como CC0-1.0. No se
+redistribuye ningún STL ni ZIP de terceros: los archivos de origen se han
+retirado de `public/` y del repositorio.
 
-| Modelo | Autor | Fuente | Uso en la app |
-|---|---|---|---|
-| Nazareno penitente | Chris Raider | MakerWorld 2240911 | GLB `nazareno-lite.glb` (14 999 caras), usado en la vista 3D del mapa |
-| Paso de Semana Santa | PP3D | MakerWorld 2678002 | Solo se aprovechó como referencia: el ZIP traía una única pieza (la caja del anda), así que los pasos se modelan a escala real (`paso-palio.glb`, `paso-cristo.glb`) |
+La figura de nazareno derivada de un modelo de MakerWorld (`nazareno-lite.glb`)
+se ha retirado del repositorio y del despliegue mientras no exista un permiso
+escrito que cubra su distribución. Para recuperarla:
 
-Las licencias originales de MakerWorld (*Standard Digital File License* y *MakerWorld Exclusive License*) prohíben alojar o derivar los archivos fuera de la plataforma; la autorización del autor permite su uso en este proyecto. El GLB del nazareno es una versión decimada generada con `python scripts/3d/convertir-modelos.py` (de 972 953 caras a 14 999), con materiales asignados por el proyecto. Los pasos se modelan con `python scripts/3d/generar-pasos.py` a partir de primitivas (CC0). No se redistribuyen los STL originales como contenido de la web: solo los GLB optimizados.
+1. Obtener y archivar la autorización del autor (Chris Raider, MakerWorld
+   2240911) para distribuir la versión derivada.
+2. Documentarla en este fichero y en `LICENSE-DATOS.md`.
+3. Volver a incluir el GLB y apuntar el cargador a él.
+
+Las licencias de MakerWorld prohíben alojar o derivar los archivos fuera de la
+plataforma sin autorización; por eso no se publican.
 
 ---
 
@@ -26,7 +34,7 @@ La vista 3D de `/mapa` combina capas con reglas distintas:
 | Capa | Qué es | Licencia / permiso |
 |---|---|---|
 | **Edificios** | Huellas de OpenStreetMap extruidas por el estilo base | © colaboradores de OSM, ODbL |
-| **Nazarenos** | `public/models/nazareno-lite.glb` | Modelo decimado; verificar la licencia de origen antes de distribuirlo |
+| **Nazarenos** | `public/models/nazareno-demo.gltf` | Maqueta del proyecto, CC0-1.0 |
 | **Pasos** | `public/models/paso-palio.glb` y `paso-cristo.glb` | Maquetas del proyecto a partir de referencias; no son los pasos reales |
 | **Huellas de respaldo** | Extrusiones GeoJSON generadas por el código | Autoría del proyecto (CC0-1.0) |
 
@@ -45,13 +53,12 @@ No hay teselas fotogramétricas ni escena de un proveedor externo.
 | LOD bajo de todos | `public/models/*-lod.gltf` | Equipo Carrera Oficial · Jerez | CC0-1.0 | **Demo**, 3–9 nodos |
 | Generador de modelos | `scripts/3d/generar-paso-demo.mjs` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Reproducible |
 | Nazarenos y edificios | `src/lib/three-d/plan.ts` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Procedural |
-| Nazareno en 3D | `public/models/nazareno-lite.glb` | MakerWorld (modelo decimado) | Pendiente de verificar para distribución | Usado en `/mapa?vista=3d` |
 | Paso de palio | `public/models/paso-palio.glb` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Maqueta demo |
 | Paso de Cristo | `public/models/paso-cristo.glb` | Equipo Carrera Oficial · Jerez | CC0-1.0 | Maqueta demo |
 
 El modelo de demostración **no representa ningún paso real**. Se usa para validar el pipeline técnico y debe sustituirse antes de asociarlo a una hermandad.
 
-En la vista 3D del mapa, nazarenos y pasos se dibujan con modelos glTF reales colocados por `src/components/map/useModelos3D.ts`: el nazareno decimado de MakerWorld en una `InstancedMesh` por hermandad y los pasos `paso-palio.glb` / `paso-cristo.glb` según el tipo. Las huellas `fill-extrusion` de `src/lib/live/geojson.ts` quedan solo como respaldo mientras cargan los modelos. **No se incrustan fotografías ni escudos de terceros**: las imágenes de pasos se usan solo como referencia para la geometría esquemática. Dos hermandades (`las-almas`, `la-caridad`) no tienen fuente fiable y conservan el color aproximado, marcado como `sinFuente` en el fichero.
+En la vista 3D del mapa, nazarenos y pasos se dibujan con modelos glTF locales colocados por `src/components/map/useModelos3D.ts`: el nazareno de demostración en una `InstancedMesh` por hermandad y los pasos `paso-palio.glb` / `paso-cristo.glb` según el tipo. Las huellas `fill-extrusion` de `src/lib/live/geojson.ts` quedan solo como respaldo mientras cargan los modelos. **No se incrustan fotografías ni escudos de terceros**: las imágenes de pasos se usan solo como referencia para la geometría esquemática. Dos hermandades (`las-almas`, `la-caridad`) no tienen fuente fiable y conservan el color aproximado, marcado como `sinFuente` en el fichero.
 
 ---
 
@@ -153,7 +160,7 @@ La nota histórica sobre la vía descartada está en
 - [ ] Modelo a escala, con origen en la base y orientación correcta.
 - [ ] Peso ≤ 8 MB y LOD probado en móvil.
 - [ ] Crédito visible en `/3d` y en la ficha del paso.
-- [ ] Probado con y sin clave de Google.
+- [ ] Probado en 2D y 3D sin claves de terceros.
 - [ ] Probado en Android; iOS con alternativa.
 - [ ] Revisado por la hermandad antes de publicar.
 - [ ] Plan de retirada si se revoca el permiso.

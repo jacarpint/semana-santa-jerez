@@ -145,7 +145,7 @@ La vista 3D vive en `/mapa` y coloca el cortejo con modelos glTF reales desde
 
 | Pieza | Archivo | Escala | Notas |
 |---|---|---|---|
-| Nazareno | `public/models/nazareno-lite.glb` | 2,55 m | STL de MakerWorld decimado (14 999 caras) y fusionado en una geometría |
+| Nazareno | `public/models/nazareno-demo.gltf` | 2,55 m | Maqueta CC0 del proyecto; el modelo derivado de MakerWorld se retiró hasta archivar su permiso |
 | Paso de palio | `public/models/paso-palio.glb` | 3,72 m | Anda, varales, candelería, imagen con manto y resplandor, techo y bambalinas |
 | Paso de Cristo | `public/models/paso-cristo.glb` | 3,76 m | Cruz, potencia, imagen y candeleros |
 

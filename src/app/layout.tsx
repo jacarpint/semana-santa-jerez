@@ -60,9 +60,29 @@ export const metadata: Metadata = {
       "Cofradías, horarios, seguimiento simulado y mapas de la Semana Santa de Jerez. Datos 2026 aplicados a 2027, no oficiales.",
     locale: "es_ES",
     type: "website",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Carrera Oficial · Semana Santa de Jerez 2027",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE,
+    description:
+      "Cofradías, horarios, mapa y rutas de la Semana Santa de Jerez. Vista previa basada en el programa de 2026.",
+    images: ["/og.png"],
   },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

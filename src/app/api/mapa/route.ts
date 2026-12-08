@@ -52,8 +52,11 @@ function etagDe(
 ): string {
   const marca = info.version === null ? info.source : `v${info.version}`;
   // El margen vive en la BD, no en la publicación: cambiarlo debe invalidar
-  // la caché aunque no haya una versión nueva de la temporada.
-  return `"${marca}-m${margenCorteMin}-${day}"`;
+  // la caché aunque no haya una versión nueva de la temporada. El build id
+  // cierra la ventana en la que un despliegue cambia servicios o agenda sin
+  // cambiar versión y el cliente conserva un 304 con el cuerpo anterior.
+  const build = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
+  return `"${marca}-m${margenCorteMin}-b${build}-${day}"`;
 }
 
 /**

@@ -18,6 +18,7 @@ export async function GET(): Promise<NextResponse> {
   try {
     const respuesta = await fetch("https://api.rainviewer.com/public/weather-maps.json", {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(4000),
     });
     if (!respuesta.ok) throw new Error(`radar ${respuesta.status}`);
     const datos = (await respuesta.json()) as {

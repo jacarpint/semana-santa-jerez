@@ -101,7 +101,7 @@ export default function ApiPage() {
         fotoId="venera"
         eyebrow="Datos abiertos · API pública"
         titulo="La Semana Santa de Jerez, también en tu web"
-        descripcion="Endpoints de lectura para medios, hostelería y proyectos ciudadanos. Funciona sin token, con CORS abierto y un documento OpenAPI 3.1."
+        descripcion="Endpoints de lectura para medios, hostelería y proyectos ciudadanos. Funciona sin token, con CORS de mismo origen por defecto y un documento OpenAPI 3.1."
         acciones={
           <>
             <a href="/api/openapi" className="btn-primary" target="_blank" rel="noreferrer">
@@ -128,7 +128,7 @@ export default function ApiPage() {
         <div className="surface space-y-2 p-4">
           <p className="eyebrow">CORS y límites</p>
           <p className="text-body">
-            CORS abierto para la API pública. Sin token: 120 peticiones/min por IP y endpoint. Con{" "}
+            Por defecto solo se permite el mismo origen (los clientes de servidor no necesitan CORS). Para llamarla desde otros dominios, el operador debe listarlos en <code>API_CORS_ORIGINS</code>; el comodín <code>*</code> no se acepta. Sin token: 120 peticiones/min por IP y endpoint. Con{" "}
             <code>Authorization: Bearer</code>, el límite es mayor y queda registrado el uso.
           </p>
         </div>

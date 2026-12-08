@@ -25,9 +25,16 @@ function cors(request: NextRequest): Record<string, string> {
     .split(",")
     .map((valor) => valor.trim())
     .filter(Boolean);
-  if (!permitidos.includes("*") && !permitidos.includes(origen)) return cabeceras;
 
-  cabeceras["Access-Control-Allow-Origin"] = permitidos.includes("*") ? "*" : origen;
+  // El comodín ya no se acepta: permitiría que cualquier web llamara a los
+  // endpoints de escritura (rutas, reportes) desde el navegador. Hay que
+  // listar los orígenes de confianza uno a uno.
+  if (permitidos.includes("*")) {
+    return cabeceras;
+  }
+  if (!permitidos.includes(origen)) return cabeceras;
+
+  cabeceras["Access-Control-Allow-Origin"] = origen;
   cabeceras["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
   return cabeceras;
 }

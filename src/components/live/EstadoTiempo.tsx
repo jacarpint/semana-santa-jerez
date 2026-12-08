@@ -55,7 +55,7 @@ export function EstadoTiempo({ className }: { className?: string }) {
       <button
         type="button"
         onClick={openClockPanel}
-        className="focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
+        className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[0.8125rem] font-medium text-gold-300 transition hover:text-gold-200"
       >
         <Clock3 className="h-3.5 w-3.5" aria-hidden />
         Cambiar momento

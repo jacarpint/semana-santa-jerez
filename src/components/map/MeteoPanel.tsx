@@ -54,7 +54,7 @@ export function MeteoPanel({
         </p>
         <Link
           href="/meteo"
-          className="focus-ring inline-flex min-h-9 items-center rounded-lg px-2 text-[0.75rem] font-medium text-gold-300 hover:text-gold-200"
+          className="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 text-[0.75rem] font-medium text-gold-300 hover:text-gold-200"
         >
           Detalle
         </Link>
@@ -77,7 +77,7 @@ export function MeteoPanel({
                   type="button"
                   onClick={() => onRadarPlaying(!radarPlaying)}
                   aria-pressed={radarPlaying}
-                  className="focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-gold-400/35 bg-gold-400/10 px-2.5 text-[0.75rem] font-semibold text-gold-200"
+                  className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gold-400/35 bg-gold-400/10 px-2.5 text-[0.75rem] font-semibold text-gold-200"
                 >
                   {radarPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
                   {radarPlaying ? "Pausar" : "Reproducir"}

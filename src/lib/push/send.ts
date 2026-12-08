@@ -1,5 +1,5 @@
 import { sendNotification } from "web-push";
-import { getNotificaciones } from "@/lib/notifications/engine";
+import { getNotificaciones, type Notificacion } from "@/lib/notifications/engine";
 import { getWeather } from "@/lib/weather";
 import { getCofradiasRuntime } from "@/lib/data/runtime";
 import type { WeatherNow } from "@/lib/types";
@@ -7,10 +7,11 @@ import { configurarVapid } from "./vapid";
 import { endpointPushValido } from "./endpoint";
 import {
   eliminarSuscripcion,
+  enviosExistentes,
   limpiarEnviosAntiguos,
   listarSuscripciones,
   marcarEnviada,
-  yaEnviada,
+  type SuscripcionGuardada,
 } from "./store";
 
 export interface PushResult {
@@ -27,6 +28,15 @@ export interface PushResult {
  * la notificación. Es un cerrojo por proceso: suficiente con una instancia.
  */
 let enCurso = false;
+
+/** Envíos simultáneos al servicio push; evita abrir cientos de sockets. */
+const CONCURRENCIA = Math.max(1, Number(process.env.PUSH_CONCURRENCIA ?? 8) || 8);
+
+/** Tope de avisos por pasada; el resto queda para el minuto siguiente. */
+const MAX_POR_PASADA = Math.max(
+  50,
+  Number(process.env.PUSH_MAX_POR_PASADA ?? 1000) || 1000,
+);
 
 function enHorasSilencio(quietHours: string | null, now: Date): boolean {
   if (!quietHours) return false;
@@ -76,10 +86,12 @@ async function enviarPendientesInterno(): Promise<PushResult> {
   const cofradias = await getCofradiasRuntime();
 
   const now = new Date();
-  let sent = 0;
   let skipped = 0;
+  let sent = 0;
   let errors = 0;
 
+  // 1. Calcular todas las tareas sin tocar la base ni la red.
+  const tareas: Array<{ suscripcion: SuscripcionGuardada; notificacion: Notificacion }> = [];
   for (const suscripcion of suscripciones) {
     if (!endpointPushValido(suscripcion.endpoint)) {
       // Suscripciones antiguas o manipuladas: no se envían y se retiran.
@@ -103,9 +115,28 @@ async function enviarPendientesInterno(): Promise<PushResult> {
       leadMinutes: suscripcion.leadMinutes,
       cofradias,
     });
-
     for (const notificacion of notificaciones) {
-      if (await yaEnviada(suscripcion.id, notificacion.id)) {
+      tareas.push({ suscripcion, notificacion });
+    }
+  }
+
+  // 2. Una sola consulta en bloque (por lotes de 500) en vez de una por aviso.
+  const limitadas = tareas.slice(0, MAX_POR_PASADA);
+  const existentes = await enviosExistentes(
+    limitadas.map(({ suscripcion, notificacion }) => `${suscripcion.id}:${notificacion.id}`),
+  );
+
+  // 3. Enviar con concurrencia acotada. El índice compartido reparte las tareas.
+  const eliminadas = new Set<string>();
+  let indice = 0;
+
+  const enviarSiguiente = async () => {
+    while (indice < limitadas.length) {
+      const tarea = limitadas[indice];
+      indice++;
+      if (!tarea) continue;
+      const { suscripcion, notificacion } = tarea;
+      if (eliminadas.has(suscripcion.id) || existentes.has(`${suscripcion.id}:${notificacion.id}`)) {
         skipped++;
         continue;
       }
@@ -128,12 +159,17 @@ async function enviarPendientesInterno(): Promise<PushResult> {
       } catch (error) {
         const status = (error as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) {
-          await eliminarSuscripcion(suscripcion.endpoint);
+          eliminadas.add(suscripcion.id);
+          await eliminarSuscripcion(suscripcion.endpoint).catch(() => {});
         }
         errors++;
       }
     }
-  }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCIA, limitadas.length) }, () => enviarSiguiente()),
+  );
 
   await limpiarEnviosAntiguos();
   return {

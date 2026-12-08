@@ -114,6 +114,10 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   creado_por text NOT NULL,
   ultimo_uso timestamptz,
   usos integer NOT NULL DEFAULT 0,
+  expira_en timestamptz,
   revocado_en timestamptz
 );
+
+-- Migración para bases creadas antes de la caducidad de tokens.
+ALTER TABLE api_tokens ADD COLUMN IF NOT EXISTS expira_en timestamptz;
 `;

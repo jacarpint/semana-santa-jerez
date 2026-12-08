@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 // Base y snapshot aparte: la salud no debe depender del estado del panel.
 process.env.PGLITE_DATA_DIR = ".data/pglite-salud-test";
@@ -122,5 +122,52 @@ describe("GET /api/salud", () => {
       olvidarBaseDeDatos();
       vi.resetModules();
     }
+  });
+});
+
+describe("snapshot publicado", () => {
+  const snapshot = path.join(process.env.CARRERA_DATA_DIR!, "latest.json");
+
+  async function olvidarRuntime(): Promise<void> {
+    const { invalidarDatosRuntime } = await import("../data/runtime");
+    invalidarDatosRuntime();
+  }
+
+  async function escribirSnapshot(datos: unknown): Promise<void> {
+    await fs.mkdir(path.dirname(snapshot), { recursive: true });
+    await fs.writeFile(snapshot, JSON.stringify(datos), "utf8");
+    await olvidarRuntime();
+  }
+
+  afterEach(async () => {
+    await fs.rm(snapshot, { force: true });
+    delete process.env.EXIGIR_DATOS_PUBLICADOS;
+    await olvidarRuntime();
+  });
+
+  it("falla si EXIGIR_DATOS_PUBLICADOS=true y no hay temporada publicada", async () => {
+    process.env.EXIGIR_DATOS_PUBLICADOS = "true";
+    const { GET } = await import("../../app/api/salud/route");
+    const res = await GET();
+    expect(res.status).toBe(503);
+    const datos = (await res.json()) as { problemas: string[] };
+    expect(
+      datos.problemas.some((problema) => /EXIGIR_DATOS_PUBLICADOS/.test(problema)),
+    ).toBe(true);
+  });
+
+  it("detecta un snapshot de otro año", async () => {
+    await escribirSnapshot({
+      year: 2026,
+      version: 1,
+      publishedAt: "2026-01-01T00:00:00.000Z",
+      cofradias: [],
+    });
+
+    const { GET } = await import("../../app/api/salud/route");
+    const res = await GET();
+    expect(res.status).toBe(503);
+    const datos = (await res.json()) as { problemas: string[] };
+    expect(datos.problemas.some((problema) => /2026/.test(problema))).toBe(true);
   });
 });

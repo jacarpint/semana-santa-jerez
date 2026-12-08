@@ -34,6 +34,13 @@ export interface ValhallaOptions {
 }
 
 /**
+ * Cortacircuitos sencillo: tras un fallo de red o timeout, se deja de llamar
+ * al Valhalla público durante un minuto y se usa el grafo local. Evita que un
+ * upstream caído retenga cada petición durante el timeout.
+ */
+let valhallaCaidoHasta = 0;
+
+/**
  * Valhalla limita `exclude_polygons` a 100 vértices. Se envían los anillos
  * reales de los buffers (no su caja envolvente, que en calles diagonales
  * bloquearía media ciudad), simplificados y ordenados por cercanía a la línea
@@ -121,6 +128,7 @@ export async function planificarRutaValhalla({
   polygons,
   cortesEvitados,
 }: ValhallaOptions): Promise<RutaPlan | null> {
+  if (Date.now() < valhallaCaidoHasta) return null;
   const url = process.env.VALHALLA_URL ?? "https://valhalla1.openstreetmap.de/route";
 
   const body: Record<string, unknown> = {
@@ -160,7 +168,7 @@ export async function planificarRutaValhalla({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(18000),
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
       if (process.env.NODE_ENV !== "production") {
@@ -229,6 +237,7 @@ export async function planificarRutaValhalla({
       pasos,
     };
   } catch {
+    valhallaCaidoHasta = Date.now() + 60_000;
     return null;
   }
 }

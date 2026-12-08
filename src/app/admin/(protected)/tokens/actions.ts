@@ -28,6 +28,7 @@ export async function crearTokenAction(
     const { token, resumen } = await crearToken({
       nombre,
       limitePorMinuto: normalizarLimiteToken(formData.get("limitePorMinuto")),
+      diasValidez: formData.get("diasValidez"),
       actor: session.email,
     });
     revalidatePath("/admin/tokens");

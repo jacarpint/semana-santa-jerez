@@ -8,6 +8,9 @@ services:
         # NEXT_PUBLIC_* se incrustan en el bundle al construir la imagen.
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://carrera-oficial-jerez.es}
         NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+        # Id de build para el service worker; conviene pasarlo en cada despliegue:
+        #   GITHUB_SHA=$(git rev-parse --short HEAD) docker compose build
+        GITHUB_SHA: ${GITHUB_SHA:-}
     image: carrera-oficial:local
     init: true
     restart: unless-stopped
@@ -26,6 +29,12 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@carrera-oficial.local}
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Define ADMIN_PASSWORD_HASH en .env.production}
       ADMIN_PUBLISH_SECRET: ${ADMIN_PUBLISH_SECRET:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      LEGAL_RESPONSABLE: ${LEGAL_RESPONSABLE:-}
+      LEGAL_NIF: ${LEGAL_NIF:-}
+      LEGAL_DOMICILIO: ${LEGAL_DOMICILIO:-}
+      LEGAL_CONSERVACION: ${LEGAL_CONSERVACION:-}
+      LEGAL_HOSTING: ${LEGAL_HOSTING:-}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://carrera-oficial-jerez.es}
       NEXT_PUBLIC_LIVE_POSITIONS_URL: ${NEXT_PUBLIC_LIVE_POSITIONS_URL:-}
       NEXT_PUBLIC_LIVE_POSITIONS_MODE: ${NEXT_PUBLIC_LIVE_POSITIONS_MODE:-simulated}
@@ -38,9 +47,23 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@carrera-oficial.local}
       PUSH_ENABLED: ${PUSH_ENABLED:-false}
       PUSH_CRON_SECRET: ${PUSH_CRON_SECRET:-}
+      SEASON_YEAR: ${SEASON_YEAR:-2027}
+      EXIGIR_DATOS_PUBLICADOS: ${EXIGIR_DATOS_PUBLICADOS:-false}
+      RUTAS_LIMITE_GLOBAL_POR_MINUTO: ${RUTAS_LIMITE_GLOBAL_POR_MINUTO:-600}
+      RETENCION_VERSIONES: ${RETENCION_VERSIONES:-20}
+      PUSH_CONCURRENCIA: ${PUSH_CONCURRENCIA:-8}
+      PUSH_MAX_POR_PASADA: ${PUSH_MAX_POR_PASADA:-1000}
+      LIMITE_ANONIMO_POR_MINUTO: ${LIMITE_ANONIMO_POR_MINUTO:-120}
+      ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}
     volumes:
       - datos:/data
     stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 1g
 
 volumes:
   datos:

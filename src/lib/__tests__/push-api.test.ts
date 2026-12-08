@@ -93,4 +93,81 @@ describe("API de suscripciones push", () => {
     );
     expect(res.status).toBe(404);
   });
+
+  it("la prueba exige el auth de la suscripción", async () => {
+    const { POST: suscribir } = await import("../../app/api/push/suscribir/route");
+    const { POST: probar } = await import("../../app/api/push/prueba/route");
+    const endpoint = "https://fcm.googleapis.com/fcm/send/prueba-propiedad";
+    const sub = suscripcionDePrueba(endpoint);
+
+    const alta = await suscribir(
+      new Request("http://localhost/api/push/suscribir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub }),
+      }),
+    );
+    expect(alta.status).toBe(200);
+
+    for (const cuerpo of [{ endpoint }, { endpoint, auth: "otra-clave" }]) {
+      const res = await probar(
+        new Request("http://localhost/api/push/prueba", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cuerpo),
+        }),
+      );
+      expect(res.status, JSON.stringify(cuerpo)).toBe(404);
+    }
+  });
+
+  it("solo el dueño puede borrar su suscripción", async () => {
+    const { POST, DELETE } = await import("../../app/api/push/suscribir/route");
+    const { listarSuscripciones } = await import("../push/store");
+    const endpoint = "https://fcm.googleapis.com/fcm/send/borrado-propiedad";
+    const sub = suscripcionDePrueba(endpoint);
+
+    await POST(
+      new Request("http://localhost/api/push/suscribir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub }),
+      }),
+    );
+
+    const ajeno = await DELETE(
+      new Request("http://localhost/api/push/suscribir", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint, auth: "otra-clave" }),
+      }),
+    );
+    expect(ajeno.status).toBe(404);
+    expect((await listarSuscripciones()).some((s) => s.endpoint === endpoint)).toBe(true);
+
+    const propio = await DELETE(
+      new Request("http://localhost/api/push/suscribir", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint, auth: sub.keys.auth }),
+      }),
+    );
+    expect(propio.status).toBe(200);
+    expect((await listarSuscripciones()).some((s) => s.endpoint === endpoint)).toBe(false);
+  });
+
+  it("rechaza una franja de no molestar con formato inválido", async () => {
+    const { POST } = await import("../../app/api/push/suscribir/route");
+    const res = await POST(
+      new Request("http://localhost/api/push/suscribir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscription: suscripcionDePrueba("https://fcm.googleapis.com/fcm/send/franja-invalida"),
+          quietHours: "por la noche",
+        }),
+      }),
+    );
+    expect(res.status).toBe(400);
+  });
 });

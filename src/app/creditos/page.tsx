@@ -6,9 +6,9 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { FOTOS } from "@/lib/data/fotos";
 
 export const metadata: Metadata = {
-  title: "Créditos de fotografía",
+  title: "Créditos y licencias",
   description:
-    "Autoría y licencias de las fotografías de la Semana Santa de Jerez usadas en Carrera Oficial.",
+    "Autoría y licencias de las fotografías, el mapa, los datos y los modelos 3D usados en Carrera Oficial.",
 };
 
 const limpiar = (texto: string) => texto.replace(/\s+/g, " ").trim();
@@ -18,8 +18,8 @@ export default function CreditosPage() {
     <div className="space-y-10">
       <PageHeader
         eyebrow="Transparencia"
-        title="Créditos de fotografía"
-        description="Las imágenes de esta guía son ilustraciones de ambiente de la Semana Santa de Jerez. No documentan horarios ni recorridos de 2027. Todas proceden de Wikimedia Commons y conservan la licencia y la autoría originales."
+        title="Créditos y licencias"
+        description="Las fotografías de esta guía son ilustraciones de ambiente de la Semana Santa de Jerez. No documentan horarios ni recorridos de 2027. Cada recurso conserva la licencia y la autoría originales."
       />
 
       <div className="surface p-6 text-body">
@@ -70,6 +70,92 @@ export default function CreditosPage() {
           </li>
         ))}
       </ul>
+
+      <section className="space-y-4">
+        <h2 className="display text-2xl text-cream">Mapa, datos y servicios</h2>
+        <p className="text-body">
+          El mapa base y los datos geográficos no son de este proyecto: se usan
+          bajo sus licencias y con atribución visible en el propio mapa.
+        </p>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          <li className="surface p-5 text-small">
+            <p className="font-semibold text-cream">Mapa base · OpenFreeMap</p>
+            <p className="mt-1 text-cream/80">
+              Estilos vectoriales y teselas servidos por{" "}
+              <a
+                href="https://openfreemap.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-300 underline underline-offset-2"
+              >
+                OpenFreeMap
+              </a>
+              , con datos de{" "}
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-300 underline underline-offset-2"
+              >
+                © colaboradores de OpenStreetMap
+              </a>{" "}
+              (ODbL).
+            </p>
+          </li>
+          <li className="surface p-5 text-small">
+            <p className="font-semibold text-cream">Meteorología · Open-Meteo</p>
+            <p className="mt-1 text-cream/80">
+              Previsión y observación por hora desde{" "}
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-300 underline underline-offset-2"
+              >
+                Open-Meteo
+              </a>{" "}
+              (CC BY 4.0) y radar de{" "}
+              <a
+                href="https://www.rainviewer.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-300 underline underline-offset-2"
+              >
+                RainViewer
+              </a>
+              .
+            </p>
+          </li>
+          <li className="surface p-5 text-small">
+            <p className="font-semibold text-cream">Rutas a pie · Valhalla / ORS</p>
+            <p className="mt-1 text-cream/80">
+              El cálculo de rutas usa Valhalla sobre datos de OpenStreetMap y,
+              si se configura, OpenRouteService. Los recorridos son orientativos
+              y pueden no reflejar cortes en tiempo real.
+            </p>
+          </li>
+          <li className="surface p-5 text-small">
+            <p className="font-semibold text-cream">Código y datos del proyecto</p>
+            <p className="mt-1 text-cream/80">
+              Código bajo licencia MIT. Datos elaborados por el proyecto bajo
+              CC BY-SA 4.0, con las exclusiones indicadas en la documentación de
+              licencias. Las fichas de las hermandades no son documentación
+              oficial.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="display text-2xl text-cream">Modelos 3D</h2>
+        <p className="text-body">
+          Los nazarenos y pasos que aparecen en la vista 3D son maquetas
+          esquemáticas creadas por el equipo del proyecto y publicadas como
+          CC0-1.0. No representan fielmente ningún paso ni imagen real, y se
+          sustituirán cuando existan modelos escaneados con permiso de cada
+          hermandad.
+        </p>
+      </section>
 
       <Link href="/" className="btn-outline">
         Volver al inicio

@@ -9,7 +9,10 @@ export interface AdminSession {
 function secret(): string {
   const value = process.env.AUTH_SECRET;
   if (value) return value;
-  if (process.env.NODE_ENV === "production") {
+  // Solo `next dev` puede usar el secreto de juguete. Cualquier otro entorno
+  // (staging con NODE_ENV sin definir, contenedor mal configurado) falla
+  // cerrado en vez de firmar sesiones con una constante pública.
+  if (process.env.NODE_ENV !== "development") {
     throw new Error("AUTH_SECRET no está configurado: el panel no puede firmar sesiones");
   }
   return "dev-carrera-oficial-secret-change-me";

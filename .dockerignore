@@ -26,7 +26,11 @@ docs/*
 
 # no hacen falta en la imagen
 e2e
+deploy
 scripts/data/valhalla
 public/cesium
 public/data/temporada
+public/models/*.zip
 public/sw.js.map
+# archivo histórico de versiones: pesa ~200 MB y no se sirve en runtime
+archivo

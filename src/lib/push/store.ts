@@ -1,4 +1,4 @@
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, inArray, lt } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { envios, suscripciones } from "@/lib/db/schema";
 
@@ -117,6 +117,26 @@ export async function yaEnviada(suscripcionId: string, notificacionId: string): 
     )
     .limit(1);
   return rows.length > 0;
+}
+
+/**
+ * Comprueba en bloque qué pares (suscripción, notificación) ya se enviaron.
+ * Evita una consulta por aviso y por suscriptor en cada pasada del planificador.
+ * El id de `envios` ya es `${suscripcionId}:${notificacionId}`.
+ */
+export async function enviosExistentes(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const db = await getDb();
+  const encontrados = new Set<string>();
+  const TAMANO_LOTE = 500;
+  for (let i = 0; i < ids.length; i += TAMANO_LOTE) {
+    const filas = await db
+      .select({ id: envios.id })
+      .from(envios)
+      .where(inArray(envios.id, ids.slice(i, i + TAMANO_LOTE)));
+    for (const fila of filas) encontrados.add(fila.id);
+  }
+  return encontrados;
 }
 
 export async function marcarEnviada(suscripcionId: string, notificacionId: string): Promise<void> {

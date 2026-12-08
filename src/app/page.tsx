@@ -17,6 +17,7 @@ import { AhoraPanel } from "@/components/home/AhoraPanel";
 import { AvisoLluvia } from "@/components/weather/AvisoLluvia";
 import { Countdown } from "@/components/home/Countdown";
 import { WeatherCard } from "@/components/home/WeatherCard";
+import { Bienvenida } from "@/components/home/Bienvenida";
 
 export const metadata = {
   title: "Semana Santa de Jerez, en vivo",
@@ -51,6 +52,8 @@ export default async function HomePage() {
           Dónde está cada cofradía y cuándo pasa por Aladro, la Asunción y la Catedral.
         </p>
         <EstadoTiempo className="mt-4" />
+        <DemoNotice compact className="mt-4" />
+        <Bienvenida />
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link href="/mapa" className="btn-primary">
@@ -79,10 +82,10 @@ export default async function HomePage() {
         <SectionTitle
           eyebrow="Calendario"
           title={<span id="titulo-semana">La semana, día a día</span>}
-          description={`${resumen.length} días y ${cofradias.length} hermandades · ≈${totalNazarenos.toLocaleString("es-ES")} nazarenos. Entra en un día para ver quién sale y a qué hora pasa.`}
+          description={`${resumen.length} días y ${cofradias.length} hermandades · ≈${totalNazarenos.toLocaleString("es-ES")} nazarenos estimados. Entra en un día para ver quién sale y a qué hora pasa.`}
           action={
             <Link href="/cofradias" className="btn-outline">
-              Las 46 hermandades <ArrowRight className="h-4 w-4" aria-hidden />
+              Las {cofradias.length} hermandades <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           }
         />
@@ -157,7 +160,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <DemoNotice compact className="order-5" />
     </div>
   );
 }

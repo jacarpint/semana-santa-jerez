@@ -20,6 +20,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Clock3,
   Compass,
   Crosshair,
   LocateFixed,
@@ -195,8 +196,25 @@ function MapaContenido() {
   } = vista;
   const hojaAbierta = hojaSnap !== "peek";
 
+  /** Flechas del tablist: mueve el foco y la pestaña, saltando las ocultas. */
+  const moverPestanaHoja = (paso: number) => {
+    const orden = ["cortejos", "puntos", "mapa"] as const;
+    const actual = orden.indexOf(pestañaHoja);
+    for (let i = 1; i <= orden.length; i++) {
+      const siguiente = orden[(actual + paso * i + orden.length * 2) % orden.length];
+      if (!siguiente) continue;
+      const boton = document.getElementById(`tab-hoja-${siguiente}`);
+      if (boton && boton.offsetParent !== null) {
+        dispatch({ tipo: "setPestañaHoja", pestaña: siguiente });
+        boton.focus();
+        return;
+      }
+    }
+  };
+
   const [escritorio, setEscritorio] = useState(false);
   const [miUbicacion, setMiUbicacion] = useState<LatLng | null>(null);
+  const [momentoAbierto, setMomentoAbierto] = useState(false);
   const [ubicacionEstado, setUbicacionEstado] = useState<
     "inactiva" | "pidiendo" | "lista" | "denegada" | "error"
   >("inactiva");
@@ -843,6 +861,59 @@ function MapaContenido() {
             </button>
           )}
 
+          {/* Cambio de hora al alcance del pulgar en móvil: el control superior
+              sigue existiendo para quien ya lo conoce, pero aquí queda a mano. */}
+          {!escritorio && !hojaAbierta && (
+            <>
+              <button
+                type="button"
+                onClick={() => setMomentoAbierto((abierto) => !abierto)}
+                aria-expanded={momentoAbierto}
+                aria-controls="momento-rapido"
+                className="pointer-events-auto absolute bottom-[calc(var(--mapa-nav)+5.5rem)] left-3 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-night-900/90 px-3.5 text-xs font-semibold text-cream/90 shadow-lg shadow-black/40 backdrop-blur"
+              >
+                <Clock3 className="h-4 w-4" aria-hidden />
+                Cambiar hora
+              </button>
+
+              {momentoAbierto && (
+                <div
+                  id="momento-rapido"
+                  role="group"
+                  aria-label="Cambiar el momento del mapa"
+                  className="pointer-events-auto absolute inset-x-2 bottom-[calc(var(--mapa-nav)+5.25rem)] z-40 rounded-2xl border border-white/15 bg-night-900/95 p-2 shadow-2xl shadow-black/60 backdrop-blur"
+                >
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <p className="eyebrow">Momento del mapa</p>
+                    <button
+                      type="button"
+                      onClick={() => setMomentoAbierto(false)}
+                      aria-label="Cerrar el cambio de hora"
+                      className="focus-ring grid h-11 w-11 place-items-center rounded-xl text-cream/80 transition hover:bg-white/[0.06] hover:text-cream"
+                    >
+                      <X className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+                  <TimeScrubber
+                    etiqueta="Cambiar el momento del mapa"
+                    rutaCompleta={rutaCompleta}
+                    onRutaCompleta={(activa) =>
+                      dispatch({ tipo: "setRutaCompleta", activa })
+                    }
+                    siguiente={
+                      snapshot.siguiente
+                        ? {
+                            minutos: snapshot.siguiente.minutos,
+                            descripcion: snapshot.siguiente.descripcion,
+                          }
+                        : null
+                    }
+                  />
+                </div>
+              )}
+            </>
+          )}
+
           {/* Escritorio: capas, meteo y cámara en una sola columna, sin
               solaparse con la leyenda ni con el mapa. */}
           {escritorio && (
@@ -912,7 +983,7 @@ function MapaContenido() {
                 : hojaSnap === "media"
                   ? "h-[46dvh]"
                   : "h-[4.75rem]",
-              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[310px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
+              "lg:inset-x-auto lg:bottom-6 lg:left-6 lg:top-[320px] lg:h-auto lg:w-[clamp(408px,32vw,480px)] lg:rounded-[1.75rem] lg:transition-none",
             )}
             aria-label="Panel de seguimiento en vivo"
           >
@@ -1020,10 +1091,22 @@ function MapaContenido() {
               )}
             >
               <div className="mb-3 flex items-stretch gap-2">
-                <div className="grid flex-1 grid-cols-3 gap-2 lg:grid-cols-2" role="tablist" aria-label="Contenido del panel">
+                <div className="grid flex-1 grid-cols-3 gap-2 lg:grid-cols-2" role="tablist" aria-label="Contenido del panel"
+                  onKeyDown={(evento) => {
+                    if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
+                      evento.preventDefault();
+                      moverPestanaHoja(1);
+                    } else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+                      evento.preventDefault();
+                      moverPestanaHoja(-1);
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     role="tab"
+                    id="tab-hoja-cortejos"
+                    aria-controls="panel-hoja"
                     aria-selected={pestañaHoja === "cortejos"}
                     onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "cortejos" })}
                     className={cn(
@@ -1038,6 +1121,8 @@ function MapaContenido() {
                   <button
                     type="button"
                     role="tab"
+                    id="tab-hoja-puntos"
+                    aria-controls="panel-hoja"
                     aria-selected={pestañaHoja === "puntos"}
                     onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "puntos" })}
                     className={cn(
@@ -1052,6 +1137,8 @@ function MapaContenido() {
                   <button
                     type="button"
                     role="tab"
+                    id="tab-hoja-mapa"
+                    aria-controls="panel-hoja"
                     aria-selected={pestañaHoja === "mapa"}
                     onClick={() => dispatch({ tipo: "setPestañaHoja", pestaña: "mapa" })}
                     className={cn(
@@ -1074,6 +1161,12 @@ function MapaContenido() {
                 </button>
               </div>
 
+              <div
+                role="tabpanel"
+                id="panel-hoja"
+                aria-labelledby={`tab-hoja-${pestañaHoja}`}
+                className="min-h-0"
+              >
               {pestañaHoja === "puntos" ? (
                 <PanelPuntos cofradias={cofradiasDelDia} day={day} now={now} hora={clock} />
               ) : pestañaHoja === "mapa" ? (
@@ -1229,6 +1322,7 @@ function MapaContenido() {
               </div>
               </>
               )}
+              </div>
             </div>
           </aside>
         </div>

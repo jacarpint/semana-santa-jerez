@@ -127,7 +127,10 @@ export async function getWeather(): Promise<WeatherNow> {
   url.searchParams.set("forecast_days", "10");
 
   try {
-    const res = await fetch(url, { next: { revalidate: 300 } });
+    const res = await fetch(url, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(4000),
+    });
     if (!res.ok) return fallback();
     const data = (await res.json()) as OpenMeteoResponse;
     const current = data.current;

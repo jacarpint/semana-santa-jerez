@@ -109,15 +109,15 @@ La app tiene un "reloj de la Semana Santa" para viajar a cualquier día y hora d
 | Modo calle: un solo interruptor que mantiene la pantalla encendida, espacia el reloj y quita animaciones; el ahorro automático sigue activándose al 20 % | ✅ |
 | SEO técnico: metadata, Open Graph, `robots.txt`, `sitemap.xml`, 404 temática | ✅ |
 | API de posiciones simuladas, cortes, mapa por día, hermandades, clima, rutas, calendario, configuración, avisos y estado | ✅ |
-| API pública documentada: página `/api`, OpenAPI 3.1 y CORS abierto | ✅ |
-| Tokens de API para medios y hostelería (`/admin/tokens`) con límite propio, uso y revocación | ✅ |
+| API pública documentada: página `/api`, OpenAPI 3.1 y CORS de mismo origen por defecto | ✅ |
+| Tokens de API para medios y hostelería (`/admin/tokens`) con límite propio, caducidad, uso y revocación | ✅ |
 | Tests unitarios de calendario, simulador, rutas, búsqueda y API | ✅ |
 | Auditoría automática WCAG 2.2 AA con axe-core en las páginas públicas, integrada en CI | ✅ |
 | Mapa 2D en vivo con MapLibre (`/mapa`) | ✅ |
 | Guía práctica (`/guia`) y vista de "Mi Semana" (`/plan`) | ✅ |
 | Planificador de rutas interactivo con mapa y resultado (`/rutas`) | ✅ |
 | Cinco rutas temáticas a pie con paradas, consejos y enlaces al mapa y al planificador (`/rutas/tematicas`) | ✅ |
-| Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. En esa vista los nazarenos son el modelo real decimado de MakerWorld, marchan en dos filas paralelas y se pintan con los colores documentados de túnica y capirote de cada hermandad; los pasos son maquetas a escala real (`paso-palio.glb`, `paso-cristo.glb`) según el tipo de cada paso. El mapa permite acercarse hasta zoom 21 y girar, orientar al norte o inclinar la cámara desde sus controles. `/3d` redirige a `/mapa?vista=3d` | ✅ |
+| Mapa y ciudad 3D unificados en `/mapa`: estilo «Noche cofrade» sobre OpenFreeMap con edificios reales de OpenStreetMap, botón «3D» que extruye las huellas a su altura real, inclina la cámara y dibuja los cortejos en tres dimensiones con los colores documentados de cada hermandad y sus cirios; barras de tiempo, cortejos, cortes y puntos en el mismo sitio. En esa vista los nazarenos son una maqueta CC0 del proyecto, marchan en dos filas paralelas y se pintan con los colores documentados de túnica y capirote de cada hermandad; los pasos son maquetas a escala real (`paso-palio.glb`, `paso-cristo.glb`) según el tipo de cada paso. El mapa permite acercarse hasta zoom 21 y girar, orientar al norte o inclinar la cámara desde sus controles. `/3d` redirige a `/mapa?vista=3d` | ✅ |
 | Panel de administración con PGlite: edición de horarios, controles, cortejo, itinerario, trazado, ajustes de cortes, importación JSON/CSV y publicación versionada | ✅ MVP |
 | Exportación CSV editable para revisar censos y nombres en Excel | ✅ |
 | Publicación en vivo: los cambios del panel se sirven sin reconstruir la app (`latest.json`, `/api/estado`) | ✅ |
@@ -165,8 +165,10 @@ npm run dev                     # http://localhost:3000
 
 ```bash
 npm run typecheck      # tsc --noEmit (sin emitir ficheros)
-npm test               # vitest run (346 tests del núcleo)
-npm run datos:validate # valida las 46 fichas y los controles oficiales
+npm test               # vitest run (366 tests del núcleo)
+npm run datos:validate # valida la semilla y el snapshot publicado
+npm run carga          # humo de carga (requiere la app arrancada)
+SALUD_URL=https://tu-dominio/api/salud npm run salud  # verificación operativa
 npm run build          # build de producción
 npm start              # servir el build
 
@@ -175,7 +177,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `typecheck`, `npm test`, `datos:validate`, `build`, los E2E, **Lighthouse** (accesibilidad/SEO/buenas prácticas/rendimiento) y la construcción de la imagen Docker en cada push/PR.
+CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `typecheck`, `npm test`, `datos:validate`, `build`, los E2E y la construcción y arranque de la imagen Docker en cada push/PR. Lighthouse está disponible como script manual (`npm run lighthouse`), pero todavía no bloquea el merge.
 
 Notas:
 
@@ -212,7 +214,8 @@ solo en desarrollo para que funcionen los assets y el HMR.
 
 La app expone sus datos en **`/api`** (página con parámetros y ejemplos) y publica un
 documento **OpenAPI 3.1** en `/api/openapi`, listo para Postman o generadores de
-clientes. La API pública tiene **CORS abierto**; administración y push quedan
+clientes. La API pública permite CORS solo desde los orígenes que el operador
+liste en `API_CORS_ORIGINS` (el comodín `*` se ignora); administración y push quedan
 fuera y requieren sesión o secreto.
 
 ```bash
@@ -309,14 +312,15 @@ La tabla `suscripciones` guarda endpoint, claves, favoritas, **antelación** y *
 
 ## Despliegue con Docker
 
-Incluye `Dockerfile` de tres etapas y `docker-compose.yml` con volumen
-persistente, usuario sin privilegios y `HEALTHCHECK` contra `/api/estado`.
+Incluye `Dockerfile` de tres etapas (dependencias, build y runtime con el
+servidor `standalone` de Next) y `docker-compose.yml` con volumen persistente,
+usuario sin privilegios y `HEALTHCHECK` contra `/api/salud`.
 
 ```bash
 cp .env.production.example .env.production
 # Rellena AUTH_SECRET y ADMIN_PASSWORD_HASH (ver docs/DESPLIEGUE.md)
-docker compose --env-file .env.production up -d --build
-curl -fsS http://localhost:3000/api/estado
+GITHUB_SHA=$(git rev-parse --short HEAD) docker compose --env-file .env.production up -d --build
+curl -fsS http://localhost:3000/api/salud
 ```
 
 - Estado persistente en el volumen `/data`: PGlite (`/data/pglite`) y las
@@ -331,7 +335,7 @@ curl -fsS http://localhost:3000/api/estado
 - Una sola réplica: PGlite no admite varios escritores. No lo despliegues en
   serverless ni con filesystem efímero.
 - Las variables `NEXT_PUBLIC_*` se incrustan al construir; reconstruye si
-  cambias dominio, clave de Google o clave VAPID pública.
+  cambias dominio o clave VAPID pública.
 
 Guía completa, TLS, restauración y límites: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
@@ -348,6 +352,14 @@ Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 | `NEXT_PUBLIC_WEATHER_LAT` / `NEXT_PUBLIC_WEATHER_LON` | `36.6858` / `-6.1265` | Coordenadas para Open-Meteo (no requiere clave). |
 | `NEXT_PUBLIC_SITE_URL` | *(sin definir)* | Dominio canónico usado por `robots.ts` y `sitemap.ts`. |
 | `NEXT_PUBLIC_CORTE_MARGEN_MIN` | `10` | Valor inicial del margen de los cortes. Se puede cambiar en **/admin/ajustes**, que tiene prioridad y se guarda en PGlite. `0` = solo mientras pasa; máximo `60`. |
+| `SEASON_YEAR` | `2027` | Año esperado por `datos:validate` y `/api/salud`. |
+| `EXIGIR_DATOS_PUBLICADOS` | `false` | Si es `true`, `/api/salud` falla mientras se sirva el dataset de demostración. Recomendado en producción. |
+| `RUTAS_LIMITE_GLOBAL_POR_MINUTO` | `600` | Tope agregado de peticiones a `/api/rutas` para proteger la cuota de ORS/Valhalla. |
+| `RETENCION_VERSIONES` | `20` | Versiones `vN.json` que se conservan en disco (mínimo 5). El historial completo sigue en PGlite. |
+| `PUSH_CONCURRENCIA` | `8` | Envíos push simultáneos por pasada del planificador. |
+| `PUSH_MAX_POR_PASADA` | `1000` | Tope de avisos por pasada; el resto queda para el minuto siguiente. |
+| `LIMITE_ANONIMO_POR_MINUTO` | `120` | Peticiones por IP y endpoint sin token. Súbelo solo para pruebas de carga. |
+| `ERROR_WEBHOOK_URL` | *(vacía)* | Colector opcional de errores (webhook o Sentry-compatible). Sin ella, solo log local. |
 | `ORS_API_KEY` | *(vacía)* | Clave de OpenRouteService. Sin ella, el planificador usa **Valhalla** (callejero real de OSM) y, si también falla, el grafo local. Con ella, usa ORS con perfiles `foot-walking`/`wheelchair` y `avoid_polygons`. |
 | `ORS_BASE_URL` | `https://api.openrouteservice.org` | URL de una instancia propia de ORS. Si se define, puede funcionar sin clave. |
 | `VALHALLA_URL` | `https://valhalla1.openstreetmap.de/route` | Servicio Valhalla para rutas reales sin clave. En producción conviene una instancia propia. |
@@ -362,13 +374,19 @@ Todas son opcionales. Plantilla en [`.env.example`](.env.example).
 | `AUTH_SECRET` | *(dev)* | Secreto para firmar la cookie del administrador. Obligatorio en producción. |
 | `ADMIN_EMAIL` | `admin@carrera-oficial.local` | Único administrador del panel. |
 | `ADMIN_PASSWORD_HASH` | *(dev: `admin`)* | Hash scrypt de la contraseña. Genera con `npm run auth:hash -- "tu contraseña"`. |
+| `CONTACT_EMAIL` | *(vacía)* | Correo público de contacto, derechos y retirada de contenidos. |
+| `LEGAL_RESPONSABLE` | *(vacía)* | Nombre o razón social del responsable legal. |
+| `LEGAL_NIF` | *(vacía)* | NIF/CIF del responsable. |
+| `LEGAL_DOMICILIO` | *(vacía)* | Domicilio legal publicado. |
+| `LEGAL_CONSERVACION` | *(vacía)* | Plazo de conservación de push y avisos. |
+| `LEGAL_HOSTING` | `Servidor propio en la UE (Docker)` | Alojamiento real declarado en `/aviso-legal`. |
 | `TZ` | `Europe/Madrid` | Zona horaria del proceso. La imagen Docker ya la fija; fuera de Docker, defínela o los horarios y cortes se desplazan. |
 | `TRUST_PROXY_HOPS` | `0` | Número de proxies de confianza delante de la app (1 con Caddy/Nginx). Hace que el límite por IP use la IP real y no una cabecera falsificable. |
 | `PUSH_ENDPOINT_HOSTS` | *(vacía)* | Hosts push adicionales admitidos (separados por comas), además de Chrome/Firefox/Edge/Safari. |
 
 La vista 3D **no usa claves ni tokens externos**: se construye con las huellas de OpenStreetMap del propio estilo y con modelos GLB locales.
 
-⚠️ Las variables `NEXT_PUBLIC_*` se exponen en el bundle del navegador: nunca pongas secretos ahí. La clave de Google, además, debe restringirse por *referrer* y por API en la consola de Google Cloud.
+⚠️ Las variables `NEXT_PUBLIC_*` se exponen en el bundle del navegador: nunca pongas secretos ahí.
 
 ---
 
@@ -423,7 +441,7 @@ carrera-oficial-jerez/
 │       ├── three-d/             Plan de escena 3D (puro)
 │       ├── control-points.ts    Puntos de control canónicos y columnas del tablón
 │       ├── salud.ts             Sonda agregada de /api/salud
-│       ├── __tests__/           Tests unitarios (346)
+│       ├── __tests__/           Tests unitarios (366)
 │       ├── types.ts             Contrato de datos del dominio
 │       ├── demo-clock.ts        Calendario litúrgico y utilidades de tiempo
 │       ├── sim-clock.tsx        Reloj de la aplicación (Context)
@@ -489,9 +507,10 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 | [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | Nota histórica: por qué la vista 3D ya no usa Cesium ni teselas de Google. |
 | [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Contrato interno para desarrollo paralelo (aperos, reglas y verificación). |
 | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción con Docker: secretos, volumen, backups, TLS y límites. |
+| [docs/RUNBOOK-SEMANA-SANTA.md](docs/RUNBOOK-SEMANA-SANTA.md) | Operación de la semana: guardia, publicación, rollback, backup y incidentes. |
 | [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentación ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
 
-Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazareno) y `python scripts/3d/generar-pasos.py` (pasos). Los documentos viven en el directorio `docs/` del repositorio. Las capturas reales del prototipo están en `docs/capturas/` y la presentación se regenera con `python presentacion/build_deck.py`.
+Los modelos 3D de demostración se regeneran con `python scripts/3d/generar-pasos.py` (pasos) y están publicados como CC0. El script `scripts/3d/convertir-modelos.py` documenta la conversión del nazareno de MakerWorld, pero su salida no se distribuye mientras no haya permiso escrito. Los documentos viven en el directorio `docs/` del repositorio. Las capturas reales del prototipo están en `docs/capturas/` y la presentación se regenera con `python presentacion/build_deck.py`.
 
 ---
 
@@ -506,15 +525,15 @@ Los modelos 3D se regeneran con `python scripts/3d/convertir-modelos.py` (nazare
 | **Ficha «Dónde está ahora»** | ✅ Posición en palabras, próximo control con hora y cuenta atrás, stepper de controles y horarios de paso antes que la lectura editorial |
 | **Tema automático** | ✅ «Día de cal» de 08:00 a 20:00 y «Noche de cirios» de noche, con preferencia manual; el mapa sigue al tema |
 | Rediseño «Dos luces» | ✅ Sistema de diseño con tema noche/día, fotografía CC acreditada en `/creditos` y barrido de todas las rutas ([docs/DISENO.md](docs/DISENO.md)) |
-| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (346 tests) |
-| Portada, hermandades, mapa en vivo, rutas, 3D, guía y Mi Semana | ✅ Implementado (3D con teselas de Google si hay clave; si no, escena estilizada) |
+| Núcleo de dominio, datos demo y simulación | ✅ Estable y testeado (366 tests) |
+| Portada, hermandades, mapa en vivo, rutas, 3D, guía y Mi Semana | ✅ Implementado (3D con MapLibre y modelos GLB locales, sin claves externas) |
 | Vista 3D | ✅ En `/mapa?vista=3d`: edificios reales extruidos, cortejos con nazarenos y pasos como huellas 3D coloreadas según cada cofradía y cirios dorados que los hacen visibles de noche; trazados suavizados y nazarenos fuera del hueco de los pasos |
 | Mapa en vivo | ✅ Línea de tiempo con play/pausa y velocidad, panel único de capas y leyenda, visibilidad por cofradía, colores asignados por día desde el atuendo, carrera oficial y PMR como capas, solo el tramo activo clicable, radar/viento y acceso 3D visible en móvil |
 | Panel de administración PGlite + Drizzle | ✅ MVP: edición, importación JSON, auditoría y publicación en vivo |
 | Despliegue | ✅ Dockerfile multi-etapa, Compose con volumen persistente, healthcheck, `TZ` de Madrid y guía de producción |
 | Rutas ORS/Valhalla + fallback local, «llegar a tiempo», meteo por cofradía, avisos in-app y Web Push | ✅ MVP |
-| E2E y CI | ✅ Pruebas Playwright funcionales y de accesibilidad con axe en escritorio y móvil (incluye portada, tablón, mapa, ficha y panel), Lighthouse y workflow de GitHub Actions |
-| Lighthouse | ✅ Portada, mapa, rutas, programa y guía EN con 100 en accesibilidad, SEO y buenas prácticas; rendimiento 96–100 |
+| E2E y CI | ✅ Playwright funcional y axe en escritorio y móvil; CI con typecheck, tests, datos, build, E2E y arranque de la imagen Docker |
+| Lighthouse | 🟡 Scripts `npm run lighthouse` y `lighthouse:mobile` con umbrales; todavía no bloquea el merge |
 | Seguridad de API | ✅ Límite por IP con proxy de confianza, validación de endpoints push (anti-SSRF), límite de cuerpo y zona horaria fija |
 | Ahorro de batería | ✅ Automático al 20 % o manual; reloj espaciado, sin animaciones y con la pestaña oculta en pausa |
 | Aviso de proximidad | ✅ «Cerca de mí» vibra y avisa cuando una cofradía del plan pasa a menos de 150 m; ubicación solo local |

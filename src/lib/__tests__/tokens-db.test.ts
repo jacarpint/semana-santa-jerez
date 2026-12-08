@@ -103,4 +103,27 @@ describe("tokens persistidos", () => {
     const sinCambios = (await tokens.listarTokens(100)).find((item) => item.id === resumen.id);
     expect(sinCambios?.usos).toBe(3);
   });
+
+  it("rechaza un token caducado", async () => {
+    const { tokens } = mods;
+    const { token, resumen } = await tokens.crearToken({
+      nombre: "Token caducado",
+      diasValidez: 1,
+      actor: "test",
+    });
+
+    expect(resumen.expiraEn).toBeTruthy();
+    expect(await tokens.validarToken(token)).not.toBeNull();
+
+    const { getDb } = await import("../db/client");
+    const { apiTokens } = await import("../db/schema");
+    const { eq } = await import("drizzle-orm");
+    const db = await getDb();
+    await db
+      .update(apiTokens)
+      .set({ expiraEn: new Date(Date.now() - 1_000) })
+      .where(eq(apiTokens.id, resumen.id));
+
+    expect(await tokens.validarToken(token)).toBeNull();
+  });
 });

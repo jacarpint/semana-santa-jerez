@@ -8,7 +8,7 @@ test("la página /api explica la API y enlaza OpenAPI", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: /openapi\.json/i }).first(),
   ).toHaveAttribute("href", "/api/openapi");
-  await expect(page.getByText("CORS abierto para la API pública.")).toBeVisible();
+  await expect(page.getByText(/solo se permite el mismo origen/i)).toBeVisible();
   await expect(page.getByRole("table").first()).toBeVisible();
 });
 

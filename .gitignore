@@ -10,8 +10,8 @@ dist
 .env*.local
 .env.production
 
-# asset 3D de origen (115 MB, excede el límite de GitHub): solo en local
-public/models/Nazareno+Penitente+Multipartes.zip
+# asset 3D de origen: no se redistribuyen los STL/ZIP originales
+public/models/*.zip
 
 # misc
 .DS_Store

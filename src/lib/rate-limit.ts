@@ -66,10 +66,15 @@ function saltosDeConfianza(): number {
   return Number.isFinite(bruto) && bruto > 0 ? Math.floor(bruto) : 0;
 }
 
-export function ipDe(request: Request): string {
+/** Cabeceras mínimas que necesita la derivación de IP. */
+export interface CabecerasIp {
+  get(nombre: string): string | null;
+}
+
+export function ipDeCabeceras(cabeceras: CabecerasIp): string {
   const saltos = saltosDeConfianza();
-  const forwarded = request.headers.get("x-forwarded-for");
-  const real = request.headers.get("x-real-ip")?.trim();
+  const forwarded = cabeceras.get("x-forwarded-for");
+  const real = cabeceras.get("x-real-ip")?.trim();
 
   if (saltos > 0) {
     if (forwarded) {
@@ -88,6 +93,10 @@ export function ipDe(request: Request): string {
   if (real) return real;
   if (forwarded) return forwarded.split(",")[0]!.trim();
   return "local";
+}
+
+export function ipDe(request: Request): string {
+  return ipDeCabeceras(request.headers);
 }
 
 /** Solo para tests: vacía los cubos. */

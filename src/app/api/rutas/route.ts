@@ -16,7 +16,7 @@ import {
 } from "@/lib/routing/closures";
 import { planificarRutaORS } from "@/lib/routing/ors";
 import { planificarRutaValhalla } from "@/lib/routing/valhalla";
-import { permitirPeticion } from "@/lib/routing/rate-limit";
+import { permitirPeticion, permitirPeticionGlobal } from "@/lib/routing/rate-limit";
 import { ipDe } from "@/lib/rate-limit";
 import type { Cofradia, LatLng, ModoRuta, PasoCercaDestino, RutaPlan } from "@/lib/types";
 
@@ -80,7 +80,7 @@ function pasosCercaDelDestino(
 
 export async function POST(request: Request): Promise<NextResponse> {
   const ip = ipDe(request);
-  if (!permitirPeticion(ip)) {
+  if (!permitirPeticion(ip) || !permitirPeticionGlobal()) {
     return NextResponse.json(
       { error: "Demasiadas peticiones. Espera un minuto y vuelve a intentarlo." },
       { status: 429 },

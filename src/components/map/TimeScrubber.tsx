@@ -75,12 +75,14 @@ export function TimeScrubber({
   rutaCompleta = false,
   onRutaCompleta,
   siguiente,
+  etiqueta = "Línea de tiempo del seguimiento en vivo",
 }: {
   className?: string;
   compacto?: boolean;
   rutaCompleta?: boolean;
   onRutaCompleta?: (valor: boolean) => void;
   siguiente?: { minutos: number; descripcion: string } | null;
+  etiqueta?: string;
 }) {
   const { now, mode, day, clock, isDemo } = useSimClockMinute();
   const { advanceMinutes, setSimulated, resetToNow } = useSimClockActions();
@@ -131,7 +133,7 @@ export function TimeScrubber({
         "surface-strong pointer-events-auto rounded-2xl shadow-2xl shadow-black/50",
         className,
       )}
-      aria-label="Línea de tiempo del seguimiento en vivo"
+      aria-label={etiqueta}
     >
       {/* ---------------------------- Móvil ---------------------------- */}
       <div className="lg:hidden">

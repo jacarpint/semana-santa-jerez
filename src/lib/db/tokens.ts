@@ -19,6 +19,7 @@ export interface TokenResumen {
   creadoPor: string;
   ultimoUso: string | null;
   usos: number;
+  expiraEn: string | null;
   revocadoEn: string | null;
 }
 
@@ -28,6 +29,18 @@ export interface TokenCreado {
 }
 
 const MAX_NOMBRE = 60;
+/** Caducidad por defecto de un token nuevo. */
+const DIAS_VALIDEZ_DEFECTO = 180;
+const DIAS_VALIDEZ_MAX = 730;
+
+function normalizarDiasValidez(valor: unknown): number | null {
+  // Omitido ⇒ caducidad por defecto. Vacío o 0 ⇒ sin caducidad explícita.
+  if (valor === undefined) return DIAS_VALIDEZ_DEFECTO;
+  if (valor === null || valor === "") return null;
+  const numero = Number(valor);
+  if (!Number.isFinite(numero) || numero <= 0) return null;
+  return Math.min(DIAS_VALIDEZ_MAX, Math.max(1, Math.round(numero)));
+}
 
 /**
  * Usos acumulados en memoria desde el último volcado.
@@ -126,6 +139,7 @@ function resumir(fila: typeof apiTokens.$inferSelect): TokenResumen {
     creadoPor: fila.creadoPor,
     ultimoUso: fila.ultimoUso?.toISOString() ?? null,
     usos: fila.usos,
+    expiraEn: fila.expiraEn?.toISOString() ?? null,
     revocadoEn: fila.revocadoEn?.toISOString() ?? null,
   };
 }
@@ -134,10 +148,12 @@ function resumir(fila: typeof apiTokens.$inferSelect): TokenResumen {
 export async function crearToken({
   nombre,
   limitePorMinuto,
+  diasValidez,
   actor,
 }: {
   nombre: string;
   limitePorMinuto?: unknown;
+  diasValidez?: unknown;
   actor: string;
 }): Promise<TokenCreado> {
   const limpio = nombre.trim().slice(0, MAX_NOMBRE);
@@ -148,6 +164,8 @@ export async function crearToken({
   const db = await getDb();
   const generado = generarToken();
   const limite = normalizarLimiteToken(limitePorMinuto);
+  const dias = normalizarDiasValidez(diasValidez);
+  const expiraEn = dias === null ? null : new Date(Date.now() + dias * 24 * 60 * 60 * 1000);
 
   const filas = await db
     .insert(apiTokens)
@@ -158,6 +176,7 @@ export async function crearToken({
       hash: generado.hash,
       limitePorMinuto: limite,
       creadoPor: actor,
+      expiraEn,
     })
     .returning();
 
@@ -168,7 +187,12 @@ export async function crearToken({
     entidad: "api-token",
     entidadId: filas[0].id,
     antes: null,
-    despues: { nombre: limpio, prefijo: generado.prefijo, limite },
+    despues: {
+      nombre: limpio,
+      prefijo: generado.prefijo,
+      limite,
+      expiraEn: expiraEn?.toISOString() ?? null,
+    },
   });
 
   return { token: generado.token, resumen: resumir(filas[0]) };
@@ -196,6 +220,7 @@ export async function validarToken(
       nombre: apiTokens.nombre,
       limitePorMinuto: apiTokens.limitePorMinuto,
       activo: apiTokens.activo,
+      expiraEn: apiTokens.expiraEn,
     })
     .from(apiTokens)
     .where(eq(apiTokens.hash, hashToken(token)))
@@ -203,6 +228,7 @@ export async function validarToken(
 
   const fila = filas[0];
   if (!fila || !fila.activo) return null;
+  if (fila.expiraEn && fila.expiraEn.getTime() <= Date.now()) return null;
   return { id: fila.id, nombre: fila.nombre, limitePorMinuto: fila.limitePorMinuto };
 }
 

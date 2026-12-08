@@ -206,10 +206,11 @@ export function PushSettings({ favoritos }: { favoritos: readonly string[] }) {
       const reg = await obtenerRegistro(registro);
       const sub = await reg.pushManager.getSubscription();
       if (sub) {
+        const datos = sub.toJSON();
         await fetch("/api/push/suscribir", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: sub.endpoint }),
+          body: JSON.stringify({ endpoint: sub.endpoint, auth: datos.keys?.auth }),
         });
         await sub.unsubscribe();
       }

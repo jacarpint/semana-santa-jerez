@@ -3,6 +3,7 @@ import { sendNotification } from "web-push";
 import { configurarVapid } from "@/lib/push/vapid";
 import { obtenerSuscripcionPorEndpoint } from "@/lib/push/store";
 import { endpointPushValido } from "@/lib/push/endpoint";
+import { authCoincide } from "@/lib/push/ownership";
 import { ipDe } from "@/lib/rate-limit";
 import { permitirPeticion } from "@/lib/routing/rate-limit";
 
@@ -11,7 +12,10 @@ export const dynamic = "force-dynamic";
 
 /**
  * Envía una notificación de prueba a una suscripción ya guardada.
- * Solo acepta endpoints que existan en la base de datos: no es un relay.
+ *
+ * Exige el `auth` de la suscripción: sin él, cualquiera que conociera (o
+ * adivinara) un endpoint podría spamear a otra persona. Las respuestas son
+ * genéricas para no servir de oráculo de suscripciones.
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const ip = ipDe(request);
@@ -19,7 +23,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Demasiadas peticiones." }, { status: 429 });
   }
 
-  const body = (await request.json().catch(() => null)) as { endpoint?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as
+    | { endpoint?: unknown; auth?: unknown }
+    | null;
   if (!endpointPushValido(body?.endpoint)) {
     return NextResponse.json({ error: "Falta el endpoint o no es válido." }, { status: 400 });
   }
@@ -32,7 +38,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const suscripcion = await obtenerSuscripcionPorEndpoint(body.endpoint);
-  if (!suscripcion) {
+  if (!suscripcion || !authCoincide(suscripcion.auth, body?.auth)) {
     return NextResponse.json({ error: "Suscripción no registrada." }, { status: 404 });
   }
 

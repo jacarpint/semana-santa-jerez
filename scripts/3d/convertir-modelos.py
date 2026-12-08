@@ -1,5 +1,11 @@
 """Convierte los STL de MakerWorld a GLB ligeros para la escena 3D del mapa.
 
+AVISO DE LICENCIA: la salida de este script no se distribuye en el repositorio
+ni en la imagen. Las licencias de MakerWorld prohíben alojar o derivar los
+archivos fuera de la plataforma sin autorización escrita. Se conserva como
+documentación del pipeline para cuando exista ese permiso (ver
+`docs/3D-LICENCIAS.md`).
+
 Entrada (no versionada en el repositorio, se descarga aparte):
 
     public/models/Nazareno+Penitente+Multipartes.zip

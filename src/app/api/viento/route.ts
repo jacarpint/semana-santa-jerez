@@ -63,7 +63,10 @@ export async function GET(): Promise<NextResponse> {
     url.searchParams.set("current", "wind_speed_10m,wind_direction_10m,wind_gusts_10m");
     url.searchParams.set("timezone", "Europe/Madrid");
 
-    const respuesta = await fetch(url, { next: { revalidate: 900 } });
+    const respuesta = await fetch(url, {
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(4000),
+    });
     if (!respuesta.ok) throw new Error(`viento ${respuesta.status}`);
     const crudo = (await respuesta.json()) as OpenMeteoLocation[] | OpenMeteoLocation;
     const lista = Array.isArray(crudo) ? crudo : [crudo];

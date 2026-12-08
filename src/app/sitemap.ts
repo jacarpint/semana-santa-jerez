@@ -22,7 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/accesible",
     "/buscar",
     "/api",
-    "/api/terminos",
     "/creditos",
     "/en",
     "/fr",

@@ -18,6 +18,16 @@ const YEAR = 2027;
 const MAX_INTENTOS_VERSION = 5;
 
 /**
+ * Versiones `vN.json` que se conservan en disco. El historial completo sigue en
+ * PGlite; estos ficheros solo existen para poder servirlos o depurarlos. Sin
+ * poda, cada publicación deja ~1,1 MB para siempre.
+ */
+const RETENCION_VERSIONES = Math.max(
+  5,
+  Number(process.env.RETENCION_VERSIONES ?? 20) || 20,
+);
+
+/**
  * Guarda los slugs que han cambiado para que los enlaces ya compartidos,
  * impresos o guardados sigan resolviendo. Se empareja por `id` y, si no, por
  * el nombre completo de la hermandad: el slug es lo que cambia, no la entidad.
@@ -247,6 +257,7 @@ async function crearVersion({
   await escribirAtomico(versionFile(version), serialized);
   await escribirAtomico(latestFile(), serialized);
   invalidarDatosRuntime();
+  await podarVersionesAntiguas(version);
 
   // La semilla TS ya no se reescribe: todas las vistas leen el JSON publicado
   // a través de `getCofradiasRuntime`. `dataPath` se mantiene en el contrato
@@ -262,6 +273,33 @@ async function crearVersion({
     live: true,
     ...(restoredFrom ? { restoredFrom } : {}),
   };
+}
+
+/**
+ * Borra las versiones en disco más antiguas, conservando las últimas
+ * `RETENCION_VERSIONES`. No toca `latest.json` ni el historial de PGlite.
+ */
+async function podarVersionesAntiguas(versionActual: number): Promise<void> {
+  try {
+    const nombres = await fs.readdir(/* turbopackIgnore: true */ dataDir());
+    const versiones = nombres
+      .map((nombre) => {
+        const coincidencia = /^v(\d+)\.json$/.exec(nombre);
+        return coincidencia ? Number(coincidencia[1]) : null;
+      })
+      .filter((numero): numero is number => numero !== null)
+      .sort((a, b) => b - a);
+
+    const conservar = new Set(versiones.slice(0, RETENCION_VERSIONES));
+    conservar.add(versionActual);
+    await Promise.all(
+      versiones
+        .filter((numero) => !conservar.has(numero))
+        .map((numero) => fs.rm(versionFile(numero), { force: true })),
+    );
+  } catch {
+    // La poda es mantenimiento: si falla, la publicación ya está hecha.
+  }
 }
 
 /** Escribe primero a un temporal y renombra, para no servir JSON a medias. */

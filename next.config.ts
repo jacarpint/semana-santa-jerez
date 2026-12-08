@@ -22,6 +22,19 @@ const esDesarrollo = process.env.NODE_ENV !== "production";
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   reactStrictMode: true,
+  // La imagen de producción usa el servidor mínimo de `.next/standalone`
+  // (ver Dockerfile): no arrastra devDependencies ni el repo completo.
+  output: "standalone",
+  // PGlite carga WASM y datos desde disco en tiempo de ejecución: hay que
+  // incluirlos explícitamente en el trazado o el contenedor arranca sin ellos.
+  outputFileTracingIncludes: {
+    "/*": ["node_modules/@electric-sql/pglite/**/*"],
+  },
+  // `archivo/temporada-2027` es un histórico de versiones (~200 MB) que el
+  // runtime no lee. Sin esta exclusión, el trazado lo mete en cada ruta.
+  outputFileTracingExcludes: {
+    "/*": ["./archivo/**/*"],
+  },
   // El túnel de desarrollo usa un subdominio aleatorio de OpenTunnel en cada
   // arranque. Solo se permite en desarrollo; en producción no se expone.
   allowedDevOrigins: esDesarrollo ? ["**.opentunnel.xyz"] : undefined,
@@ -72,15 +85,78 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    // Micro-caché de borde para HTML público. Sin CDN delante no cambia nada;
+    // con él, absorbe picos de 30 s y se apoya en que los datos en vivo van por
+    // /api/mapa. Tras publicar, el TTL corto hace innecesaria una purga.
+    const microCache = [
+      "/",
+      "/horarios",
+      "/mapa",
+      "/plan",
+      "/guia",
+      "/meteo",
+      "/programa",
+      "/plano",
+      "/rutas",
+      "/rutas/tematicas",
+      "/accesible",
+      "/cofradias",
+      "/cofradias/:slug",
+      "/buscar",
+      "/en",
+      "/fr",
+    ].map((source) => ({
+      source,
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=0, s-maxage=30, stale-while-revalidate=60",
+        },
+      ],
+    }));
+
     return [
+      ...microCache,
       {
         // Endurecimiento mínimo sin romper teselas, fuentes ni el visor 3D.
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // La app se sirve siempre por HTTPS en producción; en HTTP el
+          // navegador ignora HSTS, así que no rompe el desarrollo local.
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
+          },
+          // Solo la geolocalización es necesaria (y siempre con permiso).
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
+          },
           // Impide que la app se incruste en un iframe de terceros.
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          // CSP completa en modo informe: no bloquea MapLibre ni los estilos
+          // inline de Next, pero deja ver en consola cualquier origen no previsto.
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https:",
+              "font-src 'self' data:",
+              "connect-src 'self' https:",
+              "worker-src 'self' blob:",
+              "child-src 'self' blob:",
+              "frame-src 'none'",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'none'",
+              "manifest-src 'self'",
+            ].join("; "),
+          },
         ],
       },
       {

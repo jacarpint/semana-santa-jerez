@@ -15,7 +15,7 @@ export function FuenteDatos({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "pointer-events-auto inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium backdrop-blur",
+        "pointer-events-auto inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium backdrop-blur",
         enDirecto
           ? "border-emerald-400/45 bg-emerald-400/12 text-emerald-100"
           : "border-gold-400/35 bg-night-950/85 text-gold-100/90",

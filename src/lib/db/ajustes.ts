@@ -16,7 +16,20 @@ export interface AjustesApp {
 
 const CLAVE = "cortes";
 
+/**
+ * Caché corta en memoria. Se consulta en cada petición del mapa y de rutas; sin
+ * ella, cada revalidación del ETag golpea PGlite. Se invalida al guardar desde
+ * el panel, así que el cambio sigue siendo inmediato.
+ */
+const TTL_MS = 30_000;
+let cache: { valor: AjustesApp; at: number } | null = null;
+
+export function invalidarAjustes(): void {
+  cache = null;
+}
+
 export async function getAjustes(): Promise<AjustesApp> {
+  if (cache && Date.now() - cache.at < TTL_MS) return cache.valor;
   try {
     const db = await getDb();
     const filas = await db
@@ -25,11 +38,14 @@ export async function getAjustes(): Promise<AjustesApp> {
       .where(eq(ajustes.clave, CLAVE))
       .limit(1);
     const guardado = filas[0]?.valor as Partial<AjustesApp> | undefined;
-    return {
+    const valor: AjustesApp = {
       margenCorteMin: normalizarMargenCorte(guardado?.margenCorteMin, MARGEN_CORTE_MIN),
     };
+    cache = { valor, at: Date.now() };
+    return valor;
   } catch {
-    // Sin base de datos (build, primer arranque o error) se usa el valor de entorno.
+    // Sin base de datos (build, primer arranque o error) se usa el valor de
+    // entorno. No se cachea el fallo para reintentar en la siguiente petición.
     return { margenCorteMin: MARGEN_CORTE_MIN };
   }
 }
@@ -71,5 +87,6 @@ export async function setAjustes(valor: AjustesApp, actor: string): Promise<Ajus
     despues: normalizado,
   });
 
+  invalidarAjustes();
   return normalizado;
 }

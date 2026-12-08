@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Globe2, MapPinned } from "lucide-react";
+import { ArrowRight, CalendarDays, Globe2, Info, MapPinned } from "lucide-react";
 import { Badge, HeroFoto } from "@/components/ui";
 import {
   GUIAS_VISITANTE,
@@ -51,6 +51,23 @@ export function VisitorGuidePage({
           </>
         }
       />
+
+      <p className="surface flex items-start gap-2 border-gold-400/20 bg-gold-400/[0.05] p-4 text-body text-gold-100">
+        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        <span>
+          {locale === "en"
+            ? "This is a visitor guide in English. The live map, the schedules and the cofradía pages are in Spanish."
+            : "Ceci est un guide du visiteur en français. La carte, les horaires et les fiches des confréries sont en espagnol."}{" "}
+          <Link
+            href="/"
+            lang="es"
+            className="font-medium text-gold-200 underline underline-offset-2"
+          >
+            Abrir la app en español
+          </Link>
+          .
+        </span>
+      </p>
 
       <p className="surface flex items-start gap-2 border-gold-400/20 bg-gold-400/[0.05] p-4 text-body text-gold-100">
         <CalendarDays className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />

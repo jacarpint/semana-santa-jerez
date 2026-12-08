@@ -16,9 +16,9 @@
  *    geometría sale deformada (figuras planas y estiradas). Por eso cada ancla
  *    se precalcula en JavaScript —float64— como `proyección × ancla` y la
  *    cámara se deja en identidad.
- * 3. Geometría: el GLB del nazareno llega en varias mallas (cuerpo, capirote,
- *    capa, farol y vela); hay que fusionarlas y usar `DoubleSide`, porque el
- *    STL original no es watertight.
+ * 3. Geometría: el glTF del nazareno llega en varias mallas (cuerpo, capirote,
+ *    capa, farol y vela); hay que fusionarlas y usar `DoubleSide`, porque la
+ *    malla no es watertight.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -256,7 +256,7 @@ export function useModelos3D({
 
     const cargador = new GLTFLoader();
     Promise.all([
-      cargador.loadAsync("/models/nazareno-lite.glb"),
+      cargador.loadAsync("/models/nazareno-demo.gltf"),
       cargador.loadAsync("/models/paso-palio.glb"),
       cargador.loadAsync("/models/paso-cristo.glb"),
     ])

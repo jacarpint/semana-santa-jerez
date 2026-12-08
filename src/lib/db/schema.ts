@@ -113,5 +113,7 @@ export const apiTokens = pgTable("api_tokens", {
   creadoPor: text("creado_por").notNull(),
   ultimoUso: timestamp("ultimo_uso", { withTimezone: true }),
   usos: integer("usos").notNull().default(0),
+  /** null = sin caducidad (tokens anteriores a la migración o explícitos). */
+  expiraEn: timestamp("expira_en", { withTimezone: true }),
   revocadoEn: timestamp("revocado_en", { withTimezone: true }),
 });

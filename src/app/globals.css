@@ -268,7 +268,7 @@
     }
 
     .segmented > button {
-      @apply min-h-9 flex-1 rounded-xl px-3 text-sm font-semibold text-cream/80 transition outline-none focus-visible:ring-2 focus-visible:ring-gold-300/80;
+      @apply min-h-11 flex-1 rounded-xl px-3 text-sm font-semibold text-cream/80 transition outline-none focus-visible:ring-2 focus-visible:ring-gold-300/80;
     }
 
     .segmented > button[aria-pressed="true"],
@@ -571,6 +571,21 @@ html[data-tema="dia"] [class*=" text-red-"] {
 html[data-tema="dia"] [class^="text-orange-"],
 html[data-tema="dia"] [class*=" text-orange-"] {
   color: #8a4b00;
+}
+
+/* El azul cielo de la noche es casi invisible sobre papel (~1,3:1). Se
+   sustituye por un azul tinta que mantiene el significado sin romper AA. */
+html[data-tema="dia"] [class^="text-sky-200"],
+html[data-tema="dia"] [class*=" text-sky-200"] {
+  color: #0b4a6f;
+}
+
+/* Las tintas al 45–60 % sobre papel (#fffaf1) no llegan a 4,5:1. En día se
+   elevan a un suelo del 74 % (≈7:1); los textos principales no cambian. */
+html[data-tema="dia"] [class*="text-cream/60"],
+html[data-tema="dia"] [class*="text-cream/55"],
+html[data-tema="dia"] [class*="text-cream/45"] {
+  color: rgba(29, 22, 38, 0.74);
 }
 
 /* El morado de los chips de estado (Badge plum) es demasiado claro sobre

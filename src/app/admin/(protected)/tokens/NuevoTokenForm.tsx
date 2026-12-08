@@ -75,7 +75,7 @@ export function NuevoTokenForm() {
 
   return (
     <form action={formAction} className="space-y-5">
-      <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
+      <div className="grid gap-5 sm:grid-cols-[1fr_11rem_11rem]">
         <AdminField
           id="token-nombre"
           label="Nombre o medio"
@@ -105,6 +105,22 @@ export function NuevoTokenForm() {
             max={LIMITE_TOKEN_MAX}
             defaultValue={LIMITE_TOKEN_DEFECTO}
             aria-describedby="token-limite-help"
+            className="field tabular-nums"
+          />
+        </AdminField>
+        <AdminField
+          id="token-dias"
+          label="Caducidad (días)"
+          help="180 por defecto; 0 = sin caducidad."
+        >
+          <input
+            id="token-dias"
+            name="diasValidez"
+            type="number"
+            min={0}
+            max={730}
+            defaultValue={180}
+            aria-describedby="token-dias-help"
             className="field tabular-nums"
           />
         </AdminField>

@@ -17,5 +17,5 @@ test("las guías para visitantes enlazan entre idiomas y con la app", async ({ p
     "href",
     "/mapa",
   );
-  await expect(page.getByRole("link", { name: "Español" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Español", exact: true })).toHaveAttribute("href", "/");
 });

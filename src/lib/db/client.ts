@@ -54,7 +54,15 @@ function getInstance(): { client: PGlite; db: Db } {
 export async function getDb(): Promise<Db> {
   const instance = getInstance();
   if (!globalDb.__carreraSchemaReady) {
-    globalDb.__carreraSchemaReady = instance.client.exec(SCHEMA_SQL).then(() => undefined);
+    globalDb.__carreraSchemaReady = instance.client
+      .exec(SCHEMA_SQL)
+      .then(() => undefined)
+      .catch((error) => {
+        // Un fallo transitorio de DDL/IO no debe envenenar el proceso: se
+        // limpia la promesa para que la siguiente petición reintente.
+        globalDb.__carreraSchemaReady = undefined;
+        throw error;
+      });
   }
   await globalDb.__carreraSchemaReady;
   return instance.db;

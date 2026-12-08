@@ -148,6 +148,14 @@ export default function HorariosPage() {
     }
   };
 
+  const moverVista = (paso: number) => {
+    const actual = VISTAS.findIndex((entrada) => entrada.id === vista);
+    const siguiente = VISTAS[(actual + paso + VISTAS.length) % VISTAS.length];
+    if (!siguiente) return;
+    setVista(siguiente.id);
+    document.getElementById(`tab-horarios-${siguiente.id}`)?.focus();
+  };
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -157,12 +165,27 @@ export default function HorariosPage() {
         className="mb-0"
       />
 
-      <div className="segmented max-w-xl" role="tablist" aria-label="Vista de horarios">
+      <div
+        className="segmented max-w-xl"
+        role="tablist"
+        aria-label="Vista de horarios"
+        onKeyDown={(evento) => {
+          if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
+            evento.preventDefault();
+            moverVista(1);
+          } else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+            evento.preventDefault();
+            moverVista(-1);
+          }
+        }}
+      >
         {VISTAS.map((entrada) => (
           <button
             key={entrada.id}
             type="button"
             role="tab"
+            id={`tab-horarios-${entrada.id}`}
+            aria-controls="panel-horarios"
             aria-selected={vista === entrada.id}
             onClick={() => setVista(entrada.id)}
           >
@@ -175,6 +198,11 @@ export default function HorariosPage() {
         <SelectorDia day={day} onCambiar={(id) => setSimulated({ day: id })} />
       )}
 
+      <div
+        role="tabpanel"
+        id="panel-horarios"
+        aria-labelledby={`tab-horarios-${vista}`}
+      >
       {vista === "punto" && (
         <div className="space-y-5">
           <div
@@ -414,6 +442,7 @@ export default function HorariosPage() {
       )}
 
       {vista === "dia" && <DemoNotice compact />}
+      </div>
     </div>
   );
 }

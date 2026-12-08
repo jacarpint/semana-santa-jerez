@@ -114,7 +114,7 @@ publicados y la base de datos se conservan en el volumen.
 ## 6. Operación
 
 - **Panel:** `https://tu-dominio/admin`.
-- **Estado:** `GET /api/estado` (fuente, versión y número de fichas).
+- **Estado de los datos:** `GET /api/estado` (fuente, versión y número de fichas).
 - **Salud:** `GET /api/salud` (sin autenticación). Devuelve `200 {"ok":true,…}`
   cuando la base PGlite responde, el esquema está completo, `latest.json` es
   legible y la configuración de push es coherente; si algo falla responde
@@ -129,14 +129,17 @@ publicados y la base de datos se conservan en el volumen.
 
   Un despliegue recién creado sin `latest.json` sale `ok: true`: sirve el
   dataset de demostración. Si `PUSH_ENABLED=true` y faltan las claves VAPID, la
-  sonda falla para que la monitorización lo detecte.
+  sonda falla para que la monitorización lo detecte. `temporada.anio` debe
+  coincidir con `SEASON_YEAR`. Tras publicar la temporada real, activa
+  `EXIGIR_DATOS_PUBLICADOS=true`: desde ese momento la sonda devuelve `503` si
+  la app vuelve al dataset de demostración.
 
 - **Caché del mapa:** `GET /api/mapa` responde con un `ETag` fuerte que combina
-  la versión publicada y el día (`"v123-sabado-santo"`). Si el cliente envía
-  `If-None-Match` con ese valor recibe `304` sin cuerpo, así que los navegadores
-  y la CDN pueden revalidar barato. El `Cache-Control` es
-  `public, max-age=30, stale-while-revalidate=300`: el contenido solo cambia al
-  publicar, cuando el `ETag` pasa a apuntar a la versión nueva.
+  la versión publicada, el margen de cortes, el build y el día
+  (`"v123-m10-babc123-sabado-santo"`). Si el cliente envía `If-None-Match` con
+  ese valor recibe `304` sin cuerpo. El `Cache-Control` es
+  `public, max-age=30, must-revalidate`: el contenido solo cambia al publicar o
+  al cambiar el margen, y entonces el `ETag` apunta a la versión nueva.
 - **Publicar desde cron:**
 
   ```bash
@@ -149,17 +152,38 @@ publicados y la base de datos se conservan en el volumen.
 - **Avisos push desde cron:** `GET /api/push/enviar?secret=$PUSH_CRON_SECRET`
   (o activa `PUSH_ENABLED=true` en un proceso persistente).
 - **Logs:** `docker compose logs -f carrera`.
+- **Verificación externa:** `SALUD_URL=https://tu-dominio/api/salud npm run salud`
+  comprueba salud, base, configuración, temporada y coherencia con
+  `/api/estado`. Para cron cada 5 minutos:
+
+  ```cron
+  */5 * * * * cd /srv/carrera-oficial && SALUD_URL=https://tu-dominio/api/salud npm run salud >> /var/log/carrera-salud.log 2>&1
+  ```
 
 ## 7. Proxy inverso y TLS
 
-Ejemplo mínimo con Caddy:
+Ejemplo listo para usar en [`deploy/Caddyfile`](../deploy/Caddyfile):
 
 ```caddyfile
 carrera-oficial-jerez.es {
   encode zstd gzip
-  reverse_proxy 127.0.0.1:3000
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    -Server
+  }
+  reverse_proxy carrera:3000
 }
 ```
+
+Caddy termina TLS y comprime, pero **no cachea HTML**. Para absorber picos de
+la Semana Santa, pon un CDN delante (Cloudflare/Fastly) o un proxy con caché:
+las páginas públicas principales ya responden con
+`Cache-Control: public, max-age=0, s-maxage=30, stale-while-revalidate=60`, así
+que el CDN puede cachearlas 30 s sin purgas manuales. `/api/mapa` añade su
+propio ETag y `Cache-Control`. Sin esa capa, la medición de referencia del §8
+(~200 req/s por instancia) es el techo real.
 
 Con Nginx, reenvía `Host`, `X-Forwarded-For` y `X-Forwarded-Proto` y permite
 subidas de hasta 6 MB si vas a importar JSON/CSV desde el panel.
@@ -194,6 +218,13 @@ Si usas un servicio push propio, añade su dominio en `PUSH_ENDPOINT_HOSTS`.
   servicio con `--scale` ni pongas varias instancias contra el mismo volumen.
 - **No serverless.** Un filesystem efímero pierde la base de datos y las
   publicaciones.
+- **Medición de referencia (sandbox, 7/12/2026).** Con `npm run carga` sobre el
+  servidor standalone y el límite anónimo elevado: 20 concurrentes →
+  206 req/s (p50 22 ms, p95 217 ms); 40 concurrentes → 207 req/s (p50 48 ms,
+  p95 408 ms). Sin 5xx, pero la latencia se dispara al saturar el único
+  proceso. **No es un certificado de capacidad**: sirve para justificar que
+  miles de usuarios simultáneos requieren CDN/ISR delante y, probablemente,
+  más de una instancia con estado externalizado.
 - **Motor de rutas.** Sin `ORS_API_KEY` se usa Valhalla público, sin SLA. Para
   producción, autoaloja ORS/Valhalla y apunta `ORS_BASE_URL` o `VALHALLA_URL`.
 - **Push.** Requiere HTTPS, claves VAPID y que el usuario conceda permiso. En

@@ -96,12 +96,12 @@ gantt
 - Programa oficial 2026 integrado: 46 hermandades, 79 pasos, recorridos con geometría real, 43 servicios municipales y 10 puntos recomendados.
 - PWA instalable, service worker, SEO técnico, API simulada.
 - Vista 3D sobre MapLibre con edificios OSM extruidos y modelos GLB locales, sin claves externas.
-- Tests unitarios de calendario, dataset, simulador y rutas (317 tests) y validación de datos (`npm run datos:validate`).
+- Tests unitarios de calendario, dataset, simulador y rutas (366 tests) y validación de datos (`npm run datos:validate`).
 - Documentación (este conjunto de documentos).
 
 **Definición de hecho:** `npm run typecheck` pasa, los tests pasan, la app se instala como PWA y recorre la semana entera con el reloj simulado sin errores.
 
-**Deuda asumida y traspasada a F1:** datos no oficiales, `ignoreBuildErrors` activo, sin E2E, sin panel, grafo parcial, 3D pendiente.
+**Deuda asumida y traspasada a F1:** datos no oficiales y grafo peatonal parcial. El typecheck, los E2E, el panel y la vista 3D ya están resueltos; Lighthouse queda como script manual.
 
 **Esfuerzo consumido:** 6–8 semanas/persona (referencia para estimar lo que viene; un equipo de 3 personas lo hizo en 3 semanas de calendario).
 
@@ -128,7 +128,7 @@ gantt
 | 1.9 | **Modo "no molestar" y avisos de lluvia** | 1 sem | Probado con datos de Open-Meteo reales |
 | 1.10 | **Panel mínimo del Consejo** (importar CSV/JSON, editar horarios, publicar) | 3-4 sem | El Consejo cambia un horario sin tocar código. **MVP:** edición, importación JSON completa, CSV parcial por `slug`, exportación CSV, publicación versionada con cambios en vivo sin rebuild, **historial con comparación y restauración** y **registro de auditoría visible** con filtros. |
 | 1.11 | **Aviso de fuente y estado de la temporada** en la UI | 2–3 días | `DemoNotice` desaparece cuando `estado: "oficial"` |
-| 1.12 | **Tests E2E (Playwright)** y calidad en CI | 2 sem | Portada → mapa → ficha → plan → rutas en CI. **MVP:** 70 pruebas (49 funcionales + 21 de accesibilidad con axe), Lighthouse con umbrales y workflow de CI con build + E2E + Docker. |
+| 1.12 | **Tests E2E (Playwright)** y calidad en CI | 2 sem | Portada → mapa → ficha → plan → rutas en CI. **MVP:** suite funcional + 31 comprobaciones axe por proyecto (escritorio y móvil), workflow de CI con typecheck, tests, datos, build, E2E y arranque de la imagen Docker; Lighthouse queda como script manual. |
 
 > **Estado 21/11/2026:** 1.4 (validación automática), 1.10 (panel mínimo), las rutas ORS con fallback local, el riesgo de lluvia por cofradía y los avisos in-app + Web Push ya tienen un MVP. Falta la validación con zod, el E2E, la clave/host de ORS, las claves VAPID en producción y la adopción real por parte del Consejo.
 
@@ -192,7 +192,7 @@ gantt
 | # | Entregable | Esfuerzo | Criterio de aceptación |
 |---|---|---|---|
 | 3.1 | **Escena 3D estable** sobre MapLibre + Three.js, sin claves | 3–4 sem | 30 fps en móvil gama media. **MVP hecho:** edificios OSM extruidos, modelos GLB, capas, pitch declarativo y apertura por hermandad (`/mapa?vista=3d&cofradia=`). |
-| 3.2 | **Modelos GLB de 2–3 pasos** (con permiso de las hermandades) | 4–8 sem (modelado) | Presupuesto < 8 MB por modelo. **MVP:** `nazareno-lite.glb`, `paso-palio.glb` y `paso-cristo.glb` en `public/models`, selección por tipo y respaldo extruido; faltan los modelos reales con permiso y verificar la licencia del nazareno. |
+| 3.2 | **Modelos GLB de 2–3 pasos** (con permiso de las hermandades) | 4–8 sem (modelado) | Presupuesto < 8 MB por modelo. **MVP:** `nazareno-demo.gltf`, `paso-palio.glb` y `paso-cristo.glb` en `public/models`, selección por tipo y respaldo extruido. El nazareno derivado de MakerWorld se retiró hasta archivar un permiso escrito; faltan los modelos reales con permiso. |
 | 3.3 | **Nazarenos instanciados** eficientes y animación del cortejo | 2–3 sem | 300 instancias a 30 fps. **MVP:** agrupación por forma y tope adaptativo (320 en escritorio, 170 en móvil). |
 | 3.4 | **Seguimiento de cámara** ("seguir a esta cofradía") y vuelo guiado por el recorrido | 2 sem | Suave, sin marear, cancelable. **MVP:** modos libre, seguir, vuelo, guiado por el trazado y aéreo; pendiente de pulir transiciones y probarlo en dispositivos reales. |
 | 3.5 | **Optimización y presupuesto de rendimiento** | 2 sem | Métricas medidas en dispositivos reales. **MVP:** instancing, tope de nazarenos, pausa fuera de pantalla, FXAA, medidor de FPS, perfiles auto/alta/baja, descenso automático de resolución, LOD bajo en los glTF, preferencia persistida y arranque en baja con ahorro; falta medir en gama media real. |

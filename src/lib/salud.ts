@@ -40,6 +40,8 @@ export interface ComprobacionTemporada {
   source: "published" | "demo";
   version: number | null;
   publishedAt: string | null;
+  /** Año declarado dentro del `latest.json`, si existe y es legible. */
+  anio: number | null;
   latest: {
     existe: boolean;
     bytes: number | null;
@@ -154,6 +156,7 @@ async function comprobarTemporada(): Promise<{
     bytes: null,
     modificadoEn: null,
   };
+  let anio: number | null = null;
 
   try {
     const infoArchivo = await fs.stat(latestFile());
@@ -171,6 +174,27 @@ async function comprobarTemporada(): Promise<{
     }
   }
 
+  if (latest.existe) {
+    try {
+      const datos = JSON.parse(await fs.readFile(latestFile(), "utf8")) as {
+        year?: unknown;
+        cofradias?: unknown;
+      };
+      anio = typeof datos.year === "number" ? datos.year : null;
+      const esperado = Number(process.env.SEASON_YEAR ?? 2027);
+      if (anio !== esperado) {
+        problemas.push(
+          `latest.json es de ${anio ?? "un año desconocido"}; se esperaba ${esperado}`,
+        );
+      }
+      if (!Array.isArray(datos.cofradias) || datos.cofradias.length === 0) {
+        problemas.push("latest.json no contiene cofradías");
+      }
+    } catch {
+      problemas.push("latest.json existe pero no es JSON válido");
+    }
+  }
+
   const info = await getRuntimeInfo();
   if (latest.existe && info.source !== "published") {
     problemas.push(
@@ -180,12 +204,18 @@ async function comprobarTemporada(): Promise<{
   if (latest.existe && latest.bytes === 0) {
     problemas.push("latest.json está vacío");
   }
+  if (process.env.EXIGIR_DATOS_PUBLICADOS === "true" && info.source !== "published") {
+    problemas.push(
+      "EXIGIR_DATOS_PUBLICADOS=true y se está sirviendo el dataset de demostración",
+    );
+  }
 
   return {
     estado: {
       source: info.source,
       version: info.version,
       publishedAt: info.publishedAt,
+      anio,
       latest,
     },
     problemas,

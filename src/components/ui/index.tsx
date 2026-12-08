@@ -178,7 +178,7 @@ export function DemoNotice({ className, compact }: { className?: string; compact
       <p className="text-[0.8125rem] leading-relaxed text-cream/85">
         <span className="font-semibold text-gold-200">Datos base de 2026.</span>{" "}
         {compact
-          ? "Programa 2026 aplicado a 2027 · tiempos estimados."
+          ? "Horarios y posiciones estimados; no es un servicio oficial. Consulta el programa de 2027."
           : "Horarios, calles y controles horarios proceden del programa oficial de la Semana Santa de Jerez 2026 (Unión de Hermandades) y se aplican al calendario de 2027. Los tiempos intermedios están interpolados, la cartografía es de OpenStreetMap y la información artística está pendiente de validar: consulta el programa oficial de 2027 antes de usarla en la calle."}
       </p>
     </div>

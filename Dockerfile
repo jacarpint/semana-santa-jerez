@@ -1,14 +1,12 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# Dependencias
+# Dependencias (incluye devDependencies: el build las necesita)
 # ---------------------------------------------------------------------------
 FROM node:22-alpine AS deps
 WORKDIR /app
 
-# `npm ci` ejecuta el postinstall que copia Cesium/MapLibre a public/.
 COPY package.json package-lock.json ./
-COPY scripts/copy-cesium.mjs ./scripts/copy-cesium.mjs
 RUN npm ci
 
 # ---------------------------------------------------------------------------
@@ -20,22 +18,21 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Las variables NEXT_PUBLIC_* se incrustan en el bundle en tiempo de build.
+# `GITHUB_SHA` alimenta el BUILD_ID del service worker: sin él, todos los
+# despliegues compartirían el mismo id y la PWA no se actualizaría.
 ARG NEXT_PUBLIC_SITE_URL="https://carrera-oficial-jerez.es"
-ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=""
-ARG NEXT_PUBLIC_CESIUM_ION_TOKEN=""
 ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY=""
+ARG GITHUB_SHA=""
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY \
-    NEXT_PUBLIC_CESIUM_ION_TOKEN=$NEXT_PUBLIC_CESIUM_ION_TOKEN \
-    NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY=$NEXT_PUBLIC_VAPID_PUBLIC_KEY \
+    GITHUB_SHA=$GITHUB_SHA
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run postinstall
 RUN npm run build
 
 # ---------------------------------------------------------------------------
-# Runtime
+# Runtime (solo el servidor standalone)
 # ---------------------------------------------------------------------------
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -51,17 +48,21 @@ ENV NODE_ENV=production \
     # desplazan una o dos horas.
     TZ=Europe/Madrid
 
-RUN addgroup -g 1001 -S nodejs \
+RUN apk add --no-cache tzdata \
+    && addgroup -g 1001 -S nodejs \
     && adduser -S nextjs -u 1001 \
     && mkdir -p /data/pglite /data/temporada/2027 \
     && chown -R nextjs:nodejs /data
 
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+# `.next/standalone` ya incluye un `node_modules` mínimo y `server.js`.
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
-COPY --from=builder --chown=nextjs:nodejs /app/docs/*.md ./docs/
+
+# Cinturón y tirantes: PGlite carga WASM desde su propio paquete.
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@electric-sql/pglite ./node_modules/@electric-sql/pglite
+
+# Utilidades de operación que se ejecutan con `docker compose exec`.
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/auth-hash.mjs ./scripts/auth-hash.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/push-keys.mjs ./scripts/push-keys.mjs
 
@@ -73,4 +74,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/api/salud > /dev/null || exit 1
 
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

@@ -32,7 +32,7 @@ experiencia 3D sobre MapLibre + modelos GLB locales.
 - `LatLng = { lat: number; lon: number }`
 - `Cofradia`: `id, slug, nombre, nombreCorto, dia: DayId, templo: string, temploId: string, colores: { tunica, capirote, capa?, boton?, escudo? }, hermanos: number, nazarenos: number, pasos: Paso[], horario: Horario, recorrido: Recorrido, historia: string, curiosidades: string[], puntosRecomendados: string[]` (ids de `POINTS`)
 - `Paso`: `id, nombre, tipo: "cristo" | "virgen" | "misterio" | "palio", autor?, año?, descripcion`
-- `Horario`: `salida, carreraInicio, carreraFin, recogida` (`HH:MM` del día de la cofradía)
+- `Horario`: `salida, salidaUltimoPaso, carreraInicio, carreraAsuncion?, estacion, carreraFin, recogidaCruz, recogida, estimado?` (`HH:MM` del día de la cofradía; `estimado` marca las carreras no publicadas en los controles)
 - `Recorrido`: `{ puntos: LatLng[], nombresCalles: string[], duracionTotalMin: number }` (el simulador reparte el tiempo entre segmentos)
 - `CofradiaEnVivo`: `{ cofradia, estado, posicion, cabeza, cola, progreso, minutosParaSalida, minutosParaRecogida, posicionPaso? }`
 
@@ -54,7 +54,7 @@ experiencia 3D sobre MapLibre + modelos GLB locales.
 - `SEMANA_SANTA_2027` (constantes de fechas), `DEMO_DAYS` (metadatos de cada día: nombre, fecha, color), `easterDate(year)`, `nextSemanaSanta(from)`, `hashString(str)`, `mulberry32(seed)`, `clockLabel(date)`, `toHHMM(date)`.
 
 ### `data/cofradias.ts`
-- `COFRADIAS: Cofradia[]` (12), ordenadas por día.
+- `COFRADIAS: Cofradia[]` (46), ordenadas por día.
 - Helpers: `getCofradia(slug)`, `getCofradiasByDay(day)`, `COFRADIA_DAYS` (días con cofradías).
 - `COLOR_NAMES` map opcional.
 

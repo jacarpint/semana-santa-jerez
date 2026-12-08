@@ -37,6 +37,10 @@ function fecha(iso: string | null): string {
   });
 }
 
+function estaCaducado(iso: string | null): boolean {
+  return iso !== null && new Date(iso).getTime() <= Date.now();
+}
+
 export default async function AdminTokensPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const [tokens, resumen] = await Promise.all([listarTokens(50), resumenTokens()]);
@@ -127,7 +131,7 @@ export default async function AdminTokensPage({ searchParams }: PageProps) {
           <AdminTableScroll>
             <table className="w-full min-w-[56rem] border-collapse text-left text-sm">
               <caption className="sr-only">
-                Tokens de API con nombre, prefijo, límite, usos, fecha de creación y estado
+                Tokens de API con nombre, prefijo, límite, usos, último uso, caducidad y estado
               </caption>
               <thead className="sticky top-0 z-10 bg-night-900/95 backdrop-blur">
                 <tr className="label">
@@ -151,6 +155,9 @@ export default async function AdminTokensPage({ searchParams }: PageProps) {
                   </th>
                   <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Último uso
+                  </th>
+                  <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
+                    Caduca
                   </th>
                   <th scope="col" className="border-b border-white/[0.10] px-5 py-3 font-semibold">
                     Estado
@@ -188,9 +195,20 @@ export default async function AdminTokensPage({ searchParams }: PageProps) {
                     <td className="whitespace-nowrap px-5 py-4 text-cream/80">
                       {fecha(token.ultimoUso)}
                     </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-cream/80">
+                      {token.expiraEn ? fecha(token.expiraEn) : "Sin caducidad"}
+                    </td>
                     <td className="px-5 py-4">
-                      <Badge tone={token.activo ? "green" : "wine"}>
-                        {token.activo ? "Activo" : "Revocado"}
+                      <Badge
+                        tone={
+                          token.activo && !estaCaducado(token.expiraEn) ? "green" : "wine"
+                        }
+                      >
+                        {!token.activo
+                          ? "Revocado"
+                          : estaCaducado(token.expiraEn)
+                            ? "Caducado"
+                            : "Activo"}
                       </Badge>
                     </td>
                     <td className="px-5 py-4 text-right">

@@ -21,7 +21,7 @@ describe("GET /api/mapa: ETag y caché", () => {
 
     expect(res.status).toBe(200);
     const etag = res.headers.get("etag");
-    expect(etag).toMatch(/-m\d+-domingo-ramos"$/);
+    expect(etag).toMatch(/-m\d+(-b[\w.-]+)?-domingo-ramos"$/);
     expect(res.headers.get("cache-control")).toBe(CACHE_CONTROL);
     // Sin API_CORS_ORIGINS no se abre la API a otros orígenes: la política CORS
     // la aplica el proxy solo para orígenes autorizados explícitamente.

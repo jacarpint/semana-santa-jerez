@@ -171,6 +171,21 @@ test.describe("en móvil", () => {
   });
 });
 
+test("el cambio de hora rápido se abre y cierra en móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/mapa");
+
+  const abrir = page.getByRole("button", { name: "Cambiar hora" });
+  await expect(abrir).toBeVisible();
+  await abrir.click();
+
+  const panel = page.getByRole("group", { name: "Cambiar el momento del mapa" });
+  await expect(panel).toBeVisible();
+
+  await page.getByRole("button", { name: "Cerrar el cambio de hora" }).click();
+  await expect(panel).toBeHidden();
+});
+
 test("un enlace con punto abre el popup del mapa", async ({ page }) => {
   await page.goto("/mapa?point=p-arenal");
 

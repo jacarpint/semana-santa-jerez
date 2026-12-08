@@ -347,7 +347,7 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
                   onClick={() => setPuntoId(entrada.id)}
                   aria-pressed={puntoId === entrada.id}
                   className={cn(
-                    "focus-ring inline-flex min-h-9 items-center rounded-full border px-2.5 text-[0.75rem] font-semibold transition",
+                    "focus-ring inline-flex min-h-11 items-center rounded-full border px-2.5 text-[0.75rem] font-semibold transition",
                     puntoId === entrada.id
                       ? "border-gold-400/55 bg-gold-400/15 text-gold-200"
                       : "border-white/15 text-cream/80 hover:border-gold-400/35",

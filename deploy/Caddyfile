@@ -1,0 +1,30 @@
+# Proxy inverso de referencia para Carrera Oficial.
+#
+# Uso con Docker Compose (servicio `caddy` en la misma red que `carrera`):
+#   DOMINIO=carrera-oficial-jerez.es caddy run --config deploy/Caddyfile
+#
+# Caddy termina TLS, comprime y añade las cabeceras que el origen también
+# envía. No cachea HTML por sí solo: para eso hace falta un CDN delante
+# (Cloudflare/Fastly) o un proxy con caché. El origen ya emite ETag y
+# Cache-Control para /api/mapa.
+
+{$DOMINIO:carrera-oficial-jerez.es} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Chunks de Next con hash en el nombre: pueden cachearse para siempre.
+	@hashados path /_next/static/*
+	header @hashados Cache-Control "public, max-age=31536000, immutable"
+
+	# Fotos, iconos y modelos: nombres estables, caché de un día.
+	@medios path /fotos/* /icons/* /models/* /og.png /icon.svg /apple-touch-icon.png
+	header @medios Cache-Control "public, max-age=86400"
+
+	reverse_proxy carrera:3000
+}
