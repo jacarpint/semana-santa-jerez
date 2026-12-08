@@ -21,7 +21,7 @@ import { CofradiaLlegarATiempo } from "@/components/cofradias/CofradiaLlegarATie
 import { PasoVisual } from "@/components/cofradias/PasoVisual";
 import { TIPO_PASO } from "@/components/cofradias/utils";
 import { recomendadosDeCofradia } from "@/components/cofradias/puntos";
-import { getCofradiaRuntime, getCofradiasByDayRuntime } from "@/lib/data/runtime";
+import { getCofradiaRuntime, getCofradiasByDayRuntime, getCofradiasRuntime } from "@/lib/data/runtime";
 import { getPoint } from "@/lib/data/places";
 import { getDay } from "@/lib/demo-clock";
 import type { Aforo, TipoPaso } from "@/lib/types";
@@ -43,7 +43,14 @@ const AFORO_INFO: Record<Aforo, { label: string; tone: BadgeTone }> = {
   bajo: { label: "Aforo bajo", tone: "green" },
 };
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+/** Las 46 fichas se generan en el build: no cuentan como función dinámica. */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  const cofradias = await getCofradiasRuntime();
+  return cofradias.map((cofradia) => ({ slug: cofradia.slug }));
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

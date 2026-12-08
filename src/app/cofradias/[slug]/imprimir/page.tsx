@@ -5,9 +5,16 @@ import { MapPinned } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PrintButton } from "@/components/programa/PrintButton";
 import { FichaBolsillo } from "@/components/cofradias/FichaBolsillo";
-import { getCofradiaRuntime } from "@/lib/data/runtime";
+import { getCofradiaRuntime, getCofradiasRuntime } from "@/lib/data/runtime";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+/** Las fichas de bolsillo se generan en el build junto a las fichas. */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  const cofradias = await getCofradiasRuntime();
+  return cofradias.map((cofradia) => ({ slug: cofradia.slug }));
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
