@@ -6,8 +6,11 @@
  * catch-all; aquí se retira el panel de administración del despliegue, porque
  * depende de PGlite (filesystem persistente) y no tiene sentido en serverless.
  *
- * Las carpetas se mueven a un directorio temporal fuera del repositorio y se
- * restauran siempre, aunque el build falle.
+ * Se usa tanto desde `npm run build` (Vercel lo ejecuta por defecto) como desde
+ * `npm run build:vercel`. En local/Docker, sin `VERCEL`, no toca el panel.
+ *
+ * Las carpetas se mueven a `.vercel-fuera` (mismo filesystem, `rename` atómico)
+ * y se restauran siempre, aunque el build falle.
  */
 
 import { execFileSync } from "node:child_process";
@@ -16,10 +19,8 @@ import path from "node:path";
 
 const raiz = process.cwd();
 const PIEZAS = ["src/app/admin", "src/components/admin"];
-
-// Debe estar en el mismo sistema de ficheros que el repo para que `rename` sea
-// atómico (en Vercel /tmp puede ser otro dispositivo).
 const refugio = path.join(raiz, ".vercel-fuera");
+const enVercel = Boolean(process.env.VERCEL) || process.argv.includes("--vercel");
 
 async function retirar() {
   await fs.rm(refugio, { recursive: true, force: true });
@@ -55,11 +56,15 @@ async function restaurar() {
 
 let codigo = 0;
 try {
-  await retirar();
-  console.log("· next build sin panel de administración");
+  if (enVercel) {
+    await retirar();
+    console.log("· next build sin panel de administración");
+  } else {
+    console.log("· next build local con panel de administración");
+  }
   execFileSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
     stdio: "inherit",
-    env: { ...process.env, VERCEL: "1" },
+    env: enVercel ? { ...process.env, VERCEL: "1" } : process.env,
   });
 } catch (error) {
   codigo = typeof error?.status === "number" ? error.status : 1;

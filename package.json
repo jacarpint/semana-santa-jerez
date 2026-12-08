@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "next dev",
     "dev:tunnel": "node scripts/dev-tunnel.mjs",
-    "build": "next build",
-    "build:vercel": "node scripts/vercel/build.mjs",
+    "build": "node scripts/vercel/build.mjs",
+    "build:vercel": "node scripts/vercel/build.mjs --vercel",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
