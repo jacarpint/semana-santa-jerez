@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": "22.x"
   },
   "description": "Guía interactiva, seguimiento en vivo y experiencia 3D de la Semana Santa de Jerez de la Frontera",
   "scripts": {
