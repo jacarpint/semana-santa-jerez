@@ -50,8 +50,6 @@ playwright-report/
 # Lighthouse
 .lighthouseci/
 
-# fichero generado por `next dev` para agentes
-AGENTS.md
 
 .chrome-*
 

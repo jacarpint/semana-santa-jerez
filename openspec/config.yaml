@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Language: spanish
+  All artifacts must be written in spanish.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+rules:
+  proposal:
+    - Indica explícitamente qué queda fuera de alcance.
+    - Incluye criterios de aceptación verificables con tests, npm run check o npm run test:e2e.
+  tasks:
+    - Cada tarea debe caber en un commit y terminar con una verificación ejecutable (npm run check, vitest, playwright...).
+    - No mezcles refactorizaciones masivas con cambios de comportamiento ni regeneres datos oficiales sin validarlos.
+
+operations:
+  apply:
+    guidance:
+      - Antes de marcar tareas como hechas, ejecuta la verificación indicada y pega su resultado real.
+      - Si un check no se puede ejecutar (p. ej. E2E o Lighthouse), dilo y no des la tarea por completada.
+  archive:
+    guidance:
+      - Archiva solo cuando npm run check esté en verde y las specs vivas reflejen el comportamiento final.
+      - Si el cambio toca datos, valida el pipeline correspondiente antes de archivar.

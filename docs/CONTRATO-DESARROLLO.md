@@ -1,5 +1,7 @@
 # Contrato de desarrollo — Carrera Oficial Jerez
 
+> **Documento histórico.** Este contrato se usó durante la construcción inicial en paralelo y ha quedado desfasado (modelos, rutas y reglas de verificación). El contrato operativo vigente está en [`AGENTS.md`](../AGENTS.md) y el comportamiento actual en `openspec/specs/`. Cuando haya conflicto, mandan el código y esas specs.
+
 Documento de coordinación para los agentes que trabajan en paralelo. **Lee esto antes de escribir código.**
 
 ## Visión

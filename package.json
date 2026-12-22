@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "22.x"
+    "node": ">=22.20.0"
   },
   "description": "Guía interactiva, seguimiento en vivo y experiencia 3D de la Semana Santa de Jerez de la Frontera",
   "scripts": {
@@ -13,8 +13,10 @@
     "build:vercel": "node scripts/vercel/build.mjs --vercel",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run test",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "lighthouse:mobile": "lhci autorun --config=lighthouserc.mobile.json",
@@ -49,6 +51,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@biomejs/biome": "2.6.10",
+    "@fission-ai/openspec": "2.4.2",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "4.3.5",

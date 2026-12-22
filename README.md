@@ -148,7 +148,7 @@ Tema visual: **«Dos luces»** — «Noche de cirios» (fondo nocturno cálido, 
 
 ## Arranque rápido
 
-**Requisitos:** Node.js **20.9 o superior** (recomendado 22 LTS o 24), npm 10+.
+**Requisitos:** Node.js **22.20 o superior** (probado con 22.23; CI usa 22), npm 10+.
 
 ```bash
 # 1. Instalar dependencias
@@ -507,7 +507,7 @@ El generador y el validador viven en `scripts/datos/`. El modelo de datos y las 
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Fases, esfuerzo, equipo, calendario a la SS2027 y plan de lanzamiento. |
 | [docs/API-POSICIONES.md](docs/API-POSICIONES.md) | Contrato REST/WebSocket para conectar GPS real. |
 | [docs/GOOGLE-3D-TILES.md](docs/GOOGLE-3D-TILES.md) | Nota histórica: por qué la vista 3D ya no usa Cesium ni teselas de Google. |
-| [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Contrato interno para desarrollo paralelo (aperos, reglas y verificación). |
+| [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) | Documento histórico del desarrollo paralelo inicial; hoy manda `AGENTS.md`. |
 | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción con Docker: secretos, volumen, backups, TLS y límites. |
 | [docs/RUNBOOK-SEMANA-SANTA.md](docs/RUNBOOK-SEMANA-SANTA.md) | Operación de la semana: guardia, publicación, rollback, backup y incidentes. |
 | [presentacion/Carrera-Oficial-Jerez.pptx](presentacion/Carrera-Oficial-Jerez.pptx) | Presentación ejecutiva de 12 diapositivas (propuesta, demo, arquitectura, roadmap). |
@@ -552,7 +552,7 @@ Los modelos 3D de demostración se regeneran con `python scripts/3d/generar-paso
 | Datos oficiales | ⏳ Depende del acuerdo con el Consejo (Fase 1) |
 | GPS real y multiusuario | 💡 Siguiente fase |
 
-Este repositorio se desarrolla por fases y en paralelo; es normal encontrar partes en integración. Antes de desplegar, ejecuta `npm run typecheck` y `npm test`: son los dos controles de calidad de referencia. El estado detallado y las fechas están en [docs/ROADMAP.md](docs/ROADMAP.md).
+Este repositorio se desarrolla por fases y en paralelo; es normal encontrar partes en integración. Antes de desplegar, ejecuta `npm run check` (typecheck + lint + tests); es la puerta de calidad de referencia. El estado detallado y las fechas están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ---
 
@@ -584,10 +584,11 @@ Este repositorio se desarrolla por fases y en paralelo; es normal encontrar part
 
 ## Cómo contribuir
 
-- **Desarrollo:** lee primero [docs/CONTRATO-DESARROLLO.md](docs/CONTRATO-DESARROLLO.md) (reglas de scope, verificación y estilo) y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+- **Desarrollo:** lee primero [`AGENTS.md`](AGENTS.md) (comandos, mapa del código, invariantes y definición de hecho) y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). `docs/CONTRATO-DESARROLLO.md` es histórico.
+- **Flujo de cambios:** `npm run check` (typecheck + lint con Biome + tests) debe estar en verde; la CI ejecuta además el build y los e2e con Playwright/axe. Los cambios no triviales se especifican antes con OpenSpec (`openspec/changes/<nombre>/` → implementar → verificar → `npx openspec archive`), y las specs vivas quedan en `openspec/specs/`.
 - **Datos:** si representas a una hermandad, al Consejo o al Ayuntamiento y quieres aportar datos oficiales, el proceso está en [docs/DATOS.md](docs/DATOS.md).
 - **Diseño y accesibilidad:** el objetivo es **WCAG 2.2 AA**; cualquier aportación en ese sentido es bienvenida.
-- **Antes de un PR:** `npm run typecheck` y `npm test` en verde; nada de `any` sin justificar; sin dependencias nuevas sin acordarlo.
+- **Antes de un PR:** `npm run check` en verde (y `npm run build` si aplica); nada de `any` sin justificar; sin dependencias nuevas sin acordarlo.
 
 **Licencia:** código bajo MIT (`LICENSE`) y datos/textos bajo CC BY-SA 4.0 (`LICENSE-DATOS.md`), excluyendo expresamente las imágenes de terceros. Antes de publicar, completa los marcadores de identidad del responsable en `/aviso-legal` y `/privacidad`.
 

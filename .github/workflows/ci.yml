@@ -6,6 +6,7 @@ on:
   pull_request:
 
 env:
+  TZ: Europe/Madrid
   # La sonda /api/salud exige configuración en producción. En CI no hay
   # secretos reales: se proveen valores de prueba solo para arrancar la app.
   AUTH_SECRET: ci-valor-de-prueba
@@ -29,11 +30,8 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Comprobar tipos
-        run: npm run typecheck
-
-      - name: Tests unitarios
-        run: npm run test
+      - name: Comprobar tipos, lint y tests
+        run: npm run check
 
       - name: Build de produccion
         run: npm run build
