@@ -367,14 +367,15 @@ export function VientoLayer({
   }, [map, styleVersion, activo, particulas, puntos]);
 
   return (
-    <canvas
-      ref={lienzoRef}
+    <div
       aria-hidden="true"
       className={
         particulas
           ? "pointer-events-none absolute inset-0 h-full w-full"
           : "hidden"
       }
-    />
+    >
+      <canvas ref={lienzoRef} className="h-full w-full" />
+    </div>
   );
 }

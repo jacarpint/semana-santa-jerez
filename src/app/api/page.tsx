@@ -79,10 +79,12 @@ function TarjetaEndpoint({ endpoint }: { endpoint: EndpointApi }) {
       )}
 
       {endpoint.cuerpo && (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: contenedor con scroll horizontal; debe poder enfocarse para desplazarse con teclado
         <pre tabIndex={0} className="scroll-x mt-3 rounded-xl border border-white/[0.07] bg-night-950/70 p-3 font-mono text-[0.75rem] leading-relaxed text-cream/90">
           <code>{endpoint.cuerpo}</code>
         </pre>
       )}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: contenedor con scroll horizontal; debe poder enfocarse para desplazarse con teclado */}
       <pre tabIndex={0} className="scroll-x mt-3 rounded-xl border border-white/[0.07] bg-night-950/70 p-3 font-mono text-[0.75rem] leading-relaxed text-gold-100/85">
         <code>{endpoint.ejemplo.replaceAll("{{base}}", SITE_URL)}</code>
       </pre>

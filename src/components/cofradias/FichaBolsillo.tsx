@@ -228,6 +228,7 @@ export function FichaBolsillo({
           El cortejo tarda unos {fmtMinutos(duracion)} en pasar. La barra lateral marca la carrera
           oficial ({cofradia.horario.carreraInicio} → {cofradia.horario.carreraFin}).
         </p>
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari/VoiceOver elimina la semántica de lista cuando list-style es none (Tailwind Preflight) */}
         <ol role="list" className="mt-2 columns-1 gap-x-8 sm:columns-2 print:columns-2">
           {hitos.map((hito, indice) => {
             const esCarrera = hito.minuto >= inicioCarrera && hito.minuto <= finCarrera;

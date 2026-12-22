@@ -146,41 +146,46 @@ export function PointSelect({
           autoComplete="off"
         />
 
-        {abierto && (
-          <ul
-            id={idLista}
-            role="listbox"
-            aria-label={`Resultados de ${etiqueta.toLowerCase()}`}
-            className="surface-strong absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto p-2 shadow-2xl shadow-black/60"
-          >
-            {filtrados.length === 0 ? (
-              <li className="text-small px-3 py-3">No hay puntos que coincidan. Prueba con otra palabra.</li>
-            ) : (
-              filtrados.map((punto) => (
-                <li key={punto.id} role="option" aria-selected={false}>
-                  <button
-                    type="button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                      onSeleccionar(punto);
-                      setConsulta("");
-                      setAbierto(false);
-                    }}
-                    className="focus-ring block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06]"
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-base text-cream/90">{punto.nombre}</span>
-                      <span className="chip shrink-0 text-xs uppercase tracking-wide text-cream/90">
-                        {TIPO_ETIQUETA[punto.tipo]}
-                      </span>
+        {abierto &&
+          (filtrados.length === 0 ? (
+            <div
+              id={idLista}
+              className="surface-strong absolute inset-x-0 top-[calc(100%+6px)] z-30 rounded-xl p-2 shadow-2xl shadow-black/60"
+            >
+              <p className="text-small px-3 py-3">No hay puntos que coincidan. Prueba con otra palabra.</p>
+            </div>
+          ) : (
+            <div
+              id={idLista}
+              role="listbox"
+              aria-label={`Resultados de ${etiqueta.toLowerCase()}`}
+              className="surface-strong absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto p-2 shadow-2xl shadow-black/60"
+            >
+              {filtrados.map((punto) => (
+                <button
+                  key={punto.id}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    onSeleccionar(punto);
+                    setConsulta("");
+                    setAbierto(false);
+                  }}
+                  className="focus-ring block w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06]"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-base text-cream/90">{punto.nombre}</span>
+                    <span className="chip shrink-0 text-xs uppercase tracking-wide text-cream/90">
+                      {TIPO_ETIQUETA[punto.tipo]}
                     </span>
-                    <span className="text-small mt-0.5 block truncate">{punto.descripcion}</span>
-                  </button>
-                </li>
-              ))
-            )}
-          </ul>
-        )}
+                  </span>
+                  <span className="text-small mt-0.5 block truncate">{punto.descripcion}</span>
+                </button>
+              ))}
+            </div>
+          ))}
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ describe("API de cortes y rutas", () => {
     expect(dinamico).toBeTruthy();
     // Antes se anunciaban 10 min después de la hora actual, sin contar lo que
     // tarda en pasar el cortejo; ahora la reapertura es siempre más tardía.
-    expect(dinamico?.hasta! > "19:40").toBe(true);
+    expect((dinamico?.hasta ?? "") > "19:40").toBe(true);
   });
 
   it("GET /api/mapa devuelve solo las cofradías del día y la agenda de la semana", async () => {

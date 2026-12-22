@@ -65,7 +65,7 @@ export function PanelPuntos({
   const resumen = resumirPunto(horarios);
 
   return (
-    <div className="space-y-3" aria-label="Próximos horarios de paso">
+    <div className="space-y-3" role="region" aria-label="Próximos horarios de paso">
       <div
         ref={scrollerRef}
         className="scroll-fade-x no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1"

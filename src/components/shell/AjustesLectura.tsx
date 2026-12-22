@@ -85,6 +85,7 @@ export function AjustesLectura({ compacto = false }: { compacto?: boolean }) {
       className={cn(
         compacto ? "surface px-4 py-3.5" : "card p-6",
       )}
+      role="group"
       aria-label="Ajustes de lectura"
     >
       <p className="flex items-center gap-2 text-sm font-semibold text-cream">

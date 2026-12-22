@@ -407,7 +407,8 @@ export function PlanView({
       )}
 
       {!montado ? (
-        <div className="space-y-4" aria-busy="true" aria-label="Cargando Mi Semana">
+        <div className="space-y-4" role="status">
+          <span className="sr-only">Cargando Mi Semana</span>
           <div className="grid gap-3 sm:grid-cols-3">
             <Skeleton className="h-20" />
             <Skeleton className="h-20" />

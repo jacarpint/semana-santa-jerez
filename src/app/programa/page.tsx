@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: regiones con scroll horizontal (tabla de horarios) deben poder enfocarse para desplazarse con teclado
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPinned } from "lucide-react";
