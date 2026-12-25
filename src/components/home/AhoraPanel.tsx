@@ -262,7 +262,7 @@ export function AhoraPanel({ agenda }: { agenda: CofradiaAgenda[] }) {
               No hay ninguna cofradía desfilando en este momento.
               {proximoControlGlobal
                 ? ` La próxima en moverse es ${proximoControlGlobal.cofradia.nombreCorto}: ${proximoControlGlobal.linea.siguiente?.nombreCorto} a las ${proximoControlGlobal.linea.siguiente?.horaCabeza}.`
-                : " Consulta el programa del día."}
+                : " La jornada ha terminado o aún no ha empezado: consulta el programa para ver la próxima cita."}
             </p>
             <div className="flex flex-wrap gap-2">
               <Link href={`/horarios?dia=${day}&hora=${clock}&vista=punto`} className="btn-primary px-4">

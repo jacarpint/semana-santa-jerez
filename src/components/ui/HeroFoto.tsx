@@ -34,8 +34,8 @@ export function HeroFoto({
       className={cn(
         "photo-hero rise-in flex flex-col justify-end",
         compacta
-          ? "min-h-[15rem] p-5 sm:min-h-[17rem] sm:p-7 lg:min-h-[19rem] lg:p-9"
-          : "min-h-[19rem] p-5 sm:min-h-[23rem] sm:p-8 lg:min-h-[26rem] lg:p-11",
+          ? "min-h-[9.5rem] p-4 sm:min-h-[11rem] sm:p-6 lg:min-h-[12rem] lg:p-8"
+          : "min-h-[13rem] p-5 sm:min-h-[16rem] sm:p-8 lg:min-h-[19rem] lg:p-10",
         className,
       )}
     >
@@ -49,8 +49,8 @@ export function HeroFoto({
           className={cn(
             "display mt-2.5 text-balance text-cream text-shadow-glow",
             compacta
-              ? "text-[1.75rem] leading-[1.08] sm:text-4xl lg:text-[2.75rem]"
-              : "text-[2.125rem] leading-[1.05] sm:text-[2.75rem] lg:text-[3.5rem]",
+              ? "text-[1.5rem] leading-[1.08] sm:text-[2rem] lg:text-[2.25rem]"
+              : "text-[1.875rem] leading-[1.05] sm:text-[2.5rem] lg:text-[3rem]",
           )}
         >
           {titulo}
@@ -60,18 +60,26 @@ export function HeroFoto({
             className={cn(
               "mt-3 max-w-2xl text-cream/90 drop-shadow-md",
               compacta
-                ? "text-[0.9375rem] leading-relaxed sm:text-base"
+                ? "text-sm leading-relaxed sm:text-[0.9375rem]"
                 : "text-[0.9375rem] leading-[1.65] sm:text-lg sm:leading-[1.7]",
             )}
           >
             {descripcion}
           </p>
         )}
-        {acciones && <div className="mt-5 flex flex-wrap items-center gap-2.5">{acciones}</div>}
+        {acciones && (
+          <div className={cn("flex flex-wrap items-center gap-2", compacta ? "mt-3" : "mt-5")}>
+            {acciones}
+          </div>
+        )}
         {children}
       </div>
 
-      <CreditoFoto foto={imagen} sobreFoto className="mt-4 max-w-md" />
+      <CreditoFoto
+        foto={imagen}
+        sobreFoto
+        className={cn("max-w-md", compacta ? "mt-2" : "mt-4")}
+      />
     </section>
   );
 }

@@ -70,7 +70,7 @@ export default async function CofradiasPage() {
         nazarenos · <strong className="font-semibold text-cream">{totalPasos}</strong> pasos
       </p>
 
-      <DemoNotice compact />
+      <DemoNotice />
 
       <CofradiasExplorer cofradias={resumenCofradias} dias={COFRADIA_DAYS} />
 

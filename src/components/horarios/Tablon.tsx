@@ -43,7 +43,11 @@ export function Tablon({
 
   return (
     <div className={cn("w-full", className)}>
-      <div className="overflow-x-auto rounded-2xl border border-white/[0.12]">
+      <div
+        role="region"
+        aria-label="Tablón de horarios. Desplázate en horizontal para ver todos los controles."
+        className="overflow-x-auto rounded-2xl border border-white/[0.12]"
+      >
         <table className="w-full min-w-[52rem] border-collapse text-left">
           <caption className="sr-only">
             Horarios de paso por los controles. Primera línea: cruz de guía; segunda: último paso.
@@ -173,6 +177,7 @@ export function Tablon({
                         {parada?.estado === "pasando" && (
                           <span className="sr-only">Pasando ahora</span>
                         )}
+                        {parada?.estado === "pasado" && <span className="sr-only">Ya pasó</span>}
                       </td>
                     );
                   })}

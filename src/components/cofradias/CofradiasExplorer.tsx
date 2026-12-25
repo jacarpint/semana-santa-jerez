@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Footprints, Radio, RotateCcw, Search, Star, X } from "lucide-react";
 import { useSimClockMinute } from "@/lib/sim-clock";
 import { usePlanIds } from "@/lib/plan-store";
@@ -35,6 +35,32 @@ export function CofradiasExplorer({
   const [dia, setDia] = useState<FiltroDia>("todos");
   const [soloCalle, setSoloCalle] = useState(false);
   const [soloPlan, setSoloPlan] = useState(false);
+  const [urlLista, setUrlLista] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q")?.slice(0, 80) ?? "";
+    const diaParam = params.get("dia");
+    setQuery(q);
+    if (diaParam && dias.includes(diaParam as DayId)) setDia(diaParam as DayId);
+    setSoloCalle(params.get("calle") === "1");
+    setSoloPlan(params.get("plan") === "1");
+    setUrlLista(true);
+  }, [dias]);
+
+  useEffect(() => {
+    if (!urlLista) return;
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (dia !== "todos") params.set("dia", dia);
+    if (soloCalle) params.set("calle", "1");
+    if (soloPlan) params.set("plan", "1");
+    const busqueda = params.toString();
+    const destino = `${window.location.pathname}${busqueda ? `?${busqueda}` : ""}`;
+    if (`${window.location.pathname}${window.location.search}` !== destino) {
+      window.history.replaceState(null, "", destino);
+    }
+  }, [urlLista, query, dia, soloCalle, soloPlan]);
 
   const enLaCalle = useMemo(() => {
     const activos = new Set<string>();

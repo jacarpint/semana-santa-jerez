@@ -9,17 +9,20 @@ export default function NotFound() {
         eyebrow="Calle cortada"
         titulo="Esta calle no existe"
         descripcion="La página que buscas no está en el recorrido. Vuelve al inicio o consulta el mapa en vivo para encontrar a tu cofradía."
+        compacta
         acciones={
           <>
             <Link href="/" className="btn-primary">
               Volver al inicio
             </Link>
-            <Link href="/mapa" className="btn-outline">
-              Ver el mapa en vivo
+            <Link href="/horarios" className="btn-outline">
+              Ver horarios
+            </Link>
+            <Link href="/buscar" className="btn-outline">
+              Buscar en la app
             </Link>
           </>
         }
-        compacta
       />
     </div>
   );

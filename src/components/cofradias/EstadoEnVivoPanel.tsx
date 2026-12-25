@@ -48,9 +48,11 @@ export function EstadoEnVivoPanel({
         </span>
       </div>
 
-      <p className="mt-2 text-base font-medium leading-snug text-cream">
-        {posicionEnPalabras(linea)}
-      </p>
+      {linea.estado !== "recogida" && (
+        <p className="mt-2 text-base font-medium leading-snug text-cream">
+          {posicionEnPalabras(linea)}
+        </p>
+      )}
 
       <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5">
         <span className="min-w-0 flex-1">

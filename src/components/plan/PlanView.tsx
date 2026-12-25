@@ -360,21 +360,42 @@ export function PlanView({
       }`
     : "";
 
+  const hayPlan = montado && favoritas.length > 0;
+
   return (
-    <div className="space-y-10">
-      <HeroFoto
-        fotoId="consuelo"
-        eyebrow="Mi Semana · guardado en este dispositivo"
-        titulo="Tu Semana Santa, a tu manera"
-        descripcion="Guarda tus hermandades y consulta la semana por días y horas. Sin cuentas: vive en tu navegador."
-        compacta
-        acciones={
-          <Link href="/cofradias" className="btn-primary">
-            <Church className="h-4 w-4" aria-hidden />
-            {montado && favoritas.length > 0 ? "Añadir hermandades" : "Elegir hermandades"}
-          </Link>
-        }
-      />
+    <div className="space-y-8">
+      {hayPlan ? (
+        <header>
+          <p className="eyebrow">Mi Semana · guardado en este dispositivo</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="display-title text-balance">Tu Semana Santa</h1>
+              <p className="text-lead mt-2">
+                {favoritas.length} {favoritas.length === 1 ? "hermandad" : "hermandades"} en{" "}
+                {porDia.length} {porDia.length === 1 ? "jornada" : "jornadas"}. Lo próximo, primero.
+              </p>
+            </div>
+            <Link href="/cofradias" className="btn-outline">
+              <Church className="h-4 w-4" aria-hidden />
+              Añadir hermandades
+            </Link>
+          </div>
+        </header>
+      ) : (
+        <HeroFoto
+          fotoId="consuelo"
+          eyebrow="Mi Semana · guardado en este dispositivo"
+          titulo="Tu Semana Santa, a tu manera"
+          descripcion="Guarda tus hermandades y consulta la semana por días y horas. Sin cuentas: vive en tu navegador."
+          compacta
+          acciones={
+            <Link href="/cofradias" className="btn-primary">
+              <Church className="h-4 w-4" aria-hidden />
+              Elegir hermandades
+            </Link>
+          }
+        />
+      )}
 
       {montado && enlace && (
         <Card as="section" className="border-gold-400/25 bg-gold-400/[0.05] p-5 sm:p-6">

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Info } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /* -------------------------------------------------------------------------- */
@@ -163,29 +162,6 @@ export function Progress({
 }
 
 /* -------------------------------------------------------------------------- */
-/* DemoNotice                                                                */
-/* -------------------------------------------------------------------------- */
-
-export function DemoNotice({ className, compact }: { className?: string; compact?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-3 rounded-2xl border border-gold-400/35 bg-gold-400/[0.09] px-4 py-3",
-        className,
-      )}
-    >
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-      <p className="text-[0.8125rem] leading-relaxed text-cream/85">
-        <span className="font-semibold text-gold-200">Datos base de 2026.</span>{" "}
-        {compact
-          ? "Horarios y posiciones estimados; no es un servicio oficial. Consulta el programa de 2027."
-          : "Horarios, calles y controles horarios proceden del programa oficial de la Semana Santa de Jerez 2026 (Unión de Hermandades) y se aplican al calendario de 2027. Los tiempos intermedios están interpolados, la cartografía es de OpenStreetMap y la información artística está pendiente de validar: consulta el programa oficial de 2027 antes de usarla en la calle."}
-      </p>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Disclosure                                                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -251,3 +227,4 @@ export function Skeleton({ className }: { className?: string }) {
 /* Fotografía editorial y cabeceras con imagen (módulos separados). */
 export { FotoEditorial, CreditoFoto } from "./Foto";
 export { HeroFoto } from "./HeroFoto";
+export { DemoNotice } from "./DemoNotice";

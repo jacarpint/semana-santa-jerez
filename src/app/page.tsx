@@ -52,9 +52,13 @@ export default async function HomePage() {
           Dónde está cada cofradía y cuándo pasa por Aladro, la Asunción y la Catedral.
         </p>
         <EstadoTiempo className="mt-4" />
-        <DemoNotice compact className="mt-4" />
+      </header>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+      {/* ---------------------------------------------------------------- */}
+      {/* El corazón: cortejos en la calle, próximas salidas y mi punto     */}
+      {/* ---------------------------------------------------------------- */}
+      <section className="order-2 space-y-4" aria-label="Estado en vivo de la Semana Santa">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/mapa" className="btn-primary">
             <MapPinned className="h-4 w-4" aria-hidden />
             Abrir el mapa
@@ -64,22 +68,21 @@ export default async function HomePage() {
             Tablón
           </Link>
         </div>
-
-        <Bienvenida />
-      </header>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* El corazón: cortejos en la calle, próximas salidas y mi punto     */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="order-2 space-y-5" aria-label="Estado en vivo de la Semana Santa">
         <AvisoLluvia />
         <AhoraPanel agenda={agenda} />
       </section>
 
+      {/* Aviso y primera visita van después del estado en vivo: informan sin
+          desplazar lo que la persona ha venido a ver. */}
+      <div className="order-3 flex flex-col gap-3">
+        <DemoNotice />
+        <Bienvenida />
+      </div>
+
       {/* ---------------------------------------------------------------- */}
       {/* La semana, día a día + tiempo y cuenta atrás                      */}
       {/* ---------------------------------------------------------------- */}
-      <section className="order-3" aria-labelledby="titulo-semana">
+      <section className="order-4" aria-labelledby="titulo-semana">
         <SectionTitle
           eyebrow="Calendario"
           title={<span id="titulo-semana">La semana, día a día</span>}
@@ -131,7 +134,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       {/* Dónde colocarte                                                   */}
       {/* ---------------------------------------------------------------- */}
-      <section className="order-4" aria-labelledby="titulo-puntos">
+      <section className="order-5" aria-labelledby="titulo-puntos">
         <SectionTitle
           eyebrow="Dónde colocarte"
           title={<span id="titulo-puntos">Tres sitios que no fallan</span>}

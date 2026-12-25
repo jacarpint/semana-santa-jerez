@@ -33,7 +33,7 @@ export function TopNav() {
 
   return (
     <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] pt-[env(safe-area-inset-top)] glass">
-      <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[4.5rem] lg:gap-4 lg:px-8">
+      <div className="mx-auto flex h-[4.25rem] w-full max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:h-[4.5rem] lg:gap-4 lg:px-8">
         <Link
           href="/"
           aria-label="Carrera Oficial Semana Santa · Jerez"
@@ -81,7 +81,7 @@ export function TopNav() {
           <TopMoreMenu />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
           <BottomMoreMenu enCabecera />
           <span className="hidden lg:block">
             <TemaToggle compacto />

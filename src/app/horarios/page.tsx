@@ -13,7 +13,7 @@
  * mover la hora actualiza al instante los minutos y los estados.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -42,8 +42,13 @@ import type { Cofradia, CofradiaAgenda, DayId } from "@/lib/types";
 import { guardarMiPunto, leerMiPunto } from "@/lib/mi-punto";
 import { PuntoTimeline } from "@/components/horarios/PuntoTimeline";
 import { Tablon } from "@/components/horarios/Tablon";
+import {
+  construirBusquedaHorarios,
+  leerEstadoHorarios,
+  type VistaHorarios,
+} from "@/lib/horarios-url";
 
-type Vista = "punto" | "tablon" | "dia";
+type Vista = VistaHorarios;
 
 type Datos = {
   cofradias: Cofradia[];
@@ -64,38 +69,109 @@ export default function HorariosPage() {
   const [miPunto, setMiPunto] = useState<string | null>(null);
   const [datos, setDatos] = useState<Datos | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [urlLista, setUrlLista] = useState(false);
   const enlaceAplicado = useRef(false);
+  const scrollerPuntoRef = useRef<HTMLDivElement | null>(null);
+  const puntoActivoRef = useRef<HTMLButtonElement | null>(null);
+  const puntoCentrado = useRef(false);
 
   // Enlaces compartidos: /horarios?dia=sabado-santo&hora=21:10&punto=catedral&vista=tablon
   useEffect(() => {
     if (enlaceAplicado.current) return;
     enlaceAplicado.current = true;
-    const params = new URLSearchParams(window.location.search);
-    const diaParam = params.get("dia");
-    const horaParam = params.get("hora");
-    const puntoParam = params.get("punto");
-    const vistaParam = params.get("vista");
-
-    const diaValido = DEMO_DAYS.some((entrada) => entrada.id === diaParam);
-    const horaValida = Boolean(horaParam && /^([01]\d|2[0-3]):[0-5]\d$/.test(horaParam));
-    if (diaValido || horaValida) {
+    const estadoUrl = leerEstadoHorarios(window.location.search);
+    if (estadoUrl.dia || estadoUrl.hora) {
       setSimulated({
-        ...(diaValido ? { day: diaParam as DayId } : {}),
-        ...(horaValida ? { time: horaParam! } : {}),
+        ...(estadoUrl.dia ? { day: estadoUrl.dia as DayId } : {}),
+        ...(estadoUrl.hora ? { time: estadoUrl.hora } : {}),
       });
     }
-    if (vistaParam === "tablon" || vistaParam === "dia" || vistaParam === "punto") {
-      setVista(vistaParam);
-    }
+    if (estadoUrl.vista) setVista(estadoUrl.vista);
 
     const guardado = leerMiPunto(window.localStorage);
     setMiPunto(guardado);
-    if (puntoParam && PUNTOS_CONTROL.some((entrada) => entrada.id === puntoParam)) {
-      setPuntoId(puntoParam);
+    if (estadoUrl.puntoId) {
+      setPuntoId(estadoUrl.puntoId);
     } else if (guardado && PUNTOS_CONTROL.some((entrada) => entrada.id === guardado)) {
       setPuntoId(guardado);
     }
+    setUrlLista(true);
   }, [setSimulated]);
+
+  // La URL es el estado compartible: cualquier cambio de vista, punto, día u
+  // hora se refleja con replaceState; los clics en controles además crean una
+  // entrada de historial para que «atrás» recupere la selección anterior.
+  useEffect(() => {
+    if (!urlLista) return;
+    const busqueda = construirBusquedaHorarios({ vista, puntoId, dia: day, hora: clock });
+    if (window.location.search === busqueda) return;
+    window.history.replaceState(null, "", `${window.location.pathname}${busqueda}${window.location.hash}`);
+  }, [urlLista, vista, puntoId, day, clock]);
+
+  useEffect(() => {
+    const alVolver = () => {
+      const estadoUrl = leerEstadoHorarios(window.location.search);
+      if (estadoUrl.vista) setVista(estadoUrl.vista);
+      if (estadoUrl.puntoId) setPuntoId(estadoUrl.puntoId);
+      if (estadoUrl.dia || estadoUrl.hora) {
+        setSimulated({
+          ...(estadoUrl.dia ? { day: estadoUrl.dia as DayId } : {}),
+          ...(estadoUrl.hora ? { time: estadoUrl.hora } : {}),
+        });
+      }
+    };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, [setSimulated]);
+
+  const empujarUrl = useCallback(
+    (cambios: { vista?: Vista; puntoId?: string; dia?: DayId }) => {
+      const busqueda = construirBusquedaHorarios({
+        vista: cambios.vista ?? vista,
+        puntoId: cambios.puntoId ?? puntoId,
+        dia: cambios.dia ?? day,
+        hora: clock,
+      });
+      window.history.pushState(null, "", `${window.location.pathname}${busqueda}`);
+    },
+    [vista, puntoId, day, clock],
+  );
+
+  const cambiarVista = (siguiente: Vista) => {
+    empujarUrl({ vista: siguiente });
+    setVista(siguiente);
+  };
+
+  const cambiarPunto = (siguiente: string) => {
+    empujarUrl({ puntoId: siguiente });
+    setPuntoId(siguiente);
+  };
+
+  const cambiarDia = (siguiente: DayId) => {
+    empujarUrl({ dia: siguiente });
+    setSimulated({ day: siguiente });
+  };
+
+  // Mantener el punto activo completamente visible dentro de su carrusel.
+  useEffect(() => {
+    if (vista !== "punto") return;
+    const boton = puntoActivoRef.current;
+    const scroller = scrollerPuntoRef.current;
+    if (!boton || !scroller) return;
+    const destino =
+      scroller.scrollLeft +
+      boton.getBoundingClientRect().left -
+      scroller.getBoundingClientRect().left -
+      (scroller.clientWidth - boton.offsetWidth) / 2;
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({
+      left: Math.max(0, destino),
+      // En la primera carga el chip activo debe estar visible ya, sin esperar
+      // a que termine una animación de desplazamiento.
+      behavior: !puntoCentrado.current || reducido ? "auto" : "smooth",
+    });
+    puntoCentrado.current = true;
+  }, [puntoId, vista]);
 
   useEffect(() => {
     const control = new AbortController();
@@ -152,7 +228,7 @@ export default function HorariosPage() {
     const actual = VISTAS.findIndex((entrada) => entrada.id === vista);
     const siguiente = VISTAS[(actual + paso + VISTAS.length) % VISTAS.length];
     if (!siguiente) return;
-    setVista(siguiente.id);
+    cambiarVista(siguiente.id);
     document.getElementById(`tab-horarios-${siguiente.id}`)?.focus();
   };
 
@@ -187,7 +263,7 @@ export default function HorariosPage() {
             id={`tab-horarios-${entrada.id}`}
             aria-controls="panel-horarios"
             aria-selected={vista === entrada.id}
-            onClick={() => setVista(entrada.id)}
+            onClick={() => cambiarVista(entrada.id)}
           >
             {entrada.label}
           </button>
@@ -195,7 +271,7 @@ export default function HorariosPage() {
       </div>
 
       {(vista === "punto" || vista === "tablon" || vista === "dia") && (
-        <SelectorDia day={day} onCambiar={(id) => setSimulated({ day: id })} />
+        <SelectorDia day={day} onCambiar={cambiarDia} />
       )}
 
       <div
@@ -206,7 +282,8 @@ export default function HorariosPage() {
       {vista === "punto" && (
         <div className="space-y-5">
           <div
-            className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+            ref={scrollerPuntoRef}
+            className="scroll-fade-x no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1"
             role="group"
             aria-label="Punto de la carrera"
           >
@@ -215,8 +292,9 @@ export default function HorariosPage() {
               return (
                 <button
                   key={entrada.id}
+                  ref={activo ? puntoActivoRef : undefined}
                   type="button"
-                  onClick={() => setPuntoId(entrada.id)}
+                  onClick={() => cambiarPunto(entrada.id)}
                   aria-pressed={activo}
                   className={cn(
                     "focus-ring inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border px-4 text-sm font-semibold transition",
@@ -387,7 +465,7 @@ export default function HorariosPage() {
             <span className="text-small">{label}</span>
           </div>
 
-          <DemoNotice compact />
+          <DemoNotice />
           <p className="text-small">
             Las horas de los controles publicados son del programa de 2026 aplicado a 2027. Los
             tiempos intermedios se estiman a partir del recorrido y pueden variar. Consulta el
@@ -419,7 +497,12 @@ export default function HorariosPage() {
                 Cargando el tablón…
               </div>
             ) : (
-              <Tablon cofradias={datos.cofradias} ahora={now} />
+              <>
+                <p className="mb-2 text-[0.8125rem] text-cream/80 sm:hidden">
+                  Desliza la tabla en horizontal para ver todos los controles.
+                </p>
+                <Tablon cofradias={datos.cofradias} ahora={now} />
+              </>
             )}
           </div>
 
@@ -435,7 +518,7 @@ export default function HorariosPage() {
               Programa imprimible
             </Link>
           </div>
-          <DemoNotice compact className="mt-4" />
+          <DemoNotice className="mt-4" />
         </section>
       )}
 
@@ -443,7 +526,7 @@ export default function HorariosPage() {
         <VistaDia datos={datos} day={day} onCompartir={compartir} copiado={copiado} />
       )}
 
-      {vista === "dia" && <DemoNotice compact />}
+      {vista === "dia" && <DemoNotice />}
       </div>
     </div>
   );
@@ -452,21 +535,31 @@ export default function HorariosPage() {
 function SelectorDia({ day, onCambiar }: { day: DayId; onCambiar: (id: DayId) => void }) {
   const activoRef = useRef<HTMLButtonElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const yaCentrado = useRef(false);
 
   useEffect(() => {
-    // Centrar el día activo dentro de SU fila. `scrollIntoView` también movía
-    // el documento en horizontal en móvil y dejaba la página desplazada.
+    // Centrar el día activo con coordenadas de viewport: offsetLeft depende
+    // del ancestro posicionado y podía dejar el chip fuera en algunos anchos.
     const boton = activoRef.current;
     const scroller = scrollerRef.current;
     if (!boton || !scroller) return;
-    const izquierda = boton.offsetLeft - (scroller.clientWidth - boton.offsetWidth) / 2;
-    scroller.scrollTo({ left: Math.max(0, izquierda), behavior: "smooth" });
+    const izquierda =
+      scroller.scrollLeft +
+      boton.getBoundingClientRect().left -
+      scroller.getBoundingClientRect().left -
+      (scroller.clientWidth - boton.offsetWidth) / 2;
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({
+      left: Math.max(0, izquierda),
+      behavior: !yaCentrado.current || reducido ? "auto" : "smooth",
+    });
+    yaCentrado.current = true;
   }, [day]);
 
   return (
     <div
       ref={scrollerRef}
-      className="scroll-fade-x no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+      className="scroll-fade-x no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1"
       role="group"
       aria-label="Día de la Semana Santa"
     >

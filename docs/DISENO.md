@@ -138,6 +138,30 @@ node scripts/diseno/capturas-readme.mjs               # regenera docs/capturas p
 Las capturas quedan en `.tmp/vista` y `.tmp/auditoria`. El informe JSON del
 barrido recoge código de estado, tiempo y errores de JavaScript de cada ruta.
 
+La auditoría principal usa la matriz de `scripts/diseno/casos-auditoria.mjs`:
+rutas públicas vigentes, cuatro viewports (320×568, 390×844, 768×1024 y
+1440×900) y diez estados (`base`, `fuera-de-semana`, `sabado-noche`,
+`mi-semana-vacia`, `mi-semana-llena`, `tema-dia`, `texto-grande`,
+`alto-contraste`, `movimiento-reducido` y `sin-conexion`). Cada estado se
+prepara antes del primer pintado —o con el control del reloj para
+`sabado-noche`— y las capturas se guardan en
+`.tmp/auditoria/<estado>/<viewport>/<ruta>.png`.
+
+```bash
+node scripts/diseno/auditar-todo.mjs                              # barrido completo
+node scripts/diseno/auditar-todo.mjs --sin-geometria              # solo capturas y errores
+node scripts/diseno/auditar-todo.mjs --solo-estado=tema-dia \
+  --solo-ruta=/horarios --solo-viewport=390                       # un caso concreto
+```
+
+El script termina con código 1 si alguna ruta devuelve un estado HTTP no
+esperado, hay errores de JavaScript o falla una comprobación geométrica
+(desbordamiento de página, control fuera del viewport o control tapado por la
+barra inferior). `--sin-geometria` desactiva solo las comprobaciones
+geométricas; los errores HTTP y de JavaScript siguen haciendo fallar el
+barrido. Los fallos geométricos son hallazgos para revisar: pueden deberse a un
+control realmente tapado o a un carrusel que debería declarar su scroll.
+
 ## Modelos 3D del mapa
 
 La vista 3D vive en `/mapa` y coloca el cortejo con modelos glTF reales desde

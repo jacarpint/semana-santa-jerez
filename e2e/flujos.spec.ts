@@ -20,6 +20,7 @@ test("una hermandad se guarda en Mi Semana desde su ficha", async ({ page }) => 
   expect(guardadas).toContain("la-entrega");
 
   await page.goto("/plan");
+  await expect(page.getByRole("heading", { name: "Tu Semana Santa" })).toBeVisible();
   await expect(page.getByRole("link", { name: /La Entrega/ }).first()).toBeVisible();
   await expect(page.getByText(/Tu Semana está vacía/)).toHaveCount(0);
 
@@ -31,6 +32,66 @@ test("una hermandad se guarda en Mi Semana desde su ficha", async ({ page }) => 
     JSON.parse(localStorage.getItem("carrera-oficial:plan:cofradias:v1") ?? "[]"),
   );
   expect(despues).not.toContain("la-entrega");
+});
+
+test("el aviso de procedencia es único y desplegable", async ({ page }) => {
+  await page.goto("/");
+  const aviso = page.getByLabel("Procedencia de los datos");
+  await expect(aviso).toHaveCount(1);
+
+  const boton = aviso.locator("button");
+  await expect(boton).toHaveText("Ver detalle");
+  await expect(boton).toHaveAttribute("aria-expanded", "false");
+  await boton.click();
+  await expect(boton).toHaveAttribute("aria-expanded", "true");
+  await expect(boton).toHaveText("Ocultar detalle");
+  await expect(aviso.getByText(/Unión de Hermandades/)).toBeVisible();
+});
+
+test("la primera visita queda después del estado en vivo y se puede reabrir", async ({ page }) => {
+  await page.goto("/");
+  const enVivo = page.getByRole("region", { name: "Estado en vivo de la Semana Santa" });
+  const bienvenida = page.getByRole("region", { name: "Primera visita" });
+  await expect(enVivo).toBeVisible();
+  await expect(bienvenida).toBeVisible();
+
+  const cajaVivo = await enVivo.boundingBox();
+  const cajaBienvenida = await bienvenida.boundingBox();
+  expect(cajaVivo && cajaBienvenida && cajaBienvenida.y >= cajaVivo.y + cajaVivo.height - 1).toBe(
+    true,
+  );
+
+  await bienvenida.getByRole("button", { name: "Entendido" }).click();
+  await expect(bienvenida).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Primera visita" })).toHaveCount(0);
+
+  await page.goto("/?bienvenida=1");
+  const reabierta = page.getByRole("region", { name: "Primera visita" });
+  await expect(reabierta).toBeVisible();
+  await reabierta.getByRole("button", { name: "Cerrar la bienvenida" }).click();
+  await expect(page).not.toHaveURL(/bienvenida=1/);
+});
+
+test("el reloj de la cabecera anuncia modo, día y hora", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("carrera-oficial:bienvenida:v1", "1");
+  });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /Abrir el reloj de la Semana Santa/ }).click();
+  const dialogo = page.getByRole("dialog", { name: "Reloj de la Semana Santa" });
+  await dialogo.locator("summary").click();
+  await dialogo.getByRole("button", { name: "Sábado", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialogo).toBeHidden();
+
+  const reloj = page.getByRole("button", {
+    name: /Vista previa.*sáb 27 mar · \d{2}:\d{2}.*Abrir el reloj de la Semana Santa/,
+  });
+  await expect(reloj).toBeVisible();
+  await expect(reloj).toContainText("Vista previa");
+  await expect(reloj).toContainText(/\d{2}:\d{2}/);
 });
 
 test("el modo calle se activa y persiste", async ({ page }) => {

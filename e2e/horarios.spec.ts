@@ -20,6 +20,28 @@ test("la vista por día muestra el programa con horas de salida, carrera y recog
   await expect(page.getByRole("link", { name: /Imprimir programa/ })).toHaveAttribute("href", "/programa");
 });
 
+test("la vista y el día quedan reflejados en la URL y sobreviven a una recarga", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/horarios?dia=sabado-santo&hora=21:10&punto=catedral");
+  const catedral = page.getByRole("button", { name: /Catedral/ });
+  await expect(catedral).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(async () => {
+      const caja = await catedral.boundingBox();
+      return Boolean(caja && caja.x >= 0 && caja.x + caja.width <= 390);
+    })
+    .toBe(true);
+
+  await page.getByRole("tab", { name: "Tablón" }).click();
+  await expect(page).toHaveURL(/vista=tablon/);
+  await expect(
+    page.getByRole("region", { name: /Tablón de horarios. Desplázate/ }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Tablón" })).toHaveAttribute("aria-selected", "true");
+});
+
 test("el panel del mapa ofrece la pestaña de puntos y abre la vista completa", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/mapa?dia=sabado-santo&hora=21:10");

@@ -1334,7 +1334,7 @@ function MapaContenido() {
                     No se pudo copiar el enlace. Puedes copiarlo desde la barra del navegador.
                   </p>
                 )}
-                <DemoNotice compact />
+                <DemoNotice />
                 <details className="group">
                   <summary className="focus-ring inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-medium text-cream/90 transition hover:text-cream [&::-webkit-details-marker]:hidden">
                     <Route className="h-4 w-4 text-gold-300" aria-hidden />

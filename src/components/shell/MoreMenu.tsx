@@ -170,6 +170,7 @@ export function BottomMoreMenu({ enCabecera = false }: { enCabecera?: boolean })
         aria-expanded={abierto}
         aria-controls="menu-mas-movil"
         aria-label="Más secciones"
+        title="Más secciones"
         className={cn(
           enCabecera
             ? "focus-ring grid h-11 w-11 place-items-center rounded-full text-cream/85 transition hover:bg-white/[0.07] hover:text-cream lg:hidden"

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge, Card, DemoNotice, SectionTitle, type BadgeTone } from "@/components/ui";
 import { CofradiaHero } from "@/components/cofradias/CofradiaHero";
+import { EstadoEnVivoPanel } from "@/components/cofradias/EstadoEnVivoPanel";
 import { CofradiaRecorrido } from "@/components/cofradias/CofradiaRecorrido";
 import { CofradiaTimeline } from "@/components/cofradias/CofradiaTimeline";
 import { CofradiaWeatherRisk } from "@/components/cofradias/CofradiaWeatherRisk";
@@ -82,7 +83,10 @@ export default async function CofradiaPage({ params }: PageProps) {
 
   return (
     <div className="space-y-12">
-      <CofradiaHero cofradia={cofradia} />
+      <div className="space-y-4">
+        <CofradiaHero cofradia={cofradia} />
+        <EstadoEnVivoPanel cofradia={cofradia} />
+      </div>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Columna principal: horario, recorrido, pasos */}

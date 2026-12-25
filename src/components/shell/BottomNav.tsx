@@ -28,10 +28,10 @@ export function BottomNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "focus-ring relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-xs font-semibold tracking-wide transition",
+                "focus-ring relative flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-xs tracking-wide transition",
                 active
-                  ? "bg-gold-400/[0.12] text-gold-200 ring-1 ring-inset ring-gold-400/25"
-                  : "text-cream/85 active:bg-white/[0.06] active:text-cream",
+                  ? "bg-gold-400/[0.16] font-bold text-gold-200 ring-1 ring-inset ring-gold-400/30"
+                  : "font-semibold text-cream/85 active:bg-white/[0.06] active:text-cream",
               )}
             >
               <span

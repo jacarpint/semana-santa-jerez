@@ -104,6 +104,7 @@ export default function ApiPage() {
         eyebrow="Datos abiertos · API pública"
         titulo="La Semana Santa de Jerez, también en tu web"
         descripcion="Endpoints de lectura para medios, hostelería y proyectos ciudadanos. Funciona sin token, con CORS de mismo origen por defecto y un documento OpenAPI 3.1."
+        compacta
         acciones={
           <>
             <a href="/api/openapi" className="btn-primary" target="_blank" rel="noreferrer">
@@ -116,7 +117,6 @@ export default function ApiPage() {
             </a>
           </>
         }
-        compacta
       />
 
       <div className="grid gap-4 sm:grid-cols-3">

@@ -14,6 +14,7 @@ const SECCIONES = [
   {
     titulo: "Ayuda",
     enlaces: [
+      { href: "/?bienvenida=1", label: "Primeros pasos" },
       { href: "/guia", label: "Guía práctica" },
       { href: "/rutas", label: "Rutas sin cortes" },
       { href: "/accesible", label: "Accesibilidad" },

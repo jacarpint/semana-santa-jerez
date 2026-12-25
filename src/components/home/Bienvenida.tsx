@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, CalendarHeart, ChevronDown, Download, Info, Smartphone, X } from "lucide-react";
+import { Bell, CalendarHeart, ChevronDown, Download, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
  * dispositivo y no bloquea la navegación.
  */
 const CLAVE = "carrera-oficial:bienvenida:v1";
+const PARAMETRO_REABRIR = "bienvenida";
 
 interface EventoInstalacion extends Event {
   prompt: () => Promise<void>;
@@ -21,7 +22,7 @@ type VentanaConInstalacion = Window & {
   __carreraInstalacion?: EventoInstalacion;
 };
 
-export function Bienvenida() {
+export function Bienvenida({ className }: { className?: string }) {
   const [visible, setVisible] = useState(false);
   const [detalle, setDetalle] = useState(false);
   const [instalable, setInstalable] = useState(false);
@@ -29,10 +30,14 @@ export function Bienvenida() {
   const [pasosIOS, setPasosIOS] = useState(false);
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(CLAVE) === "1") return;
-    } catch {
-      // Modo privado: se muestra igualmente en esta sesión.
+    const quiereReabrir =
+      new URLSearchParams(window.location.search).get(PARAMETRO_REABRIR) === "1";
+    if (!quiereReabrir) {
+      try {
+        if (localStorage.getItem(CLAVE) === "1") return;
+      } catch {
+        // Modo privado: se muestra igualmente en esta sesión.
+      }
     }
     setVisible(true);
 
@@ -62,6 +67,13 @@ export function Bienvenida() {
     } catch {
       // Sin almacenamiento, la tarjeta vuelve en la próxima visita.
     }
+    // Al reabrirla desde el pie con ?bienvenida=1, el parámetro no debe
+    // hacer que vuelva a aparecer al recargar.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(PARAMETRO_REABRIR)) {
+      url.searchParams.delete(PARAMETRO_REABRIR);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    }
   };
 
   const instalar = async () => {
@@ -77,7 +89,10 @@ export function Bienvenida() {
   return (
     <section
       aria-label="Primera visita"
-      className="surface relative mt-4 p-5 pr-12"
+      className={cn(
+        "surface relative w-full max-w-2xl p-4 pr-12 sm:p-5 sm:pr-14",
+        className,
+      )}
     >
       <button
         type="button"
@@ -90,8 +105,8 @@ export function Bienvenida() {
 
       <div>
         <p className="eyebrow">Primera vez por aquí</p>
-        <p className="mt-1 font-display text-xl leading-tight text-cream">
-          Esto es una vista previa
+        <p className="mt-1 font-display text-lg leading-tight text-cream sm:text-xl">
+          Cómo sacarle partido a la app
         </p>
       </div>
 
@@ -114,10 +129,6 @@ export function Bienvenida() {
           id="bienvenida-detalle"
           className="mt-1 space-y-2.5 text-sm leading-relaxed text-cream/85"
         >
-          <li className="flex gap-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
-            <span>Los horarios y las posiciones se calculan con el programa de 2026.</span>
-          </li>
           <li className="flex gap-2">
             <CalendarHeart className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
             <span>

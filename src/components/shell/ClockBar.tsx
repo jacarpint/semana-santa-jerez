@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useSimClock, useSimClockMinute } from "@/lib/sim-clock";
 import { DEMO_DAYS, getDay, minutesOfDay, timeFromMinutes } from "@/lib/demo-clock";
+import { etiquetaRelojCabecera, modoRelojCabecera } from "@/lib/clock-chip";
 import { cn } from "@/lib/cn";
 import { VelocidadControl } from "./VelocidadControl";
 import { ModoCalleFila } from "./ModoCalleControl";
@@ -27,31 +28,41 @@ export function openClockPanel() {
 
 /** Chip compacto que se muestra en la barra superior. */
 export function ClockBarChip() {
-  const { clock, mode } = useSimClockMinute();
+  const { clock, label, isDemo } = useSimClockMinute();
+  const modo = modoRelojCabecera(isDemo);
   return (
     <button
       type="button"
       onClick={openClockPanel}
-      className="focus-ring flex min-h-11 items-center gap-2.5 rounded-full border border-gold-400/20 bg-gold-400/[0.06] px-3.5 py-1.5 transition hover:border-gold-400/45 hover:bg-gold-400/[0.12] max-[380px]:gap-2 max-[380px]:px-2.5"
+      title={etiquetaRelojCabecera({ clock, label, isDemo })}
+      className="focus-ring flex min-h-11 min-w-11 items-center gap-1.5 rounded-full border border-gold-400/20 bg-gold-400/[0.06] px-2.5 py-1.5 transition hover:border-gold-400/45 hover:bg-gold-400/[0.12] sm:gap-2 sm:px-3"
     >
       <span
         className={cn(
-          "h-2 w-2 shrink-0 rounded-full",
-          mode === "real" ? "bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.5)]" : "bg-gold-300 shadow-[0_0_8px_2px_rgba(242,217,149,0.45)]",
+          "h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2",
+          isDemo
+            ? "bg-gold-300 shadow-[0_0_8px_2px_rgba(242,217,149,0.45)]"
+            : "bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.5)]",
         )}
         aria-hidden
       />
-      <span className="font-sans text-lg font-semibold tabular-nums leading-none text-cream">{clock}</span>
-      <span className="hidden text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gold-200 sm:inline">
-        {mode === "simulado" ? "Vista previa" : "Ahora"}
+      <span className="flex flex-col items-start leading-none">
+        <span className="whitespace-nowrap font-sans text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-gold-200">
+          {modo}
+        </span>
+        <span className="mt-1 font-sans text-base font-semibold tabular-nums leading-none text-cream">
+          {clock}
+        </span>
       </span>
+      {/* El nombre accesible se construye con el texto visible para que
+          coincida con lo que se lee en pantalla; aquí solo se añaden el día
+          completo y la acción. */}
       <span className="sr-only">
-        {mode === "simulado" ? "Vista previa. " : "Ahora. "}
-        Abrir el reloj de la Semana Santa
+        , {label}. Abrir el reloj de la Semana Santa
       </span>
-      {/* En pantallas de 320–379 px el icono se cae para que la hora no
-          empuje la cabecera fuera del viewport. */}
-      <Clock3 className="h-4 w-4 text-gold-300 max-[380px]:hidden" aria-hidden />
+      {/* El icono solo acompaña cuando hay ancho de sobra; el modo y la hora
+          nunca dependen de él. */}
+      <Clock3 className="hidden h-4 w-4 shrink-0 text-gold-300 sm:block" aria-hidden />
     </button>
   );
 }
